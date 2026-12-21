@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Client documents must never be committed
+client_data/
+*.pdf

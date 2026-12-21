@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "prosperr": {
+      "command": "/Users/princesaxena/Desktop/prosperr mcp/.venv/bin/python",
+      "args": ["-m", "prosperr.server"],
+      "env": {"PYTHONPATH": "/Users/princesaxena/Desktop/prosperr mcp"}
+    }
+  }
+}

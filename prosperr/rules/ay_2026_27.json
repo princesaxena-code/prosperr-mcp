@@ -1,0 +1,56 @@
+{
+  "assessment_year": "2026-27",
+  "fy_start": "2025-04-01",
+  "fy_end": "2026-03-31",
+  "due_date": "2026-07-31",
+  "belated_last_date": "2026-12-31",
+  "itr1_income_limit": 5000000,
+  "cess_percent": 4,
+  "new": {
+    "slabs": [[400000, 0], [800000, 5], [1200000, 10], [1600000, 15], [2000000, 20], [2400000, 25], [null, 30]],
+    "standard_deduction": 75000,
+    "family_pension_cap": 25000,
+    "rebate_income_limit": 1200000,
+    "rebate_max": 60000,
+    "rebate_marginal_relief": true,
+    "employer_nps_percent": 14
+  },
+  "old": {
+    "slabs_below_60": [[250000, 0], [500000, 5], [1000000, 20], [null, 30]],
+    "slabs_60_to_79": [[300000, 0], [500000, 5], [1000000, 20], [null, 30]],
+    "slabs_80_plus": [[500000, 0], [1000000, 20], [null, 30]],
+    "standard_deduction": 50000,
+    "family_pension_cap": 15000,
+    "rebate_income_limit": 500000,
+    "rebate_max": 12500,
+    "rebate_marginal_relief": false,
+    "employer_nps_percent": 10,
+    "employer_nps_percent_government": 14
+  },
+  "house_property": {
+    "standard_deduction_percent": 30,
+    "self_occupied_interest_cap": 200000,
+    "self_occupied_interest_cap_repairs_or_old_loan": 30000,
+    "loss_setoff_cap": 200000
+  },
+  "deductions": {
+    "80c_group_cap": 150000,
+    "80ccd1_percent_of_salary": 10,
+    "80ccd1b_cap": 50000,
+    "80d_cap": 25000,
+    "80d_cap_senior": 50000,
+    "80tta_cap": 10000,
+    "80ttb_cap": 50000
+  },
+  "advance_tax": {
+    "threshold": 10000,
+    "_note": "15 Jun 2025 and 15 Mar 2026 are Sundays, so payment on the next day is on time.",
+    "instalments": [
+      {"pay_by": "2025-06-16", "required_percent": 15, "safe_percent": 12, "months": 3},
+      {"pay_by": "2025-09-15", "required_percent": 45, "safe_percent": 36, "months": 3},
+      {"pay_by": "2025-12-15", "required_percent": 75, "safe_percent": 75, "months": 3},
+      {"pay_by": "2026-03-16", "required_percent": 100, "safe_percent": 100, "months": 1}
+    ]
+  },
+  "late_fee": {"income_limit": 500000, "up_to_limit": 1000, "above_limit": 5000}
+}
