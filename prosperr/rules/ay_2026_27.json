@@ -4,7 +4,9 @@
   "fy_end": "2026-03-31",
   "due_date": "2026-07-31",
   "belated_last_date": "2026-12-31",
+  "sources": "CBDT ITR-1 Validation Rules for AY 2026-27 v1.0 (15 May 2026); incometax.gov.in Salaried Individuals for AY 2026-27",
   "itr1_income_limit": 5000000,
+  "ltcg_112a_limit": 125000,
   "cess_percent": 4,
   "new": {
     "slabs": [[400000, 0], [800000, 5], [1200000, 10], [1600000, 15], [2000000, 20], [2400000, 25], [null, 30]],
@@ -40,7 +42,22 @@
     "80d_cap": 25000,
     "80d_cap_senior": 50000,
     "80tta_cap": 10000,
-    "80ttb_cap": 50000
+    "80ttb_cap": 50000,
+    "80ccd1_percent_of_gti_non_employee": 20,
+    "80d_preventive_cap": 5000,
+    "80cch_per_mille_of_salary": 462,
+    "80ddb_cap": 40000,
+    "80ddb_cap_senior": 100000,
+    "disability": 75000,
+    "severe_disability": 125000,
+    "80ee_cap": 50000,
+    "80eea_cap": 150000,
+    "80eeb_cap": 150000,
+    "80gg_cap": 60000,
+    "80gg_income_percent": 25,
+    "80gg_rent_less_income_percent": 10,
+    "80g_qualifying_percent": 10,
+    "entertainment_cap": 5000
   },
   "advance_tax": {
     "threshold": 10000,

@@ -14,7 +14,7 @@ def test_tools_over_mcp():
         async with stdio_client(StdioServerParameters(**CONFIG)) as (r, w), ClientSession(r, w) as s:
             await s.initialize()
             names = {t.name for t in (await s.list_tools()).tools}
-            person = {"date_of_birth": "1990-06-15", "filing_date": "2026-07-20", "salaries": [{"gross_salary": 1500000}]}
+            person = {"date_of_birth": "1990-06-15", "filing_date": "2026-07-20", "salaries": [{"gross_salary": 1500000}], "ltcg_112a": 100000}
             tax = await s.call_tool("compute_itr1", {"taxpayer": person})
             cmp = await s.call_tool("compare_with_winman", {"taxpayer": person, "regime": "new", "winman": {"net_tax": 97500}})
             bad = await s.call_tool("compute_itr1", {"taxpayer": {**person, "pan": "x"}})

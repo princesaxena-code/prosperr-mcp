@@ -42,7 +42,7 @@ def test_above_50_lakh_is_refused():
 
 
 def test_old_regime_with_common_deductions():
-    t = tp(1200000, {"exempt_allowances_old_regime_only": 120000, "professional_tax": 2400},
+    t = tp(1200000, {"other_exempt_allowances_old_regime_only": 120000, "professional_tax": 2400},
            house_properties=[{"kind": "self_occupied", "loan_interest": 250000}],
            other_sources={"savings_interest": 15000},
            deductions={"section_80c": 200000, "section_80d_self_family": 30000}, tds_tcs=45781)
@@ -149,7 +149,7 @@ def test_no_late_fee_below_exemption():
     assert new(tp(500000, filing_date="2026-12-21"))["fee_234F"] == 1000
 
 
-@pytest.mark.parametrize("kw", [{"has_capital_gains": True}, {"is_company_director": True}, {"filing_date": "2027-01-05"},
+@pytest.mark.parametrize("kw", [{"has_other_capital_gains_or_losses": True}, {"ltcg_112a": 125001}, {"is_company_director": True}, {"filing_date": "2027-01-05"},
                                 {"agricultural_income": 6000}])
 def test_out_of_scope_is_refused(kw):
     r = compute_itr1(tp(1000000, **kw))
