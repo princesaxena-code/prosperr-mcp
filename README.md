@@ -41,6 +41,7 @@ u/s 119(2)(b). They have no s.234-I fee. The Winman comparison does not cover th
 
 Where the department's tools and the Act differ, the engine follows the Act:
 - NPS limits (s.80CCD): on basic pay and DA. The utility uses the whole salary, so it can allow more.
+- ITR-1's limit of Rs 50 lakh (Rule 12): on total income with tax-free gains u/s 112A. The utility leaves them out, and then charges no surcharge.
 - s.234C: no interest for June or September once 12% or 36% is paid. The website calculator charges it.
 
 Not supported: document reading, filing JSON, interest u/s 234D on excess refunds.

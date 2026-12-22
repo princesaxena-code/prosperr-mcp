@@ -92,8 +92,8 @@ def gain_on(s: Sale, resident: bool, bonds_left: int, warnings: list) -> Gain:
     got = s.previous_owner_bought_on or s.bought_on
     if (resident and long_term and s.kind == "land_or_building" and got < to_date(R["old_land_acquired_before"])):
         now = _index(s.sold_on)
-        indexed_cost = round(Fraction(cost * now, _index(got)))
-        indexed_improvements = sum(round(Fraction(i.amount * now, _index(i.spent_on))) for i in s.improvements)
+        indexed_cost = nearest(Fraction(cost * now, _index(got)))
+        indexed_improvements = sum(nearest(Fraction(i.amount * now, _index(i.spent_on))) for i in s.improvements)
         indexed = max(0, price - s.transfer_expenses - indexed_cost - indexed_improvements - sum(exempt.values()))
         # Whole rupees, as the return has them (Schedule CG, B1ei).
         new_tax = nearest(max(0, taxable) * Fraction(str(R["long_term_percent"])) / 100)

@@ -108,6 +108,24 @@ def test_each_sale_matches_the_gains_sheets(utility):
             assert (ours.amount, ours.tax_to_ignore) == long_term_land_gain(utility, land), land
 
 
+def test_half_a_rupee_of_indexed_cost_is_rounded_up(utility):
+    """2,40,405 x 376 / 240 is 3,76,634.5."""
+    land = Sale(kind="land_or_building", bought_on="2015-02-20", sold_on="2025-10-19", sale_price=7130332, stamp_value=8057275, cost=3057450,
+                transfer_expenses=222271, improvements=[dict(spent_on="2015-02-20", amount=93311), dict(spent_on="2015-02-20", amount=240405)])
+    ours = gain_on(land, True, 0, [])
+    assert (ours.amount, ours.tax_to_ignore) == long_term_land_gain(utility, land) == (4443838, 51045)
+
+
+def test_startup_shares_with_a_loss_and_an_earlier_house_loss(utility):
+    """The earlier loss uses up the house income, so this year's loss from other sources goes against salary."""
+    t = tp2(1922584, house_properties=[dict(kind="let_out", annual_rent=100000)], other_sources=dict(other=453241, other_expenses=937587),
+            losses_brought_forward=[dict(assessment_year="2025-26", return_filed_on_time=True, house_property=88796)],
+            startup_shares=dict(value_taxed_this_year=1784202))
+    result = compute_itr2(t)
+    for r in (result["new_regime"], result["old_regime"]):
+        assert r["startup_share_tax_put_off"] and differences(utility, t, r) == {}
+
+
 @pytest.mark.parametrize("seed", range(2))
 def test_minimum_tax_and_startup_shares_match(utility, seed):
     rng = random.Random(seed)

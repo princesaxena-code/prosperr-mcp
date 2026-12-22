@@ -7,9 +7,10 @@ sweep at the end asserts rules that must hold for every income, not just chosen 
 """
 import pytest
 
-from prosperr.engine import compute_itr1, pct
+from prosperr.engine import compute_itr1, compute_itr2, pct
 from prosperr.models import Taxpayer
 from tests.helpers import new, old, tp
+from tests.test_consistency import as_itr2
 
 
 def ded(r):
@@ -53,6 +54,18 @@ def test_fifty_lakh_boundary_depends_on_rounding(gross, usable, total_income):
         assert r["total_income"] == total_income
     else:
         assert any("above Rs 50 lakh" in m for m in r["issues"])
+
+
+def test_tax_free_share_gains_count_towards_fifty_lakh():
+    """s.112A(1) keeps the gain in total income, so Rule 12 sends the person to ITR-2, where surcharge is due. By hand for 50,50,000 with
+    a gain of 1,00,000: tax on 49,50,000 is 10,65,000 and 10% is 1,06,500. Together they cannot exceed the tax on 50 lakh, 10,80,000, plus
+    50,000. Of 50 lakh at most the lower-taxed gain is counted first, so that tax is on 49 lakh at slab rates: 10,50,000."""
+    t = tp(5025000, ltcg_112a=100000)
+    r = new(t)
+    assert not r["usable"] and "counting LTCG" in r["issues"][0] and "net_tax" not in r
+    two = compute_itr2(as_itr2(t))["new_regime"]
+    assert (two["total_income"], two["tax_after_rebate"], two["surcharge"], two["net_tax"]) == (5050000, 1065000, 35000, 1144000)
+    assert new(tp(4975000, ltcg_112a=100000))["usable"]  # exactly 50,00,000
 
 
 # --- Standard deduction never exceeds the salary --------------------------------

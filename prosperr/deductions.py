@@ -92,20 +92,22 @@ def chapter_via_deductions(t: CommonFacts, regime: str, age: int, gti: int, warn
 
 
 def _donations_and_rent(t: CommonFacts, gti: int, out: dict, warnings: list) -> None:
-    """80G and 80GG each depend on income after the other, so repeat until settled."""
+    """80G and 80GG each depend on income after the other, so repeat until settled. In whole rupees they may never settle. The last
+    80G is then kept with the 80GG it was worked out from."""
     d, r = t.deductions, RULES["deductions"]
     rent, rent_cap = d.rent_paid_80gg, r["80gg_cap_per_month"] * d.rent_months_80gg
     if rent and any(s.hra_received for s in t.salaries):
         warnings.append("80GG not allowed: HRA was received")
         rent = 0
     others = sum(out.values())
-    g = gg = 0
+    g = gg = next_gg = 0
     for _ in range(20):
+        gg = next_gg
         limit = pct(max(0, gti - others - gg), r["80g_qualifying_percent"])
         full = min(d.donations_80g_100_with_limit, limit)
         half = min(d.donations_80g_50_with_limit, limit - full)
         g = d.donations_80g_100_no_limit + pct(d.donations_80g_50_no_limit, 50) + full + pct(half, 50)
         income = max(0, gti - others - g)
-        gg = max(0, min(rent - pct(income, r["80gg_rent_less_income_percent"]), rent_cap,
-                        pct(income, r["80gg_income_percent"])))
+        next_gg = max(0, min(rent - pct(income, r["80gg_rent_less_income_percent"]), rent_cap,
+                             pct(income, r["80gg_income_percent"])))
     out["80G"], out["80GG"] = g, gg

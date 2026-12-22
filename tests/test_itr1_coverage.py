@@ -41,9 +41,9 @@ def test_ltcg_counts_in_old_regime_rebate_limit():
     assert (r["rebate_87A"], r["net_tax"]) == (0, 13000)
 
 
-def test_ltcg_is_outside_the_50_lakh_limit():
-    r = new(tp(5075000, ltcg_112a=100000))
-    assert r["usable"] and r["net_tax"] == 1123200
+def test_ltcg_is_inside_the_50_lakh_limit():
+    assert new(tp(5075000))["net_tax"] == 1123200
+    assert not new(tp(5075000, ltcg_112a=100000))["usable"]
 
 
 def test_80d_shared_preventive_limit():

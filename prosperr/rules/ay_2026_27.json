@@ -8,7 +8,7 @@
     "_note": "Checked against the official text on 22 Dec 2026. s. = Income-tax Act 1961; FA = Finance Act; VR = CBDT ITR-1 Validation Rules AY 2026-27 v1.0 (15 May 2026); FAQ = ITR-1 FAQs on incometax.gov.in. The texts are in reference/.",
     "due_date": "s.139(1) Explanation 2, substituted by FA 2026 s.5",
     "belated_last_date": "s.139(4); VR 151",
-    "itr1_income_limit": "VR 117; FAQ 1(p)",
+    "itr1_income_limit": "Rule 12(1)(a) proviso (IV), with s.112A(1): total income includes tax-free LTCG. VR 117 leaves it out",
     "ltcg_112a_limit": "VR 217; FAQ 1(c)",
     "agricultural_income_limit": "VR 29; FAQ 1(g); for ITR-2, FA 2026 s.2(2)(a)",
     "cess_percent": "FA 2026 s.2",

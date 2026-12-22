@@ -53,9 +53,11 @@ def income_and_tax(t: Taxpayer, regime: str) -> tuple[dict, TaxPosition | None]:
     # s.288A rounds the whole total income. The slab-rate part is rounded on its own, as the official utility does.
     taxable = round10(normal_gti - deductions["total_allowed"])
     total_income = round10(normal_gti + ltcg - deductions["total_allowed"])
-    too_high = taxable > RULES["itr1_income_limit"]  # rule 117: the limit excludes LTCG
+    # Rule 12(1)(a), proviso (IV): total income, which includes LTCG u/s 112A even if tax free. The portal's own check (117) leaves it out.
+    too_high = total_income > RULES["itr1_income_limit"]
     if too_high:
-        issues.append("Total income is above Rs 50 lakh: use ITR-2 (surcharge is not computed here)")
+        with_gain = ", counting LTCG u/s 112A" if taxable <= RULES["itr1_income_limit"] else ""
+        issues.append(f"Total income is above Rs 50 lakh{with_gain}: use ITR-2 (surcharge is not computed here)")
 
     result = {
         "regime": regime, "usable": not issues, "issues": issues, "warnings": warnings,

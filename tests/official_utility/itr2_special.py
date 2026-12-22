@@ -46,8 +46,10 @@ def _losses(r: dict) -> dict:
     horses, sources = max(0, r["race_horses"]), max(0, r["other_sources"]["income_from_other_sources"])
     salary = r["salary"]["income_from_salary"] + r["salary_of_spouse_taxed_here"]
     dividend = min(sources, r["dividend_with_limited_surcharge"])
+    # House income that an earlier house loss is set against must still be there after this year's losses.
+    house_income = max(0, r["income_from_house_property"]) - sum(against.get("earlier_house_property_loss", {}).values())
     left = other.get("other_heads", 0)
-    for cell, room in (("I23", horses), ("I9", max(0, r["income_from_house_property"])), ("I8", salary)):
+    for cell, room in (("I23", horses), ("I9", max(0, house_income)), ("I8", salary)):
         cells[f"{LOSS}!{cell}"] = min(left, room)
         left -= min(left, room)
     horses -= int(cells[f"{LOSS}!I23"])
