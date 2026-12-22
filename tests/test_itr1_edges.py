@@ -9,7 +9,7 @@ import pytest
 
 from prosperr.engine import compute_itr1, pct
 from prosperr.models import Taxpayer
-from tests.test_engine import new, old, tp
+from tests.helpers import new, old, tp
 
 
 def ded(r):

@@ -4,16 +4,7 @@ from pydantic import ValidationError
 
 from prosperr.engine import age_during_year, compare_with_winman, compute_itr1, round10
 from prosperr.models import Taxpayer
-
-
-def tp(gross=0, salary=None, **kw):
-    base = {"date_of_birth": "1990-06-15", "filing_date": "2026-07-20",
-            "salaries": [{"gross_salary": gross, **(salary or {})}]}
-    return Taxpayer(**{**base, **kw})
-
-
-def new(t): return compute_itr1(t)["new_regime"]
-def old(t): return compute_itr1(t)["old_regime"]
+from tests.helpers import new, old, tp
 
 
 def test_new_regime_salary_15_lakh():

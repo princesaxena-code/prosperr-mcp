@@ -11,7 +11,7 @@ import pytest
 
 from prosperr.engine import compare_with_winman, compute_itr1, compute_revised_return, compute_updated_return
 from prosperr.models import RevisedReturn, UpdatedReturn
-from tests.test_engine import tp
+from tests.helpers import tp
 
 PAID = [{"paid_on": "2026-07-20", "amount": 109050}]
 EARLIER = {"filing_date": "2026-07-20", "regime": "new", "net_tax": 208000, "interest_234b_234c_paid": 9050}

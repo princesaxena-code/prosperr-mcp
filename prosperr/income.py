@@ -1,0 +1,52 @@
+"""Income under each head: salary (with HRA) and house property."""
+from .common import RULES, pct
+from .models import Taxpayer
+
+
+def hra_exemption(s) -> int:
+    """s.10(13A): least of HRA received, rent less 10% of basic + DA, and 50% / 40% of basic + DA."""
+    return max(0, min(s.hra_received, s.rent_paid - pct(s.basic_plus_da, 10),
+                      pct(s.basic_plus_da, 50 if s.metro else 40)))
+
+
+def salary_income(t: Taxpayer, regime: str) -> dict:
+    old = regime == "old"
+    gross = sum(s.gross_salary for s in t.salaries)
+    hra = sum(hra_exemption(s) for s in t.salaries) if old else 0
+    exempt = sum(s.exempt_allowances_both_regimes for s in t.salaries)
+    if old:
+        exempt += sum(s.other_exempt_allowances_old_regime_only for s in t.salaries)
+    net = max(0, gross - hra - exempt)
+    standard = min(RULES[regime]["standard_deduction"], net)
+    entertainment = professional = 0
+    if old:
+        entertainment = min(RULES["deductions"]["entertainment_cap"], sum(
+            min(s.entertainment_allowance, s.basic_plus_da // 5) for s in t.salaries
+            if s.employer_category in ("central_government", "state_government", "psu")), net - standard)
+        professional = min(sum(s.professional_tax for s in t.salaries), net - standard - entertainment)
+    return {"gross_salary": gross, "hra_exemption": hra, "other_exempt_allowances": exempt,
+            "standard_deduction": standard, "entertainment_allowance": entertainment,
+            "professional_tax": professional,
+            "income_from_salary": net - standard - entertainment - professional}
+
+
+def self_occupied_interest(t: Taxpayer) -> int:
+    """Interest allowed u/s 24(b) on self-occupied property, old regime."""
+    r = RULES["house_property"]
+    own = [h for h in t.house_properties if h.kind == "self_occupied"]
+    normal = sum(h.loan_interest for h in own if not h.repairs_or_pre_1999_loan)
+    restricted = min(sum(h.loan_interest for h in own if h.repairs_or_pre_1999_loan),
+                     r["self_occupied_interest_cap_repairs_or_old_loan"])
+    return min(normal + restricted, r["self_occupied_interest_cap"])
+
+
+def house_property_income(t: Taxpayer, regime: str) -> int:
+    """Net income (or loss) under the head, before set-off against other heads."""
+    rate, total = RULES["house_property"]["standard_deduction_percent"], 0
+    for h in t.house_properties:
+        total += h.arrears_of_rent_received - pct(h.arrears_of_rent_received, rate)
+        if h.kind == "let_out":
+            annual_value = max(0, h.annual_rent - h.unrealised_rent - h.municipal_taxes_paid)
+            total += annual_value - pct(annual_value, rate) - h.loan_interest
+    # The new regime allows no s.24(b) interest on self-occupied property.
+    return total - (self_occupied_interest(t) if regime == "old" else 0)

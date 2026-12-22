@@ -1,10 +1,15 @@
 # Prosperr MCP
 
-Computes ITR-1 for AY 2026-27 (FY 2025-26) under both regimes: original, belated, revised and updated (ITR-U) returns. All tax maths is in `prosperr/engine.py`; the MCP only exposes it.
+Computes ITR-1 for AY 2026-27 (FY 2025-26) under both regimes: original, belated, revised and updated (ITR-U) returns. All tax maths is in `prosperr/`; `server.py` only exposes it.
 
 - `prosperr/rules/ay_2026_27.json`: slabs, limits and dates
 - `prosperr/models.py`: taxpayer input
-- `prosperr/engine.py`: computation and Winman comparison
+- `prosperr/engine.py`: the public functions; import from here
+  - `original.py`, `revised.py`, `updated.py`: one file per kind of return
+  - `regime.py`: one regime, from income to net tax and balance
+  - `eligibility.py`, `income.py`, `deductions.py`, `tax.py`, `interest.py`: one step of the computation each
+  - `comparison.py`: Winman comparison
+  - `common.py`: rules file, rounding and dates
 - `prosperr/server.py`: MCP tools `compute_itr1`, `compute_revised_return`, `compute_updated_return` and `compare_with_winman`
 
 Setup: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`

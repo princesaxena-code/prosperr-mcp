@@ -1,0 +1,112 @@
+"""Updated return (ITR-U) u/s 139(8A), with tax u/s 140B."""
+from .common import RULES, month_number, one_percent, pct, round10, to_date
+from .eligibility import eligibility_issues
+from .interest import TaxPosition, instalment_interest, interest_and_fee, must_pay_advance_tax, warn_dividend
+from .models import Taxpayer, UpdatedReturn
+from .regime import income_and_tax, refused
+
+
+def updated_return_issues(t: Taxpayer, upd: UpdatedReturn) -> list[str]:
+    rules, e = RULES["updated_return"], upd.earlier_return
+    checks = [
+        (upd.filing_date > to_date(rules["additional_tax"][-1][0]), "Updated returns close on 31 Mar 2031"),
+        (upd.updated_return_already_filed, "Only one updated return is allowed for a year"),
+        (upd.search_survey_or_seizure, "Updated return is barred after a search, survey or seizure"),
+        (upd.assessment_pending_or_completed, "Updated return is barred: assessment is pending or completed"),
+        (upd.information_received_or_prosecution, "Updated return is barred: information was received under a specified law or treaty, or prosecution has started"),
+        (upd.notice_148a_after_36_months, "Updated return is barred: s.148A notice issued after 36 months"),
+        (upd.notice_148_reply_by is not None and upd.filing_date > upd.notice_148_reply_by,
+         "The time allowed in the s.148 notice has passed"),
+    ]
+    if e is None:
+        checks += [
+            (upd.filing_date < to_date(rules["opens_if_no_return_filed"]),
+             "A belated return can still be filed until 31 Dec 2026: use compute_itr1"),
+            (t.filing_date != upd.filing_date, "With no earlier return, both filing dates must be the date of the updated return"),
+            (bool(t.self_assessment_tax), "With no earlier return, self-assessment tax already paid cannot be credited here: work it out by hand"),
+        ]
+    else:
+        checks += [
+            (upd.filing_date < to_date(rules["opens_if_return_filed"]),
+             "A revised return is possible until 31 Mar 2027 without additional tax: use compute_revised_return"),
+            (e.filing_date < t.filing_date, "The last valid return cannot be dated before the original return"),
+            (e.filing_date > to_date(RULES["revised_return"]["last_date"]), "The last valid return must be dated by 31 Mar 2027"),
+            (_self_assessment_split(t, upd) < 0,
+             "Interest and fees paid with the earlier return are more than its self-assessment tax: check the figures"),
+        ]
+    return (eligibility_issues(t, e.filing_date if e else None, first_return_is_updated=e is None)
+            + [message for failed, message in checks if failed])
+
+
+def compute_updated_return(t: Taxpayer, upd: UpdatedReturn) -> dict:
+    """s.139(8A) with tax u/s 140B. The regime is that of the earlier return, or the new regime
+    if none was filed: the old regime can be opted for only in a return filed by the due date."""
+    issues, e = updated_return_issues(t, upd), upd.earlier_return
+    if issues:
+        return refused(issues)
+    result, position = income_and_tax(t, e.regime if e else "new")
+    if position is None or not result["usable"]:
+        return {**refused(result["issues"]), "computation": result}
+
+    if e:
+        lines = _updated_after_earlier_return(t, upd, position, result["warnings"])
+        if t.relief_section_89:
+            result["warnings"].append("Relief u/s 89 is allowed only if it was claimed in the earlier return")
+    else:
+        lines = interest_and_fee(t, position)
+        lines["tax_due"] = position.tax - t.tds_tcs - sum(p.amount for p in t.advance_tax)
+        lines["interest_due"] = lines["interest_234A"] + lines["interest_234B"] + lines["interest_234C"]
+    warn_dividend(t, lines["interest_234C"], result["warnings"])
+
+    if e and position.tax < e.net_tax:
+        issues.append("Updated return cannot reduce the tax liability")
+    if lines["tax_due"] <= 0:
+        issues.append("No tax is due, so an updated return cannot be filed (it cannot claim or increase a refund)")
+    result.update({"usable": not issues, **lines})
+    if issues:
+        return {**refused(issues), "computation": result}
+
+    # Additional tax is on tax and interest, not on the fee.
+    percent, aggregate = _additional_tax_percent(upd), lines["tax_due"] + lines["interest_due"]
+    additional = pct(aggregate, percent)
+    result.update({"tds_tcs": t.tds_tcs, "tax_and_interest_due": aggregate, "additional_tax_percent": percent,
+                   "additional_tax": additional, "total_payable": round10(aggregate + lines["fee_234F"] + additional)})
+    return {"assessment_year": RULES["assessment_year"], "return_type": "updated", "eligible": True, "issues": [],
+            "computation": result}
+
+
+def _updated_after_earlier_return(t: Taxpayer, upd: UpdatedReturn, position: TaxPosition, warnings: list) -> dict:
+    """s.140B(2) and (4). Credits are those of the earlier return, and any refund on it is added
+    back. No 234A or 234F: neither applies once a return has been filed."""
+    e = upd.earlier_return
+    assessed = max(0, position.tax - t.tds_tcs)
+    advance = sum(p.amount for p in t.advance_tax)
+    tax_paid = advance + _self_assessment_split(t, upd) + e.regular_assessment_tax_paid
+    refund = e.refund_received or e.refund_claimed
+
+    i234b = i234c = 0
+    if must_pay_advance_tax(position, assessed):
+        i234c = instalment_interest(t, assessed, position.tax_without)
+        if advance * 100 < (assessed + e.refund_received) * 90:
+            months = month_number(upd.filing_date) - month_number(to_date(RULES["fy_end"]))
+            i234b = one_percent(assessed + e.refund_received - tax_paid) * months
+    if e.refund_claimed and not e.refund_received:
+        warnings.append("The refund claimed earlier is added back as Form ITR-U requires, on the footing that it will still be paid")
+    if e.amount_left_unpaid:
+        warnings.append("Tax left unpaid on the earlier return is not included here and must be paid separately")
+    return {"interest_234A": 0, "interest_234B": i234b, "interest_234C": i234c, "fee_234F": 0,
+            "interest_already_paid": e.interest_234b_234c_paid, "refund_added_back": refund,
+            "tax_due": position.tax - t.tds_tcs - tax_paid + refund - e.amount_left_unpaid,
+            "interest_due": max(0, i234b + i234c - e.interest_234b_234c_paid)}
+
+
+def _self_assessment_split(t: Taxpayer, upd: UpdatedReturn) -> int:
+    """Tax part of the self-assessment challans claimed in the earlier return."""
+    e = upd.earlier_return
+    return sum(p.amount for p in t.self_assessment_tax) - e.interest_234a_paid - e.interest_234b_234c_paid - e.fees_paid
+
+
+def _additional_tax_percent(upd: UpdatedReturn) -> int:
+    rules = RULES["updated_return"]
+    percent = next(p for last, p in rules["additional_tax"] if upd.filing_date <= to_date(last))
+    return percent + (rules["notice_148_extra_percent"] if upd.notice_148_reply_by else 0)

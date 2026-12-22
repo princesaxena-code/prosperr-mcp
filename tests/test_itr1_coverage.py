@@ -2,7 +2,7 @@
 import pytest
 from pydantic import ValidationError
 
-from tests.test_engine import new, old, tp
+from tests.helpers import new, old, tp
 
 
 def ded(r, key): return r["deductions_chapter_via"].get(key, 0)
