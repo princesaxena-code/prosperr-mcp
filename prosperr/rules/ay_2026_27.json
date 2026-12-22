@@ -69,5 +69,18 @@
       {"pay_by": "2026-03-16", "required_percent": 100, "safe_percent": 100, "months": 1}
     ]
   },
-  "late_fee": {"income_limit": 500000, "up_to_limit": 1000, "above_limit": 5000}
+  "late_fee": {"income_limit": 500000, "up_to_limit": 1000, "above_limit": 5000},
+  "revised_return": {
+    "_source": "s.139(5) and s.234-I as amended by the Finance Act 2026, w.e.f. 1 Mar 2026",
+    "last_date": "2027-03-31",
+    "free_until": "2026-12-31",
+    "fee": {"income_limit": 500000, "up_to_limit": 1000, "above_limit": 5000}
+  },
+  "updated_return": {
+    "_source": "s.139(8A) and s.140B as amended by the Finance Acts 2025 and 2026; Form ITR-U notified 31 Mar 2026",
+    "opens_if_no_return_filed": "2027-01-01",
+    "opens_if_return_filed": "2027-04-01",
+    "additional_tax": [["2028-03-31", 25], ["2029-03-31", 50], ["2030-03-31", 60], ["2031-03-31", 70]],
+    "notice_148_extra_percent": 10
+  }
 }

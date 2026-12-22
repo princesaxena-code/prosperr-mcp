@@ -18,9 +18,14 @@ def test_tools_over_mcp():
             tax = await s.call_tool("compute_itr1", {"taxpayer": person})
             cmp = await s.call_tool("compare_with_winman", {"taxpayer": person, "regime": "new", "winman": {"net_tax": 97500}})
             bad = await s.call_tool("compute_itr1", {"taxpayer": {**person, "pan": "x"}})
-            return names, tax, cmp, bad
-    names, tax, cmp, bad = asyncio.run(run())
-    assert names == {"compute_itr1", "compare_with_winman"}
+            rev = await s.call_tool("compute_revised_return", {"taxpayer": person, "revised": {"filing_date": "2027-01-10", "original_regime": "new"}})
+            late = {**person, "filing_date": "2027-05-10"}
+            upd = await s.call_tool("compute_updated_return", {"taxpayer": late, "updated": {"filing_date": "2027-05-10"}})
+            return names, tax, cmp, bad, rev, upd
+    names, tax, cmp, bad, rev, upd = asyncio.run(run())
+    assert names == {"compute_itr1", "compute_revised_return", "compute_updated_return", "compare_with_winman"}
     assert json.loads(tax.content[0].text)["new_regime"]["net_tax"] == 97500
     assert json.loads(cmp.content[0].text)["match"] is True
     assert bad.isError
+    assert json.loads(rev.content[0].text)["new_regime"]["fee_234I"] == 5000
+    assert json.loads(upd.content[0].text)["computation"]["additional_tax_percent"] == 25

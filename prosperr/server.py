@@ -4,25 +4,41 @@ from typing import Literal
 from mcp.server.fastmcp import FastMCP
 
 from . import engine
-from .models import Taxpayer
+from .models import RevisedReturn, Taxpayer, UpdatedReturn
 
 mcp = FastMCP("prosperr", instructions=(
-    "Computes Indian ITR-1 for AY 2026-27 (FY 2025-26). Always use these tools for tax figures; never calculate or "
+    "Computes Indian ITR-1 for AY 2026-27 (FY 2025-26): original, belated, revised and updated (ITR-U) returns. Always use these tools for tax figures; never calculate or "
     "adjust them yourself. Ask the user for missing facts instead of assuming them, especially date of birth, filing "
     "date and the eligibility flags. Do not send names or PAN. Show any issues and warnings to the user."))
 
 
 @mcp.tool()
 def compute_itr1(taxpayer: Taxpayer) -> dict:
-    """Compute ITR-1 under both the new and old regime, with every line of the computation."""
+    """Compute an original or belated ITR-1 under both the new and old regime, with every line of the computation."""
     return engine.compute_itr1(taxpayer)
 
 
 @mcp.tool()
-def compare_with_winman(taxpayer: Taxpayer, regime: Literal["new", "old"], winman: dict[str, int]) -> dict:
+def compute_revised_return(taxpayer: Taxpayer, revised: RevisedReturn) -> dict:
+    """Compute a revised ITR-1 u/s 139(5), allowed until 31 Mar 2027 (fee u/s 234-I after 31 Dec 2026). `taxpayer` holds
+    the corrected figures for the whole year, not just the changes."""
+    return engine.compute_revised_return(taxpayer, revised)
+
+
+@mcp.tool()
+def compute_updated_return(taxpayer: Taxpayer, updated: UpdatedReturn) -> dict:
+    """Compute tax on an updated return (ITR-U) u/s 139(8A) and 140B, with additional tax of 25% to 70%. `taxpayer` holds the
+    corrected figures for the whole year. Only for paying more tax, once a belated or revised return is no longer possible."""
+    return engine.compute_updated_return(taxpayer, updated)
+
+
+@mcp.tool()
+def compare_with_winman(taxpayer: Taxpayer, regime: Literal["new", "old"], winman: dict[str, int],
+                        revised: RevisedReturn | None = None, updated: UpdatedReturn | None = None) -> dict:
     """Compare our computation with Winman line by line. `winman` maps line names to Winman's figures, e.g.
-    {"gross_total_income": 1200000, "total_income": 1200000, "net_tax": 0, "refund": 5000}. House property loss is negative."""
-    return engine.compare_with_winman(taxpayer, regime, winman)
+    {"gross_total_income": 1200000, "total_income": 1200000, "net_tax": 0, "refund": 5000}. House property loss is negative.
+    Give `revised` or `updated` to compare that kind of return instead of the original."""
+    return engine.compare_with_winman(taxpayer, regime, winman, revised, updated)
 
 
 if __name__ == "__main__":

@@ -1,9 +1,9 @@
-"""ITR-1 computation for AY 2026-27. Pure functions: no I/O apart from the rules file."""
+"""ITR-1 computation for AY 2026-27: original, belated, revised and updated returns. Pure functions: no I/O apart from the rules file."""
 import json
 from datetime import date
 from pathlib import Path
 
-from .models import Taxpayer
+from .models import RevisedReturn, Taxpayer, UpdatedReturn
 
 RULES = json.loads((Path(__file__).parent / "rules" / "ay_2026_27.json").read_text())
 
@@ -42,7 +42,19 @@ def slab_tax(income: int, slabs: list) -> int:
     return (paise + 50) // 100
 
 
-def eligibility_issues(t: Taxpayer) -> list[str]:
+def _month(d: date) -> int:
+    """Months on one running count, so that a period can cross into the next year."""
+    return d.year * 12 + d.month
+
+
+def _tiered_fee(f: dict, total_income: int) -> int:
+    return f["up_to_limit"] if total_income <= f["income_limit"] else f["above_limit"]
+
+
+def eligibility_issues(t: Taxpayer, last_payment_date: date | None = None, first_return_is_updated: bool = False) -> list[str]:
+    """`last_payment_date` is the latest date a self-assessment challan can carry: the filing date
+    of the return being computed, or of the earlier return in the case of an updated return."""
+    paid_up_to = last_payment_date or t.filing_date
     checks = [
         (not t.resident_ordinarily, "Not resident and ordinarily resident: use ITR-2"),
         (t.ltcg_112a > RULES["ltcg_112a_limit"], "LTCG u/s 112A above Rs 1.25 lakh: use ITR-2"),
@@ -56,12 +68,13 @@ def eligibility_issues(t: Taxpayer) -> list[str]:
         (t.has_tds_194n_or_deferred_esop_tax, "TDS u/s 194N or deferred ESOP tax: use ITR-2"),
         (len(t.house_properties) > 2, "More than two house properties: use ITR-2"),
         (t.agricultural_income > 5000, "Agricultural income above Rs 5,000: use ITR-2"),
-        (t.filing_date > _d(RULES["belated_last_date"]), "Filing after 31 Dec 2026 needs an updated return (ITR-U), which is not supported"),
+        (t.filing_date > _d(RULES["belated_last_date"]) and not first_return_is_updated,
+         "A first return filed after 31 Dec 2026 must be an updated return (ITR-U): use compute_updated_return"),
         (t.filing_date <= _d(RULES["fy_end"]), "Filing date must be after 31 Mar 2026"),
         (any(not _d(RULES["fy_start"]) <= p.paid_on <= _d(RULES["fy_end"]) for p in t.advance_tax),
          "Advance tax dates must fall between 1 Apr 2025 and 31 Mar 2026"),
-        (any(not _d(RULES["fy_end"]) < p.paid_on <= t.filing_date for p in t.self_assessment_tax),
-         "Self-assessment tax dates must be after 31 Mar 2026 and not after the filing date"),
+        (any(not _d(RULES["fy_end"]) < p.paid_on <= paid_up_to for p in t.self_assessment_tax),
+         "Self-assessment tax dates must be after 31 Mar 2026 and not after the date of the return they were claimed in"),
     ]
     return [message for failed, message in checks if failed]
 
@@ -211,62 +224,80 @@ def _slabs(regime: str, age: int) -> list:
     return RULES["old"]["slabs_80_plus" if age >= 80 else "slabs_60_to_79" if age >= 60 else "slabs_below_60"]
 
 
-def _interest_and_fee(t: Taxpayer, tax: int, age: int, total_income: int, gti: int, exemption: int, tax_without) -> dict:
-    """Interest u/s 234A/B/C (1% simple, Rule 119A rounding) and the 234F fee.
-    `tax_without(x)` is the tax if income were lower by x; 234C uses it to leave out
-    dividend that had not yet been received on an instalment date."""
-    a = RULES["advance_tax"]
-    due = _d(RULES["due_date"])
-    late = t.filing_date > due
-    fee = 0
-    if late and gti > exemption:
-        f = RULES["late_fee"]
-        fee = f["up_to_limit"] if total_income <= f["income_limit"] else f["above_limit"]
-
-    assessed = max(0, tax - t.tds_tcs)
+def _instalment_interest(t: Taxpayer, assessed: int, tax_without) -> int:
+    """s.234C. `tax_without(x)` is the tax if income were lower by x; it leaves out dividend
+    that had not yet been received on an instalment date."""
+    a, total = RULES["advance_tax"], 0
     advance = sum(p.amount for p in t.advance_tax)
-    # Resident seniors without business income need not pay advance tax (s.207).
-    liable = age < 60 and assessed >= a["threshold"]
+    periods = t.other_sources.dividend_by_period or [0] * 5
+    for i, q in enumerate(a["instalments"]):
+        later = sum(periods[i + 1:])
+        # Dividend after 15 March is left out only if its tax was paid by 31 March.
+        if i == 3 and advance < assessed:
+            later = 0
+        due_tax = max(0, tax_without(later) - t.tds_tcs) if later else assessed
+        paid = sum(p.amount for p in t.advance_tax if p.paid_on <= _d(q["pay_by"]))
+        if paid * 100 < due_tax * q["safe_percent"]:
+            total += one_percent(due_tax * q["required_percent"] // 100 - paid) * q["months"]
+    return total
+
+
+def one_percent(base: int) -> int:
+    """One month's interest, on the amount rounded down to Rs 100 (Rule 119A)."""
+    return max(0, base) // 100
+
+
+def _late_filing_fee(t: Taxpayer, c: dict) -> int:
+    """s.234F, by the date of the first return."""
+    late = t.filing_date > _d(RULES["due_date"])
+    return _tiered_fee(RULES["late_fee"], c["total_income"]) if late and c["gti"] > c["exemption"] else 0
+
+
+def _must_pay_advance_tax(c: dict, assessed: int) -> bool:
+    """Resident seniors without business income need not pay advance tax (s.207)."""
+    return c["age"] < 60 and assessed >= RULES["advance_tax"]["threshold"]
+
+
+def _interest_and_fee(t: Taxpayer, c: dict, revised_on: date | None = None) -> dict:
+    """Interest u/s 234A/B/C (1% simple, Rule 119A rounding), the 234F fee and, on a revised
+    return, the 234-I fee. 234A and 234F go by the date of the original return; 234B runs up
+    to the return being computed."""
+    due, filed_on = _d(RULES["due_date"]), revised_on or t.filing_date
+    fee, fee_i, fee_i_after = _late_filing_fee(t, c), 0, _d(RULES["revised_return"]["free_until"])
+    if revised_on and revised_on > fee_i_after:
+        fee_i = _tiered_fee(RULES["revised_return"]["fee"], c["total_income"])
+
+    assessed = max(0, c["tax"] - t.tds_tcs)
+    advance = sum(p.amount for p in t.advance_tax)
+    liable = _must_pay_advance_tax(c, assessed)
     charge_b = liable and advance * 100 < assessed * 90
     shortfall = max(0, assessed - advance)
-
-    def one_percent(base: int) -> int:
-        return max(0, base) // 100
-
-    i234c = 0
-    if liable:
-        periods = t.other_sources.dividend_by_period or [0] * 5
-        for i, q in enumerate(a["instalments"]):
-            later = sum(periods[i + 1:])
-            # Dividend after 15 March is left out only if its tax was paid by 31 March.
-            if i == 3 and advance < assessed:
-                later = 0
-            due_tax = max(0, tax_without(later) - t.tds_tcs) if later else assessed
-            paid = sum(p.amount for p in t.advance_tax if p.paid_on <= _d(q["pay_by"]))
-            if paid * 100 < due_tax * q["safe_percent"]:
-                i234c += one_percent(due_tax * q["required_percent"] // 100 - paid) * q["months"]
+    i234c = _instalment_interest(t, assessed, c["tax_without"]) if liable else 0
 
     # Walk month by month from April 2026. A self-assessment payment first clears the
     # fee and interest due so far, then reduces the tax on which later interest runs.
     i234a = i234b = applied = to_principal = principal_by_due = 0
     payments = sorted(t.self_assessment_tax, key=lambda p: p.paid_on)
-    for month in range(4, t.filing_date.month + 1):
+    for month in range(_month(_d(RULES["fy_end"])) + 1, _month(filed_on) + 1):
         if charge_b:
             i234b += one_percent(shortfall - to_principal)
-        if month > due.month:
+        if _month(due) < month <= _month(t.filing_date):
             i234a += one_percent(shortfall - principal_by_due)
-        for p in (p for p in payments if p.paid_on.month == month):
-            fee_due = fee if p.paid_on > due else 0
+        for p in (p for p in payments if _month(p.paid_on) == month):
+            fee_due = (fee if p.paid_on > due else 0) + (fee_i if p.paid_on > fee_i_after else 0)
             charges = max(0, fee_due + i234a + i234b + i234c - applied)
             to_charges = min(p.amount, charges)
             applied += to_charges
             to_principal += p.amount - to_charges
             if p.paid_on <= due:
                 principal_by_due = to_principal
-    return {"interest_234A": i234a, "interest_234B": i234b, "interest_234C": i234c, "fee_234F": fee}
+    out = {"interest_234A": i234a, "interest_234B": i234b, "interest_234C": i234c, "fee_234F": fee}
+    return {**out, "fee_234I": fee_i} if revised_on else out
 
 
-def compute_regime(t: Taxpayer, regime: str) -> dict:
+def _income_and_tax(t: Taxpayer, regime: str) -> tuple[dict, dict | None]:
+    """Everything up to net tax: the lines to report, and the figures interest and fees need.
+    The second part is None when income is too high for ITR-1."""
     rules, age = RULES[regime], age_during_year(t.date_of_birth)
     issues, warnings = [], []
     if regime == "old" and t.filing_date > _d(RULES["due_date"]):
@@ -305,7 +336,7 @@ def compute_regime(t: Taxpayer, regime: str) -> dict:
         "income_taxed_at_slab_rates": taxable,
     }
     if too_high:
-        return result
+        return result, None
 
     slab, rebate, cess = _tax(taxable, ltcg, regime, age)
     after_rebate = slab - rebate
@@ -316,54 +347,219 @@ def compute_regime(t: Taxpayer, regime: str) -> dict:
         s, rb, c = _tax(max(0, taxable - amount), ltcg, regime, age)
         return max(0, s - rb + c - relief)
 
-    charges = _interest_and_fee(t, tax, age, taxable + ltcg, normal_gti + ltcg, _slabs(regime, age)[0][0], tax_without)
-    if charges["interest_234C"] and o.dividend and o.dividend_by_period is None:
+    result.update({"tax_at_slab_rates": slab, "rebate_87A": rebate, "tax_after_rebate": after_rebate, "cess": cess,
+                   "relief_89": relief, "net_tax": tax})
+    return result, {"tax": tax, "tax_without": tax_without, "age": age, "total_income": taxable + ltcg,
+                    "gti": normal_gti + ltcg, "exemption": _slabs(regime, age)[0][0]}
+
+
+def _warn_dividend(t: Taxpayer, interest_234c: int, warnings: list) -> None:
+    if interest_234c and t.other_sources.dividend and t.other_sources.dividend_by_period is None:
         warnings.append("234C may be overstated: give dividend_by_period to leave out dividend received after each instalment date")
-    liability = tax + sum(charges.values())
+
+
+def compute_regime(t: Taxpayer, regime: str, revised_on: date | None = None) -> dict:
+    result, c = _income_and_tax(t, regime)
+    if c is None:
+        return result
+    charges = _interest_and_fee(t, c, revised_on)
+    _warn_dividend(t, charges["interest_234C"], result["warnings"])
+    liability = c["tax"] + sum(charges.values())
     advance = sum(p.amount for p in t.advance_tax)
     self_assessment = sum(p.amount for p in t.self_assessment_tax)
     balance = round10(liability - t.tds_tcs - advance - self_assessment)
     result.update({
-        "tax_at_slab_rates": slab, "rebate_87A": rebate, "tax_after_rebate": after_rebate, "cess": cess,
-        "relief_89": relief, "net_tax": tax, **charges, "total_liability": liability,
+        **charges, "total_liability": liability,
         "tds_tcs": t.tds_tcs, "advance_tax": advance, "self_assessment_tax": self_assessment,
         "tax_payable": max(0, balance), "refund": max(0, -balance),
     })
     return result
 
 
-def compute_itr1(t: Taxpayer) -> dict:
-    issues = eligibility_issues(t)
-    if issues:
-        return {"assessment_year": RULES["assessment_year"], "eligible": False, "issues": issues}
-    new, old = compute_regime(t, "new"), compute_regime(t, "old")
+def _both_regimes(t: Taxpayer, revised_on: date | None = None) -> dict:
+    new, old = compute_regime(t, "new", revised_on), compute_regime(t, "old", revised_on)
     usable = [r for r in (new, old) if r["usable"]]
     best = min(usable, key=lambda r: r["total_liability"])["regime"] if usable else None
     return {"assessment_year": RULES["assessment_year"], "eligible": bool(usable), "issues": [],
             "lower_tax_regime": best, "new_regime": new, "old_regime": old}
 
 
+def _refused(issues: list) -> dict:
+    return {"assessment_year": RULES["assessment_year"], "eligible": False, "issues": issues}
+
+
+def compute_itr1(t: Taxpayer) -> dict:
+    issues = eligibility_issues(t)
+    return _refused(issues) if issues else _both_regimes(t)
+
+
+def revised_return_issues(t: Taxpayer, rev: RevisedReturn) -> list[str]:
+    checks = [
+        (rev.filing_date < t.filing_date, "Revised return cannot be dated before the original return"),
+        (rev.filing_date > _d(RULES["revised_return"]["last_date"]),
+         "Revised returns close on 31 Mar 2027: use compute_updated_return"),
+        (rev.assessment_completed, "A return cannot be revised after the assessment is completed"),
+    ]
+    return eligibility_issues(t, rev.filing_date) + [message for failed, message in checks if failed]
+
+
+def compute_revised_return(t: Taxpayer, rev: RevisedReturn) -> dict:
+    """s.139(5): the corrected figures replace the original return."""
+    issues = revised_return_issues(t, rev)
+    if issues:
+        return _refused(issues)
+    result = _both_regimes(t, rev.filing_date)
+    for r in (result["new_regime"], result["old_regime"]):
+        if r["usable"] and r["regime"] != rev.original_regime:
+            r["warnings"].append("This changes the regime used in the original return. Sources differ on whether a "
+                                 "revised return can do that: confirm before filing")
+        if rev.refund_received and "refund" in r:
+            # The return shows the full corrected refund; the department adjusts what it already paid.
+            net = r["tax_payable"] - r["refund"] + rev.refund_received
+            r.update({"refund_already_received": rev.refund_received, "refund_to_pay_back": max(0, net),
+                      "further_refund": max(0, -net)})
+            if net > 0:
+                r["warnings"].append("Interest on the excess refund (s.234D) is not computed")
+    return {**result, "return_type": "revised"}
+
+
+def _additional_tax_percent(upd: UpdatedReturn) -> int:
+    rules = RULES["updated_return"]
+    percent = next(p for last, p in rules["additional_tax"] if upd.filing_date <= _d(last))
+    return percent + (rules["notice_148_extra_percent"] if upd.notice_148_reply_by else 0)
+
+
+def _self_assessment_split(t: Taxpayer, upd: UpdatedReturn) -> int:
+    """Tax part of the self-assessment challans claimed in the earlier return."""
+    e = upd.earlier_return
+    return sum(p.amount for p in t.self_assessment_tax) - e.interest_234a_paid - e.interest_234b_234c_paid - e.fees_paid
+
+
+def updated_return_issues(t: Taxpayer, upd: UpdatedReturn) -> list[str]:
+    rules, e = RULES["updated_return"], upd.earlier_return
+    checks = [
+        (upd.filing_date > _d(rules["additional_tax"][-1][0]), "Updated returns close on 31 Mar 2031"),
+        (upd.updated_return_already_filed, "Only one updated return is allowed for a year"),
+        (upd.search_survey_or_seizure, "Updated return is barred after a search, survey or seizure"),
+        (upd.assessment_pending_or_completed, "Updated return is barred: assessment is pending or completed"),
+        (upd.information_received_or_prosecution, "Updated return is barred: information was received under a specified law or treaty, or prosecution has started"),
+        (upd.notice_148a_after_36_months, "Updated return is barred: s.148A notice issued after 36 months"),
+        (upd.notice_148_reply_by is not None and upd.filing_date > upd.notice_148_reply_by,
+         "The time allowed in the s.148 notice has passed"),
+    ]
+    if e is None:
+        checks += [
+            (upd.filing_date < _d(rules["opens_if_no_return_filed"]),
+             "A belated return can still be filed until 31 Dec 2026: use compute_itr1"),
+            (t.filing_date != upd.filing_date, "With no earlier return, both filing dates must be the date of the updated return"),
+            (bool(t.self_assessment_tax), "With no earlier return, self-assessment tax already paid cannot be credited here: work it out by hand"),
+        ]
+    else:
+        checks += [
+            (upd.filing_date < _d(rules["opens_if_return_filed"]),
+             "A revised return is possible until 31 Mar 2027 without additional tax: use compute_revised_return"),
+            (e.filing_date < t.filing_date, "The last valid return cannot be dated before the original return"),
+            (e.filing_date > _d(RULES["revised_return"]["last_date"]), "The last valid return must be dated by 31 Mar 2027"),
+            (_self_assessment_split(t, upd) < 0,
+             "Interest and fees paid with the earlier return are more than its self-assessment tax: check the figures"),
+        ]
+    return (eligibility_issues(t, e.filing_date if e else None, first_return_is_updated=e is None)
+            + [message for failed, message in checks if failed])
+
+
+def _updated_after_earlier_return(t: Taxpayer, upd: UpdatedReturn, c: dict, warnings: list) -> dict:
+    """s.140B(2) and (4). Credits are those of the earlier return, and any refund on it is added
+    back. No 234A or 234F: neither applies once a return has been filed."""
+    e = upd.earlier_return
+    assessed = max(0, c["tax"] - t.tds_tcs)
+    advance = sum(p.amount for p in t.advance_tax)
+    tax_paid = advance + _self_assessment_split(t, upd) + e.regular_assessment_tax_paid
+    refund = e.refund_received or e.refund_claimed
+
+    i234b = i234c = 0
+    if _must_pay_advance_tax(c, assessed):
+        i234c = _instalment_interest(t, assessed, c["tax_without"])
+        if advance * 100 < (assessed + e.refund_received) * 90:
+            months = _month(upd.filing_date) - _month(_d(RULES["fy_end"]))
+            i234b = one_percent(assessed + e.refund_received - tax_paid) * months
+    if e.refund_claimed and not e.refund_received:
+        warnings.append("The refund claimed earlier is added back as Form ITR-U requires, on the footing that it will still be paid")
+    if e.amount_left_unpaid:
+        warnings.append("Tax left unpaid on the earlier return is not included here and must be paid separately")
+    return {"interest_234A": 0, "interest_234B": i234b, "interest_234C": i234c, "fee_234F": 0,
+            "interest_already_paid": e.interest_234b_234c_paid, "refund_added_back": refund,
+            "tax_due": c["tax"] - t.tds_tcs - tax_paid + refund - e.amount_left_unpaid,
+            "interest_due": max(0, i234b + i234c - e.interest_234b_234c_paid)}
+
+
+def compute_updated_return(t: Taxpayer, upd: UpdatedReturn) -> dict:
+    """s.139(8A) with tax u/s 140B. The regime is that of the earlier return, or the new regime
+    if none was filed: the old regime can be opted for only in a return filed by the due date."""
+    issues, e = updated_return_issues(t, upd), upd.earlier_return
+    if issues:
+        return _refused(issues)
+    result, c = _income_and_tax(t, e.regime if e else "new")
+    if c is None or not result["usable"]:
+        return {**_refused(result["issues"]), "computation": result}
+
+    if e:
+        lines = _updated_after_earlier_return(t, upd, c, result["warnings"])
+        if t.relief_section_89:
+            result["warnings"].append("Relief u/s 89 is allowed only if it was claimed in the earlier return")
+    else:
+        lines = _interest_and_fee(t, c)
+        lines["tax_due"] = c["tax"] - t.tds_tcs - sum(p.amount for p in t.advance_tax)
+        lines["interest_due"] = lines["interest_234A"] + lines["interest_234B"] + lines["interest_234C"]
+    _warn_dividend(t, lines["interest_234C"], result["warnings"])
+
+    if e and c["tax"] < e.net_tax:
+        issues.append("Updated return cannot reduce the tax liability")
+    if lines["tax_due"] <= 0:
+        issues.append("No tax is due, so an updated return cannot be filed (it cannot claim or increase a refund)")
+    result.update({"usable": not issues, **lines})
+    if issues:
+        return {**_refused(issues), "computation": result}
+
+    # Additional tax is on tax and interest, not on the fee.
+    percent, aggregate = _additional_tax_percent(upd), lines["tax_due"] + lines["interest_due"]
+    additional = pct(aggregate, percent)
+    result.update({"tds_tcs": t.tds_tcs, "tax_and_interest_due": aggregate, "additional_tax_percent": percent,
+                   "additional_tax": additional, "total_payable": round10(aggregate + lines["fee_234F"] + additional)})
+    return {"assessment_year": RULES["assessment_year"], "return_type": "updated", "eligible": True, "issues": [],
+            "computation": result}
+
+
 COMPARABLE = ("hra_exemption", "income_from_salary", "income_from_house_property", "income_from_other_sources", "gross_total_income",
               "total_deductions", "total_income", "tax_at_slab_rates", "rebate_87A", "cess", "relief_89", "net_tax",
               "interest_234A", "interest_234B", "interest_234C", "fee_234F", "total_liability", "tax_payable", "refund")
+COMPARABLE_REVISED = COMPARABLE + ("fee_234I",)
+COMPARABLE_UPDATED = COMPARABLE[:-3] + ("tax_due", "interest_due", "additional_tax", "total_payable")
 
 
-def compare_with_winman(t: Taxpayer, regime: str, winman: dict[str, int]) -> dict:
+def compare_with_winman(t: Taxpayer, regime: str, winman: dict[str, int], revised: RevisedReturn | None = None,
+                        updated: UpdatedReturn | None = None) -> dict:
     """Line-by-line difference. Lines missing from `winman` are reported, not assumed equal."""
-    unknown = sorted(set(winman) - set(COMPARABLE))
+    if revised and updated:
+        raise ValueError("Give revised or updated, not both")
+    comparable = COMPARABLE_REVISED if revised else COMPARABLE_UPDATED if updated else COMPARABLE
+    unknown = sorted(set(winman) - set(comparable))
     if unknown:
-        raise ValueError(f"Unknown lines {unknown}. Allowed: {list(COMPARABLE)}")
+        raise ValueError(f"Unknown lines {unknown}. Allowed: {list(comparable)}")
     if not winman:
         raise ValueError("Give at least one Winman figure to compare")
-    issues = eligibility_issues(t)
-    if issues:
-        return {"match": False, "issues": issues}
-    r = compute_regime(t, regime)
+    result = (compute_revised_return(t, revised) if revised else compute_updated_return(t, updated) if updated
+              else compute_itr1(t))
+    r = result.get("computation") if updated else result.get(f"{regime}_regime")
+    if r is None:
+        return {"match": False, "issues": result["issues"]}
+    if r["regime"] != regime:
+        raise ValueError(f"This updated return must use the {r['regime']} regime")
+    issues = result["issues"] or r["issues"]
     ours = {**r, "hra_exemption": r["salary"]["hra_exemption"], "income_from_salary": r["salary"]["income_from_salary"],
             "income_from_other_sources": r["other_sources"]["income_from_other_sources"],
             "total_deductions": r["deductions_chapter_via"]["total_allowed"]}
     differences = [{"line": k, "prosperr": ours.get(k), "winman": winman[k],
                     "difference": None if ours.get(k) is None else ours[k] - winman[k]}
-                   for k in COMPARABLE if k in winman and ours.get(k) != winman[k]]
-    return {"match": not differences and not r["issues"], "regime": regime, "issues": r["issues"],
-            "differences": differences, "not_compared": [k for k in COMPARABLE if k not in winman]}
+                   for k in comparable if k in winman and ours.get(k) != winman[k]]
+    return {"match": not differences and not issues, "regime": regime, "issues": issues,
+            "differences": differences, "not_compared": [k for k in comparable if k not in winman]}

@@ -116,7 +116,7 @@ class TaxPayment(Base):
 
 class Taxpayer(Base):
     date_of_birth: date
-    filing_date: date = Field(description="Date the original return was or will be filed.")
+    filing_date: date = Field(description="Date the original (first) return was or will be filed. For an updated return with no earlier return, the date of the updated return.")
     resident_ordinarily: bool = Field(True, description="Resident and ordinarily resident.")
     salaries: list[Salary] = Field(default_factory=list)
     house_properties: list[HouseProperty] = Field(default_factory=list)
@@ -134,5 +134,44 @@ class Taxpayer(Base):
     has_tds_194n_or_deferred_esop_tax: bool = False
     tds_tcs: Rupees = Field(0, description="Total TDS + TCS claimed (salary and other).")
     advance_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid 1 Apr 2025 to 31 Mar 2026.")
-    self_assessment_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid from 1 Apr 2026 up to filing.")
+    self_assessment_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid from 1 Apr 2026 up to filing. For a revised return, include those paid with the original. For an updated return, only those claimed in the earlier return; never the tax now due u/s 140B.")
     relief_section_89: Rupees = Field(0, description="Arrears relief from Form 10E.")
+
+
+Regime = Literal["new", "old"]
+
+
+class RevisedReturn(Base):
+    """Revised return u/s 139(5). `Taxpayer` holds the corrected figures for the whole year,
+    with `filing_date` as the date of the original return."""
+    filing_date: date = Field(description="Date the revised return was or will be filed.")
+    original_regime: Regime = Field(description="Regime used in the original return.")
+    refund_received: Rupees = Field(0, description="Refund already received on the original return, including interest u/s 244A.")
+    assessment_completed: bool = Field(False, description="Assessment for the year is complete. An intimation u/s 143(1) is not an assessment.")
+
+
+class EarlierReturn(Base):
+    """The last valid return for the year (the revised one, if any), before the updated return."""
+    filing_date: date = Field(description="Date of the last valid return.")
+    regime: Regime
+    net_tax: Rupees = Field(description="Tax after rebate, cess and relief, before interest and fee.")
+    interest_234a_paid: Rupees = 0
+    interest_234b_234c_paid: Rupees = Field(0, description="Interest u/s 234B and 234C paid with the earlier return.")
+    fees_paid: Rupees = Field(0, description="Fees u/s 234F and 234-I paid with the earlier return.")
+    refund_claimed: Rupees = Field(0, description="Refund claimed in the earlier return.")
+    refund_received: Rupees = Field(0, description="Refund actually received, including interest u/s 244A.")
+    amount_left_unpaid: Rupees = Field(0, description="Amount payable shown in the earlier return, after the self-assessment tax claimed in it (ITR-U line 5).")
+    regular_assessment_tax_paid: Rupees = Field(0, description="Tax paid on a later demand, over and above amount_left_unpaid (ITR-U line 8).")
+
+
+class UpdatedReturn(Base):
+    """Updated return (ITR-U) u/s 139(8A). `Taxpayer` holds the corrected figures for the whole year.
+    Ask the user about every flag: any one of them can bar an updated return."""
+    filing_date: date = Field(description="Date the updated return was or will be filed.")
+    earlier_return: EarlierReturn | None = Field(None, description="Leave out only if no return was filed for the year.")
+    updated_return_already_filed: bool = False
+    search_survey_or_seizure: bool = Field(False, description="Search, requisition, survey or seized material concerning the taxpayer, for this year or a year it affects.")
+    assessment_pending_or_completed: bool = Field(False, description="Any assessment, reassessment or revision for the year, other than one started by the s.148 notice this return answers.")
+    information_received_or_prosecution: bool = Field(False, description="Information under the black money, benami, PMLA or SAFEMA laws or a tax treaty was communicated to the taxpayer, or prosecution has started.")
+    notice_148a_after_36_months: bool = Field(False, description="Show-cause notice u/s 148A issued more than 36 months after the assessment year, unless the order found no case for s.148.")
+    notice_148_reply_by: date | None = Field(None, description="Only if this return answers a s.148 notice: last date allowed in the notice. Adds 10% to the additional tax.")
