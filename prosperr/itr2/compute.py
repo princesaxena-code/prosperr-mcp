@@ -15,6 +15,7 @@ from .set_off_order import Outcome, cheapest
 from .source_models import INDIVIDUAL_ONLY
 from .startup import deferred_tax
 from .tax import Income, Person, tax_lines
+from .treaties import treaty_choices
 
 
 def itr2_issues(t: Itr2Taxpayer) -> list[str]:
@@ -53,15 +54,23 @@ def _income_by_instalment(heads: Heads, best: Outcome, i: int) -> Income:
     return Income(slab + sum(x.amount for x in lines), dividend, income.agricultural, tuple(lines), nearest(income.tax_to_ignore * share))
 
 
+def _with_best_treaty_use(facts: Itr2Taxpayer, regime: str, person: Person, warnings: list) -> tuple[Heads, Outcome]:
+    options = []
+    for choice in treaty_choices(facts):
+        notes: list = []
+        heads = income_by_head(choice, regime, notes)
+        options.append((heads, cheapest(with_spouse_interest(choice), heads, regime, person), notes))
+    heads, best, notes = min(options, key=lambda option: option[1].tax)
+    warnings += notes + best.warnings
+    return heads, best
+
+
 def income_and_tax(t: Itr2Taxpayer, regime: str) -> tuple[dict, TaxPosition]:
     """Everything up to net tax: the lines to report, and the figures interest and fees need."""
     warnings: list = []
     huf, facts = t.status == "huf", allowed_facts(t, warnings)
     person = Person(age_during_year(t.date_of_birth) if t.is_resident and not huf else 0, t.is_resident, huf)
-    heads = income_by_head(facts, regime, warnings)
-    facts = with_spouse_interest(facts)
-    best = cheapest(facts, heads, regime, person)
-    warnings += best.warnings
+    heads, best = _with_best_treaty_use(facts, regime, person, warnings)
     lines, income = best.lines, best.income
 
     credit, credit_left = 0, {}

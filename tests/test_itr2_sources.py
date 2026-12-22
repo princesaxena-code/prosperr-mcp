@@ -79,3 +79,17 @@ def test_flat_rates_for_residents():
     assert sources(gross=2075000, flat_rate_income=kinds)["tax_after_rebate"] == 200000 + 60000
     r = sources(flat_rate_income=[dict(kind="fpi_income", amount=100000)])
     assert r["total_income"] == 925000 and "only for non-residents" in r["warnings"][0]
+
+
+# Money paid back by a REIT or InvIT (s.56(2)(xii)): A - B - C, never below zero
+
+@pytest.mark.parametrize("so_far, issue_price, taxed_earlier, taxed", [
+    (90000, 100000, 0, 0), (100000, 100000, 0, 0), (130000, 100000, 0, 30000), (130000, 100000, 20000, 10000), (110000, 100000, 20000, 0)])
+def test_trust_repayment_is_taxed_above_the_issue_price(so_far, issue_price, taxed_earlier, taxed):
+    assert net(trust_repayments=[dict(repaid_so_far=so_far, issue_price=issue_price, taxed_earlier=taxed_earlier)]) == taxed
+
+
+def test_each_trust_is_looked_at_on_its_own_and_taxed_at_slab_rates():
+    trusts = [dict(repaid_so_far=130000, issue_price=100000), dict(repaid_so_far=10000, issue_price=100000)]
+    r = sources(gross=2000000, trust_repayments=trusts)
+    assert (r["total_income"], r["tax_at_special_rates"]) == (1955000, {})  # 19,25,000 + 30,000

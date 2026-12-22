@@ -6,6 +6,7 @@ from ..income import other_sources_income
 from ..models import CommonFacts
 from .periods import NONE, Periods, add, in_period
 from .source_models import Gift, Itr2OtherSources
+from .treaties import ordinary_rate
 
 
 class Sources(NamedTuple):
@@ -43,6 +44,8 @@ def other_sources(t: CommonFacts, o: Itr2OtherSources, regime: str, buyback: Per
         "compensation_interest": o.compensation_interest - o.compensation_interest // 2,  # s.57(iv)
         "gifts": taxable_gifts(o.gifts),
         "insurance_payouts": sum(max(0, p.received - p.premiums_paid) for p in o.insurance_payouts),  # s.56(2)(xiii), Rule 11UACA
+        "trust_repayments": sum(max(0, p.repaid_so_far - p.issue_price - p.taxed_earlier) for p in o.trust_repayments),  # s.56(2)(xii)
+        "treaty_income_at_slab_rates": sum(x.amount for x in o.treaty_income if ordinary_rate(x, resident, warnings) is None),
         "buyback_dividend": sum(buyback) if resident else 0,
     }
     net = (basic["income_from_other_sources"] - (0 if resident else o.dividend) + sum(more.values())

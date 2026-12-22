@@ -152,3 +152,40 @@ def test_account_income_put_off_until_withdrawal():
     r = new2(tp2(2075000, retirement_accounts_abroad=accounts))
     assert r["other_sources"]["income_from_other_sources"] == 150000 and any("10-EE" in s for s in r["schedules_to_fill"])
     assert new2(tp2(2075000, residence=NOR, retirement_accounts_abroad=accounts))["total_income"] == 2000000
+
+
+# Ordinary interest of a non-resident under a treaty: the treaty's rate or slab rates, whichever costs less (s.90(2))
+
+def nro_interest(*amounts, percent=15, certificate=True, residence=NR, regime=new2, **more):
+    treaty = dict(rate_percent=percent, has_residency_certificate=certificate)
+    return regime(tp2(0, salaries=[], residence=residence, other_sources=dict(
+        treaty_income=[dict(kind="interest", amount=a, treaty=treaty) for a in amounts], **more)))
+
+
+def test_large_interest_uses_the_treaty_rate():
+    r = nro_interest(3000000)  # slab tax would be 4,80,000
+    assert r["tax_at_special_rates"]["interest_treaty_15"]["tax"] == 450000
+    assert (r["total_income"], r["net_tax"]) == (3000000, 468000)
+
+
+def test_small_interest_stays_at_slab_rates():
+    assert nro_interest(400000)["net_tax"] == 0  # 15% would be 60,000
+    r = nro_interest(1000000)  # slabs: 20,000 + 20,000 = 40,000. No rebate for a non-resident
+    assert (r["tax_at_special_rates"], r["net_tax"]) == ({}, 41600)
+    assert nro_interest(1000000, regime=old2)["net_tax"] == 117000  # slabs: 1,12,500
+
+
+def test_each_income_is_decided_on_its_own():
+    r = nro_interest(400000, 3000000)
+    assert r["other_sources"]["income_from_other_sources"] == 400000 and r["net_tax"] == 468000
+
+
+def test_treaty_rate_on_interest_needs_a_certificate_and_a_non_resident():
+    r = nro_interest(3000000, certificate=False)
+    assert r["net_tax"] == 499200 and "residency certificate" in " ".join(r["warnings"])
+    assert nro_interest(3000000, residence=R)["net_tax"] == 499200
+
+
+def test_treaty_interest_with_other_income():
+    r = nro_interest(1000000, deposit_interest=2400000)  # 3,00,000 on 24 lakh, and 15% of 10 lakh
+    assert r["net_tax"] == (300000 + 150000) * 104 // 100

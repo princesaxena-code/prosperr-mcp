@@ -60,7 +60,7 @@ the five-period split for s.234C, relief for foreign tax, residential status, an
 | # | Scenario | Law | Status |
 |---|---|---|---|
 | 28 | Income of spouse, minor child or others added to the taxpayer's | s.60 to 65, 10(32) | Built |
-| 29 | Business trusts and investment funds (pass-through income) | s.115U, 115UA, 115UB, 115TCA | Built |
+| 29 | Business trusts and investment funds: pass-through income, and money a REIT or InvIT pays back above the issue price | s.115U, 115UA, 115UB, 115TCA, 56(2)(xii) | Built |
 | 30 | Income shared with a spouse under the Portuguese Civil Code | s.5A | Built |
 | 31 | Hindu undivided families: rates, deductions and limits | s.2(31), 80C to 80U | Built |
 
@@ -77,7 +77,7 @@ the five-period split for s.234C, relief for foreign tax, residential status, an
 | 33 | Working out residential status, including deemed residents | s.6 | Built |
 | 34 | Not ordinarily resident and non-resident: what is taxed, and what is not allowed | s.5, 9, 87A, 80TTB and others | Built |
 | 35 | Non-resident investment income and gains at special rates | s.115A, 115AC, 115AD, 115BBA, 115C to 115I, 48 first proviso | Built |
-| 36 | Lower treaty rates | s.90, 90A | Built |
+| 36 | Lower treaty rates, including on ordinary interest such as NRO deposits | s.90, 90A | Built |
 | 37 | Foreign income of residents and relief for foreign tax | s.90, 91, Rule 128 | Built |
 | 38 | Foreign retirement accounts | s.89A, Rule 21AAA | Built |
 
@@ -108,6 +108,8 @@ The Act leaves these open, so the engine follows the utility:
 - **Loss set-off:** the Act lets the taxpayer choose the order. The engine tries many orders and keeps the lowest tax. Against random
   orders it lost in about 1 of 3,000 invented cases, by under Rs 2,000.
 - **Minor child's Rs 1,500 exemption (s.10(32)):** taken off slab-rate income first.
+- **Treaty rate or slab rates (s.90(2)):** for a non-resident's ordinary interest, the engine tries both and keeps the lower tax. With more
+  than four such incomes, it takes all of them one way or the other.
 - **Updated return:** refused if it is a return of a loss, or if no tax is due and no loss or credit becomes smaller.
 
 ## Refused, or left to the user

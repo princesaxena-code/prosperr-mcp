@@ -9,8 +9,8 @@ Computes ITR-1 and ITR-2 for AY 2026-27 (FY 2025-26) under both regimes: origina
   - `regime.py`: interest, fees and balance for each regime
   - `forms.py`: picks the form; `itr1.py` and `itr2/` hold what differs between them, from income to net tax
   - `itr2/`: `models.py` and the `*_models.py` files are the input; `heads.py` adds up income, `sales.py`, `gains.py` and
-    `exemptions.py` do capital gains, `losses.py` and `set_off_order.py` losses, `tax.py` and `minimum_tax.py` tax, and
-    `residence.py` residential status
+    `exemptions.py` do capital gains, `losses.py` and `set_off_order.py` losses, `tax.py` and `minimum_tax.py` tax,
+    `treaties.py` treaty rates, and `residence.py` residential status
   - `eligibility.py`, `income.py`, `deductions.py`, `tax.py`, `interest.py`: one step of the computation each
   - `comparison.py`: Winman comparison
   - `common.py`: rules file, rounding and dates

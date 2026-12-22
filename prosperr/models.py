@@ -60,10 +60,10 @@ class HouseProperty(Base):
 class OtherSources(Base):
     savings_interest: Rupees = 0
     deposit_interest: Rupees = Field(0, description="FD/RD interest from banks, co-operative banks and post office.")
-    dividend: Rupees = Field(0, description="Total dividend for the year.")
+    dividend: Rupees = Field(0, description="Total dividend for the year, with any loan from a closely held company that counts as dividend, s.2(22)(e).")
     dividend_by_period: list[Rupees] | None = Field(None, min_length=5, max_length=5, description="Dividend received up to 15 Jun, 16 Jun-15 Sep, 16 Sep-15 Dec, 16 Dec-15 Mar, 16-31 Mar. Used only for 234C interest.")
     family_pension: Rupees = 0
-    other: Rupees = Field(0, description="Other normal-rate income, e.g. interest on income tax refund, bond interest.")
+    other: Rupees = Field(0, description="Other normal-rate income, e.g. interest on income tax refund, bond interest, taxable provident fund interest, an advance forfeited on a cancelled sale.")
 
     @model_validator(mode="after")
     def _check_dividend(self):

@@ -8,11 +8,12 @@ from ..models import CommonFacts
 from .gains import capital_gains
 from .models import Itr2Taxpayer
 from .periods import NONE, Periods, add, in_period
-from .rates import percent, special, treaty_rate
+from .rates import percent, special
 from .shared_models import IncomeByHead, IncomeOfOthers
 from .source_models import RESIDENT_ONLY, ANYONE, FlatRateIncome
 from .sources import other_sources
 from .tax import Special
+from .treaties import ordinary_rate, treaty_rate
 
 GAIN_POOLS = ("short_term_slab", "short_term_111A", "long_term_112", "long_term_112A")
 
@@ -113,6 +114,8 @@ def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list) -> Heads:
     totals.dividend, totals.dividend_periods = sources.dividend, sources.dividend_periods
     totals.gains, totals.crypto = dict(gains.periods), gains.crypto
     totals.flat = _flat_rate(o.flat_rate_income, resident, warnings)
+    totals.flat += [(x.kind, x.amount, in_period(x.amount, None), ordinary_rate(x, resident, [])) for x in o.treaty_income
+                    if ordinary_rate(x, resident, []) is not None]
     if not resident:  # s.115A(1)(a)(i): all dividends, with no deduction
         periods = add(tuple(o.dividend_by_period) if o.dividend_by_period else in_period(o.dividend, None), gains.buyback_dividend)
         if sum(periods):

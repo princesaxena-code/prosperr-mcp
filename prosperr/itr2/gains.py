@@ -4,9 +4,10 @@ from typing import NamedTuple
 
 from ..common import RULES
 from .periods import NONE, Periods, add, in_period
-from .rates import RATES, percent, treaty_rate
+from .rates import RATES, percent
 from .sale_models import CryptoSale, Sale, WithdrawnExemption
 from .sales import gain_on
+from .treaties import treaty_rate
 
 R = RULES["capital_gains"]
 

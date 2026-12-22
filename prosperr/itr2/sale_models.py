@@ -73,7 +73,7 @@ class Sale(Base):
     stamp_value: Rupees = Field(0, description="Land or building: value for stamp duty, on the agreement date if part of the price was paid by bank by then.")
     fair_value: Rupees = Field(0, description="Unlisted shares: fair market value under Rule 11UA (s.50CA).")
     transfer_expenses: Rupees = Field(0, description="Brokerage, legal fees and the like. Not STT.")
-    cost: Rupees = Field(0, description="Purchase price; the previous owner's for a gift or inheritance; 0 for bonus shares; the value taxed as salary for employee shares; the value taxed as a gift, if it was (s.49(4)). Less any home loan interest already claimed.")
+    cost: Rupees = Field(0, description="Purchase price; the previous owner's for a gift or inheritance; 0 for bonus shares; the value taxed as salary for employee shares; the value taxed as a gift, if it was (s.49(4)). Less any home loan interest already claimed. For REIT or InvIT units, less money the trust paid back that was not taxed (s.48).")
     exempt_gain_taken_off_cost: Rupees = Field(0, description="If this asset saved tax on an earlier gain (54 or 54B) and is sold within 3 years: the gain that was exempt.")
     improvements: list[Improvement] = Field(default_factory=list)
     fair_value_2001: Rupees = Field(0, description="Got before 1 Apr 2001, by the taxpayer or previous owner: fair value on that date. For land or building, not above its stamp value then.")

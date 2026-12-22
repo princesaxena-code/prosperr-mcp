@@ -68,6 +68,22 @@ class InsurancePayout(Base):
     premiums_paid: Rupees = Field(description="All premiums paid on the policy, less those claimed as a deduction and those already set against an earlier payout.")
 
 
+class TrustRepayment(Base):
+    """Money a REIT or InvIT paid back to its unit holder this year, other than interest, dividend, rent and income already taxed
+    (s.56(2)(xii)). Taxed only once the total goes above the issue price. One entry for each trust."""
+    repaid_so_far: Rupees = Field(description="All such money on these units, this year and earlier, including what earlier holders of the units got.")
+    issue_price: Rupees = Field(description="Price at which the trust issued these units, not the price paid on the stock exchange.")
+    taxed_earlier: Rupees = Field(0, description="Part already taxed under this rule in earlier years.")
+
+
+class TreatyIncome(Base):
+    """A non-resident's ordinary income for which a tax treaty sets a limit. Taxed at the treaty's rate or at slab rates,
+    whichever costs less (s.90(2)). Do not enter it anywhere else."""
+    kind: Literal["interest", "machinery_rent", "other"] = Field(description="interest: on Indian bank accounts and deposits (NRO), bonds and the like. Leave out interest on NRE accounts, which is exempt.")
+    amount: Rupees = Field(description="Before TDS.")
+    treaty: Treaty
+
+
 class EarlyProvidentFund(Base):
     """Recognised provident fund withdrawn before five years of service (s.111). Use the employer's or trust's year-wise statement."""
     income: Rupees = Field(description="Amount that becomes taxable, added up for all years.")
@@ -84,7 +100,9 @@ class Itr2OtherSources(OtherSources):
     race_horse_expenses: Rupees = 0
     gifts: list[Gift] = Field(default_factory=list)
     insurance_payouts: list[InsurancePayout] = Field(default_factory=list)
+    trust_repayments: list[TrustRepayment] = Field(default_factory=list)
     provident_fund_withdrawn_early: EarlyProvidentFund | None = None
+    treaty_income: list[TreatyIncome] = Field(default_factory=list)
     flat_rate_income: list[FlatRateIncome] = Field(default_factory=list)
 
     @model_validator(mode="after")

@@ -86,4 +86,10 @@ def with_everything(rng) -> Itr2Taxpayer:
         more["pass_through"] = [dict(source="investment_fund", **_shared(rng, scale))]
     if residence == "resident" and rng.random() < 0.4:
         more["foreign_income"] = [dict(country="X", income=rng.randrange(scale), tax_paid=rng.randrange(scale), treaty_country=rng.random() < 0.5)]
+    sources = more.get("other_sources", t.other_sources.model_dump())
+    sources["trust_repayments"] = [dict(repaid_so_far=rng.randrange(scale), issue_price=rng.randrange(scale))] if rng.random() < 0.2 else []
+    if residence == "non_resident":
+        sources["treaty_income"] = [dict(kind="interest", amount=rng.randrange(scale), treaty=dict(
+            rate_percent=rng.choice([10, 12.5, 15]), has_residency_certificate=True)) for _ in range(rng.choice([0, 1, 2]))]
+    more["other_sources"] = sources
     return Itr2Taxpayer(**(t.model_dump() | more))
