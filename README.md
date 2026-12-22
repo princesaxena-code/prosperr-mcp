@@ -1,6 +1,6 @@
 # Prosperr MCP
 
-Computes ITR-1 for AY 2026-27 (FY 2025-26) under both regimes: original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. All tax maths is in `prosperr/`; `server.py` only exposes it.
+Computes ITR-1 and ITR-2 for AY 2026-27 (FY 2025-26) under both regimes: original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. All tax maths is in `prosperr/`; `server.py` only exposes it.
 
 - `prosperr/rules/ay_2026_27.json`: slabs, limits and dates
 - `prosperr/models.py`: taxpayer input
@@ -8,10 +8,13 @@ Computes ITR-1 for AY 2026-27 (FY 2025-26) under both regimes: original, belated
   - `original.py`, `revised.py`, `updated.py`, `special.py`: one file per kind of return
   - `regime.py`: interest, fees and balance for each regime
   - `forms.py`: picks the form; `itr1.py` and `itr2/` hold what differs between them, from income to net tax
+  - `itr2/`: `models.py` and the `*_models.py` files are the input; `heads.py` adds up income, `sales.py`, `gains.py` and
+    `exemptions.py` do capital gains, `losses.py` and `set_off_order.py` losses, `tax.py` and `minimum_tax.py` tax, and
+    `residence.py` residential status
   - `eligibility.py`, `income.py`, `deductions.py`, `tax.py`, `interest.py`: one step of the computation each
   - `comparison.py`: Winman comparison
   - `common.py`: rules file, rounding and dates
-- `prosperr/server.py`: MCP tools `compute_itr1`, `compute_itr2`, `compute_revised_return`, `compute_special_return`, `compute_updated_return` and `compare_with_winman`
+- `prosperr/server.py`: MCP tools `compute_itr1`, `compute_itr2`, `compute_revised_return`, `compute_special_return`, `compute_updated_return`, `residential_status` and `compare_with_winman` (ITR-1 only)
 - `reference/`: the Act, Rules, Finance Acts and CBDT documents for ITR-1 to ITR-4; start with its README
 
 Setup: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`
@@ -19,9 +22,11 @@ Setup: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 Tests: `.venv/bin/python -m pytest`. They include a line-by-line match with the department's ITR-1 (v1.2) and ITR-2 (v1.5) Excel
 utilities on invented taxpayers; `tests/official_utility/` explains how, and which parts of the utility cannot be read.
 
-Covers all ITR-1 income types: salary, up to two houses, other sources, tax-free LTCG u/s 112A and agricultural income
-up to Rs 5,000. ITR-2 is being added one scenario at a time: `docs/itr2_scenarios.md` lists what is built. Works out HRA and all Chapter VI-A limits. The rules were checked against the Income-tax Act, the Finance Act 2026
-and the CBDT ITR-1 validation rules (v1.0, 15 May 2026); `sources` in the rules file gives the section for each.
+ITR-1 covers salary, up to two houses, other sources, tax-free LTCG u/s 112A and agricultural income up to Rs 5,000.
+ITR-2 adds capital gains, crypto, losses, winnings, gifts, income of a spouse or child, families, non-residents and foreign
+income: `docs/itr2_scenarios.md` lists all 43 scenarios, and where the engine and the utility differ. Works out HRA and all
+Chapter VI-A limits. The rules were checked against the Income-tax Act, the Finance Act 2026
+and the CBDT validation rules for ITR-1 (v1.0, 15 May 2026) and ITR-2; `sources` in the rules file gives the section for each.
 
 Entered as final eligible amounts: LTA and similar allowances, gratuity, leave encashment, section 89 relief.
 

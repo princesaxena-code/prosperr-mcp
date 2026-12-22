@@ -3,8 +3,10 @@
 ITR-2 is for individuals and HUFs without business income who cannot use ITR-1. This is the full list, in build order.
 Taken from the CBDT ITR-2 schema V1.2 (every schedule), the CBDT ITR-2 validation rules (VR) and the Income-tax Act 1961.
 
-A scenario is **Built** only when the law was read, the rule and its source are in the code, tests pass, and the result was
-compared with the official ITR-2 utility where its cells allow it. Until then the engine refuses the case instead of guessing.
+All 43 are built. For each, the law was read, the rule and its source are in the code, and there are tests worked out by hand.
+`tests/test_itr2_official_utility.py` also compares random invented taxpayers with the official ITR-2 utility (V1.5), from
+income under each head to net tax. These parts cannot be compared, because locked macros do them: the order of loss set-off,
+the five-period split for s.234C, relief for foreign tax, residential status, and exemptions u/s 54 to 54F.
 
 ## A. Base
 
@@ -19,92 +21,117 @@ compared with the official ITR-2 utility where its cells allow it. Until then th
 
 | # | Scenario | Law | Status |
 |---|---|---|---|
-| 5 | Listed shares and equity funds sold within 12 months: 20% | s.111A | To build |
-| 6 | Listed shares and equity funds held longer: 12.5% above Rs 1.25 lakh, with the 31 Jan 2018 price rule | s.112A, 55(2)(ac) | To build |
-| 7 | Unused basic exemption set against gains (residents only) | provisos to s.111A, 112, 112A | To build |
-| 8 | Surcharge on gains and dividends limited to 15% | FA 2026 Para F | To build |
-| 9 | Land and buildings: stamp value rule, improvements, cost before 2001, choice of 12.5% or 20% with indexation | s.48, 50C, 55(2)(b), 112(1) | To build |
-| 10 | Other assets: gold, bonds, unlisted and foreign shares, with their holding periods | s.2(42A), 50CA, 112 | To build |
-| 11 | Debt funds, market-linked debentures and unlisted bonds: always short-term | s.50AA | To build |
-| 12 | Gifted and inherited assets; bonus and rights shares | s.47, 49, 55(2)(aa) | To build |
-| 13 | Exemption for buying a house, farm land or bonds, and the capital gains account | s.54, 54B, 54EC, 54F | To build |
-| 14 | Earlier exemption withdrawn, or account money left unused | s.54(2), 54F(3) and (4) | To build |
-| 15 | Share buyback: money taxed as dividend, cost becomes a capital loss | s.2(22)(f), 46A | To build |
-| 16 | Special cases: compulsory acquisition, joint development, insurance and ULIP payouts, company liquidation, gold bonds | s.45(1A), (1B), (5), (5A), 46, 47 | To build |
-| 17 | Losses set off within capital gains, in the order that saves most tax | s.70 | To build |
-| 18 | Crypto and other virtual digital assets: 30%, no loss set-off | s.115BBH | To build |
+| 5 | Listed shares and equity funds sold within 12 months: 20% | s.111A | Built |
+| 6 | Listed shares and equity funds held longer: 12.5% above Rs 1.25 lakh, with the 31 Jan 2018 price rule | s.112A, 55(2)(ac) | Built |
+| 7 | Unused basic exemption set against gains (residents only) | provisos to s.111A, 112, 112A | Built |
+| 8 | Surcharge on gains and dividends limited to 15% | FA 2026 Para F | Built |
+| 9 | Land and buildings: stamp value rule, improvements, cost before 2001, choice of 12.5% or 20% with indexation | s.48, 50C, 55(2)(b), 112(1) | Built |
+| 10 | Other assets: gold, bonds, unlisted and foreign shares, with their holding periods | s.2(42A), 50CA, 112 | Built |
+| 11 | Debt funds, market-linked debentures and unlisted bonds: always short-term | s.50AA | Built |
+| 12 | Gifted and inherited assets; bonus and rights shares | s.47, 49, 55(2)(aa) | Built |
+| 13 | Exemption for buying a house, farm land or bonds, and the capital gains account | s.54, 54B, 54EC, 54F | Built |
+| 14 | Earlier exemption withdrawn, or account money left unused | s.54(2), 54F(3) and (4) | Built |
+| 15 | Share buyback: money taxed as dividend, cost becomes a capital loss | s.2(22)(f), 46A | Built |
+| 16 | Special cases: compulsory acquisition, joint development, insurance and ULIP payouts, company liquidation, gold bonds | s.45(1A), (1B), (5), (5A), 46, 47 | Built |
+| 17 | Losses set off within capital gains, in the order that saves most tax | s.70 | Built |
+| 18 | Crypto and other virtual digital assets: 30%, no loss set-off | s.115BBH | Built |
 
 ## C. Losses across heads and years
 
 | # | Scenario | Law | Status |
 |---|---|---|---|
-| 19 | This year's house and other-source losses against other heads | s.71 | To build |
-| 20 | Losses brought forward: house, short-term, long-term, race horses; expiry after 8 or 4 years | s.71B, 74, 74A | To build |
-| 21 | Losses to carry forward, and which are lost when the return is late | s.80, 139(3) | To build |
+| 19 | This year's house and other-source losses against other heads | s.71 | Built |
+| 20 | Losses brought forward: house, short-term, long-term, race horses; expiry after 8 or 4 years | s.71B, 74, 74A | Built |
+| 21 | Losses to carry forward, and which are lost when the return is late | s.80, 139(3) | Built |
 
 ## D. Other sources
 
 | # | Scenario | Law | Status |
 |---|---|---|---|
-| 22 | Dividends with interest cost up to 20%; dividend types and dates | s.56, 57 | To build |
-| 23 | Lottery, betting and online games: 30% | s.115BB, 115BBJ, 58(4) | To build |
-| 24 | Gifts and property received below value | s.56(2)(x) | To build |
-| 25 | Unexplained income: 60% plus 25% surcharge | s.68 to 69D, 115BBE | To build |
-| 26 | Interest on enhanced compensation, letting of machinery, race horses, taxable insurance payouts | s.56(2), 57, 74A | To build |
-| 27 | Provident fund withdrawn early; patent royalty; carbon credits; employee GDRs | s.111, 115BBF, 115BBG, 115ACA | To build |
+| 22 | Dividends with interest cost up to 20%; dividend types and dates | s.56, 57 | Built |
+| 23 | Lottery, betting and online games: 30% | s.115BB, 115BBJ, 58(4) | Built |
+| 24 | Gifts and property received below value | s.56(2)(x) | Built |
+| 25 | Unexplained income: 60% plus 25% surcharge | s.68 to 69D, 115BBE | Built |
+| 26 | Interest on enhanced compensation, letting of machinery, race horses, taxable insurance payouts | s.56(2), 57, 74A | Built |
+| 27 | Provident fund withdrawn early; patent royalty; carbon credits; employee GDRs | s.111, 115BBF, 115BBG, 115ACA | Built |
 
 ## E. Income through or shared with others
 
 | # | Scenario | Law | Status |
 |---|---|---|---|
-| 28 | Income of spouse, minor child or others added to the taxpayer's | s.60 to 65, 10(32) | To build |
-| 29 | Business trusts and investment funds (pass-through income) | s.115U, 115UA, 115UB, 115TCA | To build |
-| 30 | Income shared with a spouse under the Portuguese Civil Code | s.5A | To build |
-| 31 | Hindu undivided families: rates, deductions and limits | s.2(31), 80C to 80U | To build |
+| 28 | Income of spouse, minor child or others added to the taxpayer's | s.60 to 65, 10(32) | Built |
+| 29 | Business trusts and investment funds (pass-through income) | s.115U, 115UA, 115UB, 115TCA | Built |
+| 30 | Income shared with a spouse under the Portuguese Civil Code | s.5A | Built |
+| 31 | Hindu undivided families: rates, deductions and limits | s.2(31), 80C to 80U | Built |
 
 ## F. Minimum tax
 
 | # | Scenario | Law | Status |
 |---|---|---|---|
-| 32 | Author and patent royalty deductions, and minimum tax with its credit | s.80QQB, 80RRB, 115JC, 115JD | To build |
+| 32 | Author and patent royalty deductions, and minimum tax with its credit | s.80QQB, 80RRB, 115JC, 115JD | Built |
 
 ## G. Non-residents and foreign income
 
 | # | Scenario | Law | Status |
 |---|---|---|---|
-| 33 | Working out residential status, including deemed residents | s.6 | To build |
-| 34 | Not ordinarily resident and non-resident: what is taxed, and what is not allowed | s.5, 9, 87A, 80TTB and others | To build |
-| 35 | Non-resident investment income and gains at special rates | s.115A, 115AC, 115AD, 115BBA, 115C to 115I, 48 first proviso | To build |
-| 36 | Lower treaty rates | s.90, 90A | To build |
-| 37 | Foreign income of residents and relief for foreign tax | s.90, 91, Rule 128 | To build |
-| 38 | Foreign retirement accounts | s.89A, Rule 21AAA | To build |
+| 33 | Working out residential status, including deemed residents | s.6 | Built |
+| 34 | Not ordinarily resident and non-resident: what is taxed, and what is not allowed | s.5, 9, 87A, 80TTB and others | Built |
+| 35 | Non-resident investment income and gains at special rates | s.115A, 115AC, 115AD, 115BBA, 115C to 115I, 48 first proviso | Built |
+| 36 | Lower treaty rates | s.90, 90A | Built |
+| 37 | Foreign income of residents and relief for foreign tax | s.90, 91, Rule 128 | Built |
+| 38 | Foreign retirement accounts | s.89A, Rule 21AAA | Built |
 
 ## H. Tax, interest and other returns
 
 | # | Scenario | Law | Status |
 |---|---|---|---|
-| 39 | Tax on start-up employee shares paid later | s.17(2)(vi), 191, 192(1C) | To build |
-| 40 | Instalment interest when gains, dividends or winnings come late in the year | s.234C provisos | To build |
-| 41 | TDS brought forward, carried forward or belonging to someone else; TDS on cash withdrawals | s.199, 194N, Rule 37BA | To build |
-| 42 | Revised, notice, condoned and updated (ITR-U) returns on ITR-2 | s.139(5), (8A), (9), 142(1), 148, 119(2)(b) | To build |
-| 43 | Disclosures the return needs: assets above Rs 1 crore of income, foreign assets, directorships, unlisted shares | VR 456, Schedules AL and FA | To build |
+| 39 | Tax on start-up employee shares paid later | s.17(2)(vi), 191, 192(1C) | Built |
+| 40 | Instalment interest when gains, dividends or winnings come late in the year | s.234C provisos | Built |
+| 41 | TDS brought forward, carried forward or belonging to someone else; TDS on cash withdrawals | s.199, 194N, Rule 37BA | Built |
+| 42 | Revised, notice, condoned and updated (ITR-U) returns on ITR-2 | s.139(5), (8A), (9), 142(1), 148, 119(2)(b) | Built |
+| 43 | Disclosures the return needs: assets above Rs 1 crore of income, foreign assets, directorships, unlisted shares | VR 456, Schedules AL and FA | Built |
 
 ## Points settled from the official utility
 
-The Act leaves these open, so the engine follows the utility (V1.5):
+The Act leaves these open, so the engine follows the utility:
 
 - **Rebate in the new regime:** the Rs 12 lakh limit looks at income taxed at slab rates only. Gains taxed at special rates are left out.
-- **Dividend in the 15% surcharge limit:** its tax is its share of the slab tax, before agricultural income is added.
+- **Dividend in the 15% surcharge limit:** its tax is its share of the slab tax, before agricultural income is added and after the rebate.
 - **Marginal relief with special-rate income:** the tax on Rs 50 lakh, 1 crore, 2 crore or 5 crore is worked out by filling that amount with the lowest-taxed income first.
 - **Unused basic exemption:** used first against 20% gains (s.111A), then 12.5% gains (s.112), then s.112A gains.
+- **Treaty rates:** no surcharge, but cess is added.
+- **Minimum tax:** 18.5% is applied to the income before rounding.
+- **Tax put off on start-up shares:** their share of the slab tax, with its surcharge and cess. Never more than the year's tax.
+
+## Choices the engine makes
+
+- **Loss set-off:** the Act lets the taxpayer choose the order. The engine tries many orders and keeps the lowest tax. Against random
+  orders it lost in about 1 of 3,000 invented cases, by under Rs 2,000.
+- **Minor child's Rs 1,500 exemption (s.10(32)):** taken off slab-rate income first.
+- **Updated return:** refused if it is a return of a loss, or if no tax is due and no loss or credit becomes smaller.
+
+## Refused, or left to the user
+
+- A Hindu undivided family with income under sections that are only for individuals, or as a foreign portfolio investor.
+- A non-resident with both Portuguese Civil Code income and pass-through income.
+- Entered as final figures: fair values, stamp values, foreign exchange rates, relief u/s 89, royalty that qualifies for 80QQB and
+  80RRB, and tax put off on start-up shares in earlier years.
+- Not produced: the filing JSON, and the detailed entries of Schedules AL, FA, FSI and TR. `schedules_to_fill` lists which are needed.
 
 ## Where the engine follows the Act and not the utility
 
-The utility's cells have three mistakes. All need agricultural income above Rs 5,000. `tests/test_itr2_official_utility.py` has
-an example of each, and will show when a new version of the utility fixes them.
+The tests have an example of each, and will show when a new version of the utility fixes them.
 
 | Who | What the utility does | Effect |
 |---|---|---|
-| Age 60 to 79, old regime, other income from Rs 3 lakh to 4 lakh | Uses an exemption of Rs 4 lakh. FA 2026 s.2(2) says Rs 3 lakh | Charges no tax |
-| New regime, income just above Rs 50 lakh, 1 crore or 2 crore | Works out marginal relief with old-regime slabs | Tax too high |
-| Income just above Rs 1 crore, 2 crore or 5 crore | Leaves the extra tax from agricultural income out of the surcharge at that limit | Tax slightly too low |
+| Agricultural income, age 60 to 79, old regime, other income from Rs 3 lakh to 4 lakh | Uses an exemption of Rs 4 lakh. FA 2026 s.2(2) says Rs 3 lakh | Charges no tax |
+| Agricultural income, new regime, income just above Rs 50 lakh, 1 crore or 2 crore | Works out marginal relief with old-regime slabs | Tax too high |
+| Agricultural income, total income just above Rs 1 crore, 2 crore or 5 crore | Leaves the extra tax out of the surcharge at that limit | Tax slightly too low |
+| New regime, slab income up to about Rs 12 lakh with large gains, total just above a surcharge limit | Works out marginal relief without the rebate | Tax too high |
+| New regime, non-resident with a large dividend | Charges 25% surcharge. FA 2026 s.2(4) limits it to 15% for any dividend | Tax too high |
+| Non-resident with a dividend from a business trust | The 10% rate is missing | Charges no tax on it |
+| Minimum tax, income just above Rs 50 lakh, 1 crore, 2 crore or 5 crore | Works out marginal relief on the whole income | Tax slightly too high |
+| Unexplained income, total just above Rs 5 crore | Counts its 25% surcharge twice in marginal relief | Tax too high |
+
+In two rare cases the tests skip surcharge, cess and net tax, because the utility leaves income out of marginal relief:
+agricultural income together with special-rate income, and a non-resident's 9% interest or business trust dividend.

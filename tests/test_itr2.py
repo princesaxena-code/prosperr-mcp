@@ -4,7 +4,7 @@ import random
 import pytest
 
 from prosperr.engine import compute_itr1, compute_itr2
-from prosperr.itr2.models import NOT_BUILT, Itr2Taxpayer
+from prosperr.itr2.models import Itr2Taxpayer
 from tests.helpers import new2, old2, tp2
 from tests.invented import itr1_taxpayer
 
@@ -28,21 +28,13 @@ def test_same_result_as_itr1():
             if "net_tax" in r and not any("ITR-2" in issue for issue in r["issues"]):
                 compared += 1
                 two = second[regime]
-                # ITR-1 shows a house loss after set-off; ITR-2 shows all of it, with the set-off on its own line.
+                # ITR-1 shows a house loss after set-off; ITR-2 shows all of it, with the set-off on its own line. ITR-2 also
+                # has more lines under other sources.
                 shown = {"income_from_house_property": max(two["income_from_house_property"], -two["house_property_loss_set_off"]),
-                         "warnings": r["warnings"]}
+                         "other_sources": {k: two["other_sources"][k] for k in r["other_sources"]}, "warnings": r["warnings"]}
                 same = r.keys() & two.keys()
                 assert {k: r[k] for k in same} == {k: (two | shown)[k] for k in same}
     assert compared > 500
-
-
-def test_what_is_not_built_is_refused():
-    r = compute_itr2(tp2(1500000, items_not_covered=["capital_gains", "winnings"]))
-    assert r["issues"] == ["Not supported yet: Capital gains or losses, including share buyback",
-                           "Not supported yet: Lottery, betting or online game winnings"]
-    assert "new_regime" not in r
-    for item in NOT_BUILT:
-        assert compute_itr2(tp2(1500000, items_not_covered=[item]))["issues"]
 
 
 def test_business_income_needs_another_form():
@@ -93,10 +85,10 @@ def test_only_two_houses_can_be_self_occupied():
 def test_house_loss_above_2_lakh_is_carried_forward():
     t = tp2(1000000, house_properties=[{**LET_OUT, "loan_interest": 570000}])
     r = old2(t)
-    assert (r["income_from_house_property"], r["house_property_loss_set_off"], r["losses_carried_forward"]) == (-500000, 200000, {"house_property": 300000})
+    assert (r["income_from_house_property"], r["house_property_loss_set_off"], r["losses_carried_forward"]["house_property"]) == (-500000, 200000, 300000)
     assert r["gross_total_income"] == 750000
     r = new2(t)
-    assert (r["house_property_loss_set_off"], r["losses_carried_forward"], r["gross_total_income"]) == (0, {"house_property": 0}, 925000)
+    assert (r["house_property_loss_set_off"], r["losses_carried_forward"]["house_property"], r["gross_total_income"]) == (0, 0, 925000)
     assert "cannot be set off or carried forward" in r["warnings"][0]
 
 

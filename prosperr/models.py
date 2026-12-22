@@ -195,6 +195,8 @@ class EarlierReturn(Base):
     refund_claimed: Rupees = Field(0, description="Refund claimed in the earlier return.")
     refund_received: Rupees = Field(0, description="Refund actually received, including interest u/s 244A.")
     amount_left_unpaid: Rupees = Field(0, description="Amount payable shown in the earlier return, after the self-assessment tax claimed in it (ITR-U line 5).")
+    losses_carried_forward: Rupees = Field(0, description="ITR-2: all losses of the year carried forward in the earlier return. Needed if it was a return of loss filed by the due date.")
+    minimum_tax_credit: Rupees = Field(0, description="ITR-2: minimum tax credit of the year carried forward in the earlier return.")
     regular_assessment_tax_paid: Rupees = Field(0, description="Tax paid on a later demand, over and above amount_left_unpaid (ITR-U line 8).")
 
 

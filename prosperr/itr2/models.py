@@ -1,34 +1,51 @@
 """Input for ITR-2."""
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from ..models import CommonFacts
-
-# Scenarios of docs/itr2_scenarios.md that are not built yet. Remove each one here when it is.
-NOT_BUILT = {
-    "capital_gains": "Capital gains or losses, including share buyback",
-    "virtual_digital_assets": "Crypto and other virtual digital assets",
-    "losses_brought_forward": "Losses brought forward from earlier years",
-    "winnings": "Lottery, betting or online game winnings",
-    "gifts_or_property_below_value": "Taxable gifts, or property received below its value",
-    "unexplained_income": "Unexplained income (s.68 to 69D)",
-    "other_special_income": "Machinery rent, race horses, enhanced compensation interest, taxable insurance payout, early provident fund withdrawal, patent, carbon credit or GDR income",
-    "income_of_others": "Income of a spouse, minor child or another person added to the taxpayer's",
-    "pass_through_income": "Income from a business trust, investment fund or securitisation trust",
-    "portuguese_civil_code": "Income shared with a spouse under s.5A",
-    "hindu_undivided_family": "Return of a Hindu undivided family",
-    "royalty_deduction_or_amt_credit": "Deduction u/s 80QQB or 80RRB, or minimum tax credit",
-    "not_ordinarily_resident": "Non-resident, or resident but not ordinarily resident",
-    "foreign_income": "Foreign income or relief for foreign tax",
-    "foreign_retirement_account": "Foreign retirement account (s.89A)",
-    "startup_share_tax_deferred": "Tax on start-up employee shares, put off to a later year",
-    "tds_from_other_year_or_person": "TDS brought forward, carried forward or belonging to another person",
-}
+from .loss_models import EarlierLoss
+from .other_models import (Disclosures, ForeignIncome, Itr2Deductions, MinimumTaxCredit, RetirementAccounts, StartupShares,
+                           TdsDetails)
+from .sale_models import CryptoSale, Sale, WithdrawnExemption
+from .shared_models import IncomeOfOthers, PassThrough, SpouseIncome
+from .source_models import Itr2OtherSources
 
 
 class Itr2Taxpayer(CommonFacts):
-    """An individual, resident and ordinarily resident in India, whose return is ITR-2. More than two houses: only two can be
-    self_occupied; enter the others as let_out with the rent they could fetch as annual_rent."""
+    """An individual or Hindu undivided family whose return is ITR-2. More than two houses: only two can be self_occupied; enter
+    the others as let_out with the rent they could fetch as annual_rent. For a family, date_of_birth is not used."""
+    status: Literal["individual", "huf"] = "individual"
+    residence: Literal["resident", "not_ordinarily_resident", "non_resident"] = Field("resident", description="Use residential_status to work it out. Leave out foreign income unless `resident`: s.5 taxes the others on it only if it was received in India or came from a business run from India.")
     has_business_income: bool = False
-    items_not_covered: list[Literal[*NOT_BUILT]] = Field(default_factory=list, description="Ask about each one and list all that apply. The engine cannot compute them yet and will refuse.")
+    other_sources: Itr2OtherSources = Field(default_factory=Itr2OtherSources)
+    deductions: Itr2Deductions = Field(default_factory=Itr2Deductions)
+    sales: list[Sale] = Field(default_factory=list, description="Shares, funds, property, gold, bonds and any other asset sold.")
+    withdrawn_exemptions: list[WithdrawnExemption] = Field(default_factory=list)
+    crypto_sales: list[CryptoSale] = Field(default_factory=list)
+    late_loss_allowed: bool = Field(False, description="The first return is late, but an order u/s 119(2)(b) allows the losses of the year to be carried forward.")
+    losses_brought_forward: list[EarlierLoss] = Field(default_factory=list)
+    income_of_others: list[IncomeOfOthers] = Field(default_factory=list, description="One entry for each person.")
+    pass_through: list[PassThrough] = Field(default_factory=list)
+    spouse_income_5a: SpouseIncome | None = Field(None, description="Only for couples married under the Portuguese Civil Code (Goa, Dadra and Nagar Haveli, Daman and Diu). Enter in tds_tcs only the taxpayer's half of the TDS on shared income.")
+    minimum_tax_credits: list[MinimumTaxCredit] = Field(default_factory=list)
+    foreign_income: list[ForeignIncome] = Field(default_factory=list)
+    retirement_accounts_abroad: RetirementAccounts = Field(default_factory=RetirementAccounts)
+    startup_shares: StartupShares = Field(default_factory=StartupShares)
+    tds_details: TdsDetails | None = Field(None, description="Only if some TDS belongs to another year or person. tds_tcs is then worked out from it.")
+    disclosures: Disclosures = Field(default_factory=Disclosures)
+
+    @property
+    def is_resident(self) -> bool:
+        return self.residence != "non_resident"
+
+    @model_validator(mode="after")
+    def _check(self):
+        years = [x.assessment_year for x in self.losses_brought_forward]
+        if len(set(years)) < len(years):
+            raise ValueError("give one entry of losses_brought_forward for each assessment year")
+        if self.tds_details:
+            if self.tds_tcs not in (0, self.tds_details.claimed):
+                raise ValueError(f"tds_tcs does not agree with tds_details, which add up to {self.tds_details.claimed}")
+            object.__setattr__(self, "tds_tcs", self.tds_details.claimed)
+        return self

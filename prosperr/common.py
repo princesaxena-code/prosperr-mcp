@@ -1,6 +1,7 @@
 """Rules file, rounding and dates shared by every part of the engine."""
 import json
 from datetime import date
+from fractions import Fraction
 from pathlib import Path
 
 RULES = json.loads((Path(__file__).parent / "rules" / "ay_2026_27.json").read_text())
@@ -9,6 +10,11 @@ RULES = json.loads((Path(__file__).parent / "rules" / "ay_2026_27.json").read_te
 def pct(amount: int, percent: int) -> int:
     """Percentage of a non-negative amount, to the nearest rupee (half up)."""
     return (amount * percent + 50) // 100
+
+
+def nearest(x: Fraction) -> int:
+    """To the nearest rupee, half up."""
+    return int(x + Fraction(1, 2))
 
 
 def round10(amount: int) -> int:

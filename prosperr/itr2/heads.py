@@ -1,0 +1,157 @@
+"""Income under each head for the year, before losses are set off, with income shared with or received through others."""
+from fractions import Fraction
+from typing import NamedTuple
+
+from ..common import RULES
+from ..income import house_property_income, salary_income
+from ..models import CommonFacts
+from .gains import capital_gains
+from .models import Itr2Taxpayer
+from .periods import NONE, Periods, add, in_period
+from .rates import percent, special, treaty_rate
+from .shared_models import IncomeByHead, IncomeOfOthers
+from .source_models import RESIDENT_ONLY, ANYONE, FlatRateIncome
+from .sources import other_sources
+from .tax import Special
+
+GAIN_POOLS = ("short_term_slab", "short_term_111A", "long_term_112", "long_term_112A")
+
+
+class Heads(NamedTuple):
+    salary: dict
+    salary_income: int  # with a spouse's salary taxed here
+    house: int  # negative for a loss
+    sources: int  # other sources at slab rates; negative for a loss
+    source_lines: dict
+    dividend: int  # part of `sources`, after any loss under the same head
+    dividend_periods: Periods
+    race_horses: int
+    gains: dict[str, int]
+    gain_periods: dict[str, Periods]
+    treaty_rates: dict[str, Fraction]
+    tax_to_ignore: int
+    gain_lines: list[dict]
+    flat: list[tuple[Special, Periods]]  # income at a flat rate, against which no loss can be set
+
+
+class _Totals:
+    """Running totals of everything but salary."""
+
+    def __init__(self):
+        self.house = self.sources = self.dividend = 0
+        self.dividend_periods = NONE
+        self.gains: dict[str, Periods] = {}
+        self.crypto = NONE
+        self.flat: list[tuple[str, int, Periods, Fraction | None]] = []
+
+    def add(self, x: IncomeByHead) -> None:
+        self.house += x.house_property
+        self.sources += x.other_sources + x.dividend
+        self.dividend += x.dividend
+        self.dividend_periods = add(self.dividend_periods, in_period(x.dividend, x.arisen_on))
+        self.crypto = add(self.crypto, in_period(x.crypto, x.arisen_on))
+        for pool in GAIN_POOLS:
+            if amount := getattr(x, pool):
+                self.gains[pool] = add(self.gains.get(pool, NONE), in_period(amount, x.arisen_on))
+
+    def halve(self) -> None:
+        """s.5A: each spouse is taxed on half of the income under every head but salary."""
+        def half(periods: Periods) -> Periods:
+            return tuple(_half(p) for p in periods)
+        self.house, self.sources, self.dividend = _half(self.house), _half(self.sources), _half(self.dividend)
+        self.dividend_periods, self.crypto = half(self.dividend_periods), half(self.crypto)
+        self.gains = {pool: half(p) for pool, p in self.gains.items()}
+        self.flat = [(name, _half(amount), half(p), rate) for name, amount, p, rate in self.flat]
+
+
+def _half(amount: int) -> int:
+    return (abs(amount) + 1) // 2 * (1 if amount >= 0 else -1)
+
+
+def _flat_rate(items: list[FlatRateIncome], resident: bool, warnings: list) -> list[tuple[str, int, Periods, Fraction | None]]:
+    out = []
+    for x in items:
+        if x.kind not in ANYONE and (x.kind in RESIDENT_ONLY) != resident:
+            warnings.append(f"{x.kind} left out: it is only for {'residents' if x.kind in RESIDENT_ONLY else 'non-residents'}")
+            continue
+        rate = treaty_rate(x.treaty, percent(x.kind), resident, warnings)
+        out.append((x.kind, x.amount, in_period(x.amount, x.received_on), rate))
+    return out
+
+
+def _less_minor_exemption(x: IncomeOfOthers) -> tuple[IncomeOfOthers, int]:
+    """(a minor child's income without the exempt part, that part). s.10(32): Rs 1,500 for each child. The Act does not say which
+    income it comes off: slab-rate income first."""
+    left, change = RULES["minor_child_exemption"], {}
+    for name in ("other_sources", "dividend", "house_property", *GAIN_POOLS, "crypto"):
+        exempt = min(left, max(0, getattr(x, name)))
+        change[name] = getattr(x, name) - exempt
+        left -= exempt
+    return x.model_copy(update=change), RULES["minor_child_exemption"] - left
+
+
+def with_spouse_interest(t: Itr2Taxpayer) -> CommonFacts:
+    """The taxpayer with half of their own savings and deposit interest, for the limits of s.80TTA and 80TTB, if s.5A applies."""
+    if not t.spouse_income_5a:
+        return t
+    o = t.other_sources
+    return t.model_copy(update={"other_sources": o.model_copy(update={
+        "savings_interest": _half(o.savings_interest), "deposit_interest": _half(o.deposit_interest)})})
+
+
+def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list) -> Heads:
+    o, resident, totals = t.other_sources, t.is_resident, _Totals()
+    salary = salary_income(t, regime, warnings)
+    gains = capital_gains(t.sales, t.withdrawn_exemptions, t.crypto_sales, resident, warnings)
+    sources = other_sources(t, o, regime, gains.buyback_dividend, resident, warnings)
+    accounts = t.retirement_accounts_abroad
+    if resident and t.residence == "resident":
+        accounts_income = accounts.income_accrued - accounts.deferred + accounts.withdrawn  # s.89A, Rule 21AAA
+    else:
+        accounts_income = 0
+    totals.house, totals.sources = house_property_income(t, regime), sources.net + accounts_income
+    totals.dividend, totals.dividend_periods = sources.dividend, sources.dividend_periods
+    totals.gains, totals.crypto = dict(gains.periods), gains.crypto
+    totals.flat = _flat_rate(o.flat_rate_income, resident, warnings)
+    if not resident:  # s.115A(1)(a)(i): all dividends, with no deduction
+        periods = add(tuple(o.dividend_by_period) if o.dividend_by_period else in_period(o.dividend, None), gains.buyback_dividend)
+        if sum(periods):
+            totals.flat.append(("dividend_115A", sum(periods), periods, None))
+    race_horses = sources.race_horses
+    if t.spouse_income_5a:
+        totals.add(t.spouse_income_5a)
+        totals.flat += _flat_rate(t.spouse_income_5a.flat_rate_income, resident, warnings)
+        race_horses = _half(race_horses + t.spouse_income_5a.race_horses)
+        totals.halve()
+    exemption = 0
+    for x in (*t.income_of_others, *t.pass_through):
+        if regime == "old" and isinstance(x, IncomeOfOthers) and x.whose == "minor_child":  # not in the new regime: s.115BAC(2)(i)
+            x, exempt = _less_minor_exemption(x)
+            exemption += exempt
+        totals.add(x)
+        totals.flat += _flat_rate(x.flat_rate_income, resident, warnings)
+
+    flat = [("crypto", sum(totals.crypto), totals.crypto, None)] if sum(totals.crypto) else []
+    lines = [(special(name if rate is None else f"{name}_treaty_{float(rate):g}", amount, regime, rate), periods)
+             for name, amount, periods, rate in flat + _merged(totals.flat) if amount]
+    if o.provident_fund_withdrawn_early:
+        pf = o.provident_fund_withdrawn_early
+        lines.append((Special("provident_fund_withdrawn_early", pf.income, Fraction(0), tax=pf.tax), in_period(pf.income, None)))
+    return Heads(
+        salary=salary, salary_income=salary["income_from_salary"] + sum(x.salary for x in t.income_of_others),
+        house=totals.house, sources=totals.sources,
+        source_lines={**sources.lines, "retirement_accounts_abroad": accounts_income, "minor_child_exemption": exemption,
+                      "income_from_other_sources": totals.sources},
+        dividend=max(0, min(totals.dividend, totals.sources)), dividend_periods=totals.dividend_periods, race_horses=race_horses,
+        gains={pool: sum(p) for pool, p in totals.gains.items()}, gain_periods=totals.gains,
+        treaty_rates=gains.treaty_rates, tax_to_ignore=_half(gains.tax_to_ignore) if t.spouse_income_5a else gains.tax_to_ignore,
+        gain_lines=gains.lines, flat=lines)
+
+
+def _merged(items: list) -> list:
+    """One line for each kind and rate."""
+    out: dict = {}
+    for name, amount, periods, rate in items:
+        before = out.get((name, rate), (0, NONE))
+        out[name, rate] = (before[0] + amount, add(before[1], periods))
+    return [(name, amount, periods, rate) for (name, rate), (amount, periods) in out.items()]

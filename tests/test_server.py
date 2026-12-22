@@ -24,9 +24,17 @@ def test_tools_over_mcp():
             spc = await s.call_tool("compute_special_return", {"taxpayer": late, "special": {
                 "filed_under": "142(1)", "filing_date": "2027-05-10", "notice_or_order_date": "2027-04-20", "reply_by": "2027-05-15"}})
             two = await s.call_tool("compute_itr2", {"taxpayer": {"date_of_birth": "1990-06-15", "filing_date": "2026-07-20", "salaries": [{"gross_salary": 5175000}]}})
-            return names, tax, cmp, bad, rev, upd, spc, two
-    names, tax, cmp, bad, rev, upd, spc, two = asyncio.run(run())
-    assert names == {"compute_itr1", "compute_itr2", "compute_revised_return", "compute_special_return", "compute_updated_return", "compare_with_winman"}
+            itr2 = {"date_of_birth": "1990-06-15", "filing_date": "2026-07-20", "salaries": [{"gross_salary": 2075000}],
+                    "sales": [{"kind": "listed_equity", "term": "short", "sale_price": 100000}]}
+            revised = {"filing_date": "2027-01-10", "original_regime": "new"}
+            rev2 = await s.call_tool("compute_revised_return", {"itr2_taxpayer": itr2, "revised": revised})
+            both = await s.call_tool("compute_revised_return", {"taxpayer": person, "itr2_taxpayer": itr2, "revised": revised})
+            stay = await s.call_tool("residential_status", {"stay": {
+                "days_this_year": 30, "days_in_last_4_years": 100, "days_in_last_7_years": 900, "non_resident_years_in_last_10": 4, "nationality": "citizen"}})
+            return names, tax, cmp, bad, rev, upd, spc, two, rev2, both, stay
+    names, tax, cmp, bad, rev, upd, spc, two, rev2, both, stay = asyncio.run(run())
+    assert names == {"compute_itr1", "compute_itr2", "compute_revised_return", "compute_special_return", "compute_updated_return", "compare_with_winman",
+                     "residential_status"}
     assert json.loads(tax.content[0].text)["new_regime"]["net_tax"] == 97500
     assert json.loads(cmp.content[0].text)["match"] is True
     assert bad.isError
@@ -34,3 +42,6 @@ def test_tools_over_mcp():
     assert json.loads(upd.content[0].text)["computation"]["additional_tax_percent"] == 25
     assert json.loads(spc.content[0].text)["new_regime"]["fee_234F"] == 5000
     assert json.loads(two.content[0].text)["new_regime"]["net_tax"] == 1227200
+    assert json.loads(rev2.content[0].text)["new_regime"]["net_tax"] == 228800
+    assert both.isError
+    assert json.loads(stay.content[0].text)["residence"] == "non_resident"

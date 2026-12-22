@@ -15,12 +15,16 @@ class TaxPosition(NamedTuple):
     total_income: int
     gti: int
     exemption: int
+    must_file: bool = False  # for a reason other than the income
+    need_not_file: bool = False  # whatever the income: s.115A(5) and 115G
 
 
 def _must_file(t: CommonFacts, position: TaxPosition) -> bool:
     """s.139(1): income above the exemption limit, or a condition of the seventh proviso and Rule 12AB."""
     limit = RULES["must_file_tds_tcs"]["senior" if position.age >= 60 else "others"]
-    return position.gti > position.exemption or t.tds_tcs >= limit or t.meets_other_filing_condition
+    if position.need_not_file:
+        return False
+    return position.must_file or position.gti > position.exemption or t.tds_tcs >= limit or t.meets_other_filing_condition
 
 
 def _late_filing_fee(t: CommonFacts, position: TaxPosition) -> int:

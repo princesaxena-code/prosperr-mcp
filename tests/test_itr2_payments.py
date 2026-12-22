@@ -1,0 +1,76 @@
+"""ITR-2 instalment interest, TDS and disclosures: scenarios 40, 41 and 43. Figures are worked out by hand from the Act."""
+import pytest
+from pydantic import ValidationError
+
+from tests.helpers import new2, tp2
+
+
+# 40. Instalment interest (s.234C and its provisos)
+
+def interest_on(gain_date, paid=(), **kw):
+    """Salary 20.75 lakh with its tax deducted, and a short-term gain of 5 lakh: tax 1,00,000 and cess, 1,04,000."""
+    sales = [dict(kind="listed_equity", bought_on="2025-04-10", sold_on=gain_date, sale_price=500000, cost=0)]
+    return new2(tp2(2075000, tds_tcs=208000, sales=sales, advance_tax=[dict(paid_on=d, amount=a) for d, a in paid], **kw))["interest_234C"]
+
+
+def test_gain_counts_only_from_the_next_instalment():
+    # 15%, 45%, 75% and 100% of 1,04,000, rounded down to hundreds, at 1% for 3, 3, 3 and 1 months.
+    assert interest_on("2025-06-15") == 156 * 3 + 468 * 3 + 780 * 3 + 1040
+    assert interest_on("2025-06-16") == 468 * 3 + 780 * 3 + 1040
+    assert interest_on("2025-09-16") == 780 * 3 + 1040
+    assert interest_on("2026-01-01") == 1040
+
+
+def test_gain_after_15_march_needs_tax_by_31_march():
+    assert interest_on("2026-03-20", [("2026-03-31", 104000)]) == 0
+    assert interest_on("2026-03-20") == 1040  # not paid by 31 March: the last instalment was short
+
+
+def test_paid_in_the_next_instalment():
+    assert interest_on("2025-10-01", [("2025-12-15", 78000), ("2026-03-15", 26000)]) == 0
+
+
+def test_winnings_and_dividend_with_dates():
+    def interest(**o):
+        return new2(tp2(2075000, tds_tcs=208000, other_sources=o))["interest_234C"]
+    lottery = dict(kind="lottery", amount=100000)  # tax 31,200
+    assert interest(flat_rate_income=[dict(lottery, received_on="2026-02-01")]) == 312
+    assert interest(flat_rate_income=[lottery]) == 46 * 3 + 140 * 3 + 234 * 3 + 312
+    assert interest(dividend=500000, dividend_by_period=[0, 0, 0, 500000, 0]) == 1352  # tax 1,00,000 + 30,000 and cess
+
+
+def test_loss_in_a_later_period_does_not_raise_earlier_tax():
+    sales = [dict(kind="listed_equity", bought_on="2025-04-10", sold_on="2025-05-01", sale_price=500000, cost=0),
+             dict(kind="listed_equity", bought_on="2025-04-10", sold_on="2026-02-01", sale_price=0, cost=500000)]
+    r = new2(tp2(2075000, tds_tcs=208000, sales=sales))
+    assert (r["net_tax"], r["interest_234C"]) == (208000, 0)
+
+
+# 41. TDS (s.199, Rule 37BA)
+
+def test_tds_of_other_years_and_people():
+    details = dict(deducted_this_year=100000, brought_forward=20000, from_others=5000, carried_forward=30000, given_to_others=10000)
+    assert new2(tp2(2075000, tds_details=details))["tds_tcs"] == 85000
+    with pytest.raises(ValidationError, match="does not agree"):
+        tp2(2075000, tds_tcs=100000, tds_details=details)
+    with pytest.raises(ValidationError, match="more TDS"):
+        tp2(2075000, tds_details=dict(carried_forward=1))
+
+
+# 43. Disclosures (VR 456, Schedules AL and FA)
+
+def test_schedules_to_fill():
+    def named(gross, word, **kw):
+        return any(word in s for s in new2(tp2(gross, **kw))["schedules_to_fill"])
+    assert named(10076000, "Schedule AL") and not named(10075000, "Schedule AL")
+    abroad = dict(disclosures=dict(has_foreign_assets=True))
+    assert named(1000000, "Schedule FA", **abroad)
+    assert not named(1000000, "Schedule FA", residence="not_ordinarily_resident", **abroad)
+    assert named(1000000, "DIN", disclosures=dict(director_in_company=True))
+    assert named(1000000, "unlisted shares", disclosures=dict(held_unlisted_shares=True))
+
+
+def test_foreign_assets_make_a_return_compulsory():
+    t = dict(filing_date="2026-09-01", disclosures=dict(has_foreign_assets=True))
+    assert new2(tp2(100000, **t))["fee_234F"] == 1000
+    assert new2(tp2(100000, residence="not_ordinarily_resident", **t))["fee_234F"] == 0

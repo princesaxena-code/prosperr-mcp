@@ -1,0 +1,52 @@
+"""Capital gains of the year, gathered by the rate that applies."""
+from fractions import Fraction
+from typing import NamedTuple
+
+from ..common import RULES
+from .periods import NONE, Periods, add, in_period
+from .rates import RATES, percent, treaty_rate
+from .sale_models import CryptoSale, Sale, WithdrawnExemption
+from .sales import gain_on
+
+R = RULES["capital_gains"]
+
+
+class Gains(NamedTuple):
+    pools: dict[str, int]  # net gain by rate; negative for a loss
+    periods: dict[str, Periods]  # the same, by when it arose
+    treaty_rates: dict[str, Fraction]  # for the pools that a tax treaty covers
+    tax_to_ignore: int  # s.112(1)(a) second proviso
+    crypto: Periods
+    buyback_dividend: Periods
+    lines: list[dict]
+
+
+def capital_gains(sales: list[Sale], withdrawn: list[WithdrawnExemption], crypto: list[CryptoSale], resident: bool,
+                  warnings: list) -> Gains:
+    periods: dict[str, Periods] = {}
+    treaty_rates: dict[str, Fraction] = {}
+    lines, ignore, bonds_left, buyback = [], 0, R["bonds_54ec_cap"], NONE
+
+    def put(pool: str, amounts: Periods) -> None:
+        periods[pool] = add(periods.get(pool, NONE), amounts)
+    for s in sales:
+        g = gain_on(s, resident, bonds_left, warnings)
+        bonds_left -= g.bonds
+        ignore += g.tax_to_ignore
+        pool, act_rate = g.pool, percent(g.pool) if g.pool in RATES else Fraction(30)
+        rate = treaty_rate(s.treaty, act_rate, resident, warnings)
+        if rate is not None and g.amount > 0:
+            pool = f"{g.pool}_treaty_{float(rate):g}"
+            treaty_rates[pool] = rate
+        put(pool, g.periods)
+        lines.append(g.lines)
+        if s.bought_back:  # s.2(22)(f)
+            buyback = add(buyback, in_period(s.sale_price, s.sold_on))
+    for w in withdrawn:
+        put("long_term_112" if w.term == "long" else "short_term_slab", in_period(w.amount, w.taxable_on))
+        lines.append({"kind": f"exemption_withdrawn_{w.section}", "term": w.term, "taxable_gain": w.amount})
+    # s.115BBH(2): only the purchase price is deducted, and a loss reduces nothing.
+    crypto_gains = add(*(in_period(max(0, c.sale_price - c.cost), c.sold_on) for c in crypto))
+    if any(c.cost > c.sale_price for c in crypto):
+        warnings.append("Loss on a crypto sale is ignored: it cannot be set off or carried forward (s.115BBH)")
+    return Gains({name: sum(p) for name, p in periods.items()}, periods, treaty_rates, ignore, crypto_gains, buyback, lines)

@@ -2,11 +2,11 @@
 from .common import RULES, month_number, one_percent, pct, round10, to_date
 from .eligibility import eligibility_issues
 from .interest import TaxPosition, instalment_interest, interest_and_fee, must_pay_advance_tax, warn_dividend
-from .models import Taxpayer, UpdatedReturn
+from .models import CommonFacts, EarlierReturn, UpdatedReturn
 from .regime import income_and_tax, refused
 
 
-def updated_return_issues(t: Taxpayer, upd: UpdatedReturn) -> list[str]:
+def updated_return_issues(t: CommonFacts, upd: UpdatedReturn) -> list[str]:
     rules, e = RULES["updated_return"], upd.earlier_return
     checks = [
         (upd.filing_date > to_date(rules["additional_tax"][-1][0]), "Updated returns close on 31 Mar 2031"),
@@ -21,7 +21,7 @@ def updated_return_issues(t: Taxpayer, upd: UpdatedReturn) -> list[str]:
     if e is None:
         checks += [
             (upd.filing_date < to_date(rules["opens_if_no_return_filed"]),
-             "A belated return can still be filed until 31 Dec 2026: use compute_itr1"),
+             "A belated return can still be filed until 31 Dec 2026, without additional tax"),
             (t.filing_date != upd.filing_date, "With no earlier return, both filing dates must be the date of the updated return"),
             (bool(t.self_assessment_tax), "With no earlier return, self-assessment tax already paid cannot be credited here: work it out by hand"),
         ]
@@ -38,7 +38,7 @@ def updated_return_issues(t: Taxpayer, upd: UpdatedReturn) -> list[str]:
             + [message for failed, message in checks if failed])
 
 
-def compute_updated_return(t: Taxpayer, upd: UpdatedReturn) -> dict:
+def compute_updated_return(t: CommonFacts, upd: UpdatedReturn) -> dict:
     """s.139(8A) with tax u/s 140B. The regime is that of the earlier return, or the new regime
     if none was filed: the old regime can be opted for only in a return filed by the due date."""
     issues, e = updated_return_issues(t, upd), upd.earlier_return
@@ -58,9 +58,18 @@ def compute_updated_return(t: Taxpayer, upd: UpdatedReturn) -> dict:
         lines["interest_due"] = lines["interest_234A"] + lines["interest_234B"] + lines["interest_234C"]
     warn_dividend(t, lines["interest_234C"], result["warnings"])
 
+    more_loss, smaller = _change_in_losses(e, result)
     if e and position.tax < e.net_tax:
         issues.append("Updated return cannot reduce the tax liability")
-    if lines["tax_due"] <= 0:
+    if more_loss and not position.total_income:
+        issues.append("Updated return cannot be a return of a loss, unless it reduces the loss of a return filed on time")
+    elif more_loss:
+        result["warnings"].append("More loss is carried forward than in the earlier return. An updated return is meant for more income or "
+                                  "less loss: check the figures")
+    if smaller:
+        result["warnings"].append("The loss or credit carried forward becomes smaller: an updated return is also needed for each later "
+                                  "year that used it (s.139(8A), seventh proviso)")
+    if lines["tax_due"] < 0 or not lines["tax_due"] and not smaller:
         issues.append("No tax is due, so an updated return cannot be filed (it cannot claim or increase a refund)")
     result.update({"usable": not issues, **lines})
     if issues:
@@ -75,7 +84,16 @@ def compute_updated_return(t: Taxpayer, upd: UpdatedReturn) -> dict:
             "computation": result}
 
 
-def _updated_after_earlier_return(t: Taxpayer, upd: UpdatedReturn, position: TaxPosition, warnings: list) -> dict:
+def _change_in_losses(e: EarlierReturn | None, result: dict) -> tuple[bool, bool]:
+    """(more loss than in the earlier return, less loss or minimum tax credit): s.139(8A), sixth and seventh provisos. ITR-2 only."""
+    if not e:
+        return False, False
+    losses = sum(result.get("losses_carried_forward", {}).values())
+    return losses > e.losses_carried_forward, (losses < e.losses_carried_forward
+                                               or result.get("minimum_tax_credit_earned", 0) < e.minimum_tax_credit)
+
+
+def _updated_after_earlier_return(t: CommonFacts, upd: UpdatedReturn, position: TaxPosition, warnings: list) -> dict:
     """s.140B(2) and (4). Credits are those of the earlier return, and any refund on it is added
     back. No 234A or 234F: neither applies once a return has been filed."""
     e = upd.earlier_return
@@ -100,7 +118,7 @@ def _updated_after_earlier_return(t: Taxpayer, upd: UpdatedReturn, position: Tax
             "interest_due": max(0, i234b + i234c - e.interest_234b_234c_paid)}
 
 
-def _self_assessment_split(t: Taxpayer, upd: UpdatedReturn) -> int:
+def _self_assessment_split(t: CommonFacts, upd: UpdatedReturn) -> int:
     """Tax part of the self-assessment challans claimed in the earlier return."""
     e = upd.earlier_return
     return sum(p.amount for p in t.self_assessment_tax) - e.interest_234a_paid - e.interest_234b_234c_paid - e.fees_paid

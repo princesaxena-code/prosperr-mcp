@@ -1,7 +1,7 @@
 """Returns filed in reply to a notice (s.142(1), s.148, s.139(9)) or late with permission (s.119(2)(b))."""
 from .common import RULES, to_date
 from .eligibility import eligibility_issues
-from .models import SpecialReturn, Taxpayer
+from .models import CommonFacts, SpecialReturn
 from .regime import adjust_for_refund_received, both_regimes, refused
 
 TIME_PASSED = {
@@ -12,7 +12,7 @@ TIME_PASSED = {
 }
 
 
-def special_return_issues(t: Taxpayer, s: SpecialReturn) -> list[str]:
+def special_return_issues(t: CommonFacts, s: SpecialReturn) -> list[str]:
     due, belated_last = to_date(RULES["due_date"]), to_date(RULES["belated_last_date"])
     earlier, noticed = s.earlier_regime is not None, s.notice_or_order_date
     checks = [
@@ -22,13 +22,13 @@ def special_return_issues(t: Taxpayer, s: SpecialReturn) -> list[str]:
         (not earlier and t.filing_date != s.filing_date, "With no earlier return, both filing dates must be the date of this return"),
         (s.filed_under == "142(1)" and noticed <= due, "A s.142(1) notice can ask for a return only after 31 Jul 2026"),
         (s.filed_under == "119(2)(b)" and s.filing_date <= belated_last,
-         "No permission is needed until 31 Dec 2026: file a belated return with compute_itr1"),
+         "No permission is needed until 31 Dec 2026: file a belated return instead"),
     ]
     return (eligibility_issues(t, s.filing_date, late_first_return_allowed=not earlier)
             + [message for failed, message in checks if failed])
 
 
-def compute_special_return(t: Taxpayer, s: SpecialReturn) -> dict:
+def compute_special_return(t: CommonFacts, s: SpecialReturn) -> dict:
     """The whole year is computed again. With an earlier return, late interest and the late fee go by its
     date (s.234A, 234F) and s.234B runs up to this one. The s.234-I fee is only for s.139(5) returns."""
     issues = special_return_issues(t, s)

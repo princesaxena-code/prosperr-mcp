@@ -1,11 +1,11 @@
 """Revised return u/s 139(5)."""
 from .common import RULES, to_date
 from .eligibility import eligibility_issues
-from .models import RevisedReturn, Taxpayer
+from .models import CommonFacts, RevisedReturn
 from .regime import adjust_for_refund_received, both_regimes, refused
 
 
-def revised_return_issues(t: Taxpayer, rev: RevisedReturn) -> list[str]:
+def revised_return_issues(t: CommonFacts, rev: RevisedReturn) -> list[str]:
     checks = [
         (rev.filing_date < t.filing_date, "Revised return cannot be dated before the original return"),
         (rev.filing_date > to_date(RULES["revised_return"]["last_date"]),
@@ -15,7 +15,7 @@ def revised_return_issues(t: Taxpayer, rev: RevisedReturn) -> list[str]:
     return eligibility_issues(t, rev.filing_date) + [message for failed, message in checks if failed]
 
 
-def compute_revised_return(t: Taxpayer, rev: RevisedReturn) -> dict:
+def compute_revised_return(t: CommonFacts, rev: RevisedReturn) -> dict:
     """s.139(5): the corrected figures replace the original return."""
     issues = revised_return_issues(t, rev)
     if issues:
