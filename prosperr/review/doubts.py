@@ -1,10 +1,11 @@
 """Figures that were given but look wrong, common to both forms."""
 from collections.abc import Iterator
 
-from ..common import RULES
+from ..common import RULES, in_words
 from ..income import hra_exemption
+from ..models import RevisedReturn, SpecialReturn, UpdatedReturn
 from ..tax import age_during_year
-from .case import Ask, Case, not_given, rupees
+from .case import Ask, Case, not_given, rupees, today
 
 # Our own signs of a typing mistake. They are not limits in the law.
 UNUSUAL_AGE = (18, 100)
@@ -15,7 +16,7 @@ MOSTLY_SALARY_PERCENT = 75
 
 def doubts(case: Case) -> Iterator[Ask]:
     yield from _person(case)
-    yield from _repeated(case)
+    yield from _filing_date(case)
     yield from _salary(case)
     yield from _tax_paid(case)
 
@@ -27,19 +28,12 @@ def _person(case: Case) -> Iterator[Ask]:
                   "(s.64(1A))", ["date_of_birth"])
 
 
-def repeated(entries: list) -> list[int]:
-    """Places, counted from 1, of entries that are the same as an earlier one."""
-    seen = [e.model_dump() for e in entries]
-    return [i + 1 for i, e in enumerate(seen) if e in seen[:i]]
-
-
-def _repeated(case: Case) -> Iterator[Ask]:
-    t = case.t
-    for name, entries, what in (("salaries", t.salaries, "Form 16"), ("house_properties", t.house_properties, "house"),
-                                ("advance_tax", t.advance_tax, "advance tax challan"), ("self_assessment_tax", t.self_assessment_tax, "tax challan")):
-        if places := repeated(entries):
-            yield Ask(f"repeated_{name}", f"The same {what} seems to be entered twice (entry {', '.join(map(str, places))}). Are they really separate?",
-                      "Every figure is the same, and both are counted", [name])
+def _filing_date(case: Case) -> Iterator[Ask]:
+    where = {RevisedReturn: "revised.", SpecialReturn: "special.", UpdatedReturn: "updated."}.get(type(case.details), "")
+    filed_on = (case.details or case.t).filing_date
+    if filed_on < today():
+        yield Ask("already_filed", f"Was this return really filed on {in_words(filed_on)}? If it has not been filed yet, on what date will it be?",
+                  "That date has passed. The regimes that can be used, the interest and the late fee all depend on it", [f"{where}filing_date"])
 
 
 def _salary(case: Case) -> Iterator[Ask]:

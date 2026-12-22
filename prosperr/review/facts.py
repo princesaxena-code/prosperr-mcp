@@ -1,4 +1,4 @@
-"""Facts nobody gave, common to both forms. Only what can change this person's tax or form is asked."""
+"""Facts nobody gave, common to both forms and regimes. Only what can change this person's tax or form is asked."""
 from collections.abc import Iterator
 
 from ..common import RULES, to_date
@@ -24,8 +24,6 @@ def questions(case: Case) -> Iterator[Ask]:
     yield from _income(case)
     yield from _tax_paid(case)
     yield from _details_of_what_was_given(case)
-    if case.old_matters:
-        yield from _old_regime(case)
 
 
 def _form(case: Case) -> Iterator[Ask]:
@@ -77,8 +75,9 @@ def _income(case: Case) -> Iterator[Ask]:
                     "income_of_others": "income of a minor child, or from money given to the spouse"}
             yield Ask("special_income", "Any of these: " + "; ".join(what[m] for m in missing) + "?", "They are taxed in this return",
                       [m if m == "income_of_others" else f"other_sources.{m}" for m in missing])
-        if missing := not_given(t, "losses_brought_forward"):
-            yield Ask("losses", "Did last year's return carry forward any loss (Schedule CFL)?", "It can lower this year's tax", missing)
+        if missing := not_given(t, "losses_brought_forward", *(["minimum_tax_credits"] if case.old_matters else [])):
+            what = {"losses_brought_forward": "any loss (Schedule CFL)", "minimum_tax_credits": "any minimum tax credit (Schedule AMTC)"}
+            yield Ask("losses", f"Did last year's return carry forward {' or '.join(what[m] for m in missing)}?", "It can lower this year's tax", missing)
         if not_given(t, "agricultural_income"):
             yield Ask("farm_income", "Any income from farming?", "It is exempt but can raise the tax rate on other income", ["agricultural_income"])
     elif missing := not_given(t, "ltcg_112a", "agricultural_income"):
@@ -101,10 +100,26 @@ def _tax_paid(case: Case) -> Iterator[Ask]:
                   ["meets_other_filing_condition"])
 
 
+FORM_16 = {"employer_nps_80ccd2": "the employer's contribution to NPS", "exempt_allowances_both_regimes": "gratuity, leave encashment or other exempt "
+           "retirement pay", "professional_tax": "professional tax", "other_exempt_allowances_old_regime_only": "exempt leave travel or other allowances"}
+
+
 def _details_of_what_was_given(case: Case) -> Iterator[Ask]:
     t, limits = case.t, RULES["retirement_exempt_limits"]
     lowest = min(limits.values())
+    for i, h in enumerate(t.house_properties, 1):
+        if h.kind == "let_out" and (missing := not_given(h, "loan_interest", "municipal_taxes_paid")):
+            what = {"loan_interest": "home loan interest", "municipal_taxes_paid": "municipal tax"}
+            yield Ask(f"let_out_house:{i}", f"For the house let out at {rupees(h.annual_rent)}: how much {' and '.join(what[m] for m in missing)} was paid?",
+                      "Both are taken off the rent in either regime", [f"house_properties[{i}].{m}" for m in missing])
     for i, s in enumerate(t.salaries, 1):
+        names = ["exempt_allowances_both_regimes"] if s.employer_category == "pensioner" else [*FORM_16] if case.old_matters else [*FORM_16][:2]
+        if (missing := not_given(s, *names)) and case.best and case.best["net_tax"]:
+            yield Ask(f"form_16:{i}", f"Does the Form 16 for the salary of {rupees(s.gross_salary)} show any of these: {'; '.join(FORM_16[m] for m in missing)}?",
+                      "They lower the tax", [f"salaries[{i}].{m}" for m in missing])
+        if s.employer_nps_80ccd2 and not s.basic_plus_da:
+            yield Ask(f"basic_pay:{i}", "What is the basic pay with dearness allowance?", "The employer's NPS contribution is allowed only up to a percentage of "
+                      "it, so nothing was allowed", [f"salaries[{i}].basic_plus_da"])
         unexplained = s.exempt_allowances_both_regimes - (s.retirement_pay.total if s.retirement_pay else 0)
         if unexplained > lowest:
             yield Ask(f"exempt_salary:{i}", f"What makes up the {rupees(unexplained)} of exempt salary: gratuity, leave encashment, commuted pension, "
@@ -115,46 +130,3 @@ def _details_of_what_was_given(case: Case) -> Iterator[Ask]:
             yield Ask(f"employer:{i}", "Is the employer the central or a state government, a public sector company or private?",
                       "The limits for employer NPS and retirement payments differ. The result assumes a private employer",
                       [f"salaries[{i}].employer_category"])
-
-
-def _old_regime(case: Case) -> Iterator[Ask]:
-    """Asked only while the old regime can still win."""
-    t, d, caps = case.t, case.t.deductions, RULES["deductions"]
-    why = "The old regime allows it, so it can change which regime is cheaper"
-    if not_given(t, "deductions"):
-        yield Ask("deductions", "Any of these: PF, PPF, ELSS, life insurance or home loan principal (80C); own NPS; health insurance for self or parents "
-                  "(80D); education loan interest (80E); donations (80G); disability or serious illness in the family?", why, ["deductions"])
-    for i, s in enumerate(t.salaries, 1):
-        at = f"salaries[{i}]."
-        if s.employer_category != "pensioner" and not_given(s, "hra_received") and not d.rent_paid_80gg:
-            yield Ask(f"hra:{i}", "Did the salary include HRA, and was rent paid? If so: the HRA, the rent, basic pay and the city.", why,
-                      [at + f for f in ("hra_received", "rent_paid", "basic_plus_da", "metro")])
-        elif s.hra_received and not_given(s, "rent_paid"):
-            yield Ask(f"rent:{i}", f"HRA of {rupees(s.hra_received)} was received. How much rent was paid?", "Without rent, all of the HRA is taxed",
-                      [at + "rent_paid"])
-        elif s.hra_received and s.rent_paid and not_given(s, "metro"):
-            yield Ask(f"city:{i}", "Is the rented home in Mumbai, Delhi, Kolkata or Chennai?", "The HRA limit is 50% of basic pay there and 40% elsewhere",
-                      [at + "metro"])
-    cap = RULES["house_property"]["self_occupied_interest_cap_repairs_or_old_loan"]
-    for i, h in enumerate(t.house_properties, 1):
-        if h.kind == "self_occupied" and h.loan_interest > cap and not_given(h, "repairs_or_pre_1999_loan"):
-            yield Ask(f"home_loan_use:{i}", "Was the home loan for buying or building the house, and was the house completed within 5 years?",
-                      f"If it was for repairs, or the house took longer, only {rupees(cap)} of interest is allowed",
-                      [f"house_properties[{i}].repairs_or_pre_1999_loan"])
-    if (d.section_80ee or d.section_80eea) and d.home_loan is None:
-        yield Ask("home_loan", "For 80EE or 80EEA: when was the loan sanctioned and for how much, what was the house's stamp value, and was another house "
-                  "owned on that date?", "The deduction was allowed without checking these conditions of the Act", ["deductions.home_loan"])
-    if d.section_80eeb and d.vehicle_loan_sanctioned_on is None:
-        yield Ask("vehicle_loan", "When was the electric vehicle loan sanctioned?", "80EEB is only for loans of 1 Apr 2019 to 31 Mar 2023",
-                  ["deductions.vehicle_loan_sanctioned_on"])
-    parents = d.section_80d_parents + d.preventive_checkup_parents + d.medical_expense_parents_senior
-    if parents and not_given(d, "parents_senior") and (parents > caps["80d_cap"] or d.medical_expense_parents_senior):
-        yield Ask("parents_age", "Was either parent 60 or older in the year?", "The 80D limit for parents is then Rs 50,000 instead of Rs 25,000",
-                  ["deductions.parents_senior"])
-    own = d.section_80d_self_family + d.preventive_checkup_self_family + d.medical_expense_self_family_senior
-    if (own > caps["80d_cap"] or d.medical_expense_self_family_senior) and not_given(d, "self_family_has_senior"):
-        yield Ask("spouse_age", "Was the husband or wife 60 or older in the year?", "The 80D limit for the family is then Rs 50,000 instead of Rs 25,000",
-                  ["deductions.self_family_has_senior"])
-    if d.section_80ddb > caps["80ddb_cap"] and not_given(d, "section_80ddb_patient_senior"):
-        yield Ask("patient_age", "Was the patient 60 or older in the year?", "The 80DDB limit is then Rs 1,00,000 instead of Rs 40,000",
-                  ["deductions.section_80ddb_patient_senior"])

@@ -1,15 +1,21 @@
 """The taxpayer and result under review, with what the checks need to know about them."""
+import hashlib
+import json
+import re
+from datetime import date
 from typing import NamedTuple
+
+from pydantic import BaseModel
 
 from ..itr2.models import Itr2Taxpayer
 from ..models import CommonFacts
 
 
 class Ask(NamedTuple):
-    id: str  # goes into `confirmed` once the user says "none" or "correct as entered"
+    id: str  # with a mark added, it goes into `confirmed` once the user says "none" or "correct as entered"
     ask: str  # can be put to the user as it is
     why: str
-    fields: list[str]  # where the answer goes
+    fields: list[str]  # where the answer goes; entries are counted from 1. An empty list stands for the whole input
 
 
 class Case:
@@ -21,6 +27,20 @@ class Case:
         self.is_itr2 = isinstance(t, Itr2Taxpayer)
         self.is_family = self.is_itr2 and t.status == "huf"
 
+    def mark(self, fields: list[str]) -> str:
+        """Six characters that change when any of these figures does. A field of one entry in a list stands for the whole entry."""
+        about = [self._value(f) for f in fields] if fields else [_plain(self.t, {"confirmed"}), _plain(self.details)]
+        return hashlib.sha256(json.dumps(about, default=str, sort_keys=True).encode()).hexdigest()[:6]
+
+    def _value(self, field: str):
+        if entry := re.match(r"(\w+)\[(\d+)\]", field):
+            return _plain(getattr(self.t, entry[1])[int(entry[2]) - 1])
+        first, *rest = field.split(".")
+        value = self.details if first in ("revised", "special", "updated") else getattr(self.t, first)
+        for name in rest:
+            value = getattr(value, name)
+        return _plain(value)
+
     @property
     def old_matters(self) -> bool:
         """The old regime can be used, and the new one does not already bring the tax to nil."""
@@ -30,6 +50,16 @@ class Case:
     def best(self) -> dict | None:
         """The usable regime with the lower tax."""
         return min(self.usable, key=lambda r: r["net_tax"], default=None)
+
+
+def today() -> date:
+    return date.today()
+
+
+def _plain(value, leave_out=None):
+    if isinstance(value, BaseModel):
+        return value.model_dump(mode="json", exclude=leave_out)
+    return [_plain(v) for v in value] if isinstance(value, list) else value
 
 
 def not_given(model, *names: str) -> list[str]:

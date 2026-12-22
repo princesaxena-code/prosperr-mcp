@@ -16,6 +16,15 @@ def tp2(gross=0, salary=None, **kw):
     return tp(gross, salary, Itr2Taxpayer, **kw)
 
 
+def finish(compute, t):
+    """The result once the user has approved the list of facts. Nothing else may be open."""
+    r = compute(t)
+    assert [x["id"].split("-")[0] for x in r["questions"] + r["doubts"]] == ["approve"], r["questions"] + r["doubts"]
+    done = compute(t.model_copy(update={"confirmed": [*t.confirmed, r["questions"][0]["id"]]}))
+    assert done["final"] and not r["final"]
+    return done
+
+
 def new(t): return compute_itr1(t)["new_regime"]
 def old(t): return compute_itr1(t)["old_regime"]
 def new2(t): return compute_itr2(t)["new_regime"]

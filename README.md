@@ -47,14 +47,17 @@ Not supported: document reading, filing JSON, interest u/s 234D on excess refund
 
 ## Drafts, questions and doubts
 
-Every result starts with three lines:
+Every result starts with these lines:
 - `final`: false while anything below is open. The tax is then only a draft.
 - `questions`: facts nobody gave that can change the tax or the form, such as the stamp value of land sold or a foreign bank account. Leaving a
   fact out is not a "no": send 0, false or an empty list only if the user said so.
 - `doubts`: figures that look wrong, such as the same Form 16 twice, or TDS far too low for the salary.
+- `facts`: shown once nothing else is open. It lists every value entered, and everything taken as no, none or zero. The user must approve it
+  before the result is final, because the engine cannot tell a real "no" from a guess.
 
-Each entry has the question to ask, the reason, and the input fields for the answer. If the user says the entry is right as it is, add its `id` to
-`confirmed`. The code is in `prosperr/review/`, apart from the tax rules. It never changes a figure. `final` means nothing is left to ask; it does
-not replace a professional's check. `tests/test_scenarios_backwards.py` takes real-life cases from draft to final and works the tax back to the income.
+Each entry has the question to ask, the reason, and the input fields for the answer (entries of a list are counted from 1). If the user says the
+entry is right as it is, add its `id` to `confirmed`. The end of an id depends on the figures it is about, so a confirmation ends when they
+change, and the approval ends when anything changes. The code is in `prosperr/review/`, apart from the tax rules. It never changes a figure.
+`final` means nothing is left to ask; it does not replace a professional's check. `tests/test_scenarios_backwards.py` takes real-life cases from draft to final and works the tax back to the income.
 
 Keep client files in `client_data/` (ignored by git). The tools do not accept names or PAN.

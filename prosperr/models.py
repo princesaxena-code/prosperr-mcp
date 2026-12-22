@@ -159,7 +159,7 @@ class CommonFacts(Base):
     advance_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid 1 Apr 2025 to 31 Mar 2026.")
     self_assessment_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid from 1 Apr 2026 up to filing. For a revised return, include those paid with the original. For an updated return, only those claimed in the earlier return; never the tax now due u/s 140B.")
     relief_section_89: Rupees = Field(0, description="Arrears relief from Form 10E.")
-    confirmed: list[str] = Field(default_factory=list, description="Ids from `questions` and `doubts` of an earlier result that the user has answered with 'none' or 'it is correct as entered'. Add an id only after the user has said so.")
+    confirmed: list[str] = Field(default_factory=list, description="Ids from `questions` and `doubts` of an earlier result that the user has answered with 'none' or 'it is correct as entered'. Add an id only after the user has said so. Copy it from the latest result: it ends when the figures it is about change.")
 
 
 class Taxpayer(CommonFacts):

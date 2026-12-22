@@ -121,8 +121,9 @@ Rs 12 lakh: the Rs 60,000 limit on the rebate (s.87A) applies only up to Rs 12 l
 
 The result stays a draft (`final` false) until these are answered: residential status, foreign assets, directorship, unlisted shares, sales, earlier
 losses, tax paid, the stamp value of land or buildings (s.50C), the fair value of unlisted shares (s.50CA), the 31 Jan 2018 price of older shares
-(s.55(2)(ac)), any cost left out, and entries that appear twice. Totals from a broker with 2018 prices are also questioned, because the Act compares
-each share on its own. The code is in `prosperr/review/sales.py` and `facts.py`.
+(s.55(2)(ac)), any cost left out, whether an asset was inherited or a gift (s.49(1)), a cost or stamp value many times the price, and entries that
+appear twice. Totals from a broker with 2018 prices are also questioned, because the Act compares
+each share on its own. Last, the user approves the list of facts. The code is in `prosperr/review/`.
 
 ## Refused, or left to the user
 

@@ -14,7 +14,9 @@ mcp = FastMCP("prosperr", instructions=(
     "for missing facts instead of assuming them, especially date of birth, filing date, residential status and the eligibility flags. "
     "Leave out any fact the user has not stated: never send 0, false or an empty list as a guess. A result with `final` false is only a draft. "
     "Put each entry of `questions` and `doubts` to the user in plain words, then call the tool again with the answers in the listed `fields`. If "
-    "the user answers 'none' or 'it is correct', send 0, false or an empty list, or add the entry's id to `confirmed`. Never confirm for the user. "
+    "the user answers 'none' or 'it is correct', send 0, false or an empty list, or add the entry's id to `confirmed`. Entries in `fields` are counted "
+    "from 1. An id ends when its figures change, so copy it from the latest result. When nothing else is open, `facts` lists everything the tax rests "
+    "on: show the user the whole list, with every 'no' and zero, and add the `approve` id only after they say it is right. Never confirm for the user. "
     "Give a tax figure as the answer only once `final` is true; before that, call it a draft and say what is missing. "
     "Do not send names or PAN. Show any issues and warnings to the user."))
 

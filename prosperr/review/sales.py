@@ -5,10 +5,13 @@ from datetime import date
 from ..common import RULES, to_date
 from ..itr2.sales import START_2001, is_long_term
 from .case import Ask, Case, not_given, rupees
-from .doubts import repeated
 
 NO_COST_NEEDED = ("depreciated_asset", "business_undertaking")
-PER_SHARE_PRICE = 20  # our own sign that a price is for one share: the 2018 value is under a twentieth of the sale price
+# Our own signs of a typing mistake. They are not limits in the law.
+PER_SHARE_PRICE = 20  # the 2018 value is under a twentieth of the sale price: perhaps the price of one share
+COST_TIMES_PRICE = {"land_or_building": 2, "other_asset": 2}  # a cost this many times the price; for shares and the rest, SHARES_FALL
+SHARES_FALL = 5
+STAMP_TIMES_PRICE = 3
 
 
 def _owned_from(s) -> date | None:
@@ -40,20 +43,37 @@ def questions(case: Case) -> Iterator[Ask]:
         if not_given(c, "cost"):
             yield Ask(f"crypto_cost:{i}", f"What did the crypto sold for {rupees(c.sale_price)} cost?", "The whole price is taxed until a cost is given",
                       [f"crypto_sales[{i}].cost"])
-    land = [i for i, s in enumerate(case.t.sales, 1) if s.kind == "land_or_building" and is_long_term(s) and not_given(s, "reinvestments")]
-    if land and any(r["net_tax"] for r in case.usable):
-        yield Ask("reinvestment", "Was any of the money from the property put into another house, or into NHAI or REC bonds within 6 months?",
-                  "The gain put there can be exempt (s.54, 54EC, 54F)", [f"sales[{i}].reinvestments" for i in land])
+    single = [(i, s) for i, s in enumerate(case.t.sales, 1) if s.bought_on and not s.bought_back and s.kind not in NO_COST_NEEDED]
+    if own := [i for i, s in single if not_given(s, "previous_owner_bought_on")]:
+        yield Ask("inherited", f"Was any asset sold (sale {_places(own)}) a gift or an inheritance? If so, when did the earlier owner buy it, and for how much?",
+                  "The earlier owner's date and cost are used (s.49(1)). The gain, and whether it is long-term, can change",
+                  [f"sales[{i}].previous_owner_bought_on" for i in own])
+    large = [i for i, s in single if is_long_term(s) and not_given(s, "reinvestments")
+             and (s.kind == "land_or_building" or s.sale_price - s.cost > RULES["ltcg_112a_limit"])]
+    if large and any(r["net_tax"] for r in case.usable):
+        yield Ask("reinvestment", f"Was any of the money from sale {_places(large)} put into a house in India, or, for land or a building, into NHAI or REC bonds "
+                  "within 6 months?", "The gain put there can be exempt (s.54, 54EC, 54F)", [f"sales[{i}].reinvestments" for i in large])
+
+
+def _places(numbers: list[int]) -> str:
+    return ", ".join(map(str, numbers))
 
 
 def doubts(case: Case) -> Iterator[Ask]:
     if not case.is_itr2:
         return
-    for name, entries in (("sales", case.t.sales), ("crypto_sales", case.t.crypto_sales)):
-        if places := repeated(entries):
-            yield Ask(f"repeated_{name}", f"The same sale seems to be entered twice (entry {', '.join(map(str, places))}). Are they really separate?",
-                      "Every figure is the same, and both are counted", [name])
+    for i, c in enumerate(case.t.crypto_sales, 1):
+        if c.cost > c.sale_price * SHARES_FALL:
+            yield Ask(f"crypto_cost_high:{i}", f"Are the crypto's cost of {rupees(c.cost)} and price of {rupees(c.sale_price)} both right?",
+                      "The cost is many times the price", [f"crypto_sales[{i}]"])
     for i, s in enumerate(case.t.sales, 1):
+        cost = s.cost + sum(x.amount for x in s.improvements)
+        if cost > s.sale_price * COST_TIMES_PRICE.get(s.kind, SHARES_FALL) and not s.bought_back:
+            yield Ask(f"cost_high:{i}", f"Are the cost of {rupees(cost)} and the sale price of {rupees(s.sale_price)} both right?",
+                      "The cost is many times the price, which makes a large loss. A zero may be extra", [f"sales[{i}]"])
+        if s.stamp_value > s.sale_price * STAMP_TIMES_PRICE:
+            yield Ask(f"stamp_value_high:{i}", f"Are the stamp value of {rupees(s.stamp_value)} and the price of {rupees(s.sale_price)} both right?",
+                      "Tax is on the stamp value, which is many times the price", [f"sales[{i}]"])
         if not s.fair_value_2018:
             continue
         if s.term:
