@@ -31,6 +31,12 @@ def to_date(text: str) -> date:
     return date.fromisoformat(text)
 
 
+def in_words(d: date | str) -> str:
+    """A date as people write it, such as 1 Apr 2019."""
+    d = to_date(d) if isinstance(d, str) else d
+    return f"{d.day} {d:%b %Y}"
+
+
 def month_number(d: date) -> int:
     """Months on one running count, so that a period can cross into the next year."""
     return d.year * 12 + d.month

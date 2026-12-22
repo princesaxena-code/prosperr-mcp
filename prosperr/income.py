@@ -9,11 +9,28 @@ def hra_exemption(s) -> int:
                       pct(s.basic_plus_da, 50 if s.metro else 40)))
 
 
+def _above_retirement_limits(t: CommonFacts, warnings: list) -> int:
+    """Retirement payments entered as exempt beyond the limit in the Act. One limit covers all employers together. For a
+    government gratuity or leave encashment the Act sets none; for a pensioner the employer is not known (see review/)."""
+    limits, private = RULES["retirement_exempt_limits"], ("psu", "other")
+    everyone = ("central_government", "state_government", "pensioner", *private)
+    excess = 0
+    for kind, section, categories in (("gratuity", "10(10)", private), ("leave_encashment", "10(10AA)", private),
+                                      ("voluntary_retirement", "10(10C)", everyone)):
+        paid = [s.retirement_pay for s in t.salaries if s.retirement_pay and s.employer_category in categories]
+        total = sum(getattr(p, kind) for p in paid)
+        limit = max(0, limits[kind] - max((getattr(p, f"{kind}_exempt_earlier", 0) for p in paid), default=0))
+        if total > limit:
+            excess += total - limit
+            warnings.append(f"Exempt {kind.replace('_', ' ')} is limited to Rs {limit} (s.{section}): Rs {total - limit} is taxed")
+    return excess
+
+
 def salary_income(t: CommonFacts, regime: str, warnings: list) -> dict:
     old = regime == "old"
     gross = sum(s.gross_salary for s in t.salaries)
     hra = sum(hra_exemption(s) for s in t.salaries) if old else 0
-    exempt = sum(s.exempt_allowances_both_regimes for s in t.salaries)
+    exempt = sum(s.exempt_allowances_both_regimes for s in t.salaries) - _above_retirement_limits(t, warnings)
     if old:
         exempt += sum(s.other_exempt_allowances_old_regime_only for s in t.salaries)
     net = max(0, gross - hra - exempt)

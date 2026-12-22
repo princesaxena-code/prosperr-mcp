@@ -1,7 +1,41 @@
 """Chapter VI-A deductions."""
-from .common import RULES, pct
+from datetime import date
+
+from .common import RULES, in_words, pct, to_date
 from .income import self_occupied_interest
-from .models import CommonFacts
+from .models import CommonFacts, HomeLoan
+
+
+def _loan_refusal(section: str, sanctioned_on: date | None, loan: HomeLoan | None = None) -> str | None:
+    """Why the loan does not qualify for 80EE, 80EEA or 80EEB. None if it does, or if its details were not given."""
+    r = RULES["deductions"][f"{section.lower()}_loan"]
+    if sanctioned_on and not to_date(r["sanctioned_from"]) <= sanctioned_on <= to_date(r["sanctioned_to"]):
+        return f"the loan was not sanctioned between {in_words(r['sanctioned_from'])} and {in_words(r['sanctioned_to'])}"
+    if loan and loan.owned_a_house_then:
+        return "another house was owned when the loan was sanctioned"
+    if loan and loan.house_value > r["house_value_up_to"]:
+        return f"the house is valued above Rs {r['house_value_up_to']}"
+    if loan and loan.loan_amount > r.get("loan_up_to", loan.loan_amount):
+        return f"the loan is above Rs {r['loan_up_to']}"
+    return None
+
+
+def _loan_interest(t: CommonFacts, warnings: list) -> dict:
+    """80EE, 80EEA and 80EEB."""
+    d, r, out = t.deductions, RULES["deductions"], {}
+    loan, sanctioned = d.home_loan, d.home_loan and d.home_loan.sanctioned_on
+    for section, amount, refusal in (("80EE", d.section_80ee, _loan_refusal("80EE", sanctioned, loan)),
+                                     ("80EEA", d.section_80eea, _loan_refusal("80EEA", sanctioned, loan)),
+                                     ("80EEB", d.section_80eeb, _loan_refusal("80EEB", d.vehicle_loan_sanctioned_on))):
+        if not amount:
+            continue
+        if section != "80EEB" and self_occupied_interest(t) < RULES["house_property"]["self_occupied_interest_cap"]:
+            refusal = "the Rs 2 lakh home loan interest limit u/s 24(b) must be used up first"
+        if refusal:
+            warnings.append(f"{section} not allowed: {refusal}")
+        else:
+            out[section] = min(amount, r[f"{section.lower()}_cap"])
+    return out
 
 
 def chapter_via_deductions(t: CommonFacts, regime: str, age: int, gti: int, warnings: list) -> dict:
@@ -44,13 +78,7 @@ def chapter_via_deductions(t: CommonFacts, regime: str, age: int, gti: int, warn
         out["80DD"], out["80U"] = flat[d.section_80dd], flat[d.section_80u]
         out["80DDB"] = min(d.section_80ddb, r["80ddb_cap_senior" if d.section_80ddb_patient_senior else "80ddb_cap"])
         out["80E"] = d.section_80e
-        if d.section_80ee or d.section_80eea:
-            if self_occupied_interest(t) < RULES["house_property"]["self_occupied_interest_cap"]:
-                warnings.append("80EE/80EEA not allowed: the Rs 2 lakh home loan interest limit u/s 24(b) must be used up first")
-            else:
-                out["80EE"] = min(d.section_80ee, r["80ee_cap"])
-                out["80EEA"] = min(d.section_80eea, r["80eea_cap"])
-        out["80EEB"] = min(d.section_80eeb, r["80eeb_cap"])
+        out |= _loan_interest(t, warnings)
         out["80GGA"], out["80GGC"] = d.section_80gga, d.section_80ggc
         o = t.other_sources
         if age >= 60:

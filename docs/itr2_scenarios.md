@@ -117,6 +117,13 @@ Rs 12 lakh: the Rs 60,000 limit on the rebate (s.87A) applies only up to Rs 12 l
   tax lower, and a warning gives both figures. `claim_royalties_despite_minimum_tax` keeps the claim, for the credit in later years.
 - **Updated return:** refused if it is a return of a loss, or if no tax is due and no loss or credit becomes smaller.
 
+## Asked before a result is final
+
+The result stays a draft (`final` false) until these are answered: residential status, foreign assets, directorship, unlisted shares, sales, earlier
+losses, tax paid, the stamp value of land or buildings (s.50C), the fair value of unlisted shares (s.50CA), the 31 Jan 2018 price of older shares
+(s.55(2)(ac)), any cost left out, and entries that appear twice. Totals from a broker with 2018 prices are also questioned, because the Act compares
+each share on its own. The code is in `prosperr/review/sales.py` and `facts.py`.
+
 ## Refused, or left to the user
 
 - A Hindu undivided family with income under sections that are only for individuals, or as a foreign portfolio investor.

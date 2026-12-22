@@ -12,6 +12,10 @@ mcp = FastMCP("prosperr", instructions=(
     "Computes Indian ITR-1 and ITR-2 for AY 2026-27 (FY 2025-26): original, belated, revised and updated (ITR-U) returns, and returns filed in "
     "reply to a notice or late with permission. Always use these tools for tax figures; never calculate or adjust them yourself. Ask the user "
     "for missing facts instead of assuming them, especially date of birth, filing date, residential status and the eligibility flags. "
+    "Leave out any fact the user has not stated: never send 0, false or an empty list as a guess. A result with `final` false is only a draft. "
+    "Put each entry of `questions` and `doubts` to the user in plain words, then call the tool again with the answers in the listed `fields`. If "
+    "the user answers 'none' or 'it is correct', send 0, false or an empty list, or add the entry's id to `confirmed`. Never confirm for the user. "
+    "Give a tax figure as the answer only once `final` is true; before that, call it a draft and say what is missing. "
     "Do not send names or PAN. Show any issues and warnings to the user."))
 
 ONE_OF = "Give `taxpayer` for ITR-1 or `itr2_taxpayer` for ITR-2."

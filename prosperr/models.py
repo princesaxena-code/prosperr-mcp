@@ -12,6 +12,21 @@ class Base(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class RetirementPay(Base):
+    """What `exempt_allowances_both_regimes` is made of, if it has any of these. Enter the exempt part of each."""
+    gratuity: Rupees = Field(0, description="s.10(10).")
+    leave_encashment: Rupees = Field(0, description="Unused leave paid at retirement or on leaving, s.10(10AA).")
+    commuted_pension: Rupees = Field(0, description="Lump sum taken in place of a part of the pension, s.10(10A).")
+    retrenchment: Rupees = Field(0, description="Compensation to a workman, s.10(10B).")
+    voluntary_retirement: Rupees = Field(0, description="s.10(10C). Not exempt if it was exempt in any earlier year.")
+    gratuity_exempt_earlier: Rupees = Field(0, description="Gratuity that was exempt in earlier years, from any employer. It uses up the limit.")
+    leave_encashment_exempt_earlier: Rupees = Field(0, description="The same for leave encashment.")
+
+    @property
+    def total(self) -> int:
+        return self.gratuity + self.leave_encashment + self.commuted_pension + self.retrenchment + self.voluntary_retirement
+
+
 class Salary(Base):
     """One per employer (one per Form 16). HRA is exempt only for a rented home the taxpayer does not own. If rent, city or basic pay changed during the
     year, split the employer into one entry per period so HRA is worked out correctly."""
@@ -23,6 +38,7 @@ class Salary(Base):
     metro: bool = Field(False, description="Home is in Mumbai, Delhi, Kolkata or Chennai.")
     other_exempt_allowances_old_regime_only: Rupees = Field(0, description="Exempt amount of LTA and other s.10(14) allowances. Not HRA, unless only the final exempt HRA is known.")
     exempt_allowances_both_regimes: Rupees = Field(0, description="Exempt u/s 10 in both regimes. Enter the exempt part only. Limits: gratuity Rs 20 lakh (Rs 25 lakh for government), leave encashment on retirement Rs 25 lakh for non-government, voluntary retirement Rs 5 lakh.")
+    retirement_pay: RetirementPay | None = Field(None, description="The retirement payments inside exempt_allowances_both_regimes. Needed if that is above Rs 5 lakh, so that the limits can be applied.")
     professional_tax: Rupees = Field(0, description="Professional tax paid. Old regime only.")
     employer_nps_80ccd2: Rupees = Field(0, description="Employer NPS contribution, also included in gross_salary.")
     entertainment_allowance: Rupees = Field(0, description="Included in gross_salary. Deductible only for central and state government employees, old regime (s.16(ii)).")
@@ -33,6 +49,8 @@ class Salary(Base):
             raise ValueError("basic_plus_da is needed to work out the HRA exemption")
         if self.basic_plus_da + self.hra_received > self.gross_salary:
             raise ValueError("basic_plus_da + hra_received cannot exceed gross_salary")
+        if self.retirement_pay and self.retirement_pay.total > self.exempt_allowances_both_regimes:
+            raise ValueError("retirement_pay is part of exempt_allowances_both_regimes, so it cannot be more")
         return self
 
 
@@ -72,6 +90,14 @@ class OtherSources(Base):
         return self
 
 
+class HomeLoan(Base):
+    """The loan for which 80EE or 80EEA is claimed."""
+    sanctioned_on: date
+    loan_amount: Rupees = Field(description="Amount sanctioned.")
+    house_value: Rupees = Field(description="Value of the house; for 80EEA its stamp value.")
+    owned_a_house_then: bool = Field(description="The taxpayer owned any other house on the date the loan was sanctioned.")
+
+
 class Deductions(Base):
     """Actual amounts paid; the engine applies the limits. Old regime unless stated. For 80D, leave out premium paid in
     cash, and enter only this year's share of a premium paid for several years."""
@@ -94,6 +120,8 @@ class Deductions(Base):
     section_80ee: Rupees = Field(0, description="Home loan interest beyond the s.24(b) limit; loan sanctioned 1 Apr 2016 to 31 Mar 2017.")
     section_80eea: Rupees = Field(0, description="Home loan interest beyond the s.24(b) limit; loan sanctioned 1 Apr 2019 to 31 Mar 2022.")
     section_80eeb: Rupees = Field(0, description="Electric vehicle loan interest; loan sanctioned 1 Apr 2019 to 31 Mar 2023.")
+    home_loan: HomeLoan | None = Field(None, description="Needed for 80EE and 80EEA, to check their conditions.")
+    vehicle_loan_sanctioned_on: date | None = Field(None, description="Needed for 80EEB.")
     donations_80g_100_no_limit: Rupees = Field(0, description="80G donations, 100%, no qualifying limit, e.g. PM National Relief Fund. Leave out cash donations above Rs 2,000 in all 80G fields.")
     donations_80g_50_no_limit: Rupees = 0
     donations_80g_100_with_limit: Rupees = 0
@@ -131,6 +159,7 @@ class CommonFacts(Base):
     advance_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid 1 Apr 2025 to 31 Mar 2026.")
     self_assessment_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid from 1 Apr 2026 up to filing. For a revised return, include those paid with the original. For an updated return, only those claimed in the earlier return; never the tax now due u/s 140B.")
     relief_section_89: Rupees = Field(0, description="Arrears relief from Form 10E.")
+    confirmed: list[str] = Field(default_factory=list, description="Ids from `questions` and `doubts` of an earlier result that the user has answered with 'none' or 'it is correct as entered'. Add an id only after the user has said so.")
 
 
 class Taxpayer(CommonFacts):

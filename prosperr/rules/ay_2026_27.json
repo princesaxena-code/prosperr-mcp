@@ -30,6 +30,9 @@
     "minimum_tax": "s.115JC, 115JD, 115JEE; credit used against tax: ITR-2 Schedule AMTC, VR 422-425",
     "losses": "s.70, 71, 71B, 74, 74A, 80, 115BAC(2) and (3); ITR-2 VR 234-276",
     "deductions": "s.80C to 80U and s.16(ii); HRA: Rule 2A; VR 1-3, 5-7, 11-16, 57, 114, 115, 119, 121-124, 127-136, 186, 200, 201, 203, 204, 221",
+    "retirement_exempt_limits": "Non-government: s.10(10)(iii) with S.O. 1213(E) of 2019; s.10(10AA)(ii) with Notification 31/2023. Everyone: s.10(10C). Portal: VR 67, 70, 71, 142, 188, 267",
+    "home_and_vehicle_loans": "s.80EE(3), 80EEA(3), 80EEB(3); VR 225-231",
+    "professional_tax_portal_limit": "ITR-1 schema V1.1, ProfessionalTaxUs16iii",
     "advance_tax": "s.207, s.208, s.234B, s.234C",
     "late_fee": "s.234F; who must file: s.139(1) and its seventh proviso",
     "must_file_tds_tcs": "Rule 12AB(iii)",
@@ -158,8 +161,19 @@
     "80gg_income_percent": 25,
     "80gg_rent_less_income_percent": 10,
     "80g_qualifying_percent": 10,
-    "entertainment_cap": 5000
+    "entertainment_cap": 5000,
+    "80ee_loan": {"sanctioned_from": "2016-04-01", "sanctioned_to": "2017-03-31", "loan_up_to": 3500000, "house_value_up_to": 5000000},
+    "80eea_loan": {"sanctioned_from": "2019-04-01", "sanctioned_to": "2022-03-31", "house_value_up_to": 4500000},
+    "80eeb_loan": {"sanctioned_from": "2019-04-01", "sanctioned_to": "2023-03-31"}
   },
+  "retirement_exempt_limits": {
+    "gratuity": 2000000,
+    "leave_encashment": 2500000,
+    "voluntary_retirement": 500000,
+    "retrenchment": 500000,
+    "government_gratuity_portal": 2500000
+  },
+  "professional_tax_portal_limit": 5000,
   "advance_tax": {
     "threshold": 10000,
     "_note": "15 Jun 2025 and 15 Mar 2026 are Sundays, so payment on the next day is on time.",

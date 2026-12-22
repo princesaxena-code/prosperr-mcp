@@ -31,6 +31,10 @@ def test_tools_over_mcp():
             both = await s.call_tool("compute_revised_return", {"taxpayer": person, "itr2_taxpayer": itr2, "revised": revised})
             stay = await s.call_tool("residential_status", {"stay": {
                 "days_this_year": 30, "days_in_last_4_years": 100, "days_in_last_7_years": 900, "non_resident_years_in_last_10": 4, "nationality": "citizen"}})
+            answers = {"resident_ordinarily": True, "ltcg_112a": 0, "agricultural_income": 0, "house_properties": [], "deductions": {}, "tds_tcs": 97500,
+                       "advance_tax": [], "self_assessment_tax": [], "confirmed": ["form", "hra:1", "other_income"]}
+            answered = await s.call_tool("compute_itr1", {"taxpayer": {**person, **answers}})
+            assert not json.loads(tax.content[0].text)["final"] and json.loads(answered.content[0].text)["final"]
             return names, tax, cmp, bad, rev, upd, spc, two, rev2, both, stay
     names, tax, cmp, bad, rev, upd, spc, two, rev2, both, stay = asyncio.run(run())
     assert names == {"compute_itr1", "compute_itr2", "compute_revised_return", "compute_special_return", "compute_updated_return", "compare_with_winman",
