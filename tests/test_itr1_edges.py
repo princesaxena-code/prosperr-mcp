@@ -134,3 +134,27 @@ def test_tax_is_monotonic_and_well_formed_across_incomes(regime):
         # More salary never means less tax.
         assert r["net_tax"] >= previous, f"{regime}: net tax fell at gross {gross}"
         previous = r["net_tax"]
+
+
+# --- Rounding, as in the official utility ----------------------------------------
+
+def test_total_income_is_rounded_together_with_tax_free_ltcg():
+    r = new(tp(1075004, ltcg_112a=100003))
+    assert (r["income_taxed_at_slab_rates"], r["total_income"]) == (1000000, 1100010)
+
+
+def test_old_regime_rebate_uses_the_rounded_total_income():
+    # 4,90,002 + 10,002 = 5,00,004, which s.288A rounds to 5,00,000.
+    r = old(tp(540002, ltcg_112a=10002))
+    assert (r["total_income"], r["net_tax"]) == (500000, 0)
+
+
+@pytest.mark.parametrize("pension,deduction", [(59506, 19835), (59507, 19836)])
+def test_one_third_of_family_pension_is_to_the_nearest_rupee(pension, deduction):
+    r = new(tp(other_sources={"family_pension": pension}, salaries=[]))
+    assert r["other_sources"]["family_pension_deduction"] == deduction
+
+
+def test_agniveer_limit_is_to_the_nearest_rupee():
+    r = new(tp(100002, {"employer_category": "central_government"}, deductions={"section_80cch_government": 60000}))
+    assert r["deductions_chapter_via"]["80CCH"] == 46201

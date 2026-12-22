@@ -35,8 +35,8 @@ Do NOT paste the engine's own output here - that would make this a copy of the e
 """
 import pytest
 
-from prosperr.engine import compute_itr1
-from prosperr.models import Taxpayer
+from prosperr.engine import compute_itr1, compute_special_return
+from prosperr.models import SpecialReturn, Taxpayer
 
 # Age category -> a date of birth that lands in that band for FY 2025-26.
 DOB = {"below_60": "1990-06-15", "senior": "1960-06-15", "super_senior": "1944-06-15"}
@@ -88,3 +88,36 @@ def test_engine_matches_official_calculator(case_id):
     mismatches = {k: {"engine": r[LINES[k]], "official": expected[k]}
                   for k in LINES if k in expected and r[LINES[k]] != expected[k]}
     assert not mismatches, f"{case_id} differs from the official calculator: {mismatches}"
+
+
+# --- Interest --------------------------------------------------------------------
+# From the department's "Interest under Sections 234A/234B/234C/234D" calculator (Income-tax Act 1961 version, AY 2026-27),
+# read on 22 Dec 2026 with tax 1,24,800 and TDS 24,837, so 99,963 is due.
+
+def interest(filed_on="2026-07-20", advance=()):
+    t = Taxpayer(date_of_birth="1990-06-15", filing_date=filed_on, other_sources={"other": 1600000}, tds_tcs=24837,
+                 advance_tax=[{"paid_on": d, "amount": a} for d, a in advance])
+    if filed_on <= "2026-12-31":
+        return compute_itr1(t)["new_regime"]
+    return compute_special_return(t, SpecialReturn(filed_under="142(1)", filing_date=filed_on, notice_or_order_date=filed_on,
+                                                   reply_by=filed_on))["new_regime"]
+
+
+def test_234c_matches_official_calculator():
+    assert interest()["interest_234C"] == 447 + 1347 + 2247 + 999
+
+
+@pytest.mark.parametrize("advance,official", [((), 6993), ((("2025-12-10", 50000),), 3493)])
+def test_234b_matches_official_calculator(advance, official):
+    assert interest("2026-10-05", advance)["interest_234B"] == official
+
+
+def test_234a_matches_official_calculator():
+    assert interest("2027-06-10")["interest_234A"] == 10989
+
+
+def test_234c_small_shortfall_follows_the_act():
+    """The calculator also charges 87 for June, giving 640. The Act (s.234C(1)(a), proviso) charges nothing for June once
+    12% is paid: 12,000 here against 11,996."""
+    paid = [("2025-06-10", 12000), ("2025-09-10", 20000), ("2025-12-10", 40000), ("2026-03-10", 20000)]
+    assert interest(advance=paid)["interest_234C"] == 640 - 87

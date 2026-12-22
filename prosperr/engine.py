@@ -3,8 +3,9 @@ from .common import pct, round10
 from .comparison import compare_with_winman
 from .original import compute_itr1
 from .revised import compute_revised_return
+from .special import compute_special_return
 from .tax import age_during_year
 from .updated import compute_updated_return
 
-__all__ = ["age_during_year", "compare_with_winman", "compute_itr1", "compute_revised_return", "compute_updated_return",
-           "pct", "round10"]
+__all__ = ["age_during_year", "compare_with_winman", "compute_itr1", "compute_revised_return", "compute_special_return",
+           "compute_updated_return", "pct", "round10"]

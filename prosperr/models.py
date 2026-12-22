@@ -119,7 +119,7 @@ class TaxPayment(Base):
 
 class Taxpayer(Base):
     date_of_birth: date
-    filing_date: date = Field(description="Date the original (first) return was or will be filed. For an updated return with no earlier return, the date of the updated return.")
+    filing_date: date = Field(description="Date the original (first) return was or will be filed. For an updated or special return with no earlier return, the date of that return.")
     resident_ordinarily: bool = Field(True, description="Resident and ordinarily resident.")
     salaries: list[Salary] = Field(default_factory=list)
     house_properties: list[HouseProperty] = Field(default_factory=list)
@@ -136,6 +136,7 @@ class Taxpayer(Base):
     has_section_5a_or_89a_income: bool = Field(False, description="Income shared with a spouse under the Portuguese Civil Code (s.5A), or income or relief from a foreign retirement account (s.89A).")
     has_lottery_or_other_special_rate_income: bool = False
     has_tds_194n_or_deferred_esop_tax: bool = False
+    meets_other_filing_condition: bool = Field(False, description="Must file even with income below the exemption limit (s.139(1) seventh proviso, Rule 12AB): in the year, deposited over Rs 1 crore in current accounts or Rs 50 lakh or more in savings accounts, or spent over Rs 2 lakh on foreign travel or over Rs 1 lakh on electricity. Affects only the late fee. The TDS/TCS condition is checked automatically.")
     tds_tcs: Rupees = Field(0, description="Total TDS + TCS claimed (salary and other).")
     advance_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid 1 Apr 2025 to 31 Mar 2026.")
     self_assessment_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid from 1 Apr 2026 up to filing. For a revised return, include those paid with the original. For an updated return, only those claimed in the earlier return; never the tax now due u/s 140B.")
@@ -152,6 +153,30 @@ class RevisedReturn(Base):
     original_regime: Regime = Field(description="Regime used in the original return.")
     refund_received: Rupees = Field(0, description="Refund already received on the original return, including interest u/s 244A.")
     assessment_completed: bool = Field(False, description="Assessment for the year is complete. An intimation u/s 143(1) is not an assessment.")
+
+
+class SpecialReturn(Base):
+    """Return filed in reply to a notice, or after the last date with the department's permission. `Taxpayer` holds the
+    corrected figures for the whole year. If a return was filed before, `Taxpayer.filing_date` is the date of the first one;
+    otherwise it is the date of this return. In self_assessment_tax, leave out any s.234-I fee paid earlier."""
+    filed_under: Literal["142(1)", "148", "139(9)", "119(2)(b)"] = Field(description="142(1): no return was filed and the officer asked for one. 148: the officer says income escaped tax. 139(9): the return was defective and is being corrected (if the defective return was itself a revised return or ITR-U, use that tool instead). 119(2)(b): first return, filed after 31 Dec 2026 with an order allowing the delay.")
+    filing_date: date = Field(description="Date this return was or will be filed.")
+    notice_or_order_date: date = Field(description="Date of the notice, or of the order allowing the delay.")
+    reply_by: date | None = Field(None, description="Last date the notice allows, including any extra time granted. Required for a notice; for an order, only if it sets a date.")
+    earlier_regime: Regime | None = Field(None, description="Regime of the last return filed for the year. Required for 139(9). For 148, leave out only if no return was filed. Never for 142(1) or 119(2)(b).")
+    refund_received: Rupees = Field(0, description="Refund already received on the earlier return, including interest u/s 244A.")
+
+    @model_validator(mode="after")
+    def _check(self):
+        if self.reply_by is None and self.filed_under != "119(2)(b)":
+            raise ValueError("reply_by is needed: the last date the notice allows")
+        if self.filed_under == "139(9)" and self.earlier_regime is None:
+            raise ValueError("earlier_regime is needed: the regime of the defective return")
+        if self.filed_under in ("142(1)", "119(2)(b)") and self.earlier_regime is not None:
+            raise ValueError(f"a return u/s {self.filed_under} is for someone who has not filed: leave out earlier_regime")
+        if self.refund_received and self.earlier_regime is None:
+            raise ValueError("refund_received needs an earlier return")
+        return self
 
 
 class EarlierReturn(Base):

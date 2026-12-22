@@ -5,9 +5,10 @@ from .common import RULES, to_date
 from .models import Taxpayer
 
 
-def eligibility_issues(t: Taxpayer, last_payment_date: date | None = None, first_return_is_updated: bool = False) -> list[str]:
+def eligibility_issues(t: Taxpayer, last_payment_date: date | None = None, late_first_return_allowed: bool = False) -> list[str]:
     """`last_payment_date` is the latest date a self-assessment challan can carry: the filing date
-    of the return being computed, or of the earlier return in the case of an updated return."""
+    of the return being computed, or of the earlier return in the case of an updated return.
+    `late_first_return_allowed` is for the returns that can be a first return after 31 Dec 2026."""
     paid_up_to = last_payment_date or t.filing_date
     checks = [
         (not t.resident_ordinarily, "Not resident and ordinarily resident: use ITR-2"),
@@ -23,8 +24,9 @@ def eligibility_issues(t: Taxpayer, last_payment_date: date | None = None, first
         (t.has_tds_194n_or_deferred_esop_tax, "TDS u/s 194N or deferred ESOP tax: use ITR-2"),
         (len(t.house_properties) > 2, "More than two house properties: use ITR-2"),
         (t.agricultural_income > RULES["agricultural_income_limit"], "Agricultural income above Rs 5,000: use ITR-2"),
-        (t.filing_date > to_date(RULES["belated_last_date"]) and not first_return_is_updated,
-         "A first return filed after 31 Dec 2026 must be an updated return (ITR-U): use compute_updated_return"),
+        (t.filing_date > to_date(RULES["belated_last_date"]) and not late_first_return_allowed,
+         "A first return after 31 Dec 2026 must be an updated return (compute_updated_return), or be filed in reply to a "
+         "notice or with permission (compute_special_return)"),
         (t.filing_date <= to_date(RULES["fy_end"]), "Filing date must be after 31 Mar 2026"),
         (any(not to_date(RULES["fy_start"]) <= p.paid_on <= to_date(RULES["fy_end"]) for p in t.advance_tax),
          "Advance tax dates must fall between 1 Apr 2025 and 31 Mar 2026"),

@@ -17,10 +17,16 @@ class TaxPosition(NamedTuple):
     exemption: int
 
 
+def _must_file(t: Taxpayer, position: TaxPosition) -> bool:
+    """s.139(1): income above the exemption limit, or a condition of the seventh proviso and Rule 12AB."""
+    limit = RULES["must_file_tds_tcs"]["senior" if position.age >= 60 else "others"]
+    return position.gti > position.exemption or t.tds_tcs >= limit or t.meets_other_filing_condition
+
+
 def _late_filing_fee(t: Taxpayer, position: TaxPosition) -> int:
-    """s.234F, by the date of the first return."""
+    """s.234F, by the date of the first return. Only someone required to file pays it."""
     late = t.filing_date > to_date(RULES["due_date"])
-    return tiered_fee(RULES["late_fee"], position.total_income) if late and position.gti > position.exemption else 0
+    return tiered_fee(RULES["late_fee"], position.total_income) if late and _must_file(t, position) else 0
 
 
 def must_pay_advance_tax(position: TaxPosition, assessed: int) -> bool:
@@ -46,13 +52,13 @@ def instalment_interest(t: Taxpayer, assessed: int, tax_without) -> int:
     return total
 
 
-def interest_and_fee(t: Taxpayer, position: TaxPosition, revised_on: date | None = None) -> dict:
-    """Interest u/s 234A/B/C (1% simple, Rule 119A rounding), the 234F fee and, on a revised
-    return, the 234-I fee. 234A and 234F go by the date of the original return; 234B runs up
-    to the return being computed."""
-    due, filed_on = to_date(RULES["due_date"]), revised_on or t.filing_date
+def interest_and_fee(t: Taxpayer, position: TaxPosition, refiled_on: date | None = None, revised: bool = False) -> dict:
+    """Interest u/s 234A/B/C (1% simple, Rule 119A rounding), the 234F fee and, on a `revised`
+    return, the 234-I fee. 234A and 234F go by the date of the first return; 234B runs up to
+    the return being computed, which is `refiled_on` if it is not the first."""
+    due, filed_on = to_date(RULES["due_date"]), refiled_on or t.filing_date
     fee, fee_i, fee_i_after = _late_filing_fee(t, position), 0, to_date(RULES["revised_return"]["free_until"])
-    if revised_on and revised_on > fee_i_after:
+    if revised and filed_on > fee_i_after:
         fee_i = tiered_fee(RULES["revised_return"]["fee"], position.total_income)
 
     assessed = max(0, position.tax - t.tds_tcs)
@@ -80,7 +86,7 @@ def interest_and_fee(t: Taxpayer, position: TaxPosition, revised_on: date | None
             if p.paid_on <= due:
                 principal_by_due = to_principal
     out = {"interest_234A": i234a, "interest_234B": i234b, "interest_234C": i234c, "fee_234F": fee}
-    return {**out, "fee_234I": fee_i} if revised_on else out
+    return {**out, "fee_234I": fee_i} if revised else out
 
 
 def warn_dividend(t: Taxpayer, interest_234c: int, warnings: list) -> None:

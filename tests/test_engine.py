@@ -163,3 +163,15 @@ def test_compare_with_winman():
     r = compare_with_winman(t, "new", {**good, "net_tax": 97000})
     assert not r["match"] and r["differences"] == [{"line": "net_tax", "prosperr": 97500, "winman": 97000, "difference": 500}]
     with pytest.raises(ValueError): compare_with_winman(t, "new", {"typo": 1})
+
+
+@pytest.mark.parametrize("born,extra,fee", [
+    ("1990-06-15", {"tds_tcs": 24999}, 0),
+    ("1990-06-15", {"tds_tcs": 25000}, 1000),   # Rule 12AB(iii)
+    ("1960-06-15", {"tds_tcs": 49999}, 0),
+    ("1960-06-15", {"tds_tcs": 50000}, 1000),   # Rs 50,000 from age 60
+    ("1990-06-15", {"meets_other_filing_condition": True}, 1000),
+])
+def test_late_fee_below_the_exemption_limit_when_a_return_is_compulsory(born, extra, fee):
+    assert new(tp(300000, date_of_birth=born, filing_date="2026-12-21", **extra))["fee_234F"] == fee
+    assert new(tp(300000, date_of_birth=born, **extra))["fee_234F"] == 0   # filed on time

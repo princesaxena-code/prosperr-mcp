@@ -4,10 +4,10 @@ from typing import Literal
 from mcp.server.fastmcp import FastMCP
 
 from . import engine
-from .models import RevisedReturn, Taxpayer, UpdatedReturn
+from .models import RevisedReturn, SpecialReturn, Taxpayer, UpdatedReturn
 
 mcp = FastMCP("prosperr", instructions=(
-    "Computes Indian ITR-1 for AY 2026-27 (FY 2025-26): original, belated, revised and updated (ITR-U) returns. Always use these tools for tax figures; never calculate or "
+    "Computes Indian ITR-1 for AY 2026-27 (FY 2025-26): original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. Always use these tools for tax figures; never calculate or "
     "adjust them yourself. Ask the user for missing facts instead of assuming them, especially date of birth, filing "
     "date and the eligibility flags. Do not send names or PAN. Show any issues and warnings to the user."))
 
@@ -23,6 +23,14 @@ def compute_revised_return(taxpayer: Taxpayer, revised: RevisedReturn) -> dict:
     """Compute a revised ITR-1 u/s 139(5), allowed until 31 Mar 2027 (fee u/s 234-I after 31 Dec 2026). `taxpayer` holds
     the corrected figures for the whole year, not just the changes."""
     return engine.compute_revised_return(taxpayer, revised)
+
+
+@mcp.tool()
+def compute_special_return(taxpayer: Taxpayer, special: SpecialReturn) -> dict:
+    """Compute a return filed in reply to a notice u/s 142(1), 148 or 139(9) (defective return), or after 31 Dec 2026 with
+    permission u/s 119(2)(b). `taxpayer` holds the figures for the whole year. A person who got a s.148 notice may instead
+    be able to file an updated return: see compute_updated_return."""
+    return engine.compute_special_return(taxpayer, special)
 
 
 @mcp.tool()

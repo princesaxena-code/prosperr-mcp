@@ -34,7 +34,7 @@ def updated_return_issues(t: Taxpayer, upd: UpdatedReturn) -> list[str]:
             (_self_assessment_split(t, upd) < 0,
              "Interest and fees paid with the earlier return are more than its self-assessment tax: check the figures"),
         ]
-    return (eligibility_issues(t, e.filing_date if e else None, first_return_is_updated=e is None)
+    return (eligibility_issues(t, e.filing_date if e else None, late_first_return_allowed=e is None)
             + [message for failed, message in checks if failed])
 
 

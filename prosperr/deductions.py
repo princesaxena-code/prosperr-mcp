@@ -19,7 +19,7 @@ def chapter_via_deductions(t: Taxpayer, regime: str, age: int, gti: int, warning
     central = sum(s.gross_salary for s in t.salaries if s.employer_category == "central_government")
     # The new regime keeps only the Government's contribution, s.80CCH(2): see s.115BAC(2)(i).
     agniveer = d.section_80cch_government + (d.section_80cch if regime == "old" else 0)
-    out["80CCH"] = min(agniveer, central * r["80cch_per_mille_of_salary"] // 1000)
+    out["80CCH"] = min(agniveer, (central * r["80cch_per_mille_of_salary"] + 500) // 1000)
 
     if regime == "old":
         if employed:

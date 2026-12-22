@@ -1,20 +1,22 @@
 # Prosperr MCP
 
-Computes ITR-1 for AY 2026-27 (FY 2025-26) under both regimes: original, belated, revised and updated (ITR-U) returns. All tax maths is in `prosperr/`; `server.py` only exposes it.
+Computes ITR-1 for AY 2026-27 (FY 2025-26) under both regimes: original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. All tax maths is in `prosperr/`; `server.py` only exposes it.
 
 - `prosperr/rules/ay_2026_27.json`: slabs, limits and dates
 - `prosperr/models.py`: taxpayer input
 - `prosperr/engine.py`: the public functions; import from here
-  - `original.py`, `revised.py`, `updated.py`: one file per kind of return
+  - `original.py`, `revised.py`, `updated.py`, `special.py`: one file per kind of return
   - `regime.py`: one regime, from income to net tax and balance
   - `eligibility.py`, `income.py`, `deductions.py`, `tax.py`, `interest.py`: one step of the computation each
   - `comparison.py`: Winman comparison
   - `common.py`: rules file, rounding and dates
-- `prosperr/server.py`: MCP tools `compute_itr1`, `compute_revised_return`, `compute_updated_return` and `compare_with_winman`
+- `prosperr/server.py`: MCP tools `compute_itr1`, `compute_revised_return`, `compute_special_return`, `compute_updated_return` and `compare_with_winman`
+- `reference/`: the Act, Rules, Finance Acts and CBDT documents for ITR-1 to ITR-4; start with its README
 
 Setup: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 
-Tests: `.venv/bin/python -m pytest`
+Tests: `.venv/bin/python -m pytest`. They include a line-by-line match with the department's ITR-1 Excel utility (v1.2) on
+invented taxpayers; `tests/official_utility/` explains how, and which parts of the utility cannot be read.
 
 Covers all ITR-1 income types: salary, up to two houses, other sources, tax-free LTCG u/s 112A and agricultural income
 up to Rs 5,000. Works out HRA and all Chapter VI-A limits. The rules were checked against the Income-tax Act, the Finance Act 2026
@@ -25,6 +27,13 @@ Entered as final eligible amounts: LTA and similar allowances, gratuity, leave e
 Revised returns (s.139(5)): until 31 Mar 2027, with the s.234-I fee after 31 Dec 2026. Updated returns (s.139(8A), 140B):
 until 31 Mar 2031, with 25% to 70% additional tax. ITR-U keeps the regime of the earlier return. A revised return
 cannot move from the new to the old regime after 31 Jul 2026. Moving from old to new gives a warning: the law is silent.
+
+Special returns: in reply to a notice u/s 142(1), 148 or 139(9) (defective return), or after 31 Dec 2026 with permission
+u/s 119(2)(b). They have no s.234-I fee. The Winman comparison does not cover them.
+
+Where the department's tools and the Act differ, the engine follows the Act:
+- NPS limits (s.80CCD): on basic pay and DA. The utility uses the whole salary, so it can allow more.
+- s.234C: no interest for June or September once 12% or 36% is paid. The website calculator charges it.
 
 Not supported: document reading, filing JSON, interest u/s 234D on excess refunds. Loan dates and property values for 80EE,
 80EEA and 80EEB are not checked.

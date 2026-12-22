@@ -5,7 +5,7 @@
   "due_date": "2026-07-31",
   "belated_last_date": "2026-12-31",
   "sources": {
-    "_note": "Checked against the official text on 22 Dec 2026. s. = Income-tax Act 1961; FA = Finance Act; VR = CBDT ITR-1 Validation Rules AY 2026-27 v1.0 (15 May 2026); FAQ = ITR-1 FAQs on incometax.gov.in. HRA and s.80C, 80DD, 80E, 80EE, 80EEA, 80GGA, 80GGC, 80TTA, 80TTB and 80U were checked through VR only, not the text of the Act.",
+    "_note": "Checked against the official text on 22 Dec 2026. s. = Income-tax Act 1961; FA = Finance Act; VR = CBDT ITR-1 Validation Rules AY 2026-27 v1.0 (15 May 2026); FAQ = ITR-1 FAQs on incometax.gov.in. The texts are in reference/.",
     "due_date": "s.139(1) Explanation 2, substituted by FA 2026 s.5",
     "belated_last_date": "s.139(4); VR 151",
     "itr1_income_limit": "VR 117; FAQ 1(p)",
@@ -15,11 +15,13 @@
     "new": "s.115BAC(1A)(iii) and (2); s.87A as amended by FA 2025; s.80CCD(2); VR 191, 214, 215, 216",
     "old": "FA 2026 First Schedule Part I-A Paragraph A; s.87A; s.16(ia); s.80CCD(2); VR 4, 23, 54, 112, 120, 192",
     "house_property": "s.24, s.25A, s.71(3A); VR 43, 48",
-    "deductions": "s.80C to 80U and s.16(ii); VR 1-3, 5-7, 11-16, 57, 114, 115, 119, 121-124, 127-136, 186, 200, 201, 203, 204, 221",
+    "deductions": "s.80C to 80U and s.16(ii); HRA: Rule 2A; VR 1-3, 5-7, 11-16, 57, 114, 115, 119, 121-124, 127-136, 186, 200, 201, 203, 204, 221",
     "advance_tax": "s.207, s.208, s.234B, s.234C",
-    "late_fee": "s.234F",
+    "late_fee": "s.234F; who must file: s.139(1) and its seventh proviso",
+    "must_file_tds_tcs": "Rule 12AB(iii)",
     "revised_return": "s.139(5) and s.234-I, FA 2026 s.5 and s.16; VR 324, 328; FAQ 19-21",
-    "updated_return": "s.139(8A) and s.140B, FA 2025 and FA 2026 s.5 and s.6; Form ITR-U"
+    "updated_return": "s.139(8A) and s.140B, FA 2025 and FA 2026 s.5 and s.6; Form ITR-U",
+    "special_returns": "Code in special.py. s.142(1)(i), s.144, s.148, s.139(9), s.139(9A), s.119(2)(b), s.234A(1) and (3), s.234F; VR 126, 151, 152, 219; CBDT Circular 11/2024"
   },
   "itr1_income_limit": 5000000,
   "ltcg_112a_limit": 125000,
@@ -86,6 +88,7 @@
       {"pay_by": "2026-03-16", "required_percent": 100, "safe_percent": 100, "months": 1}
     ]
   },
+  "must_file_tds_tcs": {"others": 25000, "senior": 50000},
   "late_fee": {"income_limit": 500000, "up_to_limit": 1000, "above_limit": 5000},
   "revised_return": {
     "_note": "s.234-I says nine months from the end of the assessment year, which read literally never applies. VR 324 and 328 and FAQ 20 charge the fee after 31 Dec 2026, so that date is used.",
