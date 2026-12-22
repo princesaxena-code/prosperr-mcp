@@ -117,15 +117,25 @@ class TaxPayment(Base):
     amount: Rupees
 
 
-class Taxpayer(Base):
+class CommonFacts(Base):
+    """What every return form needs."""
     date_of_birth: date
     filing_date: date = Field(description="Date the original (first) return was or will be filed. For an updated or special return with no earlier return, the date of that return.")
-    resident_ordinarily: bool = Field(True, description="Resident and ordinarily resident.")
     salaries: list[Salary] = Field(default_factory=list)
     house_properties: list[HouseProperty] = Field(default_factory=list)
     other_sources: OtherSources = Field(default_factory=OtherSources)
     agricultural_income: Rupees = 0
     deductions: Deductions = Field(default_factory=Deductions)
+    meets_other_filing_condition: bool = Field(False, description="Must file even with income below the exemption limit (s.139(1) seventh proviso, Rule 12AB): in the year, deposited over Rs 1 crore in current accounts or Rs 50 lakh or more in savings accounts, or spent over Rs 2 lakh on foreign travel or over Rs 1 lakh on electricity. Affects only the late fee. The TDS/TCS condition is checked automatically.")
+    tds_tcs: Rupees = Field(0, description="Total TDS + TCS claimed (salary and other).")
+    advance_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid 1 Apr 2025 to 31 Mar 2026.")
+    self_assessment_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid from 1 Apr 2026 up to filing. For a revised return, include those paid with the original. For an updated return, only those claimed in the earlier return; never the tax now due u/s 140B.")
+    relief_section_89: Rupees = Field(0, description="Arrears relief from Form 10E.")
+
+
+class Taxpayer(CommonFacts):
+    """An ITR-1 taxpayer. The yes/no fields decide whether ITR-1 can be used at all."""
+    resident_ordinarily: bool = Field(True, description="Resident and ordinarily resident.")
     ltcg_112a: Rupees = Field(0, description="Net long-term gain on listed shares or equity mutual funds (s.112A). ITR-1 allows up to Rs 1.25 lakh, tax free.")
     has_other_capital_gains_or_losses: bool = Field(False, description="Any other capital gain, or any capital loss.")
     has_business_income: bool = False
@@ -136,11 +146,6 @@ class Taxpayer(Base):
     has_section_5a_or_89a_income: bool = Field(False, description="Income shared with a spouse under the Portuguese Civil Code (s.5A), or income or relief from a foreign retirement account (s.89A).")
     has_lottery_or_other_special_rate_income: bool = False
     has_tds_194n_or_deferred_esop_tax: bool = False
-    meets_other_filing_condition: bool = Field(False, description="Must file even with income below the exemption limit (s.139(1) seventh proviso, Rule 12AB): in the year, deposited over Rs 1 crore in current accounts or Rs 50 lakh or more in savings accounts, or spent over Rs 2 lakh on foreign travel or over Rs 1 lakh on electricity. Affects only the late fee. The TDS/TCS condition is checked automatically.")
-    tds_tcs: Rupees = Field(0, description="Total TDS + TCS claimed (salary and other).")
-    advance_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid 1 Apr 2025 to 31 Mar 2026.")
-    self_assessment_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid from 1 Apr 2026 up to filing. For a revised return, include those paid with the original. For an updated return, only those claimed in the earlier return; never the tax now due u/s 140B.")
-    relief_section_89: Rupees = Field(0, description="Arrears relief from Form 10E.")
 
 
 Regime = Literal["new", "old"]

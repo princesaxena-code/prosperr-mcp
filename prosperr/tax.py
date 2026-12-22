@@ -30,14 +30,18 @@ def slab_tax(income: int, slabs: list) -> int:
     return (paise + 50) // 100
 
 
-def tax_on_income(income: int, total_income: int, regime: str, age: int) -> tuple[int, int, int]:
-    """(slab tax, 87A rebate, cess). `income` is what the slabs apply to; `total_income` adds the
-    tax-free LTCG, which is left out of the new regime's Rs 12 lakh test but counts in the old
-    regime's Rs 5 lakh test (validation rules 191 and 23)."""
+def rebate_87a(tax: int, income: int, total_income: int, regime: str) -> int:
+    """Rebate against `tax`. The new regime's Rs 12 lakh test looks at `income`, taxed at slab rates; the old regime's
+    Rs 5 lakh test looks at all of `total_income` (ITR-1 validation rules 191 and 23; ITR-2 utility)."""
     rules = RULES[regime]
-    slab, limit, rebate = slab_tax(income, slabs_for(regime, age)), rules["rebate_income_limit"], 0
+    limit = rules["rebate_income_limit"]
     if (total_income if regime == "old" else income) <= limit:
-        rebate = min(slab, rules["rebate_max"])
-    elif rules["rebate_marginal_relief"]:
-        rebate = max(0, slab - (income - limit))
+        return min(tax, rules["rebate_max"])
+    return max(0, tax - (income - limit)) if rules["rebate_marginal_relief"] else 0
+
+
+def tax_on_income(income: int, total_income: int, regime: str, age: int) -> tuple[int, int, int]:
+    """(slab tax, 87A rebate, cess). `income` is what the slabs apply to; `total_income` adds the tax-free LTCG."""
+    slab = slab_tax(income, slabs_for(regime, age))
+    rebate = rebate_87a(slab, income, total_income, regime)
     return slab, rebate, pct(slab - rebate, RULES["cess_percent"])

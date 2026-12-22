@@ -4,26 +4,26 @@ from datetime import date
 from typing import NamedTuple
 
 from .common import RULES, month_number, one_percent, tiered_fee, to_date
-from .models import Taxpayer
+from .models import CommonFacts
 
 
 class TaxPosition(NamedTuple):
     """What interest and fees depend on, once net tax is known."""
     tax: int
-    tax_without: Callable[[int], int]  # tax if income were lower by the given amount
+    tax_by_instalment: Callable[[int], int]  # tax leaving out income such as dividend that arose after instalment 0, 1, 2 or 3
     age: int
     total_income: int
     gti: int
     exemption: int
 
 
-def _must_file(t: Taxpayer, position: TaxPosition) -> bool:
+def _must_file(t: CommonFacts, position: TaxPosition) -> bool:
     """s.139(1): income above the exemption limit, or a condition of the seventh proviso and Rule 12AB."""
     limit = RULES["must_file_tds_tcs"]["senior" if position.age >= 60 else "others"]
     return position.gti > position.exemption or t.tds_tcs >= limit or t.meets_other_filing_condition
 
 
-def _late_filing_fee(t: Taxpayer, position: TaxPosition) -> int:
+def _late_filing_fee(t: CommonFacts, position: TaxPosition) -> int:
     """s.234F, by the date of the first return. Only someone required to file pays it."""
     late = t.filing_date > to_date(RULES["due_date"])
     return tiered_fee(RULES["late_fee"], position.total_income) if late and _must_file(t, position) else 0
@@ -34,25 +34,21 @@ def must_pay_advance_tax(position: TaxPosition, assessed: int) -> bool:
     return position.age < 60 and assessed >= RULES["advance_tax"]["threshold"]
 
 
-def instalment_interest(t: Taxpayer, assessed: int, tax_without) -> int:
-    """s.234C. `tax_without(x)` is the tax if income were lower by x; it leaves out dividend
-    that had not yet been received on an instalment date."""
+def instalment_interest(t: CommonFacts, assessed: int, tax_by_instalment: Callable[[int], int]) -> int:
+    """s.234C. Income that could not be foreseen, such as dividend, counts only from the instalment after it arose."""
     a, total = RULES["advance_tax"], 0
     advance = sum(p.amount for p in t.advance_tax)
-    periods = t.other_sources.dividend_by_period or [0] * 5
     for i, q in enumerate(a["instalments"]):
-        later = sum(periods[i + 1:])
-        # Dividend after 15 March is left out only if its tax was paid by 31 March.
-        if i == 3 and advance < assessed:
-            later = 0
-        due_tax = max(0, tax_without(later) - t.tds_tcs) if later else assessed
+        # Income after 15 March is left out only if its tax was paid by 31 March.
+        left_out = i < 3 or advance >= assessed
+        due_tax = max(0, tax_by_instalment(i) - t.tds_tcs) if left_out else assessed
         paid = sum(p.amount for p in t.advance_tax if p.paid_on <= to_date(q["pay_by"]))
         if paid * 100 < due_tax * q["safe_percent"]:
             total += one_percent(due_tax * q["required_percent"] // 100 - paid) * q["months"]
     return total
 
 
-def interest_and_fee(t: Taxpayer, position: TaxPosition, refiled_on: date | None = None, revised: bool = False) -> dict:
+def interest_and_fee(t: CommonFacts, position: TaxPosition, refiled_on: date | None = None, revised: bool = False) -> dict:
     """Interest u/s 234A/B/C (1% simple, Rule 119A rounding), the 234F fee and, on a `revised`
     return, the 234-I fee. 234A and 234F go by the date of the first return; 234B runs up to
     the return being computed, which is `refiled_on` if it is not the first."""
@@ -66,7 +62,7 @@ def interest_and_fee(t: Taxpayer, position: TaxPosition, refiled_on: date | None
     liable = must_pay_advance_tax(position, assessed)
     charge_b = liable and advance * 100 < assessed * 90
     shortfall = max(0, assessed - advance)
-    i234c = instalment_interest(t, assessed, position.tax_without) if liable else 0
+    i234c = instalment_interest(t, assessed, position.tax_by_instalment) if liable else 0
 
     # Walk month by month from April 2026. A self-assessment payment first clears the
     # fee and interest due so far, then reduces the tax on which later interest runs.
@@ -89,6 +85,6 @@ def interest_and_fee(t: Taxpayer, position: TaxPosition, refiled_on: date | None
     return {**out, "fee_234I": fee_i} if revised else out
 
 
-def warn_dividend(t: Taxpayer, interest_234c: int, warnings: list) -> None:
+def warn_dividend(t: CommonFacts, interest_234c: int, warnings: list) -> None:
     if interest_234c and t.other_sources.dividend and t.other_sources.dividend_by_period is None:
         warnings.append("234C may be overstated: give dividend_by_period to leave out dividend received after each instalment date")

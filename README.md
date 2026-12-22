@@ -6,20 +6,21 @@ Computes ITR-1 for AY 2026-27 (FY 2025-26) under both regimes: original, belated
 - `prosperr/models.py`: taxpayer input
 - `prosperr/engine.py`: the public functions; import from here
   - `original.py`, `revised.py`, `updated.py`, `special.py`: one file per kind of return
-  - `regime.py`: one regime, from income to net tax and balance
+  - `regime.py`: interest, fees and balance for each regime
+  - `forms.py`: picks the form; `itr1.py` and `itr2/` hold what differs between them, from income to net tax
   - `eligibility.py`, `income.py`, `deductions.py`, `tax.py`, `interest.py`: one step of the computation each
   - `comparison.py`: Winman comparison
   - `common.py`: rules file, rounding and dates
-- `prosperr/server.py`: MCP tools `compute_itr1`, `compute_revised_return`, `compute_special_return`, `compute_updated_return` and `compare_with_winman`
+- `prosperr/server.py`: MCP tools `compute_itr1`, `compute_itr2`, `compute_revised_return`, `compute_special_return`, `compute_updated_return` and `compare_with_winman`
 - `reference/`: the Act, Rules, Finance Acts and CBDT documents for ITR-1 to ITR-4; start with its README
 
 Setup: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 
-Tests: `.venv/bin/python -m pytest`. They include a line-by-line match with the department's ITR-1 Excel utility (v1.2) on
-invented taxpayers; `tests/official_utility/` explains how, and which parts of the utility cannot be read.
+Tests: `.venv/bin/python -m pytest`. They include a line-by-line match with the department's ITR-1 (v1.2) and ITR-2 (v1.5) Excel
+utilities on invented taxpayers; `tests/official_utility/` explains how, and which parts of the utility cannot be read.
 
 Covers all ITR-1 income types: salary, up to two houses, other sources, tax-free LTCG u/s 112A and agricultural income
-up to Rs 5,000. Works out HRA and all Chapter VI-A limits. The rules were checked against the Income-tax Act, the Finance Act 2026
+up to Rs 5,000. ITR-2 is being added one scenario at a time: `docs/itr2_scenarios.md` lists what is built. Works out HRA and all Chapter VI-A limits. The rules were checked against the Income-tax Act, the Finance Act 2026
 and the CBDT ITR-1 validation rules (v1.0, 15 May 2026); `sources` in the rules file gives the section for each.
 
 Entered as final eligible amounts: LTA and similar allowances, gratuity, leave encashment, section 89 relief.

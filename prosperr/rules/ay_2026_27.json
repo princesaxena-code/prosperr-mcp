@@ -10,8 +10,11 @@
     "belated_last_date": "s.139(4); VR 151",
     "itr1_income_limit": "VR 117; FAQ 1(p)",
     "ltcg_112a_limit": "VR 217; FAQ 1(c)",
-    "agricultural_income_limit": "VR 29; FAQ 1(g)",
+    "agricultural_income_limit": "VR 29; FAQ 1(g); for ITR-2, FA 2026 s.2(2)(a)",
     "cess_percent": "FA 2026 s.2",
+    "surcharge": "FA 2026 s.2(4) table row 10 and s.2(5) (new regime); First Schedule Part I-A Paragraph F (old regime)",
+    "surcharge_limit_on_dividends_and_gains": "FA 2026 s.2(4) table row 10 clause (v); First Schedule Part I-A Paragraph F clause (vi)",
+    "max_self_occupied_houses": "s.23(4); ITR-2 VR 80",
     "new": "s.115BAC(1A)(iii) and (2); s.87A as amended by FA 2025; s.80CCD(2); VR 191, 214, 215, 216",
     "old": "FA 2026 First Schedule Part I-A Paragraph A; s.87A; s.16(ia); s.80CCD(2); VR 4, 23, 54, 112, 120, 192",
     "house_property": "s.24, s.25A, s.71(3A); VR 43, 48",
@@ -27,6 +30,8 @@
   "ltcg_112a_limit": 125000,
   "agricultural_income_limit": 5000,
   "cess_percent": 4,
+  "surcharge_limit_on_dividends_and_gains": 15,
+  "max_self_occupied_houses": 2,
   "new": {
     "slabs": [[400000, 0], [800000, 5], [1200000, 10], [1600000, 15], [2000000, 20], [2400000, 25], [null, 30]],
     "standard_deduction": 75000,
@@ -34,7 +39,8 @@
     "rebate_income_limit": 1200000,
     "rebate_max": 60000,
     "rebate_marginal_relief": true,
-    "employer_nps_percent": 14
+    "employer_nps_percent": 14,
+    "surcharge": [[5000000, 10], [10000000, 15], [20000000, 25]]
   },
   "old": {
     "slabs_below_60": [[250000, 0], [500000, 5], [1000000, 20], [null, 30]],
@@ -46,7 +52,8 @@
     "rebate_max": 12500,
     "rebate_marginal_relief": false,
     "employer_nps_percent": 10,
-    "employer_nps_percent_government": 14
+    "employer_nps_percent_government": 14,
+    "surcharge": [[5000000, 10], [10000000, 15], [20000000, 25], [50000000, 37]]
   },
   "house_property": {
     "standard_deduction_percent": 30,

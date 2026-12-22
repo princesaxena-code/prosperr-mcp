@@ -23,12 +23,14 @@ def test_tools_over_mcp():
             upd = await s.call_tool("compute_updated_return", {"taxpayer": late, "updated": {"filing_date": "2027-05-10"}})
             spc = await s.call_tool("compute_special_return", {"taxpayer": late, "special": {
                 "filed_under": "142(1)", "filing_date": "2027-05-10", "notice_or_order_date": "2027-04-20", "reply_by": "2027-05-15"}})
-            return names, tax, cmp, bad, rev, upd, spc
-    names, tax, cmp, bad, rev, upd, spc = asyncio.run(run())
-    assert names == {"compute_itr1", "compute_revised_return", "compute_special_return", "compute_updated_return", "compare_with_winman"}
+            two = await s.call_tool("compute_itr2", {"taxpayer": {"date_of_birth": "1990-06-15", "filing_date": "2026-07-20", "salaries": [{"gross_salary": 5175000}]}})
+            return names, tax, cmp, bad, rev, upd, spc, two
+    names, tax, cmp, bad, rev, upd, spc, two = asyncio.run(run())
+    assert names == {"compute_itr1", "compute_itr2", "compute_revised_return", "compute_special_return", "compute_updated_return", "compare_with_winman"}
     assert json.loads(tax.content[0].text)["new_regime"]["net_tax"] == 97500
     assert json.loads(cmp.content[0].text)["match"] is True
     assert bad.isError
     assert json.loads(rev.content[0].text)["new_regime"]["fee_234I"] == 5000
     assert json.loads(upd.content[0].text)["computation"]["additional_tax_percent"] == 25
     assert json.loads(spc.content[0].text)["new_regime"]["fee_234F"] == 5000
+    assert json.loads(two.content[0].text)["new_regime"]["net_tax"] == 1227200

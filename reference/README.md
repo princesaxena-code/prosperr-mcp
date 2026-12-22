@@ -24,7 +24,8 @@ Search the text file directly if a section is not in the index. Tables can lose 
 | `law/finance_act_2025`, `finance_act_2026` | Gazette copies. Slab rates for AY 2026-27 are in the First Schedule, Part I, of the 2026 Act | All |
 | `cbdt/validation_rules/itr1` to `itr4` | Checks the portal runs on each return, v1.0 (May and June 2026) | One per form |
 | `cbdt/schemas/` | Official JSON structure of ITR-1 to ITR-4, downloaded 4 Dec 2026 | Filing JSON |
-| `cbdt/utilities/` | Official ITR-1 Excel utility v1.2. `tests/test_official_utility.py` runs its formulas | ITR-1 |
+| `cbdt/utilities/ITR1...` | Official ITR-1 Excel utility v1.2. `tests/test_official_utility.py` runs its formulas | ITR-1 |
+| `cbdt/utilities/ITR2...` | Official ITR-2 Excel utility v1.5. `tests/test_itr2_official_utility.py` runs its formulas | ITR-2 |
 | `cbdt/form_itr_u.txt` | Form ITR-U, notified 31 Mar 2026 | ITR-U |
 | `notifications/due_date_audit_cases_circular_07_2026` | Due date for audit cases moved from 31 Oct to 21 Nov 2026. Other due dates unchanged | ITR-3 |
 | `notifications/cost_inflation_index_2001_to_2025.txt` | Index for capital gains, typed from a portal screenshot | ITR-2, ITR-3 |
@@ -54,5 +55,5 @@ Copied from our other projects. Useful as checklists and test ideas, but confirm
 
 ## Missing
 
-- Offline utilities for ITR-2, ITR-3 and ITR-4
+- Offline utilities for ITR-3 and ITR-4
 - Full text of CBDT circulars 11/2024 (condonation), 28/2016 (age on 1 April) and 2/2015 (interest u/s 234A)

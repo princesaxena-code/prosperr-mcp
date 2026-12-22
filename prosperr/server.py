@@ -4,11 +4,12 @@ from typing import Literal
 from mcp.server.fastmcp import FastMCP
 
 from . import engine
+from .itr2.models import Itr2Taxpayer
 from .models import RevisedReturn, SpecialReturn, Taxpayer, UpdatedReturn
 
 mcp = FastMCP("prosperr", instructions=(
-    "Computes Indian ITR-1 for AY 2026-27 (FY 2025-26): original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. Always use these tools for tax figures; never calculate or "
-    "adjust them yourself. Ask the user for missing facts instead of assuming them, especially date of birth, filing "
+    "Computes Indian ITR-1 for AY 2026-27 (FY 2025-26): original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. "
+    "Also computes part of ITR-2 (original or belated). Always use these tools for tax figures; never calculate or adjust them yourself. Ask the user for missing facts instead of assuming them, especially date of birth, filing "
     "date and the eligibility flags. Do not send names or PAN. Show any issues and warnings to the user."))
 
 
@@ -16,6 +17,14 @@ mcp = FastMCP("prosperr", instructions=(
 def compute_itr1(taxpayer: Taxpayer) -> dict:
     """Compute an original or belated ITR-1 under both the new and old regime, with every line of the computation."""
     return engine.compute_itr1(taxpayer)
+
+
+@mcp.tool()
+def compute_itr2(taxpayer: Itr2Taxpayer) -> dict:
+    """Compute an original or belated ITR-2 under both regimes: income above Rs 50 lakh, more than two houses, agricultural
+    income above Rs 5,000, and people who cannot use ITR-1 because they are a company director or hold unlisted shares.
+    Capital gains and the other items in `items_not_covered` are refused for now: ask about each of them first."""
+    return engine.compute_itr2(taxpayer)
 
 
 @mcp.tool()

@@ -3,19 +3,17 @@ import io
 import re
 import xml.etree.ElementTree as ET
 import zipfile
-from decimal import ROUND_HALF_UP, Decimal as D
+from decimal import Decimal as D
+
+from .functions import FUNCTIONS, ExcelError, compared, criterion, first, number, text
 
 MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 RELATION = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 SKIPPED_SHEETS = {"BankCode", "IFSC", "SUMMARY", "Help"}
-TOKEN = re.compile(r"""\s*(?:(?P<text>"(?:[^"]|"")*")|(?P<number>\d+\.?\d*|\.\d+)|(?P<op><>|<=|>=|[-+*/&=<>(),:!])"""
+TOKEN = re.compile(r"""\s*(?:(?P<text>"(?:[^"]|"")*")|(?P<number>\d+\.?\d*|\.\d+)|(?P<op><>|<=|>=|[-+*/&=<>(),:!%{}])"""
                    r"""|(?P<sheet>'[^']+')|(?P<word>[$A-Za-z_][\w.$]*))\s*""")
 CELL = re.compile(r"^\$?([A-Z]{1,3})\$?(\d+)$")
 SHIFTABLE = re.compile(r'"[^"]*"|(?<![\w.$])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\w.(])')
-
-
-class ExcelError(Exception):
-    """#VALUE!, #NAME? and similar."""
 
 
 def column_number(letters: str) -> int:
@@ -83,7 +81,11 @@ class Parser:
     def _signed(self):
         if self.next_is("-", "+"):
             return ("binary", self.take()[1], ("value", D(0)), self._signed())
-        return self._atom()
+        node = self._atom()
+        while self.next_is("%"):
+            self.take()
+            node = ("binary", "/", node, ("value", D(100)))
+        return node
 
     def _atom(self):
         kind, value = self.take()
@@ -95,6 +97,13 @@ class Parser:
             inner = self.expression()
             self.expect(")")
             return inner
+        if value == "{":
+            items = [self.expression()]
+            while self.next_is(","):
+                self.take()
+                items.append(self.expression())
+            self.expect("}")
+            return ("list", items)
         if kind == "sheet":
             self.expect("!")
             return self._range(value[1:-1], self.take()[1])
@@ -114,6 +123,11 @@ class Parser:
             return self._range(value, self.take()[1])
         if CELL.match(value):
             return self._range(self.sheet, value)
+        if value.upper() in ("TRUE", "FALSE"):
+            return ("value", value.upper() == "TRUE")
+        if self.next_is(":"):
+            self.take()
+            return ("between", value.lower(), self.take()[1].lower())
         return ("name", value.lower())
 
     def _range(self, sheet, first):
@@ -178,71 +192,12 @@ class Workbook:
         return sheet.strip("'"), m[1], int(m[2])
 
 
-def first(v):
-    return (v[0] if v else None) if isinstance(v, list) else v
-
-
-def number(v) -> D:
-    v = first(v)
-    if v is None:
-        return D(0)
-    if isinstance(v, str):
-        try:
-            return D(v.strip())
-        except ArithmeticError:
-            raise ExcelError("#VALUE!") from None
-    return D(int(v)) if isinstance(v, bool) else D(v)
-
-
-def text(v) -> str:
-    v = first(v)
-    return "" if v is None else format(v.normalize(), "f") if isinstance(v, D) else str(v)
-
-
-def numbers(args) -> list[D]:
-    """Arguments of SUM, MIN and MAX: text and blanks inside a range are ignored."""
-    out = []
-    for a in args:
-        out += [x for x in a if isinstance(x, D)] if isinstance(a, list) else [number(a)]
-    return out
-
-
-def rounded(x: D, places: D) -> D:
-    unit = D(1).scaleb(-int(places))
-    return (x / unit).quantize(D(1), rounding=ROUND_HALF_UP) * unit
-
-
-def compared(op, a, b) -> bool:
-    a, b = first(a), first(b)
-    a = ("" if isinstance(b, str) else D(0)) if a is None else a
-    b = ("" if isinstance(a, str) else D(0)) if b is None else b
-    if isinstance(a, str) != isinstance(b, str):
-        a, b = int(isinstance(a, str)), int(isinstance(b, str))  # Excel ranks text above numbers
-    elif isinstance(a, str):
-        a, b = a.lower(), b.lower()
-    return {"=": a == b, "<>": a != b, "<": a < b, ">": a > b, "<=": a <= b, ">=": a >= b}[op]
-
-
-FUNCTIONS = {
-    "SUM": lambda *a: sum(numbers(a), D(0)),
-    "MIN": lambda *a: min(numbers(a), default=D(0)),
-    "MAX": lambda *a: max(numbers(a), default=D(0)),
-    "ROUND": lambda x, n: rounded(number(x), number(n)),
-    "ABS": lambda x: abs(number(x)),
-    "INT": lambda x: number(x).to_integral_value("ROUND_FLOOR"),
-    "VALUE": number,
-    "AND": lambda *a: all(number(x) for x in a),
-    "OR": lambda *a: any(number(x) for x in a),
-    "MID": lambda s, start, n: text(s)[int(number(start)) - 1:][:int(number(n))],
-    "SINGLE": first,
-}
-
-
 class Sheet:
-    """The utility with some cells filled in. An input may be a value or a function of the sheet."""
+    """The utility with some cells filled in. An input may be a value or a function of the sheet. `macros` stands in for
+    functions that are in the utility's locked macros."""
 
-    def __init__(self, book: Workbook, inputs: dict):
-        self.book = book
+    def __init__(self, book: Workbook, inputs: dict, macros: dict | None = None):
+        self.book, self.functions = book, FUNCTIONS | (macros or {})
         self.cells = {book.address(k): D(v) if type(v) is int else v for k, v in inputs.items()}
 
     def __getitem__(self, name: str):
@@ -266,8 +221,10 @@ class Sheet:
             cells = [self._cell((sheet, column_name(c), r)) for r in range(top, bottom + 1)
                      for c in range(column_number(left), column_number(right) + 1)]
             return cells if len(cells) > 1 else cells[0]
-        if kind == "name":
-            return self._evaluate(self.book.parsed(node[1]))
+        if kind in ("name", "between"):
+            return self._evaluate(self._block(node))
+        if kind == "list":
+            return [self._evaluate(item) for item in node[1]]
         if kind == "binary":
             _, op, a, b = node
             a, b = self._evaluate(a), self._evaluate(b)
@@ -281,28 +238,65 @@ class Sheet:
         if name == "IF":
             chosen = 1 if number(self._evaluate(args[0])) else 2
             return self._evaluate(args[chosen]) if chosen < len(args) else False
-        if name == "ISERROR":
+        if name in ("ISERROR", "IFERROR"):
             try:
-                self._evaluate(args[0])
-            except ExcelError:
-                return True
-            return False
-        if name in ("COUNTIF", "SUMIF"):
-            return self._matching(name, args)
-        return FUNCTIONS[name](*map(self._evaluate, args))
+                value = self._evaluate(args[0])
+            except (ExcelError, ArithmeticError):
+                return True if name == "ISERROR" else self._evaluate(args[1])
+            return False if name == "ISERROR" else value
+        if name in ("COUNTIF", "COUNTIFS"):
+            return D(len(self._matching(args)))
+        if name == "SUMIF":
+            return self._total(args[2] if len(args) > 2 else args[0], self._matching(args[:2]))
+        if name == "SUMIFS":  # a list as the last criterion means any of its values
+            options = args[-1][1] if args[-1][0] == "list" else args[-1:]
+            return sum(self._total(args[0], self._matching([*args[1:-1], option])) for option in options)
+        if name == "VLOOKUP":
+            return self._looked_up(*args)
+        return self.functions[name](*map(self._evaluate, args))
 
-    def _matching(self, name, args):
-        """COUNTIF, and SUMIF over a block of the same shape starting at the first cell of the sum range."""
-        def block(node):
-            return self.book.parsed(node[1]) if node[0] == "name" else node
-        _, sheet, (left, top), (right, bottom) = block(args[0])
-        wanted, total = text(self._evaluate(args[1])).lower(), D(0)
-        for r in range(top, bottom + 1):
-            for c in range(column_number(left), column_number(right) + 1):
-                if text(self._cell((sheet, column_name(c), r))).lower() == wanted:
-                    if name == "COUNTIF":
-                        total += 1
-                    else:
-                        _, sums, (s_left, s_top), _ = block(args[2])
-                        total += number(self._cell((sums, column_name(column_number(s_left) + c - column_number(left)), s_top + r - top)))
-        return total
+    def _block(self, node):
+        """The range behind a name, or from one name to another."""
+        if node[0] == "name":
+            return self._block(self.book.parsed(node[1]))
+        if node[0] == "between":
+            _, sheet, *corners = self._block(("name", node[1])) + self._block(("name", node[2]))[2:]
+            columns, rows = [column_number(c) for c, _ in corners], [r for _, r in corners]
+            return ("range", sheet, (column_name(min(columns)), min(rows)), (column_name(max(columns)), max(rows)))
+        return node
+
+    def _offset(self, node, row: int, column: int):
+        """The cell `row` down and `column` right of the first cell of a range."""
+        _, sheet, (left, top), _ = self._block(node)
+        return self._cell((sheet, column_name(column_number(left) + column), top + row))
+
+    def _matching(self, pairs) -> list[tuple[int, int]]:
+        """Positions where every (range, criterion) pair holds. A cell in error matches nothing."""
+        def holds(node, test, r, c):
+            try:
+                return test(self._offset(node, r, c))
+            except (ExcelError, ArithmeticError):
+                return False
+        _, _, (left, top), (right, bottom) = self._block(pairs[0])
+        tests = [(pairs[i], criterion(self._evaluate(pairs[i + 1]))) for i in range(0, len(pairs), 2)]
+        return [(r, c) for r in range(bottom - top + 1) for c in range(column_number(right) - column_number(left) + 1)
+                if all(holds(node, test, r, c) for node, test in tests)]
+
+    def _total(self, node, positions) -> D:
+        cells = [first(self._offset(node, *p)) for p in positions]
+        return sum((x for x in cells if isinstance(x, D)), D(0))
+
+    def _looked_up(self, wanted, table, column, exact=("value", True)):
+        wanted, column = first(self._evaluate(wanted)), int(number(self._evaluate(column))) - 1
+        _, _, (_, top), (_, bottom) = self._block(table)
+        nearest = exact == ("value", True) or bool(number(self._evaluate(exact)))
+        found = None
+        for r in range(bottom - top + 1):
+            cell = self._offset(table, r, 0)
+            if cell is not None and (compared("=", cell, wanted) or nearest and compared("<=", cell, wanted)):
+                found = r
+                if not nearest:
+                    break
+        if found is None or wanted is None:
+            raise ExcelError("#N/A")
+        return self._offset(table, found, column)

@@ -1,10 +1,10 @@
 """Chapter VI-A deductions."""
 from .common import RULES, pct
 from .income import self_occupied_interest
-from .models import Taxpayer
+from .models import CommonFacts
 
 
-def chapter_via_deductions(t: Taxpayer, regime: str, age: int, gti: int, warnings: list) -> dict:
+def chapter_via_deductions(t: CommonFacts, regime: str, age: int, gti: int, warnings: list) -> dict:
     """Chapter VI-A. `gti` excludes LTCG u/s 112A, against which no deduction is allowed."""
     d, r = t.deductions, RULES["deductions"]
     employed = [s for s in t.salaries if s.employer_category != "pensioner"]
@@ -63,7 +63,7 @@ def chapter_via_deductions(t: Taxpayer, regime: str, age: int, gti: int, warning
     return out
 
 
-def _donations_and_rent(t: Taxpayer, gti: int, out: dict, warnings: list) -> None:
+def _donations_and_rent(t: CommonFacts, gti: int, out: dict, warnings: list) -> None:
     """80G and 80GG each depend on income after the other, so repeat until settled."""
     d, r = t.deductions, RULES["deductions"]
     rent, rent_cap = d.rent_paid_80gg, r["80gg_cap_per_month"] * d.rent_months_80gg

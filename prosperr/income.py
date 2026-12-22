@@ -1,6 +1,6 @@
-"""Income under each head: salary (with HRA) and house property."""
+"""Income under each head: salary (with HRA), house property and other sources."""
 from .common import RULES, pct
-from .models import Taxpayer
+from .models import CommonFacts
 
 
 def hra_exemption(s) -> int:
@@ -9,7 +9,7 @@ def hra_exemption(s) -> int:
                       pct(s.basic_plus_da, 50 if s.metro else 40)))
 
 
-def salary_income(t: Taxpayer, regime: str, warnings: list) -> dict:
+def salary_income(t: CommonFacts, regime: str, warnings: list) -> dict:
     old = regime == "old"
     gross = sum(s.gross_salary for s in t.salaries)
     hra = sum(hra_exemption(s) for s in t.salaries) if old else 0
@@ -33,7 +33,7 @@ def salary_income(t: Taxpayer, regime: str, warnings: list) -> dict:
             "income_from_salary": net - standard - entertainment - professional}
 
 
-def self_occupied_interest(t: Taxpayer) -> int:
+def self_occupied_interest(t: CommonFacts) -> int:
     """Interest allowed u/s 24(b) on self-occupied property, old regime."""
     r = RULES["house_property"]
     own = [h for h in t.house_properties if h.kind == "self_occupied"]
@@ -43,7 +43,15 @@ def self_occupied_interest(t: Taxpayer) -> int:
     return min(normal + restricted, r["self_occupied_interest_cap"])
 
 
-def house_property_income(t: Taxpayer, regime: str) -> int:
+def other_sources_income(t: CommonFacts, regime: str) -> dict:
+    """Income taxed at slab rates, after the family pension deduction: a third, up to a limit (s.57(iia))."""
+    o = t.other_sources
+    pension_deduction = min((o.family_pension + 1) // 3, RULES[regime]["family_pension_cap"])
+    return {"family_pension_deduction": pension_deduction, "income_from_other_sources":
+            o.savings_interest + o.deposit_interest + o.dividend + o.other + o.family_pension - pension_deduction}
+
+
+def house_property_income(t: CommonFacts, regime: str) -> int:
     """Net income (or loss) under the head, before set-off against other heads."""
     rate, total = RULES["house_property"]["standard_deduction_percent"], 0
     for h in t.house_properties:

@@ -86,7 +86,7 @@ def _updated_after_earlier_return(t: Taxpayer, upd: UpdatedReturn, position: Tax
 
     i234b = i234c = 0
     if must_pay_advance_tax(position, assessed):
-        i234c = instalment_interest(t, assessed, position.tax_without)
+        i234c = instalment_interest(t, assessed, position.tax_by_instalment)
         if advance * 100 < (assessed + e.refund_received) * 90:
             months = month_number(upd.filing_date) - month_number(to_date(RULES["fy_end"]))
             i234b = one_percent(assessed + e.refund_received - tax_paid) * months
