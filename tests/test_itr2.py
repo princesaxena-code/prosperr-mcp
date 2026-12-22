@@ -125,3 +125,13 @@ def test_late_dividend_is_left_out_of_earlier_instalments():
 def test_old_regime_not_available_when_late():
     r = compute_itr2(tp2(6000000, filing_date="2026-09-01"))
     assert not r["old_regime"]["usable"] and r["new_regime"]["fee_234F"] == 5000
+
+
+def test_rebate_grows_just_above_twelve_lakh_with_farm_income():
+    """s.87A, first proviso: up to Rs 12 lakh the rebate stops at Rs 60,000. Above it, clause (b) has no such limit and leaves only
+    the income above Rs 12 lakh as tax. Farm income can push the tax above Rs 60,000, so more income then costs less. The utility agrees."""
+    def person(income):
+        return new2(tp2(0, salaries=[], agricultural_income=500000, other_sources=dict(other=income)))
+    # On 17 lakh 1,40,000, less 30,000 on 9 lakh.
+    assert (person(1200000)["rebate_87A"], person(1200000)["net_tax"]) == (60000, 52000)
+    assert (person(1201000)["rebate_87A"], person(1201000)["net_tax"]) == (109200, 1040)

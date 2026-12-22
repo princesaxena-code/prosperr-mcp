@@ -103,6 +103,9 @@ The Act leaves these open, so the engine follows the utility:
 - **Minimum tax:** 18.5% is applied to the income before rounding.
 - **Tax put off on start-up shares:** their share of the slab tax, with its surcharge and cess. Never more than the year's tax.
 
+One oddity is in the Act itself, and the utility has it too. In the new regime with farm income, tax can fall when income goes just above
+Rs 12 lakh: the Rs 60,000 limit on the rebate (s.87A) applies only up to Rs 12 lakh.
+
 ## Choices the engine makes
 
 - **Loss set-off:** the Act lets the taxpayer choose the order. The engine tries many orders and keeps the lowest tax. Against random
@@ -110,6 +113,8 @@ The Act leaves these open, so the engine follows the utility:
 - **Minor child's Rs 1,500 exemption (s.10(32)):** taken off slab-rate income first.
 - **Treaty rate or slab rates (s.90(2)):** for a non-resident's ordinary interest, the engine tries both and keeps the lower tax. With more
   than four such incomes, it takes all of them one way or the other.
+- **Royalty deductions (80QQB, 80RRB):** claiming them can bring in minimum tax. The engine leaves them out if that makes this year's
+  tax lower, and a warning gives both figures. `claim_royalties_despite_minimum_tax` keeps the claim, for the credit in later years.
 - **Updated return:** refused if it is a return of a loss, or if no tax is due and no loss or credit becomes smaller.
 
 ## Refused, or left to the user
@@ -129,7 +134,8 @@ The tests have an example of each, and will show when a new version of the utili
 | Agricultural income, age 60 to 79, old regime, other income from Rs 3 lakh to 4 lakh | Uses an exemption of Rs 4 lakh. FA 2026 s.2(2) says Rs 3 lakh | Charges no tax |
 | Agricultural income, new regime, income just above Rs 50 lakh, 1 crore or 2 crore | Works out marginal relief with old-regime slabs | Tax too high |
 | Agricultural income, total income just above Rs 1 crore, 2 crore or 5 crore | Leaves the extra tax out of the surcharge at that limit | Tax slightly too low |
-| New regime, slab income up to about Rs 12 lakh with large gains, total just above a surcharge limit | Works out marginal relief without the rebate | Tax too high |
+| New regime, slab income up to about Rs 13 lakh with large gains, total just above a surcharge limit | Works out marginal relief without the rebate | Tax too high |
+| New regime, total above Rs 5 crore, with income other than dividend and gains just above Rs 2 crore | Gives marginal relief at Rs 5 crore. The table in FA 2026 s.2(5), row 6, stops at Rs 2 crore | Tax too low, by up to several lakh |
 | New regime, non-resident with a large dividend | Charges 25% surcharge. FA 2026 s.2(4) limits it to 15% for any dividend | Tax too high |
 | Non-resident with a dividend from a business trust | The 10% rate is missing | Charges no tax on it |
 | Minimum tax, income just above Rs 50 lakh, 1 crore, 2 crore or 5 crore | Works out marginal relief on the whole income | Tax slightly too high |

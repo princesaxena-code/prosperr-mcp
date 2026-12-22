@@ -8,8 +8,9 @@ from decimal import Decimal as D
 from functools import reduce
 from operator import getitem
 
+from prosperr.common import RULES
 from prosperr.itr2.tax import Person
-from prosperr.tax import age_during_year
+from prosperr.tax import age_during_year, slab_tax
 
 from .formulas import Sheet, Workbook
 from .functions import number, rounded
@@ -49,7 +50,26 @@ def _slab_functions(regime: str, person: Person) -> dict:
 FLAT_DIVIDENDS = (38, 39, 51, 104, 111)  # rows of Schedule SI: s.115A, 115ACA, 194LBA and 115AC
 
 
-def _corrected(old: bool, agricultural: int) -> dict:
+def _rebate_at(limit: int, t, r: dict) -> D:
+    """New regime's rebate u/s 87A if total income were only `limit`, with the highest-taxed income left out."""
+    if not t.is_resident or t.status == "huf":
+        return D(0)
+    slab, lower, parts = r["total_income"] - sum(x["income"] for x in r["tax_at_special_rates"].values()), 0, []
+    for upper, rate in RULES["new"]["slabs"]:
+        parts.append((rate, max(0, min(slab, upper or slab) - lower), True))
+        lower = upper
+    for name, x in r["tax_at_special_rates"].items():
+        rule = RULES["special_rates"].get(name, {"percent": 0})
+        parts.append((rule["percent"], max(0, x["taxable"] - rule.get("free", 0)), False))
+    out = r["total_income"] - limit
+    for _, amount, at_slab_rates in sorted(parts, key=lambda p: -p[0]):
+        slab -= min(out, amount) if at_slab_rates else 0
+        out -= min(out, amount)
+    tax = D(slab_tax(slab, RULES["new"]["slabs"]))
+    return min(tax, D(60000)) if slab <= 1200000 else max(D(0), tax - (slab - 1200000))
+
+
+def _corrected(old: bool, agricultural: int, rebate_at) -> dict:
     """Cells of the utility (V1.5) that do not follow FA 2026 s.2(2), corrected. Everything else is left as published."""
     cells = {"ExemptionUnder_TI": lambda s: s["exemption"]}  # has Rs 4 lakh for age 60 to 79 in the old regime; the Act says 3
     # when rounding takes total income a few rupees below the income at special rates, those rupees count as unused exemption
@@ -66,12 +86,12 @@ def _corrected(old: bool, agricultural: int) -> dict:
         cells |= {f"{TAX}!V309": with_flat_dividends([f"V{i}" for i in range(300, 309)], "I"),
                   f"{TAX}!U309": with_flat_dividends(["U301", "U302", "U303", "U304", "U305", "U306", "U307", "U308", "V298"], "G")}
         # tax on Rs 50 lakh, 1, 2 and 5 crore with income at special rates: worked out without the rebate u/s 87A
-        for cell, parts in (("B307", ("O303", "B303")), ("B258", ("O254", "B254")), ("B331", ("S327", "B327")),
-                            ("B352", ("X348", "B348"))):
-            cells[f"{TAX}!{cell}"] = lambda s, parts=parts: sum(number(s[f"{TAX}!{p}"]) for p in parts) - number(s["Sheet9.RebateUs88E"])
-        for cell, parts, tax, rate in (("E262", ("E261", "B260", "G257"), "M254", D("0.10")), ("E335", ("E334", "B333", "G330"), "Q327", D("0.15"))):
-            cells[f"{TAX}!{cell}"] = lambda s, parts=parts, tax=tax, rate=rate: max(D(0), sum(number(s[f"{TAX}!{p}"]) for p in parts) + rate * (
-                number(s[f"{TAX}!{tax}"]) - number(s["Sheet9.RebateUs88E"])))
+        for cell, parts, limit in (("B307", ("O303", "B303"), 5000000), ("B258", ("O254", "B254"), 10 ** 7), ("B331", ("S327", "B327"), 2 * 10 ** 7)):
+            cells[f"{TAX}!{cell}"] = lambda s, parts=parts, limit=limit: sum(number(s[f"{TAX}!{p}"]) for p in parts) - rebate_at(limit)
+        for cell, parts, tax, rate, limit in (("E262", ("E261", "B260", "G257"), "M254", D("0.10"), 10 ** 7),
+                                              ("E335", ("E334", "B333", "G330"), "Q327", D("0.15"), 2 * 10 ** 7)):
+            cells[f"{TAX}!{cell}"] = lambda s, parts=parts, tax=tax, rate=rate, limit=limit: max(D(0), sum(
+                number(s[f"{TAX}!{p}"]) for p in parts) + rate * (number(s[f"{TAX}!{tax}"]) - rebate_at(limit)))
         # the dividend's share of slab tax, for the 15% limit: taken before the rebate
         cells[f"{TAX}!V300"] = lambda s: max(D(0), number(s["TaxAtNormalRate"]) - number(s["Sheet9.RebateUs88E"])) * number(s[f"{TAX}!V299"])
 
@@ -80,7 +100,8 @@ def _corrected(old: bool, agricultural: int) -> dict:
         tax -= 0 if agricultural > 5000 else number(s["Sheet9.RebateUs88E"])
         normal = tax * 15 / 100 if case == 3 else ((tax - capped) * 25 + capped * 15) / 100 if case in (4, 5) else 0
         return max(D(0), sum(number(s[f"{TAX}!{c}"]) for c in ("E355", "B354", "G351")) + normal)
-    cells[f"{TAX}!E356"] = on_five_crore
+    # new regime: s.2(5) table row 6 has no marginal relief above Rs 2 crore, so nothing to limit the tax to
+    cells[f"{TAX}!E356"] = on_five_crore if old else D(10) ** 15
     if agricultural > 5000:  # surcharge on the same amounts: worked out on tax without the agricultural income
         cells |= {f"{TAX}!{plain}": lambda s, full=full: s[f"{TAX}!{full}"]
                   for plain, full in (("M254", "E261"), ("Q327", "E334"))}
@@ -117,7 +138,7 @@ def filled_in(book: Workbook, t, r: dict, as_published: bool = False) -> Sheet:
         # macro: dividend for the 15% surcharge limit
         "OSSW1": taxed_at_slab_rates, "osBFLA": lambda s: s["othsrcincl.IncOfCurYrAfterSetOffBFLosses5"], "tempBBDA_New": dividend,
     }
-    corrected = {} if as_published else _corrected(old, t.agricultural_income)
+    corrected = {} if as_published else _corrected(old, t.agricultural_income, lambda limit: _rebate_at(limit, t, r))
     return Sheet(book, special_cells(r) | cells | corrected, _slab_functions(r["regime"], Person(age, t.is_resident, t.status == "huf")))
 
 

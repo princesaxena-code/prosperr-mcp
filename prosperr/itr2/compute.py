@@ -65,12 +65,39 @@ def _with_best_treaty_use(facts: Itr2Taxpayer, regime: str, person: Person, warn
     return heads, best
 
 
+def _with_best_royalty_claim(facts: Itr2Taxpayer, regime: str, person: Person, warnings: list) -> tuple[Heads, Outcome]:
+    """s.115JEE: minimum tax is only for someone who claims 80QQB or 80RRB, so leaving them out can cost less this year."""
+    credits = sum(c.amount for c in facts.minimum_tax_credits)
+
+    def after_credit(x: Outcome) -> tuple[int, int]:
+        """(tax less the earlier credit that can be used, that credit)"""
+        used = min(credits, max(0, x.lines["tax_with_cess"] - x.minimum.tax))
+        return x.tax - used, used
+    claimed: list = []
+    heads, best = _with_best_treaty_use(facts, regime, person, claimed)
+    if regime == "old" and (facts.deductions.section_80qqb or facts.deductions.section_80rrb):
+        without: list = []
+        d = facts.deductions.model_copy(update={"section_80qqb": 0, "section_80rrb": 0})
+        plain_heads, plain = _with_best_treaty_use(facts.model_copy(update={"deductions": d}), regime, person, without)
+        (tax, used), (plain_tax, plain_used) = after_credit(best), after_credit(plain)
+        if plain_tax < tax:
+            more_credit = max(0, best.minimum.tax - best.lines["tax_with_cess"]) + plain_used - used
+            choice = (f"Claiming 80QQB and 80RRB brings in minimum tax (s.115JC): the tax is Rs {tax} with them and Rs {plain_tax} without them. "
+                      f"Claiming leaves up to Rs {more_credit} more credit for later years in the old regime. ")
+            if not d.claim_royalties_despite_minimum_tax:
+                warnings += [*without, choice + "They were left out. Set claim_royalties_despite_minimum_tax to claim them"]
+                return plain_heads, plain
+            claimed.append(choice + "They were claimed, as asked")
+    warnings += claimed
+    return heads, best
+
+
 def income_and_tax(t: Itr2Taxpayer, regime: str) -> tuple[dict, TaxPosition]:
     """Everything up to net tax: the lines to report, and the figures interest and fees need."""
     warnings: list = []
     huf, facts = t.status == "huf", allowed_facts(t, warnings)
     person = Person(age_during_year(t.date_of_birth) if t.is_resident and not huf else 0, t.is_resident, huf)
-    heads, best = _with_best_treaty_use(facts, regime, person, warnings)
+    heads, best = _with_best_royalty_claim(facts, regime, person, warnings)
     lines, income = best.lines, best.income
 
     credit, credit_left = 0, {}

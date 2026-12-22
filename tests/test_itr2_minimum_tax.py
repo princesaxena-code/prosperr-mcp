@@ -24,7 +24,8 @@ def test_royalty_deduction_needs_the_income_a_resident_and_a_return_on_time():
 def mostly_shares(**kw):
     """Old regime: Rs 30 lakh of long-term gain at 12.5% makes normal tax low enough for minimum tax."""
     return royalty(350000, 300000, **{
-        "deductions": dict(section_80qqb=300000), "sales": [dict(kind="unlisted_shares", term="long", sale_price=3000000, cost=0)], **kw})
+        "deductions": dict(section_80qqb=300000, claim_royalties_despite_minimum_tax=True),
+        "sales": [dict(kind="unlisted_shares", term="long", sale_price=3000000, cost=0)], **kw})
 
 
 def test_minimum_tax():
@@ -34,6 +35,25 @@ def test_minimum_tax():
     # Adjusted income 36 lakh at 18.5% = 6,66,000, with cess 6,92,640.
     assert r["minimum_tax"] == {"deductions_added_back": 300000, "adjusted_total_income": 3600000, "tax": 692640}
     assert (r["net_tax"], r["minimum_tax_credit_earned"]) == (692640, 300040)
+
+
+def test_royalty_claim_is_left_out_if_minimum_tax_makes_it_cost_more():
+    # s.115JEE(1): the chapter is only for someone who claims. Without the claim: 3,75,000 + 32,500 on 6 lakh, with cess 4,23,800.
+    r = old2(mostly_shares(deductions=dict(section_80qqb=300000)))
+    assert (r["total_income"], r["net_tax"], r["minimum_tax"]["tax"], r["minimum_tax_credit_earned"]) == (3600000, 423800, 0, 0)
+    choice = next(w for w in r["warnings"] if "minimum tax" in w)
+    assert all(figure in choice for figure in ("692640", "300040", "423800")) and "left out" in choice
+    assert any("claimed, as asked" in w for w in old2(mostly_shares())["warnings"])
+
+
+def test_royalty_claim_is_left_out_if_it_holds_back_more_earlier_credit():
+    # Total income 37 lakh: tax 9,22,500 and cess, 9,59,400. Minimum tax on 40 lakh is 7,69,600, so only 1,89,800 of the credit can
+    # be used. Without the claim tax is 10,53,000, and all of the credit of 9 lakh can be used (Schedule AMTC, item 3).
+    t = dict(gross=3750000, amount=300000, minimum_tax_credits=credits(y2425=900000))
+    kept = old2(royalty(**t, deductions=dict(section_80qqb=300000, claim_royalties_despite_minimum_tax=True)))
+    assert (kept["minimum_tax_credit_used"], kept["net_tax"]) == (189800, 769600)
+    left_out = old2(royalty(**t, deductions=dict(section_80qqb=300000)))
+    assert (left_out["minimum_tax_credit_used"], left_out["net_tax"]) == (900000, 153000)
 
 
 def test_no_minimum_tax_up_to_twenty_lakh_without_the_deduction_or_in_the_new_regime():
@@ -62,7 +82,7 @@ def test_credit_used_oldest_first_up_to_the_excess():
 
 
 def test_credit_stops_at_minimum_tax():
-    t = royalty(4050000, 300000, deductions=dict(section_80qqb=300000), minimum_tax_credits=credits(y2425=900000))
+    t = royalty(4050000, 300000, deductions=dict(section_80qqb=300000, claim_royalties_despite_minimum_tax=True), minimum_tax_credits=credits(y2425=900000))
     r = old2(t)  # normal tax 10,12,500 + cess = 10,53,000; minimum tax on 43 lakh 7,95,500 + cess = 8,27,320
     assert (r["tax_with_cess"], r["minimum_tax"]["tax"], r["net_tax"]) == (1053000, 827320, 827320)
     assert r["minimum_tax_credits_left"] == {"2024-25": 900000 - 225680}

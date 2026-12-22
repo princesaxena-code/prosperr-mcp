@@ -52,7 +52,8 @@ def with_minimum_tax(rng) -> Itr2Taxpayer:
     pay = rng.choice([400000, 1500000, 4300000, 9000000, 19000000, 49000000]) + rng.randrange(800000)
     more = dict(
         agricultural_income=rng.choice([0, 0, 0, 300000]), other_sources=t.other_sources.model_dump() | dict(other=royalty),
-        salaries=[dict(gross_salary=pay)], deductions=dict(section_80c=rng.choice([0, 150000]), section_80qqb=rng.randrange(royalty), section_80rrb=rng.randrange(400000)),
+        salaries=[dict(gross_salary=pay)], deductions=dict(section_80c=rng.choice([0, 150000]), section_80qqb=rng.randrange(royalty), section_80rrb=rng.randrange(400000),
+                        claim_royalties_despite_minimum_tax=rng.random() < 0.7),
         house_properties=[dict(kind="let_out", annual_rent=100000, loan_interest=rng.choice([0, 300000]))],
         minimum_tax_credits=[dict(assessment_year="2023-24", amount=rng.randrange(90000))] if rng.random() < 0.4 else [],
         startup_shares=dict(value_taxed_this_year=rng.choice([0, rng.randrange(pay)]), earlier_tax_now_due=rng.choice([0, 0, 40000])))

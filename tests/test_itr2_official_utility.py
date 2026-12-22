@@ -61,11 +61,16 @@ def test_a_wrong_figure_is_noticed(utility):
     ("new_regime", tp2(0, salaries=[], residence="non_resident", other_sources=dict(
         flat_rate_income=[dict(kind="dividend_business_trust", amount=1000000)])), "tax_after_rebate", 0, 100000),
     # Marginal relief on minimum tax: tax on Rs 50 lakh is worked out on the whole income. By hand: 9,25,000 + 10,000, and cess.
-    ("old_regime", tp2(350000, other_sources=dict(other=300000), deductions=dict(section_80qqb=300000), sales=[long_term_gain(4410000)]),
-     "net_tax", 974324, 972400),
+    ("old_regime", tp2(350000, other_sources=dict(other=300000), deductions=dict(
+        section_80qqb=300000, claim_royalties_despite_minimum_tax=True), sales=[long_term_gain(4410000)]), "net_tax", 974324, 972400),
     # Unexplained income just above Rs 5 crore: its 25% surcharge is counted twice. By hand: tax and surcharge on 5 crore are
     # 1,33,12,500 + 25% and 30,00,000 + 25%, that is 2,03,90,625. With 1,00,000 more, less tax of 1,63,72,500.
-    ("old_regime", tp2(45050000, other_sources=dict(flat_rate_income=[dict(kind="unexplained", amount=5100000)])), "surcharge", 4868125, 4118125)])
+    ("old_regime", tp2(45050000, other_sources=dict(flat_rate_income=[dict(kind="unexplained", amount=5100000)])), "surcharge", 4868125, 4118125),
+    # New regime, total income just above Rs 5 crore and salary just above Rs 2 crore: relief at Rs 5 crore, which s.2(5) table row 6
+    # does not have. By hand: 25% of 55,83,000 and 15% of 37,34,375.
+    ("new_regime", tp2(20085000, sales=[dict(kind="listed_equity", term="long", sale_price=30000000, cost=0)]), "surcharge", 1404156, 1955906),
+    # Rs 12.63 lakh at slab rates: the rebate is larger on Rs 50 lakh than on the whole income, so relief takes all the surcharge.
+    ("new_regime", tp2(1337750, sales=[dict(kind="listed_equity", term="long", sale_price=3788250, cost=0)]), "surcharge", 50012, 0)])
 def test_where_the_utility_does_not_follow_the_act(utility, regime, t, line, published, ours):
     r = compute_itr2(t)[regime]
     assert r[line] == ours
