@@ -1,0 +1,33 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": false
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "taxes_paid": {
+    "tds": 400000
+  },
+  "interest": {
+    "deposits": 600000
+  },
+  "other_income": {
+    "dividends": [
+      {
+        "date": "2025-08-01",
+        "amount": 1000000
+      }
+    ]
+  },
+  "asset_sales": [
+    {
+      "asset_type": "unlisted_share",
+      "purchase_date": "2020-01-01",
+      "sale_date": "2025-08-01",
+      "sale_value": 2000000,
+      "cost": 1000000
+    }
+  ]
+}

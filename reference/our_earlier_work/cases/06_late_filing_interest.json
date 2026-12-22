@@ -1,0 +1,15 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-12-10"
+  },
+  "salaries": [
+    {
+      "gross": 1875000
+    }
+  ]
+}

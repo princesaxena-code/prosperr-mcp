@@ -1,0 +1,43 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "salaries": [
+    {
+      "gross": 1500000
+    }
+  ],
+  "taxes_paid": {
+    "tds": 200000
+  },
+  "equity_sales": [
+    {
+      "kind": "listed_share",
+      "purchase_date": "2025-05-01",
+      "sale_date": "2025-08-01",
+      "sale_value": 100000,
+      "cost": 300000,
+      "stt_paid": true
+    },
+    {
+      "kind": "listed_share",
+      "purchase_date": "2023-01-10",
+      "sale_date": "2025-08-01",
+      "sale_value": 500000,
+      "cost": 100000,
+      "stt_paid": true
+    }
+  ],
+  "brought_forward_losses": [
+    {
+      "head": "long_term_capital",
+      "assessment_year": "2022-23",
+      "amount": 50000
+    }
+  ]
+}

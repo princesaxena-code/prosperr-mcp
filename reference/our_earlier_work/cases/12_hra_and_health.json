@@ -1,0 +1,42 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "salaries": [
+    {
+      "gross": 1400000,
+      "basic_and_da": 700000
+    }
+  ],
+  "taxes_paid": {
+    "tds": 80000
+  },
+  "investments_80c": [
+    {
+      "amount": 150000
+    }
+  ],
+  "salary_exemptions": {
+    "hra": [
+      {
+        "salary": 700000,
+        "hra_received": 300000,
+        "rent_paid": 240000,
+        "metro": true
+      }
+    ]
+  },
+  "deductions": {
+    "health_self": {
+      "senior_citizen": false,
+      "insurance": 30000,
+      "preventive_checkup": 0,
+      "medical_expense": 0
+    }
+  }
+}

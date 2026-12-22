@@ -1,0 +1,35 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "salaries": [
+    {
+      "gross": 1675000
+    }
+  ],
+  "taxes_paid": {
+    "tds": 250000
+  },
+  "agricultural_income": 300000,
+  "other_income": {
+    "dividends": [
+      {
+        "date": "2025-08-01",
+        "amount": 100000
+      }
+    ],
+    "family_pension": 120000,
+    "winnings": [
+      {
+        "date": "2025-08-01",
+        "amount": 200000,
+        "kind": "lottery_or_game"
+      }
+    ]
+  }
+}

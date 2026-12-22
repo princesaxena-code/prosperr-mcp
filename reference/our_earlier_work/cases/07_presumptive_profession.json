@@ -1,0 +1,24 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "professions": [
+    {
+      "nature": "technical_consultancy",
+      "gross_receipts": 3000000
+    }
+  ],
+  "taxes_paid": {
+    "advance_tax": [
+      {
+        "date": "2026-03-15",
+        "amount": 100000
+      }
+    ]
+  }
+}

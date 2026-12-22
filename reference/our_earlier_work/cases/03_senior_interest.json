@@ -1,0 +1,17 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1960-01-01",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "interest": {
+    "savings": 20000,
+    "deposits": 600000
+  },
+  "taxes_paid": {
+    "tds": 40000
+  }
+}

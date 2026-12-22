@@ -1,0 +1,24 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "salaries": [
+    {
+      "gross": 1000000,
+      "professional_tax": 2500
+    }
+  ],
+  "investments_80c": [
+    {
+      "amount": 150000
+    }
+  ],
+  "taxes_paid": {
+    "tds": 75000
+  }
+}

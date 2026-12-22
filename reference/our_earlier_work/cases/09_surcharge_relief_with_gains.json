@@ -1,0 +1,28 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "salaries": [
+    {
+      "gross": 4075000
+    }
+  ],
+  "taxes_paid": {
+    "tds": 1200000
+  },
+  "equity_sales": [
+    {
+      "kind": "listed_share",
+      "purchase_date": "2023-01-10",
+      "sale_date": "2025-08-01",
+      "sale_value": 1625000,
+      "cost": 500000,
+      "stt_paid": true
+    }
+  ]
+}

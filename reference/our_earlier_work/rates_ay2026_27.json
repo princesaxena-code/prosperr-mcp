@@ -1,0 +1,115 @@
+{
+  "assessment_year": "2026-27",
+  "previous_year_end": "2026-03-31",
+  "cess_percent": 4,
+  "regimes": {
+    "new": {
+      "section": "115BAC(1A)(iii)",
+      "slabs": { "all": [[400000, 0], [800000, 5], [1200000, 10], [1600000, 15], [2000000, 20], [2400000, 25], [null, 30]] },
+      "standard_deduction": 75000,
+      "professional_tax_allowed": false,
+      "chapter_via_allowed": false,
+      "additional_depreciation_allowed": false,
+      "employer_nps_percent": 14,
+      "family_pension_deduction": 25000,
+      "self_occupied_interest_allowed": false,
+      "house_property_interhead_set_off": false,
+      "rebate_87a": { "income_limit": 1200000, "max_rebate": 60000, "marginal_relief": true },
+      "surcharge": [[5000000, 10], [10000000, 15], [20000000, 25]]
+    },
+    "old": {
+      "section": "Finance Act 2025, First Schedule, Part III, Para A",
+      "slabs": {
+        "below_60": [[250000, 0], [500000, 5], [1000000, 20], [null, 30]],
+        "senior": [[300000, 0], [500000, 5], [1000000, 20], [null, 30]],
+        "super_senior": [[500000, 0], [1000000, 20], [null, 30]]
+      },
+      "standard_deduction": 50000,
+      "professional_tax_allowed": true,
+      "chapter_via_allowed": true,
+      "additional_depreciation_allowed": true,
+      "employer_nps_percent": 10,
+      "family_pension_deduction": 15000,
+      "self_occupied_interest_allowed": true,
+      "house_property_interhead_set_off": true,
+      "rebate_87a": { "income_limit": 500000, "max_rebate": 12500, "marginal_relief": false },
+      "surcharge": [[5000000, 10], [10000000, 15], [20000000, 25], [50000000, 37]]
+    }
+  },
+  "presumptive_44ADA": { "deemed_percent": 50, "receipts_limit": 5000000, "higher_receipts_limit": 7500000, "cash_percent_for_higher_limit": 5 },
+  "amt": { "rate_per_thousand": 185, "threshold": 2000000, "credit_years": 15, "royalty_cap": 300000 },
+  "firm": { "rate_percent": 30, "surcharge": [[10000000, 12]] },
+  "company": {
+    "life_insurance": { "rate_percent": 12.5, "surcharge": [[10000000, 7], [100000000, 12]] },
+    "115BAA": { "rate_percent": 22, "surcharge": [[0, 10]] },
+    "115BAB": { "rate_percent": 15, "other_rate_percent": 22, "surcharge": [[0, 10]] },
+    "normal": { "small_rate_percent": 25, "large_rate_percent": 30, "turnover_limit": 4000000000, "surcharge": [[10000000, 7], [100000000, 12]] },
+    "foreign": { "rate_percent": 35, "surcharge": [[10000000, 2], [100000000, 5]] }
+  },
+  "mat": { "rate_percent": 15, "credit_years": 15 },
+  "local_authority": { "rate_percent": 30, "surcharge": [[10000000, 12]] },
+  "maximum_marginal": { "rate_percent": 30, "surcharge": [[0, 25]] },
+  "cooperative": {
+    "115BAD": { "rate_percent": 22, "surcharge": [[0, 10]] },
+    "normal_cooperative": { "slabs": [[10000, 10], [20000, 20], [null, 30]], "surcharge": [[10000000, 7], [100000000, 12]] }
+  },
+  "trust": { "rate_percent": 30, "free_accumulation_percent": 15, "inter_trust_percent": 85, "anonymous_free_percent": 5, "anonymous_free_amount": 100000, "surcharge": [[5000000, 10], [10000000, 15], [20000000, 25]] },
+  "previous_year_start": "2025-04-01",
+  "advance_tax": {
+    "threshold": 10000,
+    "regular": [
+      { "date": "2025-06-15", "percent": 15, "safe_percent": 12, "months": 3 },
+      { "date": "2025-09-15", "percent": 45, "safe_percent": 36, "months": 3 },
+      { "date": "2025-12-15", "percent": 75, "months": 3 },
+      { "date": "2026-03-15", "percent": 100, "months": 1 }
+    ],
+    "presumptive": [ { "date": "2026-03-15", "percent": 100, "months": 1 } ]
+  },
+  "filing": {
+    "due_dates": { "other": "2026-07-31", "business": "2026-08-31", "audit": "2026-11-21", "transfer_pricing": "2026-11-30" },
+    "updated_return_percent": [[1, 25], [2, 50], [3, 60], [4, 70]], "belated_last_date": "2026-12-31",
+    "late_fee": 5000, "late_fee_small": 1000, "small_income_limit": 500000,
+    "tds_trigger": 25000, "tds_trigger_senior": 50000, "professional_receipts_trigger": 1000000, "business_turnover_trigger": 6000000
+  },
+  "house_property": {
+    "standard_deduction_percent": 30, "self_occupied_limit": 200000, "self_occupied_limit_other": 30000,
+    "max_self_occupied": 2, "pre_construction_years": 5, "interhead_limit": 200000, "carry_forward_years": 8
+  },
+  "capital_gains": {
+    "short_term_rate_bp": 2000, "long_term_rate_bp": 1250, "long_term_exempt": 125000,
+    "grandfather_before": "2018-02-01", "carry_forward_years": 8, "surcharge_cap_threshold": 20000000,
+    "indexed_rate_bp": 2000, "indexation_cutoff": "2024-07-23", "debt_fund_cutoff": "2023-04-01",
+    "stamp_duty_tolerance": 110, "reinvestment_cap": 100000000, "bond_limit_54EC": 5000000,
+    "cost_inflation_index": { "2001": 100, "2002": 105, "2003": 109, "2004": 113, "2005": 117, "2006": 122, "2007": 129, "2008": 137, "2009": 148, "2010": 167, "2011": 184, "2012": 200, "2013": 220, "2014": 240, "2015": 254, "2016": 264, "2017": 272, "2018": 280, "2019": 289, "2020": 301, "2021": 317, "2022": 331, "2023": 348, "2024": 363, "2025": 376 }
+  },
+  "other_sources": {
+    "dividend_interest_percent": 20, "non_resident_dividend_percent": 20, "nri_investment_percent": 20, "gift_threshold": 50000, "winnings_rate_percent": 30,
+    "agriculture_threshold": 5000, "crypto_rate_percent": 30, "minor_child_exemption": 1500
+  },
+  "salary_exemptions": {
+    "hra_metro_percent": 50, "hra_other_percent": 40, "hra_rent_over_percent": 10,
+    "children_education_monthly": 100, "children_hostel_monthly": 300, "max_children": 2,
+    "transport_disabled_monthly": 3200, "retrenchment_limit": 500000, "gratuity_limit": 2000000,
+    "leave_limit": 2500000, "leave_months": 10, "leave_days_per_year": 30,
+    "vrs_limit": 500000, "entertainment_limit": 5000
+  },
+  "presumptive_44AD": {
+    "other_percent": 8, "digital_percent": 6, "turnover_limit": 20000000, "higher_turnover_limit": 30000000,
+    "cash_percent_for_higher_limit": 5
+  },
+  "presumptive_44AE": { "max_vehicles": 10, "heavy_per_ton_month": 1000, "other_per_month": 7500 },
+  "books": {
+    "no_tds_disallowance_percent": 30, "block_rates": [5, 10, 15, 25, 30, 40, 45],
+    "audit": { "turnover": 10000000, "turnover_digital": 100000000, "cash_percent": 5, "profession_receipts": 5000000 },
+    "additional_depreciation_percent": 20, "speculation_carry_years": 4, "business_carry_years": 8
+  },
+  "deduction_limits": {
+    "80C": 150000, "80TTA": 10000, "80TTB": 50000, "80CCD1B": 50000,
+    "80CCD1_salary_percent": 10, "80CCD1_other_percent": 20, "employer_nps_percent_government": 14,
+    "80D": 25000, "80D_senior": 50000, "80D_preventive": 5000,
+    "disability": 75000, "disability_severe": 125000, "80DDB": 40000, "80DDB_senior": 100000,
+    "80EE": 50000, "80EEA": 150000, "80EEB": 150000, "80GG_monthly": 5000, "80GG_rent_over_percent": 10,
+    "80GG_income_percent": 25, "80G_qualifying_percent": 10, "cash_donation": 2000
+  },
+  "special_rate_income": {"royalty": {"section": "115A(1)(b)", "percent": 20, "who": "non_resident"}, "fees_for_technical_services": {"section": "115A(1)(b)", "percent": 20, "who": "non_resident"}, "interest_foreign_currency_loan": {"section": "115A(1)(a)(ii)", "percent": 20, "who": "non_resident"}, "interest_infrastructure_debt_fund": {"section": "115A(1)(a)(iia)", "percent": 5, "who": "non_resident"}, "mutual_fund_units_foreign_currency": {"section": "115A(1)(a)(iii)", "percent": 20, "who": "non_resident"}, "bond_interest_or_gdr_dividend": {"section": "115AC", "percent": 10, "who": "non_resident"}, "sportsman_or_entertainer": {"section": "115BBA", "percent": 20, "who": "non_resident"}, "employee_gdr_dividend": {"section": "115ACA", "percent": 10, "who": "resident"}, "patent_royalty": {"section": "115BBF", "percent": 10, "who": "resident"}, "carbon_credits": {"section": "115BBG", "percent": 10, "who": "any"}, "unexplained_income": {"section": "115BBE", "percent": 60, "who": "any", "own_surcharge_percent": 25}, "fii_securities_income": {"section": "115AD(1)(i)", "percent": 20, "who": "non_resident"}, "fii_short_term_gain": {"section": "115AD(1)(ii)", "percent": 30, "who": "non_resident", "capped_surcharge": true}, "fii_long_term_gain": {"section": "115AD(1)(iii)", "percent": 12.5, "who": "non_resident", "capped_surcharge": true}, "nri_foreign_asset_long_term_gain": {"section": "115E(b)", "percent": 12.5, "who": "non_resident", "capped_surcharge": true}, "bond_or_gdr_long_term_gain": {"section": "115AC(1)(c)", "percent": 12.5, "who": "non_resident", "capped_surcharge": true}, "employee_gdr_long_term_gain": {"section": "115ACA(1)(b)", "percent": 12.5, "who": "resident", "capped_surcharge": true}}
+}

@@ -1,0 +1,40 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "books_business": [
+    {
+      "net_profit": 3000000,
+      "is_profession": false,
+      "turnover": 9000000,
+      "total_receipts": 9000000,
+      "cash_receipts": 0,
+      "total_payments": 1000000,
+      "cash_payments": 0
+    }
+  ],
+  "taxes_paid": {
+    "advance_tax": [
+      {
+        "date": "2026-03-15",
+        "amount": 300000
+      }
+    ]
+  },
+  "depreciation_blocks": [
+    {
+      "rate_percent": 15,
+      "opening_wdv": 1000000,
+      "additions_180_days_or_more": 1000000,
+      "additions_less_than_180_days": 400000,
+      "new_machinery_180_days_or_more": 1000000,
+      "new_machinery_less_than_180_days": 400000,
+      "manufacturer_or_power": true
+    }
+  ]
+}

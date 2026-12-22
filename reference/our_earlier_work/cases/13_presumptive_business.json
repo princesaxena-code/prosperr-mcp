@@ -1,0 +1,27 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "businesses": [
+    {
+      "turnover": 15000000,
+      "digital_receipts": 15000000,
+      "cash_receipts": 0,
+      "commission_agency_or_profession": false,
+      "opted_out_in_last_5_years": false
+    }
+  ],
+  "taxes_paid": {
+    "advance_tax": [
+      {
+        "date": "2026-03-15",
+        "amount": 40000
+      }
+    ]
+  }
+}

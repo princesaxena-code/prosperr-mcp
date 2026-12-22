@@ -1,0 +1,19 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "partnership_income": [
+    {
+      "firm": "Made-up firm",
+      "firm_is_audited": false,
+      "remuneration": 1800000,
+      "interest": 100000,
+      "share_of_profit": 600000
+    }
+  ]
+}

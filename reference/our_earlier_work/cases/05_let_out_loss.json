@@ -1,0 +1,26 @@
+{
+  "assessment_year": "2026-27",
+  "person": {
+    "date_of_birth": "1990-06-15",
+    "resident": true
+  },
+  "filing": {
+    "date": "2026-07-20"
+  },
+  "salaries": [
+    {
+      "gross": 1500000
+    }
+  ],
+  "taxes_paid": {
+    "tds": 200000
+  },
+  "house_properties": [
+    {
+      "use": "let_out",
+      "rent_received": 360000,
+      "municipal_taxes_paid": 20000,
+      "interest": 600000
+    }
+  ]
+}
