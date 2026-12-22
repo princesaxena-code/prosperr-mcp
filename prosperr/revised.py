@@ -20,10 +20,13 @@ def compute_revised_return(t: Taxpayer, rev: RevisedReturn) -> dict:
     issues = revised_return_issues(t, rev)
     if issues:
         return refused(issues)
-    result = both_regimes(t, rev.filing_date)
+    # s.115BAC(6)(ii): the old regime is opted for along with the return due by 31 July; VR 190.
+    too_late = rev.original_regime == "new" and rev.filing_date > to_date(RULES["due_date"])
+    result = both_regimes(t, rev.filing_date, "The original return used the new regime, and the old regime cannot be "
+                                              "opted for after 31 Jul 2026" if too_late else None)
     for r in (result["new_regime"], result["old_regime"]):
         if r["usable"] and r["regime"] != rev.original_regime:
-            r["warnings"].append("This changes the regime used in the original return. Sources differ on whether a "
+            r["warnings"].append("This changes the regime used in the original return. The law does not say whether a "
                                  "revised return can do that: confirm before filing")
         if rev.refund_received and "refund" in r:
             # The return shows the full corrected refund; the department adjusts what it already paid.

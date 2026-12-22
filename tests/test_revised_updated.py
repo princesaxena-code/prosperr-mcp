@@ -69,10 +69,19 @@ def test_revising_a_belated_return_keeps_the_original_date_for_234a_and_234f():
     assert not result["old_regime"]["usable"]
 
 
-def test_regime_change_is_allowed_with_a_warning_only_if_original_was_on_time():
-    r = revised(tp(1000000), "2026-12-20")
-    assert r["old_regime"]["usable"] and any("Sources differ" in w for w in r["old_regime"]["warnings"])
-    assert not r["new_regime"]["warnings"]
+@pytest.mark.parametrize("original,on,old_allowed", [
+    ("new", "2026-07-31", True), ("new", "2026-08-01", False), ("old", "2026-12-20", True)])
+def test_old_regime_cannot_be_opted_for_after_the_due_date(original, on, old_allowed):
+    r = revised(tp(1000000), on, original)
+    assert r["old_regime"]["usable"] == old_allowed and r["new_regime"]["usable"]
+    assert any("31 Jul 2026" in m for m in r["old_regime"]["issues"]) != old_allowed
+    if not old_allowed:
+        assert r["lower_tax_regime"] == "new"
+
+
+def test_regime_change_that_is_possible_gives_a_warning():
+    r = revised(tp(1000000), "2026-12-20", "old")
+    assert any("changes the regime" in w for w in r["new_regime"]["warnings"]) and not r["old_regime"]["warnings"]
 
 
 @pytest.mark.parametrize("received,pay_back,further", [(60000, 7500, 0), (40000, 0, 12500), (52500, 0, 0)])

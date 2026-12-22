@@ -2,6 +2,7 @@
 import pytest
 from pydantic import ValidationError
 
+from prosperr.engine import compute_itr1
 from tests.helpers import new, old, tp
 
 
@@ -71,6 +72,30 @@ def test_80gg(rent, expected):
     assert ded(old(tp(650000, deductions={"rent_paid_80gg": rent})), "80GG") == expected
 
 
+def test_80gg_limit_is_5000_for_each_month_of_rent():
+    t = tp(650000, deductions={"rent_paid_80gg": 120000, "rent_months_80gg": 6})
+    assert ded(old(t), "80GG") == 30000
+
+
+@pytest.mark.parametrize("category,allowed", [("state_government", 5000), ("psu", 0), ("other", 0)])
+def test_entertainment_allowance_is_for_government_salary_only(category, allowed):
+    r = old(tp(600000, {"employer_category": category, "basic_plus_da": 300000, "entertainment_allowance": 9000}))
+    assert r["salary"]["entertainment_allowance"] == allowed
+    assert any("s.16(ii)" in w for w in r["warnings"]) == (category == "psu")
+
+
+def test_section_89_relief_needs_salary_or_family_pension():
+    def r(**kw): return new(tp(relief_section_89=10000, **kw))
+    none = r(other_sources={"other": 2000000})
+    pension = r(other_sources={"other": 2000000, "family_pension": 100000})
+    assert none["net_tax"] == 208000 and any("Section 89" in w for w in none["warnings"])
+    assert not any("Section 89" in w for w in pension["warnings"])
+
+
+def test_income_under_5a_or_89a_is_not_itr1():
+    assert not compute_itr1(tp(600000, has_section_5a_or_89a_income=True))["eligible"]
+
+
 def test_80gg_refused_with_hra():
     r = old(tp(650000, {"hra_received": 10000}, deductions={"rent_paid_80gg": 120000}))
     assert ded(r, "80GG") == 0 and r["warnings"]
@@ -99,8 +124,11 @@ def test_pensioner_nps():
 
 def test_agniveer_and_entertainment_allowance():
     s = {"employer_category": "central_government", "basic_plus_da": 300000, "entertainment_allowance": 9000}
-    t = tp(600000, s, deductions={"section_80cch": 300000})
+    t = tp(600000, s, deductions={"section_80cch_government": 300000})
     assert ded(new(t), "80CCH") == ded(old(t), "80CCH") == 277200
+    # The agniveer's own contribution, s.80CCH(1), is not allowed in the new regime: s.115BAC(2)(i).
+    own = tp(600000, s, deductions={"section_80cch": 100000, "section_80cch_government": 90000})
+    assert (ded(new(own), "80CCH"), ded(old(own), "80CCH")) == (90000, 190000)
     assert old(t)["salary"]["entertainment_allowance"] == 5000 and new(t)["salary"]["entertainment_allowance"] == 0
 
 

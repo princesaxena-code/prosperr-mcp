@@ -17,7 +17,9 @@ def chapter_via_deductions(t: Taxpayer, regime: str, age: int, gti: int, warning
     if out["80CCD(2)"] < sum(s.employer_nps_80ccd2 for s in t.salaries):
         warnings.append("Employer NPS above the percentage limit was not deducted; check basic_plus_da is filled in")
     central = sum(s.gross_salary for s in t.salaries if s.employer_category == "central_government")
-    out["80CCH"] = min(d.section_80cch, central * r["80cch_per_mille_of_salary"] // 1000)
+    # The new regime keeps only the Government's contribution, s.80CCH(2): see s.115BAC(2)(i).
+    agniveer = d.section_80cch_government + (d.section_80cch if regime == "old" else 0)
+    out["80CCH"] = min(agniveer, central * r["80cch_per_mille_of_salary"] // 1000)
 
     if regime == "old":
         if employed:
@@ -64,7 +66,7 @@ def chapter_via_deductions(t: Taxpayer, regime: str, age: int, gti: int, warning
 def _donations_and_rent(t: Taxpayer, gti: int, out: dict, warnings: list) -> None:
     """80G and 80GG each depend on income after the other, so repeat until settled."""
     d, r = t.deductions, RULES["deductions"]
-    rent = d.rent_paid_80gg
+    rent, rent_cap = d.rent_paid_80gg, r["80gg_cap_per_month"] * d.rent_months_80gg
     if rent and any(s.hra_received for s in t.salaries):
         warnings.append("80GG not allowed: HRA was received")
         rent = 0
@@ -76,6 +78,6 @@ def _donations_and_rent(t: Taxpayer, gti: int, out: dict, warnings: list) -> Non
         half = min(d.donations_80g_50_with_limit, limit - full)
         g = d.donations_80g_100_no_limit + pct(d.donations_80g_50_no_limit, 50) + full + pct(half, 50)
         income = max(0, gti - others - g)
-        gg = max(0, min(rent - pct(income, r["80gg_rent_less_income_percent"]), r["80gg_cap"],
+        gg = max(0, min(rent - pct(income, r["80gg_rent_less_income_percent"]), rent_cap,
                         pct(income, r["80gg_income_percent"])))
     out["80G"], out["80GG"] = g, gg

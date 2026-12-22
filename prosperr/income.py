@@ -9,7 +9,7 @@ def hra_exemption(s) -> int:
                       pct(s.basic_plus_da, 50 if s.metro else 40)))
 
 
-def salary_income(t: Taxpayer, regime: str) -> dict:
+def salary_income(t: Taxpayer, regime: str, warnings: list) -> dict:
     old = regime == "old"
     gross = sum(s.gross_salary for s in t.salaries)
     hra = sum(hra_exemption(s) for s in t.salaries) if old else 0
@@ -22,7 +22,10 @@ def salary_income(t: Taxpayer, regime: str) -> dict:
     if old:
         entertainment = min(RULES["deductions"]["entertainment_cap"], sum(
             min(s.entertainment_allowance, s.basic_plus_da // 5) for s in t.salaries
-            if s.employer_category in ("central_government", "state_government", "psu")), net - standard)
+            if s.employer_category in ("central_government", "state_government")), net - standard)
+        if any(s.entertainment_allowance and s.employer_category == "psu" for s in t.salaries):
+            warnings.append("Entertainment allowance not deducted for a PSU employee: s.16(ii) covers only salary from "
+                            "the Government, though the CBDT validation rules would accept it")
         professional = min(sum(s.professional_tax for s in t.salaries), net - standard - entertainment)
     return {"gross_salary": gross, "hra_exemption": hra, "other_exempt_allowances": exempt,
             "standard_deduction": standard, "entertainment_allowance": entertainment,

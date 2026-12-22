@@ -17,7 +17,7 @@ def income_and_tax(t: Taxpayer, regime: str) -> tuple[dict, TaxPosition | None]:
     if regime == "old" and t.filing_date > to_date(RULES["due_date"]):
         issues.append("Old regime is not available in a belated return (it must be opted for by 31 Jul 2026)")
 
-    salary = salary_income(t, regime)
+    salary = salary_income(t, regime, warnings)
     o = t.other_sources
     pension_deduction = min(o.family_pension // 3, rules["family_pension_cap"])
     other = o.savings_interest + o.deposit_interest + o.dividend + o.other + o.family_pension - pension_deduction
@@ -55,6 +55,9 @@ def income_and_tax(t: Taxpayer, regime: str) -> tuple[dict, TaxPosition | None]:
     slab, rebate, cess = tax_on_income(taxable, ltcg, regime, age)
     after_rebate = slab - rebate
     relief = min(t.relief_section_89, after_rebate + cess)
+    if relief and not (salary["gross_salary"] or o.family_pension):
+        warnings.append("Section 89 relief not allowed: there is no salary or family pension")
+        relief = 0
     tax = after_rebate + cess - relief
 
     def tax_without(amount: int) -> int:
@@ -85,8 +88,12 @@ def compute_regime(t: Taxpayer, regime: str, revised_on: date | None = None) -> 
     return result
 
 
-def both_regimes(t: Taxpayer, revised_on: date | None = None) -> dict:
+def both_regimes(t: Taxpayer, revised_on: date | None = None, old_regime_bar: str | None = None) -> dict:
+    """`old_regime_bar` is a reason, if any, why this return cannot use the old regime."""
     new, old = compute_regime(t, "new", revised_on), compute_regime(t, "old", revised_on)
+    if old_regime_bar:
+        old["issues"].append(old_regime_bar)
+        old["usable"] = False
     usable = [r for r in (new, old) if r["usable"]]
     best = min(usable, key=lambda r: r["total_liability"])["regime"] if usable else None
     return {"assessment_year": RULES["assessment_year"], "eligible": bool(usable), "issues": [],

@@ -13,7 +13,7 @@ class Base(BaseModel):
 
 
 class Salary(Base):
-    """One per employer (one per Form 16). If rent, city or basic pay changed during the
+    """One per employer (one per Form 16). HRA is exempt only for a rented home the taxpayer does not own. If rent, city or basic pay changed during the
     year, split the employer into one entry per period so HRA is worked out correctly."""
     employer_category: Literal["central_government", "state_government", "psu", "other", "pensioner"] = "other"
     gross_salary: Rupees = Field(description="Form 16 Part B 1(d): s.17(1) salary + 17(2) perquisites + 17(3), before any exemption or deduction. Includes employer NPS contribution.")
@@ -22,10 +22,10 @@ class Salary(Base):
     rent_paid: Rupees = Field(0, description="Rent paid for the same period.")
     metro: bool = Field(False, description="Home is in Mumbai, Delhi, Kolkata or Chennai.")
     other_exempt_allowances_old_regime_only: Rupees = Field(0, description="Exempt amount of LTA and other s.10(14) allowances. Not HRA, unless only the final exempt HRA is known.")
-    exempt_allowances_both_regimes: Rupees = Field(0, description="Exempt u/s 10 in both regimes, e.g. gratuity, leave encashment on retirement.")
+    exempt_allowances_both_regimes: Rupees = Field(0, description="Exempt u/s 10 in both regimes. Enter the exempt part only. Limits: gratuity Rs 20 lakh (Rs 25 lakh for government), leave encashment on retirement Rs 25 lakh for non-government, voluntary retirement Rs 5 lakh.")
     professional_tax: Rupees = Field(0, description="Professional tax paid. Old regime only.")
     employer_nps_80ccd2: Rupees = Field(0, description="Employer NPS contribution, also included in gross_salary.")
-    entertainment_allowance: Rupees = Field(0, description="Included in gross_salary. Deductible only for government and PSU employees, old regime.")
+    entertainment_allowance: Rupees = Field(0, description="Included in gross_salary. Deductible only for central and state government employees, old regime (s.16(ii)).")
 
     @model_validator(mode="after")
     def _check_salary(self):
@@ -39,12 +39,12 @@ class Salary(Base):
 class HouseProperty(Base):
     """The taxpayer's own share only, if co-owned."""
     kind: Literal["self_occupied", "let_out"]
-    annual_rent: Rupees = Field(0, description="Gross annual value for let-out property.")
+    annual_rent: Rupees = Field(0, description="Gross annual value for let-out property: the higher of expected and actual rent, or the actual rent if it was lower because of vacancy (s.23(1)).")
     unrealised_rent: Rupees = Field(0, description="Part of annual_rent that could not be recovered.")
     municipal_taxes_paid: Rupees = 0
     arrears_of_rent_received: Rupees = Field(0, description="Rent arrears or earlier unrealised rent received this year; 30% is deducted.")
     loan_interest: Rupees = Field(0, description="s.24(b) interest for the year, including 1/5th of pre-construction interest.")
-    repairs_or_pre_1999_loan: bool = Field(False, description="True limits self-occupied interest to Rs 30,000.")
+    repairs_or_pre_1999_loan: bool = Field(False, description="True limits self-occupied interest to Rs 30,000 (s.24(b)). Set it if the loan was for repairs or renewal, was taken before 1 Apr 1999, or the house was not completed within 5 years from the end of the year of borrowing.")
 
     @model_validator(mode="after")
     def _check(self):
@@ -73,10 +73,11 @@ class OtherSources(Base):
 
 
 class Deductions(Base):
-    """Actual amounts paid; the engine applies the limits. Old regime unless stated."""
+    """Actual amounts paid; the engine applies the limits. Old regime unless stated. For 80D, leave out premium paid in
+    cash, and enter only this year's share of a premium paid for several years."""
     section_80c: Rupees = Field(0, description="80C + 80CCC: EPF, PPF, ELSS, LIC, home loan principal, tuition etc.")
     section_80ccd1: Rupees = Field(0, description="Own NPS contribution claimed within the Rs 1.5 lakh limit.")
-    section_80ccd1b: Rupees = Field(0, description="Additional own NPS contribution. Do not repeat in 80ccd1.")
+    section_80ccd1b: Rupees = Field(0, description="Additional own NPS contribution, including to a minor child's account. Do not repeat in 80ccd1.")
     section_80d_self_family: Rupees = Field(0, description="Health insurance premium for self, spouse, children.")
     preventive_checkup_self_family: Rupees = 0
     medical_expense_self_family_senior: Rupees = Field(0, description="Medical expenses of a senior citizen (self or spouse) who has no health insurance.")
@@ -97,10 +98,12 @@ class Deductions(Base):
     donations_80g_50_no_limit: Rupees = 0
     donations_80g_100_with_limit: Rupees = 0
     donations_80g_50_with_limit: Rupees = Field(0, description="80G donations, 50%, with qualifying limit, e.g. most charitable trusts.")
-    rent_paid_80gg: Rupees = Field(0, description="Rent paid when no HRA is received.")
+    rent_paid_80gg: Rupees = Field(0, description="Rent paid when no HRA is received. Not allowed if the taxpayer, spouse or minor child owns a home where the taxpayer lives or works, or the taxpayer claims another home as self-occupied.")
     section_80gga: Rupees = Field(0, description="Donations for scientific research or rural development, not in cash above Rs 2,000.")
     section_80ggc: Rupees = Field(0, description="Political party contributions, not in cash.")
-    section_80cch: Rupees = Field(0, description="Agniveer Corpus Fund. Allowed in both regimes.")
+    rent_months_80gg: int = Field(12, ge=1, le=12, description="Months for which rent_paid_80gg was paid. The limit is Rs 5,000 a month.")
+    section_80cch: Rupees = Field(0, description="Agniveer's own contribution to the Agniveer Corpus Fund (s.80CCH(1)).")
+    section_80cch_government: Rupees = Field(0, description="Central Government's contribution to the Agniveer Corpus Fund (s.80CCH(2)), also included in gross_salary. Allowed in both regimes.")
 
     @model_validator(mode="after")
     def _check_home_loan(self):
@@ -126,10 +129,11 @@ class Taxpayer(Base):
     ltcg_112a: Rupees = Field(0, description="Net long-term gain on listed shares or equity mutual funds (s.112A). ITR-1 allows up to Rs 1.25 lakh, tax free.")
     has_other_capital_gains_or_losses: bool = Field(False, description="Any other capital gain, or any capital loss.")
     has_business_income: bool = False
-    has_foreign_assets_or_income: bool = False
+    has_foreign_assets_or_income: bool = Field(False, description="Any foreign asset, foreign income, or signing authority in an account abroad.")
     is_company_director: bool = False
     held_unlisted_shares: bool = False
-    has_brought_forward_loss: bool = False
+    has_brought_forward_loss: bool = Field(False, description="Any loss brought forward or to be carried forward.")
+    has_section_5a_or_89a_income: bool = Field(False, description="Income shared with a spouse under the Portuguese Civil Code (s.5A), or income or relief from a foreign retirement account (s.89A).")
     has_lottery_or_other_special_rate_income: bool = False
     has_tds_194n_or_deferred_esop_tax: bool = False
     tds_tcs: Rupees = Field(0, description="Total TDS + TCS claimed (salary and other).")
@@ -172,6 +176,6 @@ class UpdatedReturn(Base):
     updated_return_already_filed: bool = False
     search_survey_or_seizure: bool = Field(False, description="Search, requisition, survey or seized material concerning the taxpayer, for this year or a year it affects.")
     assessment_pending_or_completed: bool = Field(False, description="Any assessment, reassessment or revision for the year, other than one started by the s.148 notice this return answers.")
-    information_received_or_prosecution: bool = Field(False, description="Information under the black money, benami, PMLA or SAFEMA laws or a tax treaty was communicated to the taxpayer, or prosecution has started.")
+    information_received_or_prosecution: bool = Field(False, description="Information under the black money, benami, PMLA or SAFEMA laws or a tax treaty was communicated to the taxpayer, or prosecution has started, or the CBDT has notified the taxpayer's class as ineligible.")
     notice_148a_after_36_months: bool = Field(False, description="Show-cause notice u/s 148A issued more than 36 months after the assessment year, unless the order found no case for s.148.")
     notice_148_reply_by: date | None = Field(None, description="Only if this return answers a s.148 notice: last date allowed in the notice. Adds 10% to the additional tax.")
