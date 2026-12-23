@@ -3,6 +3,9 @@ import re
 from collections import defaultdict
 from typing import NamedTuple
 
+from .money import rupees as _rupees
+from .sales import listed_sales, long_term_gain
+
 TOLERANCE = 10
 
 
@@ -19,14 +22,6 @@ class Merged(NamedTuple):
     origins: dict  # input path -> where it came from
     notes: list[dict]  # {"level": "mismatch" or "missing" or "info", "text"}
     signals: dict[str, list[str]]  # question id -> what in the documents points to a yes
-
-
-def _rupees(n: int) -> str:
-    s, out = str(abs(n)), ""
-    s, out = s[:-3], s[-3:]
-    while s:
-        s, out = s[:-2], f"{s[-2:]},{out}"
-    return f"{'-' if n < 0 else ''}₹{out}"
 
 
 def _bank(name: str) -> str:
@@ -48,10 +43,15 @@ def merge(values: list[Value]) -> Merged:
     _deductions(by_doc["form16"], inputs, origins, note)
     _other_income(by_doc, inputs, origins, note)
     _tax_paid(by_doc, credits, inputs, origins, note)
+    if sales := listed_sales(by_doc["ais"], note):
+        inputs["sales"], origins["sales"] = sales, "AIS: shares and equity funds sold"
     for v in by_doc["prefill"]:
         if v.field == "date_of_birth":
             inputs["date_of_birth"], origins["date_of_birth"] = v.value, "Prefilled return"
-    return Merged(inputs, origins, notes, _signals(by_doc, credits))
+    signals = _signals(by_doc, credits)
+    if gain := long_term_gain(inputs.get("sales", [])):
+        signals.setdefault("gain_112a", []).append(f"The AIS adds up to {_rupees(gain)}")
+    return Merged(inputs, origins, notes, signals)
 
 
 def _tax_credits(values: list[Value]) -> dict[tuple[str, str], dict]:
@@ -157,11 +157,18 @@ def _other_income(by_doc, inputs, origins, note) -> None:
             total += max(a, b)
             if a and b and abs(a - b) > TOLERANCE:
                 note("mismatch", f"One payer reported {_rupees(a)} and {_rupees(b)} of {words} in two places of the AIS. The larger was used, and counted once")
-        lone = [n for n in taxed[name] if n not in reported[name]], [n for n in reported[name] if n not in taxed[name]]
-        if lone[0] and lone[1] and any(abs(taxed[name][x] - reported[name][y]) <= TOLERANCE for x in lone[0] for y in lone[1]):
-            note("mismatch", f"The AIS has the same {words} amount under two payer names. Check that it is not counted twice")
+        left = [n for n in reported[name] if n not in taxed[name]]
+        for payer in [n for n in taxed[name] if n not in reported[name]]:  # every payer with tax details also reports the income, sometimes under another spelling
+            twin = next((n for n in left if n and payer and reported[name][n] == taxed[name][payer]), None)
+            if twin:
+                left.remove(twin)
+                total -= taxed[name][payer]
+                note("mismatch", f"The AIS has {_rupees(taxed[name][payer])} of {words} under two payer names, {payer.title()} and {twin.title()}. It was counted once. Add it if these are two payers")
         if total:
             out[name], origins[f"other_sources.{name}"] = total, "AIS: each payer counted once"
+    if early := max(sum(int(v.value) for v in by_doc["ais"] if v.field == "TDS-192A"), sum(c["paid"] for (_, s), c in _tax_credits(by_doc["form26as"]).items() if s == "192A")):
+        note("missing", f"{_rupees(early)} was withdrawn from the provident fund with tax deducted u/s 192A, which is done only if the withdrawal is taxable: less than five years of service. "
+                        "It is not in the income yet. Enter it under Other sources, provident fund withdrawn early")
     if not by_doc["ais"]:
         credits = _tax_credits(by_doc["form26as"])
         for name, sections in (("deposit_interest", ("194A",)), ("dividend", ("194", "194K"))):
@@ -182,6 +189,9 @@ def _tax_paid(by_doc, credits, inputs, origins, note) -> None:
     elif tds := {v.source: int(v.value) for v in by_doc["form16"] if v.field == "tds"}:
         inputs["tds_tcs"], origins["tds_tcs"] = sum(tds.values()), "Form 16"
         note("missing", "Tax deducted is from Form 16 only. Add 26AS to include tax deducted by banks and others")
+    for v in by_doc["ais"]:
+        if v.field == "tax_of_other_year":
+            note("info", f"The AIS lists {_rupees(int(v.value))} of tax paid for {v.group.split()[0]}. It belongs to that year's return and was not counted")
     for name in ("advance_tax", "self_assessment_tax"):
         paid = [{"paid_on": v.group, "amount": int(v.value)} for v in by_doc["ais"] if v.field == name]
         if paid:
@@ -191,7 +201,7 @@ def _tax_paid(by_doc, credits, inputs, origins, note) -> None:
 SECTION_SIGNALS = [("business", r"194(J|C|H|O|M|R|D)", "fees, contract, commission or online sales"), ("sold_property", r"194IA", "sale of land or a building"),
                    ("crypto", r"194S", "sale of crypto"), ("special", r"194(B|BB|BA)$", "winnings"), ("rare", r"194N", "cash withdrawals"),
                    ("residence", r"195|196", "payments to a non-resident"), ("rent", r"194(I|IB)$", "rent received")]
-CODE_SIGNALS = [("sold", r"SFT-?0?1(7|8)(?!.*PUR)", "sale of shares or funds"), ("sold_property", r"SFT-?012|TDS-194IA", "sale of property"),
+CODE_SIGNALS = [("sold", r"SFT-?0?1(7|8)(?!.*PUR)", "sale of shares or funds"), ("sold_property", r"SFT-?012(?!\(P)|TDS-194IA(?!\(P)", "sale of property"),
                 ("business", r"TDS-194(J|C|H|O|M|R|D)", "fees, contract, commission or online sales"), ("crypto", r"TDS-194S", "sale of crypto"),
                 ("special", r"TDS-194B", "winnings"), ("foreign", r"TCS-206CQ", "money sent abroad"), ("rent", r"TDS-194(I|IB)$", "rent received")]
 

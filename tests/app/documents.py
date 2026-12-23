@@ -22,7 +22,7 @@ def money(n: int) -> str:
 
 
 def _table(rows, widths, head=0):
-    cells = [[Paragraph(str(c), SMALL) if len(str(c)) > 14 else str(c) for c in r] for r in rows]
+    cells = [[Paragraph(str(c), SMALL) if len(str(c)) > 14 or i < head and " " in str(c) else str(c) for c in r] for i, r in enumerate(rows)]
     return Table(cells, colWidths=widths, style=TableStyle([
         ("GRID", (0, 0), (-1, -1), 0.5, colors.black), ("FONTSIZE", (0, 0), (-1, -1), 7), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         *([("BACKGROUND", (0, 0), (-1, head - 1), colors.whitesmoke)] if head else [])]))
@@ -140,7 +140,7 @@ def form26as_pdf(entries=ENTRIES) -> bytes:
                  Spacer(1, 8), Paragraph("PART-I - Details of Tax Deducted at Source", SMALL), Spacer(1, 4), *story], landscape(A4))
 
 
-def ais(savings=18450, deposits=62000, dividend=24500, sale=0, advance=((15000, "14-12-2025"),), password="", wrong_details=0, salary=1500000) -> bytes:
+def ais(savings=18450, deposits=62000, dividend=24500, sale=0, advance=((15000, "14-12-2025"),), password="", wrong_details=0, salary=1500000, late_tax=(), sales=()) -> bytes:
     w = [30, 85, 210, 200, 45, 100]
     head = ["SR. NO.", "INFORMATION CODE", "INFORMATION DESCRIPTION", "INFORMATION SOURCE", "COUNT", "AMOUNT"]
     story = [Paragraph("Annual Information Statement (AIS)", STYLES["Heading3"]), Paragraph("Financial Year 2025-26 Assessment Year 2026-27", SMALL),
@@ -156,6 +156,7 @@ def ais(savings=18450, deposits=62000, dividend=24500, sale=0, advance=((15000, 
                              *([i, when, f"{a + (wrong_details if i == 1 else 0):,}", "Active"] for i, (when, a) in enumerate(items, 1))], [40, 200, 230, 200], 1))
         story.append(Spacer(1, 8))
     info(1, "TDS-192", "Salary received (Section 192)", f"INVENTED SOFTWARE PRIVATE LIMITED ({TAN})", [("30/06/2025", salary // 2), ("31/03/2026", salary - salary // 2)], "AMOUNT PAID/CREDITED")
+    info(9, "TDS-Ann.II-SAL", "Salary (TDS Annexure II)", f"INVENTED SOFTWARE PRIVATE LIMITED ({TAN})", [("31/03/2026", salary)], "GROSS SALARY")
     info(2, "TDS-194A", 'Interest other than "Interest on securities" received (Section 194A)', f"INVENTED BANK LIMITED ({TAN2})", [("31/03/2026", deposits)], "AMOUNT PAID/CREDITED")
     story.append(Paragraph("Part B2 - Information relating to specified financial transaction (SFT)", SMALL))
     info(1, "SFT-016(SB)", "Interest income (SFT-016) - Savings", "INVENTED BANK LIMITED (AAACB2222L)", [("28/05/2026", savings)], "INTEREST AMOUNT")
@@ -163,12 +164,27 @@ def ais(savings=18450, deposits=62000, dividend=24500, sale=0, advance=((15000, 
     info(3, "SFT-015", "Dividend income (SFT-015)", "INVENTED MOTORS LIMITED (AAACM3333M)", [("30/08/2025", dividend)], "DIVIDEND AMOUNT")
     if sale:
         info(4, "SFT-17-LES(M)", "Sale of listed equity share (Depository)", "INVENTED DEPOSITORY LIMITED (AAACD4444N)", [("10/11/2025", sale)], "SALES CONSIDERATION")
+    if sales:
+        _listed_sales(story, head, w, sales)
     story.append(Paragraph("Part B3 - Information relating to payment of taxes", SMALL))
     story.append(_table([["SR. NO.", "FINANCIAL YEAR", "MAJOR HEAD", "MINOR HEAD", "TAX (A)", "SURCHARGE (B)", "EDUCATION CESS (C)", "OTHERS (D)", "TOTAL (A+B+C+D)", "BSR CODE",
                           "DATE OF DEPOSIT", "CHALLAN SERIAL NUMBER"],
                          *([i, "2025-26", "Income Tax (Other than Companies) (0021)", "Advance tax (100)", f"{a:,}", "0", "0", "0", f"{a:,}", "0510001", when, "00123"]
-                           for i, (a, when) in enumerate(advance, 1))], [28, 50, 85, 65, 55, 55, 55, 50, 60, 50, 60, 60], 1))
+                           for i, (a, when) in enumerate(advance, 1)),
+                         *([9, "2024-25", "Income Tax (Other than Companies)", "Self Assessment", f"{a:,}", "0", f"{a // 25:,}", "0", f"{a + a // 25:,}", "0510016", when, "70143"]
+                           for a, when in late_tax)], [28, 50, 85, 65, 55, 55, 55, 50, 60, 50, 60, 60], 1))
     return _pdf(story, landscape(A4), password)
+
+
+def _listed_sales(story, head, w, sales, code="SFT-17-LES(M)") -> None:
+    """In the portal's layout. Each sale: date, class, term, price, cost, value in 2018, status."""
+    total = sum(x[3] for x in sales if x[6] == "Active")
+    story.append(_table([head, [5, code, "Sale of listed equity share (Depository)", "INVENTED DEPOSITORY LIMITED (AAACD4444N)", len(sales), f"{total:,}.00"]], w, 1))
+    names = ["SR. NO.", "DATE OF SALE/ TRANSFER", "SECURITY NAME (SECURITY CODE)", "SECURITY CLASS", "DEBIT TYPE", "CREDIT TYPE", "ASSET TYPE", "QUANTITY", "SALE PRICE PER UNIT",
+             "SALES CONSIDERATION", "COST OF ACQUISITION", "UNIT FMV", "FAIR MARKET VALUE", "INDEXED COST OF ACQUISITION", "STATU S"]
+    story.append(_table([names, *([i, when, "INVENTED MOTORS LIMITED EQ(INE000X01010)", kind, "Market", "Market", f"{term} term", "10.00", f"{price / 10:,.2f}", f"{price:,}", f"{cost:,.2f}",
+                                   f"{old / 10:,.2f}" if old else "0", f"{old:,.2f}" if old else "0", "0", status] for i, (when, kind, term, price, cost, old, status) in enumerate(sales, 1))],
+                        [26, 58, 66, 52, 38, 42, 38, 54, 40, 84, 68, 36, 52, 68, 40], 1))
 
 
 def prefill(dob="1990-06-15", residence="RES", savings=18450) -> dict:

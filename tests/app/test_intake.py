@@ -5,6 +5,7 @@ from app.intake.build import build, none_value, put
 from app.intake.form_choice import choose
 from app.intake.merge import Value, merge
 from app.intake.questions import QUESTIONS, asked, unanswered
+from app.engine import compute
 from app.results.compare import compare
 
 SIMPLE = dict(date_of_birth="1990-06-15", filing_date="2026-07-20", residence="resident", business=False, fno=False, sold="none", crypto=False, foreign=False, director=False,
@@ -52,6 +53,45 @@ def test_income_reported_twice_counts_once():
     m = merge([Value("ais", "", "SFT-016(TD)", "GOOD BANK LIMITED", 50000), Value("ais", "", "TDS-194A", "GOOD BANK LTD (DELB54321C)", 50000),
                Value("ais", "", "SFT-016(TD)", "OTHER BANK", 7000), Value("ais", "", "SFT-015", "CO LTD", 900), Value("ais", "", "TDS-194", "CO LIMITED", 900)])
     assert m.inputs["other_sources"] == {"deposit_interest": 57000, "dividend": 900}
+
+
+def test_one_dividend_under_two_spellings_counts_once():
+    m = merge([Value("ais", "", "SFT-015", "ASK AUTO LIMITED FORMERLY ASK PRIVATE", 480), Value("ais", "", "TDS-194", "ASK AUTO", 480), Value("ais", "", "SFT-015", "OTHER CO", 480),
+               Value("ais", "", "TDS-194", "THIRD CO", 75)])
+    assert m.inputs["other_sources"] == {"dividend": 480 + 480 + 75}
+    assert [n["level"] for n in m.notes if "two payer names" in n["text"]] == ["mismatch"]
+
+
+def test_tax_of_another_year_is_not_counted():
+    m = merge([Value("ais", "", "tax_of_other_year", "2024-25 2025-09-15", 45000), Value("ais", "", "advance_tax", "2025-12-12", 9000)])
+    assert m.inputs["advance_tax"] == [{"paid_on": "2025-12-12", "amount": 9000}] and "self_assessment_tax" not in m.inputs
+    assert any("₹45,000" in n["text"] and "2024-25" in n["text"] for n in m.notes)
+
+
+def test_provident_fund_with_tax_deducted_is_not_left_out_silently():
+    m = merge([*tds("AAAA11111A", "192A", 60000, 6000), Value("ais", "", "TDS-192A", "FUND", 60000)])
+    assert m.inputs["tds_tcs"] == 6000 and any(n["level"] == "missing" and "₹60,000" in n["text"] for n in m.notes)
+
+
+def test_buying_a_house_is_not_a_sale():
+    assert "sold_property" not in merge([Value("ais", "", "TDS-194IA(P)", "SELLER", 5)]).signals
+    assert "sold_property" in merge([Value("ais", "", "TDS-194IA", "BUYER", 5)]).signals
+
+
+def _ais_sale(group, **amounts):
+    return [Value("ais", "", f"sale_{k}", f"SFT-17-LES(M) {group}", v) for k, v in amounts.items()]
+
+
+def test_sales_from_the_ais_reach_the_engine():
+    m = merge([Value("ais", "", "SFT-17-LES(M)", "D", 300000), Value("ais", "", "SFT-17-OTU(M)", "D", 60000), *_ais_sale("2026-03-12 short", price=100000, cost=70000),
+               *_ais_sale("2025-08-01 long 4", price=200000, cost=15000, value_2018=40000)])
+    assert m.inputs["sales"] == [{"kind": "listed_equity", "sold_on": "2025-08-01", "term": "long", "sale_price": 200000, "cost": 15000, "fair_value_2018": 40000},
+                                 {"kind": "listed_equity", "sold_on": "2026-03-12", "term": "short", "sale_price": 100000, "cost": 70000}]
+    assert [n["text"][:7] for n in m.notes if n["level"] == "missing"] == ["₹60,000"] and "₹1,60,000" in m.signals["gain_112a"][0]
+    answers = {"date_of_birth": "1990-01-01", "filing_date": "2026-07-20", "residence": "resident"}
+    gains = compute("ITR-2", build("ITR-2", m.inputs, answers, []))["new_regime"]["capital_gains"]["by_rate"]
+    assert sorted(gains.values()) [-2:] == [30000, 160000]
+    assert "sales" not in build("ITR-1", m.inputs, answers, []) and build("ITR-2", m.inputs, {**answers, "sold": "none"}, [])["sales"] == []
 
 
 def test_signals_only_hint():

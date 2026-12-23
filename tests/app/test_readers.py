@@ -10,6 +10,7 @@ from app.readers import ais, form16, form26as, prefill
 from app.readers.found import Check, Extract, Found
 from app.reading import docling_reader, plumber
 from app.reading.compare import compare
+from app.reading.rows import Reading, Row
 from app.reading.redact import hide, redact
 
 from . import documents as d
@@ -58,7 +59,7 @@ def test_ais_and_26as_random_figures():
     for _ in range(5):
         savings, deposits, dividend, sale, tax = (rng.randrange(1, 3000000) for _ in range(5))
         got = figures(ais.read(plumber.read(d.ais(savings, deposits, dividend, sale, ((tax, "15-03-2026"),)))))
-        assert sorted(got.values()) == sorted([1500000, deposits, savings, deposits, dividend, sale, tax])
+        assert sorted(got.values()) == sorted([1500000, 1500000, deposits, savings, deposits, dividend, sale, tax])  # salary: the monthly and the yearly statement
         assert got["advance_tax", "2026-03-15"] == tax
         entries = [(d.TAN, "192", [("30-Jun-2025", savings, tax, "F"), ("30-Sep-2025", deposits, 7, "F")]), (d.TAN2, "194J", [("31-Mar-2026", dividend, 99, "F")])]
         for reading in (form26as.from_text(d.form26as_text(entries)), plumber.read(d.form26as_pdf(entries))):
@@ -113,3 +114,49 @@ def test_personal_details_are_removed():
 def test_prefill():
     found = {f.field: f.value for f in prefill.read(d.prefill()).found}
     assert found == {"date_of_birth": "1990-06-15", "residence": "resident", "savings_interest_hint": 18450}
+
+
+def test_ais_tax_payments_by_year_and_day():
+    """The AIS lists what was paid in the year, also for the year before. Two payments on one day both count."""
+    pdf = d.ais(advance=((15000, "14/12/2025"), (680, "14/12/2025"), (9000, "10/03/2026")), late_tax=((50000, "15/09/2025"),))
+    for reading in (plumber.read(pdf), docling_reader.read(pdf)):
+        got = {f.field + " " + f.group: f.value for f in ais.read(reading).found if "tax" in f.field}
+        assert got == {"advance_tax 2025-12-14": 15680, "advance_tax 2026-03-10": 9000, "tax_of_other_year 2024-25 2025-09-15": 52000}
+
+
+def test_rows_without_a_bank_name_are_not_added_up():
+    rows = [Row(1, [str(i), "SFT-016(SB)", "Interest income (SFT-016) - Savings", "", "1", v]) for i, v in ((1, "6,384"), (2, "5,756"))]
+    assert sorted(f.value for f in ais.read(Reading("x", rows, [], 1)).found) == [5756, 6384]
+
+
+SHARE = "Listed Equity Share"
+SALES = (("12/03/2026", SHARE, "Short", 131000, 127500, 0, "Active"), ("01/08/2025", SHARE, "Long", 2085, 29925.4, 0, "Active"), ("01/08/2025", SHARE, "Long", 1390, 20800.4, 0, "Active"),
+         ("01/08/2025", SHARE, "Long", 90000, 15000, 40000, "Active"), ("01/08/2025", SHARE, "Long", 70000, 8000, 20000, "Active"), ("05/08/2025", SHARE, "Long", 5000, 0, 0, "Active"),
+         ("06/08/2025", SHARE, "Long", 777, 7, 0, "Inactive"))
+
+
+def test_ais_sales():
+    """Sales of one day and term are added up, but not those with a 2018 value. A sale that is no longer active is left out."""
+    expected = {("2026-03-12 short", "price"): 131000, ("2026-03-12 short", "cost"): 127500, ("2025-08-01 long", "price"): 3475, ("2025-08-01 long", "cost"): 50726,
+                ("2025-08-01 long 4", "price"): 90000, ("2025-08-01 long 4", "cost"): 15000, ("2025-08-01 long 4", "value_2018"): 40000,
+                ("2025-08-01 long 5", "price"): 70000, ("2025-08-01 long 5", "cost"): 8000, ("2025-08-01 long 5", "value_2018"): 20000,
+                ("2025-08-05 long", "price"): 5000, ("2025-08-05 long", "cost"): 0}
+    pdf = d.ais(sales=SALES)
+    extracts = {"pdfplumber": ais.read(plumber.read(pdf)), "docling": ais.read(docling_reader.read(pdf))}
+    for e in extracts.values():
+        assert {(f.group.split(" ", 1)[1], f.field.removeprefix("sale_")): f.value for f in e.found if f.field.startswith("sale_")} == expected
+        assert all(c.passed for c in e.checks)
+    found, _ = compare(extracts)
+    assert [c.found.group.split(" ", 1)[1] for c in found if c.found.field.startswith("sale_") and c.status != "agreed"] == ["2025-08-05 long"]  # no cost
+
+
+def test_sales_that_do_not_add_up_are_checked():
+    rows = plumber.read(d.ais(sales=SALES)).rows
+    lost = Reading("x", [r for r in rows if "90,000" not in r.text], [], 1)
+    assert any(not c.passed and "sale_price" in c.fields for c in ais.read(lost).checks)
+
+
+def test_other_sales_are_left_to_the_user():
+    sales = (("12/03/2026", "Debenture", "Short", 50000, 40000, 0, "Active"), ("12/03/2026", SHARE, "Short", 1000, 900, 0, "Active"))
+    got = [f.value for f in ais.read(plumber.read(d.ais(sales=sales))).found if f.field == "sale_price"]
+    assert got == [1000]

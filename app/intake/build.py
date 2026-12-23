@@ -17,6 +17,7 @@ def build(form: str, from_documents: dict, answers: dict, edits: list) -> dict:
     if "farm" in answers:
         out["agricultural_income"] = answers["farm"]
     if form == "ITR-1":
+        out.pop("sales", None)  # ITR-1 has only the total gain, which the user gives
         out |= {field: bool(answers[q]) for field, q in ITR1_FLAGS.items() if q in answers}
         if "residence" in answers:
             out["resident_ordinarily"] = answers["residence"] == "resident"
