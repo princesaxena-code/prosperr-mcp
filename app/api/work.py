@@ -11,6 +11,7 @@ from ..intake import questions as q
 from ..intake.build import build, can_be_none, field_of
 from ..intake.form_choice import Choice, choose
 from ..intake.merge import Merged, Value, merge
+from ..logs.record import write
 from ..results.explain import explain
 from ..results.lines import lines
 
@@ -118,5 +119,7 @@ def record(s: Session, case: TaxCase, state: dict) -> Run | None:
     if not last or (last.inputs, last.engine_version, last.form) != (inputs, engine, form):
         last = Run(engine_version=engine, form=form, inputs=copy.deepcopy(inputs), result=json.loads(json.dumps(state["result"], default=str)))
         case.runs.append(last)
+        s.commit()
+        write("tax_computed", case_id=case.id, form=form, full={"inputs": last.inputs, "result": last.result}, final=state["result"]["final"], questions_left=len(state["result"]["questions"]) + len(state["result"]["doubts"]))
     s.commit()
     return last

@@ -1,6 +1,7 @@
-"""The database. SQLite on one computer; set DATABASE_URL for PostgreSQL. No names, PAN, Aadhaar or original files are kept."""
+"""The database. SQLite on one computer; set DATABASE_URL for PostgreSQL. No names, PAN, Aadhaar or original files are kept, except in `log_details` during development."""
 from collections.abc import Iterator
 from datetime import datetime, timezone
+from uuid import uuid4
 
 from sqlalchemy import JSON, ForeignKey, Text, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
@@ -147,6 +148,33 @@ class Feedback(Table):
     cause: Mapped[str] = mapped_column(default="")
     fixed_in: Mapped[str] = mapped_column(default="")
     at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Log(Table):
+    """What the app did, or what went wrong. It is not tied to the case, so it stays when the case is deleted. See logs/record.py for what it may hold."""
+    __tablename__ = "logs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    uid: Mapped[str] = mapped_column(unique=True, default=lambda: uuid4().hex)
+    at: Mapped[datetime] = mapped_column(default=now)
+    level: Mapped[str]  # info, warning, error
+    action: Mapped[str]
+    case_id: Mapped[int | None]
+    document_id: Mapped[int | None]
+    seconds: Mapped[float | None]
+    status: Mapped[int | None]
+    detail: Mapped[dict] = mapped_column(default=dict)
+    engine_version: Mapped[str] = mapped_column(default="")
+    sent: Mapped[bool] = mapped_column(default=False, index=True)  # copied online
+
+
+class LogDetail(Table):
+    """For development only: the real data behind a log entry, with names, PAN and figures. Written only while LOG_DETAILS=on.
+    It is apart from `logs` so that it goes with its case and can be dropped later. Copied online only while LOG_DETAILS_ONLINE=on."""
+    __tablename__ = "log_details"
+    log_id: Mapped[int] = mapped_column(ForeignKey("logs.id"), primary_key=True)
+    case_id: Mapped[int | None] = mapped_column(index=True)
+    data: Mapped[dict]
+    sent: Mapped[bool] = mapped_column(default=False, index=True)
 
 
 def open_database(url: str = DATABASE_URL) -> sessionmaker[Session]:

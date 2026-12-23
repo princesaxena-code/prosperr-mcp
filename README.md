@@ -81,6 +81,7 @@ cd ui && npm install && npm run build && cd ..
 | `app/readers/` | One file for each document: Form 16, Form 26AS, AIS, prefilled return |
 | `app/intake/` | Matching across documents, the form questions, the choice of ITR form, the engine's input |
 | `app/results/` | The working for each line, the comparison with Winman |
+| `app/logs/` | The logs, and their copy to an online database |
 | `app/api/` | The server |
 | `ui/` | The screens |
 
@@ -88,4 +89,7 @@ cd ui && npm install && npm run build && cd ..
 - **Tested only on made-up documents** in the official layouts (`tests/app/documents.py`). Real files may need changes in `app/readers/`.
 - **Forms:** the app recognises ITR-1 to ITR-4 and computes ITR-1 and ITR-2.
 - **Privacy:** uploaded files stay in memory and are dropped after reading. PAN, names and addresses are not stored. The database is `data/prosperr.db`, which git ignores.
+- **Logs:** the `logs` table keeps actions, timings, failure reasons and the place of an error in the code. It never holds tax figures, names, PAN, dates of birth, file names, document text or error messages (`app/logs/record.py` lists what is allowed).
+- **Detailed logs (development only):** with `LOG_DETAILS=on` in `data/settings.env`, the real data is kept too: names, PAN, dates of birth, figures, file names, all document text and whole error messages. It is in the table `log_details` and is deleted with its case. It stays on this computer unless `LOG_DETAILS_ONLINE=on`, which copies it to `prosperr.log_details` online and deletes it there too once the case is deleted here. File passwords are never logged. Set it to `off` before anyone else uses the app; what was already kept stays, here and online, until the tables are emptied.
+- **Logs online (optional):** put `LOGS_DATABASE_URL=postgresql://...` in `data/settings.env`. New entries are copied to the table `prosperr.logs` there within about 20 seconds, over an encrypted connection. Without internet they wait. The connection is encrypted, but the server's certificate is checked only if the link ends with `?sslmode=verify-full`.
 - **No login yet**, so the app answers only this computer. Database changes have no migrations yet; both are needed before hosting.

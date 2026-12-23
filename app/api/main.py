@@ -8,18 +8,21 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Upload
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 from starlette.formparsers import MultiPartParser
 
 from ..config import MAX_FILE_BYTES, ROOT
-from ..db import Answer, Document, Event, TaxCase, session
+from ..db import Answer, Document, Event, LogDetail, TaxCase, session
 from ..engine import MODELS, version
 from ..intake.build import known, none_value
 from ..intake.questions import BY_ID
 from ..reading import docling_reader, pipeline
 from ..readers import NAMES
 from ..reading.rows import day
+from ..logs import online
+from ..logs.record import write
+from . import logs
 from .feedback import PERSONAL, _case, comparisons, router
 from .work import record, work
 
@@ -30,7 +33,11 @@ HOSTS = ("localhost", "127.0.0.1", "testserver")
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     threading.Thread(target=_warm_up, daemon=True).start()
+    write("app_started")
+    stop = threading.Event()
+    threading.Thread(target=online.keep_sending, args=(stop,), daemon=True).start()
     yield
+    stop.set()
 
 
 def _warm_up() -> None:
@@ -42,6 +49,8 @@ def _warm_up() -> None:
 
 app = FastAPI(title="Prosperr", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(router)
+app.include_router(logs.router)
+app.middleware("http")(logs.log_requests)
 
 
 @app.middleware("http")
@@ -90,18 +99,20 @@ def cases(s: Session = Depends(session)) -> list[dict]:
 
 
 @app.post("/api/cases")
-def new_case(body: NewCase, s: Session = Depends(session)) -> dict:
+def new_case(body: NewCase, request: Request, s: Session = Depends(session)) -> dict:
     if PERSONAL.search(body.label):
         raise HTTPException(422, "Use a label such as Case 12, not a PAN or Aadhaar number")
     case = TaxCase(label=body.label.strip(), edits=[], confirmed=[])
     s.add(case)
     s.commit()
+    request.state.case_id = case.id
     return state(case.id, s)
 
 
 @app.delete("/api/cases/{case_id}")
 def delete_case(case_id: int, s: Session = Depends(session)) -> dict:
     s.delete(_case(s, case_id))
+    s.execute(delete(LogDetail).where(LogDetail.case_id == case_id))
     s.commit()
     return {"deleted": case_id}
 
@@ -122,9 +133,10 @@ def _document(d: Document) -> dict:
 
 
 @app.post("/api/cases/{case_id}/documents")
-async def upload(case_id: int, file: UploadFile = File(), password: str = Form(""), replaces: int | None = Form(None), s: Session = Depends(session)) -> dict:
+async def upload(case_id: int, request: Request, file: UploadFile = File(), password: str = Form(""), replaces: int | None = Form(None), s: Session = Depends(session)) -> dict:
     case = _case(s, case_id)
     data = await file.read(MAX_FILE_BYTES + 1)
+    request.state.full = {"file": file.filename, "bytes": len(data)}
     if len(data) > MAX_FILE_BYTES:
         raise HTTPException(413, "The file is larger than 25 MB")
     if not data:
@@ -138,16 +150,18 @@ async def upload(case_id: int, file: UploadFile = File(), password: str = Form("
     document = Document(fingerprint=mark)
     case.documents.append(document)
     s.commit()
-    pipeline.submit(document.id, data, password)
+    request.state.document_id = document.id
+    pipeline.submit(document.id, data, password, file.filename or "")
     return {"id": document.id}
 
 
 @app.delete("/api/documents/{document_id}")
-def remove_document(document_id: int, s: Session = Depends(session)) -> dict:
+def remove_document(document_id: int, request: Request, s: Session = Depends(session)) -> dict:
     d = s.get(Document, document_id)
     if not d:
         raise HTTPException(404, "No such document")
     case = s.get(TaxCase, d.case_id)
+    request.state.case_id = case.id
     case.documents.remove(d)
     if not any(x.status == "done" for x in case.documents):
         case.pan_mark = None

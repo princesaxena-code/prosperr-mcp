@@ -4,12 +4,14 @@ import hashlib
 import hmac
 import logging
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from sqlalchemy.orm import Session
 
 from ..config import ASSESSMENT_YEAR, secret
 from ..db import Document, DocumentText, Event, ExtractedValue, SessionMaker, TaxCase
+from ..logs.record import write
 from ..readers import NAMES, READERS, ais, form16, form26as, prefill
 from . import docling_reader, plumber
 from .compare import Compared, compare
@@ -23,20 +25,32 @@ _pan_lock = threading.Lock()
 
 
 class Problem(Exception):
-    """Something the user has to know about or fix. The text is shown as it is."""
+    """Something the user has to know about or fix. The text is shown as it is, and `reason` goes to the logs."""
+
+    def __init__(self, reason: str, text: str):
+        super().__init__(text)
+        self.reason = reason
 
 
 def fingerprint(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def submit(document_id: int, data: bytes, password: str = "") -> None:
-    _files.submit(run, document_id, data, password)
+def submit(document_id: int, data: bytes, password: str = "", name: str = "") -> None:
+    _files.submit(run, document_id, data, password, name=name)
 
 
 class _Timeline:
     def __init__(self, s: Session, document: Document):
         self.s, self.document, self.lock = s, document, threading.Lock()
+        self.full: dict = {}  # everything seen, for the detailed logs
+
+    def keep(self, reader: str, reading: Reading | None = None, extract=None) -> None:
+        entry = self.full.setdefault(reader, {})
+        if reading:
+            entry |= {"text": [f"{r.page}: {r.text}" for r in reading.lines], "table_rows": [[r.page, *r.cells] for r in reading.rows]}
+        if extract:
+            entry |= {"figures": [f._asdict() for f in extract.found], "checks": [c._asdict() for c in extract.checks]}
 
     def add(self, step: str, state: str, text: str = "", **detail) -> None:
         with self.lock:
@@ -44,23 +58,31 @@ class _Timeline:
             self.s.commit()
 
 
-def run(document_id: int, data: bytes, password: str = "", maker=None) -> None:
+def run(document_id: int, data: bytes, password: str = "", maker=None, name: str = "") -> None:
     with (maker or SessionMaker)() as s:
         document = s.get(Document, document_id)
         if document is None:
             return
-        timeline = _Timeline(s, document)
+        timeline, started, reason, error = _Timeline(s, document), time.monotonic(), None, None
         try:
             _process(s, document, data, password, timeline)
         except plumber.NeedsPassword:
             document.status, document.problem = "needs_password", "That password did not open the file" if password else "This file is locked"
             timeline.add("open", "problem", document.problem)
+            reason = "wrong_password" if password else "locked"
         except Problem as e:
+            reason = e.reason
             _fail(s, document, timeline, str(e))
-        except Exception:
+        except Exception as e:
             logging.getLogger("app").exception("reading document %s failed", document_id)
+            reason, error = "crashed", e
             _fail(s, document, timeline, "This file could not be read. Enter its figures by hand")
         s.commit()
+        values = document.values
+        if reason is None and document.status == "done" and not values:
+            reason = "no_figures" if document.kind in READERS else "not_supported"
+        write("file_read", "error" if error else "warning" if reason else "info", case_id=document.case_id, document_id=document_id, seconds=time.monotonic() - started,
+              error=error, full={"file": name, "problem": document.problem, **timeline.full}, reason=reason, kind=document.kind, pages=document.pages, figures=len(values), to_check=sum(v.status == "check" for v in values))
 
 
 def _fail(s: Session, document: Document, timeline: _Timeline, text: str) -> None:
@@ -75,13 +97,14 @@ def _process(s: Session, document: Document, data: bytes, password: str, timelin
     else:
         kind, pan, year, compared, checks, lines, pages = _portal_file(document, data, timeline)
     document.kind, document.pages, document.reader_version = kind, pages, READER_VERSION
+    timeline.full |= {"pan": pan, "year": year, "compared": [c.found._asdict() | {"status": c.status, "readings": c.readings, "note": c.note} for c in compared]}
     if year and year != ASSESSMENT_YEAR:
-        raise Problem(f"This {NAMES[kind]} is for assessment year {year}. Only {ASSESSMENT_YEAR} can be computed")
+        raise Problem("other_year", f"This {NAMES[kind]} is for assessment year {year}. Only {ASSESSMENT_YEAR} can be computed")
     _same_person(s, document, pan, timeline)
     if kind == "form16":
         document.source = next((c.found.group for c in compared if c.found.group), "")
         if not document.source or not compared:
-            raise Problem("No salary or tax figures were found in this Form 16. Enter them by hand")
+            raise Problem("no_figures", "No salary or tax figures were found in this Form 16. Enter them by hand")
     for text in checks:
         timeline.add("sums", "done" if text.passed else "problem", text.text)
     for page, text in lines.items():
@@ -103,6 +126,7 @@ def _process(s: Session, document: Document, data: bytes, password: str, timelin
 def _pdf(document: Document, data: bytes, password: str, timeline: _Timeline):
     timeline.add("open", "started", "Opening the file")
     first = plumber.read(data, password)
+    timeline.keep("pdfplumber", first)
     scanned = len(first.text) < 40 * first.pages
     kind = "unknown" if scanned else _kind(first.text)
     timeline.add("open", "done", f"{first.pages} page{'s' if first.pages != 1 else ''}" + (", scanned" if scanned else ""), pages=first.pages, scanned=scanned)
@@ -117,14 +141,17 @@ def _pdf(document: Document, data: bytes, password: str, timeline: _Timeline):
     if not scanned:
         timeline.add("pdfplumber", "started", "Reading the ruled tables")
         extracts["pdfplumber"] = READERS[kind].read(first)
+        timeline.keep("pdfplumber", extract=extracts["pdfplumber"])
         timeline.add("pdfplumber", "done", f"{len(extracts['pdfplumber'].found)} figures", values=_shown(extracts["pdfplumber"]))
     second: Reading | None = None
     try:
         second = second_reading.result()
-    except Exception:
+        timeline.keep("docling", second)
+    except Exception as e:
         logging.getLogger("app").exception("docling failed on document %s", document.id)
+        write("reader", "error", case_id=document.case_id, document_id=document.id, error=e, kind=kind, scanned=scanned)
         if scanned:
-            raise Problem("This scan could not be read. Enter its figures by hand") from None
+            raise Problem("bad_scan", "This scan could not be read. Enter its figures by hand") from None
         timeline.add("docling", "problem", "Could not read this file, so every figure needs your check")
     if scanned and second:
         kind = _kind(second.text)
@@ -134,6 +161,7 @@ def _pdf(document: Document, data: bytes, password: str, timeline: _Timeline):
             return kind, None, None, [], [], _stored([second]), first.pages
     if second:
         extracts["docling"] = READERS[kind].read(second)
+        timeline.keep("docling", extract=extracts["docling"])
         timeline.add("docling", "done", f"{len(extracts['docling'].found)} figures", values=_shown(extracts["docling"]))
     compared, checks = compare(extracts)
     agreed = sum(c.status == "agreed" for c in compared)
@@ -147,6 +175,7 @@ def _pdf(document: Document, data: bytes, password: str, timeline: _Timeline):
 def _portal_file(document: Document, data: bytes, timeline: _Timeline):
     timeline.add("open", "started", "Opening the file")
     if loaded := prefill.load(data):
+        timeline.full["content"] = loaded
         timeline.add("open", "done", "Data file from the portal")
         kind = "prefill" if prefill.recognises(loaded) else "filed_itr" if "ITR" in loaded else "unknown"
         timeline.add("recognise", "done", NAMES[kind], kind=kind)
@@ -157,10 +186,11 @@ def _portal_file(document: Document, data: bytes, timeline: _Timeline):
             text = data.decode("utf-8-sig")
         except UnicodeDecodeError:
             text = data.decode("latin-1")
+        timeline.full["content"] = text[:500_000]
         if not form26as.recognises(text):
             kind = "ais" if "AIS" in text[:300] else "unknown"
             if kind == "ais":
-                raise Problem("The AIS data file from the portal is encrypted. Download the AIS as a PDF instead")
+                raise Problem("encrypted_ais", "The AIS data file from the portal is encrypted. Download the AIS as a PDF instead")
             timeline.add("recognise", "done", NAMES[kind], kind=kind)
             return kind, None, None, [], [], {}, 1
         reading = form26as.from_text(text)
@@ -215,7 +245,7 @@ def _same_person(s: Session, document: Document, pan: str | None, timeline: _Tim
     with _pan_lock:
         case = s.get(TaxCase, document.case_id, populate_existing=True)
         if case.pan_mark and case.pan_mark != mark:
-            raise Problem("This file belongs to a different person than the others in this case. Its figures were not used")
+            raise Problem("other_person", "This file belongs to a different person than the others in this case. Its figures were not used")
         case.pan_mark = mark
         s.commit()
     timeline.add("person", "done", "Same person and year")

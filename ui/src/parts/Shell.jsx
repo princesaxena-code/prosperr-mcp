@@ -9,6 +9,7 @@ export default function Shell({ at, children, rail }) {
         <nav aria-label="Main" className="main-nav">
           <a href="#/" aria-current={at === "cases" ? "page" : undefined}><Icon name="cases" />Cases</a>
           <a href="#/feedback" aria-current={at === "feedback" ? "page" : undefined}><Icon name="chat" />Feedback</a>
+          <a href="#/logs" aria-current={at === "logs" ? "page" : undefined}><Icon name="list" />Logs</a>
         </nav>
         {rail}
         <p className="rail-foot"><Icon name="lock" />Runs on this computer. Files are read and not kept.</p>
