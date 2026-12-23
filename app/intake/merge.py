@@ -170,7 +170,8 @@ def _other_income(by_doc, inputs, origins, note) -> None:
                 note("missing", f"{_rupees(total)} of {name.replace('_', ' ')} comes from 26AS, which lists only income with tax deducted. Add the AIS for the rest")
     hint = next((int(v.value) for v in by_doc["prefill"] if v.field == "savings_interest_hint"), None)
     if hint is not None and by_doc["ais"] and abs(hint - savings) > TOLERANCE:
-        note("mismatch", f"Savings interest is {_rupees(savings)} in the AIS but {_rupees(hint)} in the prefilled return. The AIS was used")
+        note("missing", f"The prefilled return shows {_rupees(hint)} of savings interest, but the AIS lists none. It was not counted: enter it if it was received") if not savings else \
+            note("mismatch", f"Savings interest is {_rupees(savings)} in the AIS but {_rupees(hint)} in the prefilled return. The AIS was used")
     if out:
         inputs["other_sources"] = out
 

@@ -62,11 +62,6 @@ def pan(reading: Reading) -> str | None:
     return people.pop() if len(people) == 1 else None
 
 
-def year(text: str) -> str | None:
-    match = re.search(r"assessment\s+year\D{0,200}?(20\d\d-\d\d)\b", text, re.I | re.S)
-    return match[1] if match else None
-
-
 def read(reading: Reading) -> Extract:
     group = employer(reading.text)
     found: dict[str, Found] = {}

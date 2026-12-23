@@ -1,9 +1,8 @@
-import { useState } from "react";
 import { shown } from "../api.js";
 import { Icon } from "../parts/Icon.jsx";
 
 // Left, the document as a sheet that fills up as each reader reports. Right, the steps in time. Both come from the server's events.
-export default function Timeline({ document, events, unlock }) {
+export default function Timeline({ document, events }) {
   const last = (step) => events.findLast((e) => e.step === step);
   const open = last("open"), kind = last("recognise"), one = last("pdfplumber"), two = last("docling"), compared = last("compare");
   const person = last("person"), end = last("ready"), stop = last("stop"), sums = events.filter((e) => e.step === "sums");
@@ -18,8 +17,7 @@ export default function Timeline({ document, events, unlock }) {
           <div><h2>{kind?.text || "Reading your file"}</h2><p>{open?.state === "done" ? open.text : "Opening"}</p></div>
           {!file && (one || two) && <ul className="key"><li className="a">pdfplumber</li><li className="b">Docling</li></ul>}
         </header>
-        {document.status === "needs_password" ? <Password problem={open?.text} unlock={unlock} />
-          : values.length ? <ul className="found">{values.map((v, i) => <Line key={i} i={i} v={v} settled={!!compared} exact={file} a={compared ? v.readings.pdfplumber : seen(one, v)} b={compared ? v.readings.docling : seen(two, v)} />)}</ul>
+        {values.length ? <ul className="found">{values.map((v, i) => <Line key={i} i={i} v={v} settled={!!compared} exact={file} a={compared ? v.readings.pdfplumber : seen(one, v)} b={compared ? v.readings.docling : seen(two, v)} />)}</ul>
             : busy ? <ul className="blank" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <li key={i} style={{ "--w": `${38 + ((i * 37) % 34)}%` }} />)}</ul>
               : <p className="empty">{document.problem || "No figures were found"}</p>}
       </section>
@@ -55,17 +53,5 @@ function Line({ v, a, b, settled, exact, i }) {
       {!exact && <span className="dots"><i className={`a ${has(a) ? "on" : ""}`} /><i className={`b ${has(b) ? "on" : ""}`} /></span>}
       <span className="verdict-mark" role="img" aria-label={doubt ? "needs your check" : settled ? "confirmed" : "reading"}>{settled && <Icon name={doubt ? "alert" : "check"} />}</span>
     </li>
-  );
-}
-
-function Password({ problem, unlock }) {
-  const [password, setPassword] = useState("");
-  return (
-    <div className="password"><h3>{problem}</h3>
-      {unlock ? <form onSubmit={(e) => { e.preventDefault(); unlock(password); }}>
-        <label htmlFor="password">For an AIS: the PAN in small letters, then the date of birth as ddmmyyyy. It is used once and not saved.</label>
-        <input id="password" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} /><button className="dark">Unlock</button>
-      </form> : <p>Remove it and add the file again to enter its password</p>}
-    </div>
   );
 }

@@ -12,6 +12,7 @@ const PATHS = {
   alert: "M12 7v6M12 16.6v.1",
   close: "M7 7l10 10M17 7L7 17",
   down: "M6 9.5l6 6 6-6",
+  pencil: "M5 19l1-4L16 5l3 3L9 18zM13.5 7.5l3 3",
   plus: "M12 5v14M5 12h14",
 };
 export const Icon = ({ name }) => <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[name]} /></svg>;

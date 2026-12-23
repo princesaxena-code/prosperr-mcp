@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from sqlalchemy import JSON, ForeignKey, Text, create_engine, event
+from sqlalchemy import JSON, Engine, ForeignKey, Text, create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
 from .config import DATA, DATABASE_URL
@@ -177,6 +177,24 @@ class LogDetail(Table):
     sent: Mapped[bool] = mapped_column(default=False, index=True)
 
 
+def _add_new_columns(engine: Engine) -> None:
+    """Brings a database made by an earlier version up to date. It only ever adds columns; what is saved stays as it is."""
+    with engine.begin() as c:
+        for table in Table.metadata.sorted_tables:
+            there = {x["name"] for x in inspect(c).get_columns(table.name)}
+            for column in table.columns:
+                if column.name in there:
+                    continue
+                kind, name = column.type.compile(engine.dialect), engine.dialect.identifier_preparer.quote(column.name)
+                rest = ""
+                if not column.nullable:
+                    default = column.default.arg if column.default is not None and column.default.is_scalar else None
+                    if default is None:
+                        raise RuntimeError(f"{table.name}.{column.name} needs a fixed default, as older entries have no value for it")
+                    rest = f" NOT NULL DEFAULT {column.type.literal_processor(engine.dialect)(default)}"
+                c.execute(text(f"ALTER TABLE {table.name} ADD COLUMN {name} {kind}{rest}"))
+
+
 def open_database(url: str = DATABASE_URL) -> sessionmaker[Session]:
     if url.startswith("sqlite:///"):
         DATA.mkdir(parents=True, exist_ok=True)
@@ -188,6 +206,7 @@ def open_database(url: str = DATABASE_URL) -> sessionmaker[Session]:
             connection.execute("PRAGMA journal_mode=WAL")
             connection.execute("PRAGMA secure_delete=ON")
     Table.metadata.create_all(engine)
+    _add_new_columns(engine)
     return sessionmaker(engine, expire_on_commit=False)
 
 

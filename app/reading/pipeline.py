@@ -9,11 +9,13 @@ from concurrent.futures import ThreadPoolExecutor
 
 from sqlalchemy.orm import Session
 
-from ..config import ASSESSMENT_YEAR, secret
+from ..config import ASSESSMENT_YEAR, FINANCIAL_YEAR, secret
 from ..db import Document, DocumentText, Event, ExtractedValue, SessionMaker, TaxCase
 from ..logs.record import write
 from ..readers import NAMES, READERS, ais, form16, form26as, prefill
-from . import docling_reader, plumber
+from ..readers.found import Check
+from ..readers.years import income_from, year_of
+from . import ais_file, docling_reader, plumber
 from .compare import Compared, compare
 from .redact import hide, redact
 from .rows import Reading
@@ -95,12 +97,14 @@ def _process(s: Session, document: Document, data: bytes, password: str, timelin
     if data[:5] == b"%PDF-":
         kind, pan, year, compared, checks, lines, pages = _pdf(document, data, password, timeline)
     else:
-        kind, pan, year, compared, checks, lines, pages = _portal_file(document, data, timeline)
+        kind, pan, year, compared, checks, lines, pages = _portal_file(document, data, password, timeline)
     document.kind, document.pages, document.reader_version = kind, pages, READER_VERSION
     timeline.full |= {"pan": pan, "year": year, "compared": [c.found._asdict() | {"status": c.status, "readings": c.readings, "note": c.note} for c in compared]}
     if year and year != ASSESSMENT_YEAR:
-        raise Problem("other_year", f"This {NAMES[kind]} is for assessment year {year}. Only {ASSESSMENT_YEAR} can be computed")
-    _same_person(s, document, pan, timeline)
+        raise Problem("other_year", f"This {NAMES[kind]} is for {year if year.startswith('tax') else f'assessment year {year}'}, the income of {_months(income_from(year))}. "
+                      f"This return is for {_months(income_from(ASSESSMENT_YEAR))}. On the portal, choose financial year {FINANCIAL_YEAR}")
+    if kind in READERS:
+        _same_person(s, document, pan, timeline)
     if kind == "form16":
         document.source = next((c.found.group for c in compared if c.found.group), "")
         if not document.source or not compared:
@@ -163,16 +167,17 @@ def _pdf(document: Document, data: bytes, password: str, timeline: _Timeline):
         extracts["docling"] = READERS[kind].read(second)
         timeline.keep("docling", extract=extracts["docling"])
         timeline.add("docling", "done", f"{len(extracts['docling'].found)} figures", values=_shown(extracts["docling"]))
-    compared, checks = compare(extracts)
+    main = second if scanned and second else first
+    year = year_of(main.text)
+    compared, checks = compare(_year_stated(extracts, year))
     agreed = sum(c.status == "agreed" for c in compared)
     timeline.add("compare", "done", f"{agreed} of {len(compared)} agree", agreed=agreed, total=len(compared), values=[_brief(c) for c in compared])
-    main = second if scanned and second else first
     reader = READERS[kind]
     pan = reader.pan(main) or (reader.pan(second) if second else None)
-    return kind, pan, reader.year(main.text), compared, checks, _stored([main]), first.pages
+    return kind, pan, year, compared, checks, _stored([main]), first.pages
 
 
-def _portal_file(document: Document, data: bytes, timeline: _Timeline):
+def _portal_file(document: Document, data: bytes, password: str, timeline: _Timeline):
     timeline.add("open", "started", "Opening the file")
     if loaded := prefill.load(data):
         timeline.full["content"] = loaded
@@ -186,24 +191,46 @@ def _portal_file(document: Document, data: bytes, timeline: _Timeline):
             text = data.decode("utf-8-sig")
         except UnicodeDecodeError:
             text = data.decode("latin-1")
+        if ais_file.recognises(text):
+            document.kind = "ais"
+            content = ais_file.unlock(text, password)
+            timeline.full["content"] = content
+            reading, summaries, changed = ais_file.reading(content)
+            timeline.add("open", "done", "Data file from the portal")
+            timeline.add("recognise", "done", NAMES["ais"], kind="ais")
+            return _compared("ais", {"text file": ais.read_file(reading, summaries, changed)}, ais.pan(reading), year_of(reading.text), _stored([reading]), timeline)
         timeline.full["content"] = text[:500_000]
         if not form26as.recognises(text):
-            kind = "ais" if "AIS" in text[:300] else "unknown"
-            if kind == "ais":
-                raise Problem("encrypted_ais", "The AIS data file from the portal is encrypted. Download the AIS as a PDF instead")
-            timeline.add("recognise", "done", NAMES[kind], kind=kind)
-            return kind, None, None, [], [], {}, 1
+            timeline.add("open", "done", "Unknown format")
+            timeline.add("recognise", "problem", NAMES["unknown"], kind="unknown")
+            return "unknown", None, None, [], [], {}, 1
         reading = form26as.from_text(text)
         timeline.add("open", "done", "Text file from the portal")
         timeline.add("recognise", "done", NAMES["form26as"], kind="form26as")
         kind, extracts = "form26as", {"text file": form26as.read(reading)}
-        pan, year, lines = form26as.pan(reading), form26as.year(reading.text), _stored([reading])
+        pan, year, lines = form26as.pan(reading), year_of(reading.text), _stored([reading])
     if not extracts:
         return kind, pan, year, [], [], lines, 1
-    compared, checks = compare(extracts)
+    return _compared(kind, extracts, pan, year, lines, timeline)
+
+
+def _compared(kind: str, extracts: dict, pan: str | None, year: str | None, lines: dict, timeline: _Timeline):
+    """A file with one exact reading."""
+    compared, checks = compare(extracts if kind == "prefill" else _year_stated(extracts, year))
     timeline.add("compare", "done", f"{len(compared)} figures, read as data", agreed=sum(c.status != "check" for c in compared), total=len(compared),
                  values=[_brief(c) for c in compared])
     return kind, pan, year, compared, checks, lines, 1
+
+
+def _year_stated(extracts: dict, year: str | None) -> dict:
+    """If the year was not found, every figure goes to the user: the document may be for another year."""
+    if year:
+        return extracts
+    return {k: e._replace(checks=[*e.checks, Check("The document states its year", False, tuple({f.field for f in e.found}))]) for k, e in extracts.items()}
+
+
+def _months(start: int) -> str:
+    return f"April {start} to March {start + 1}"
 
 
 def _kind(text: str) -> str:

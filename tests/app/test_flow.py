@@ -183,6 +183,19 @@ def test_files_that_cannot_be_used(client):
     assert "different person" in problems[0] and "2025-26" in problems[1] and "by hand" in problems[2]
 
 
+def test_rename_a_case(client):
+    case, other = new_case(client, "Before"), new_case(client, "Other")
+    answer(client, case, business=False)
+    kept = client.get(f"/api/cases/{case}").json()["questions"]
+    renamed = client.patch(f"/api/cases/{case}", json={"label": "  After "})
+    assert renamed.status_code == 200 and renamed.json()["label"] == "After" and renamed.json()["questions"] == kept
+    for bad in ("ABCPE1234F", "1234 5678 9012", "   ", "", "x" * 61):
+        assert client.patch(f"/api/cases/{case}", json={"label": bad}).status_code == 422
+    names = {c["id"]: c["label"] for c in client.get("/api/cases").json()}
+    assert names[case] == "After" and names[other] == "Other"
+    assert client.patch("/api/cases/999999", json={"label": "x"}).status_code == 404
+
+
 def test_only_this_computer(client):
     assert client.get("/api/cases", headers={"host": "evil.example"}).status_code == 403
     assert client.get("/api/cases", headers={"origin": "https://evil.example"}).status_code == 403

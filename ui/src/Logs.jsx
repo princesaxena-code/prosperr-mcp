@@ -4,7 +4,7 @@ import { Icon } from "./parts/Icon.jsx";
 import { Title } from "./parts/Shell.jsx";
 
 const REASON = { locked: "The file is locked", wrong_password: "Wrong password", other_year: "Another assessment year", other_person: "Another person's file", no_figures: "No figures found",
-  bad_scan: "The scan could not be read", encrypted_ais: "Encrypted AIS data file", not_supported: "Not a file the app can read", crashed: "The app failed while reading" };
+  bad_scan: "The scan could not be read", not_supported: "Not a file the app can read", crashed: "The app failed while reading" };
 const KIND = { form16: "Form 16", form26as: "Form 26AS", ais: "AIS", prefill: "Prefilled return", tis: "TIS", filed_itr: "Filed return", broker: "Broker statement" };
 
 export default function Logs() {

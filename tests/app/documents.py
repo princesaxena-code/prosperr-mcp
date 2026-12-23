@@ -110,7 +110,7 @@ ENTRIES = [(TAN, "192", [("30-Jun-2025", 375000, 30000, "F"), ("30-Sep-2025", 37
 def form26as_text(entries=ENTRIES, tcs=(), pan=PAN, year="2026-27") -> str:
     out = ["^Annual Tax Statement^", "",
            "File Creation Date^Permanent Account Number (PAN)^Current Status of PAN^Financial Year^Assessment Year^Name of Assessee^Address Line 1",
-           f"20-Jul-2026^{pan}^Active^2025-26^{year}^{NAME.upper()}^2 SAMPLE STREET", "", "^PART-I - Details of Tax Deducted at Source^"]
+           f"20-Jul-2026^{pan}^Active^{int(year[:4]) - 1}-{year[:4]}^{year[:4]}-20{year[-2:]}^{NAME.upper()}^2 SAMPLE STREET", "", "^PART-I - Details of Tax Deducted at Source^"]
 
     def block(rows):
         for i, (tan, section, items) in enumerate(rows, 1):
@@ -140,7 +140,7 @@ def form26as_pdf(entries=ENTRIES) -> bytes:
                  Spacer(1, 8), Paragraph("PART-I - Details of Tax Deducted at Source", SMALL), Spacer(1, 4), *story], landscape(A4))
 
 
-def ais(savings=18450, deposits=62000, dividend=24500, sale=0, advance=((15000, "14-12-2025"),), password="", wrong_details=0) -> bytes:
+def ais(savings=18450, deposits=62000, dividend=24500, sale=0, advance=((15000, "14-12-2025"),), password="", wrong_details=0, salary=1500000) -> bytes:
     w = [30, 85, 210, 200, 45, 100]
     head = ["SR. NO.", "INFORMATION CODE", "INFORMATION DESCRIPTION", "INFORMATION SOURCE", "COUNT", "AMOUNT"]
     story = [Paragraph("Annual Information Statement (AIS)", STYLES["Heading3"]), Paragraph("Financial Year 2025-26 Assessment Year 2026-27", SMALL),
@@ -155,7 +155,7 @@ def ais(savings=18450, deposits=62000, dividend=24500, sale=0, advance=((15000, 
         story.append(_table([["SR. NO.", "REPORTED ON", column, "STATUS"],
                              *([i, when, f"{a + (wrong_details if i == 1 else 0):,}", "Active"] for i, (when, a) in enumerate(items, 1))], [40, 200, 230, 200], 1))
         story.append(Spacer(1, 8))
-    info(1, "TDS-192", "Salary received (Section 192)", f"INVENTED SOFTWARE PRIVATE LIMITED ({TAN})", [("30/06/2025", 750000), ("31/03/2026", 750000)], "AMOUNT PAID/CREDITED")
+    info(1, "TDS-192", "Salary received (Section 192)", f"INVENTED SOFTWARE PRIVATE LIMITED ({TAN})", [("30/06/2025", salary // 2), ("31/03/2026", salary - salary // 2)], "AMOUNT PAID/CREDITED")
     info(2, "TDS-194A", 'Interest other than "Interest on securities" received (Section 194A)', f"INVENTED BANK LIMITED ({TAN2})", [("31/03/2026", deposits)], "AMOUNT PAID/CREDITED")
     story.append(Paragraph("Part B2 - Information relating to specified financial transaction (SFT)", SMALL))
     info(1, "SFT-016(SB)", "Interest income (SFT-016) - Savings", "INVENTED BANK LIMITED (AAACB2222L)", [("28/05/2026", savings)], "INTEREST AMOUNT")
@@ -175,3 +175,38 @@ def prefill(dob="1990-06-15", residence="RES", savings=18450) -> dict:
     return {"personalInfo": {"pan": PAN, "dob": dob, "assesseeName": {"firstName": "ASHA", "surNameOrOrgName": "EXAMPLE"},
                              "filingStatus": {"residentialStatus": residence}},
             "form26as": {}, "insights": {"intrstFrmSavingBank": savings}}
+
+
+def ais_content(savings=18450, deposits=62000, dividend=24500, sale=0, advance=((15000, "14/12/2025"),), wrong_details=0, year="2025-26", code="SFT-015", feedback=0, heading=None) -> dict:
+    """What is inside the portal's AIS data file. Labels come as names or as plain text, so both are used."""
+    def element(sr, code, about, source, items, column):
+        return {"title": about, "l2": {"columnLabel": [{"name": x} for x in ("Information Category", "Information Code", "Information Description", "Information Source", "Count", "Amount",
+                                                                         "Information Category Code", "Derived Amount", "Qualifies For")],
+                                       "columnData": [["Category", code, about, source, str(len(items)), f"{(total := sum(a for _, a in items)):,}", "CAT1", f"{total + feedback:,}", ""]]},
+                "l1Src": source, "l1": {"columnLabel": ["SR. NO.", "REPORTED ON", column, "STATUS"],
+                                        "columnData": [[str(i), when, f"{a + (wrong_details if i == 1 else 0):,}", "Active"] for i, (when, a) in enumerate(items, 1)]}}
+    sft = [element(1, "SFT-016(SB)", "Interest income (SFT-016) - Savings", "INVENTED BANK LIMITED (AAACB2222L)", [("28/05/2026", savings)], "INTEREST AMOUNT"),
+           element(2, "SFT-016(TD)", "Interest income (SFT-016) - Term Deposit", "INVENTED BANK LIMITED (AAACB2222L)", [("28/05/2026", deposits)], "INTEREST AMOUNT"),
+           element(3, code, f"Dividend income ({code})", "INVENTED MOTORS LIMITED (AAACM3333M)", [("30/08/2025", dividend)], "DIVIDEND AMOUNT")]
+    if sale:
+        sft.append(element(4, "SFT-17-LES(M)", "Sale of listed equity share (Depository)", "INVENTED DEPOSITORY LIMITED (AAACD4444N)", [("10/11/2025", sale)], "SALES CONSIDERATION"))
+    paid = {"title": "Payment of taxes", "columnLabel": ["Financial Year", "Major Head", "Minor Head", "Tax (A)", "Surcharge (B)", "Education Cess (C)", "Others (D)",
+                                                         "Total (A+B+C+D)", "BSR Code", "Date Of Deposit", "Challan Serial Number", "Challan Identification Number"],
+            "columnData": [["2025-26", "Income Tax (Other than Companies) (0021)", "Advance tax (100)", f"{a:,}", "0", "0", "0", f"{a:,}", "0510001", when, "00123", "051000100123"]
+                           for a, when in advance]}
+    return {"metadata": {"version": "1.0"}, "header": heading or {"columnLabel": ["Financial Year (F.Y.)", "Assessment Year (A.Y.)"], "columnData": [year, f"20{year[-2:]}-{int(year[-2:]) + 1}"]},
+            "partA": {"columnLabel": ["Permanent Account Number (PAN)", "Name of Assessee", "Date of Birth"], "columnData": [PAN, NAME.upper(), "15/06/1990"]},
+            "partB": {"sections": [{"title": "Part B2-Information relating to specified financial transaction (SFT)", "elements": sft},
+                                   {"title": "Part B3-Information relating to payment of taxes", "elements": [paid]}]}}
+
+
+def ais_file(password="abcpe1234f15061990", **figures) -> str:
+    """The same, locked as the portal does it. Written with openssl's own functions, apart from the app's code."""
+    import base64
+    import hashlib
+    import json
+    import subprocess
+    start, salt = bytes(range(16)), bytes(range(100, 116))
+    key = hashlib.pbkdf2_hmac("sha256", f"{password[:10]}GQ39%*g{password[10:]}".encode(), salt, 1000, 32)
+    data = subprocess.run(["openssl", "enc", "-aes-256-cbc", "-K", key.hex(), "-iv", start.hex()], input=json.dumps(ais_content(**figures)).encode(), capture_output=True, check=True).stdout
+    return start.hex() + salt.hex() + base64.b64encode(data).decode()

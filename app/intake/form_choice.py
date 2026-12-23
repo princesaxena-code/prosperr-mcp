@@ -37,7 +37,7 @@ def choose(answers: dict, engine_reasons: list[str] | None = None) -> Choice:
         return Choice("ITR-3", ["Futures, options or intraday trading is business income"], False)
     if answers.get("business"):
         if not answers.get("presumptive"):
-            return Choice("ITR-3", ["Business or professional income that is not on a presumptive basis"], False)
+            return Choice("ITR-3", ["Business or professional income, with the actual profit declared and not a fixed share of receipts"], False)
         if reasons:
             return Choice("ITR-3", ["Presumptive income, but ITR-4 is ruled out", *reasons], False)
         return Choice("ITR-4", ["Only presumptive business or professional income, and within ITR-4's limits if total income is up to ₹50 lakh"], False)

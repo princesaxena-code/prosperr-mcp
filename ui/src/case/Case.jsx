@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { get } from "../api.js";
+import { get, patch } from "../api.js";
 import { Icon } from "../parts/Icon.jsx";
+import { RenameButton, RenameForm } from "../parts/Rename.jsx";
 import Shell from "../parts/Shell.jsx";
 import Check from "./Check.jsx";
 import Documents from "./Documents.jsx";
@@ -11,6 +12,7 @@ import Winman from "./Winman.jsx";
 export default function Case({ id, step }) {
   const [state, setState] = useState(null);
   const [problem, setProblem] = useState("");
+  const [renaming, setRenaming] = useState(false);
   const reload = useCallback(() => get(`/cases/${id}`).then(setState, (e) => setProblem(e.message)), [id]);
   useEffect(() => { reload(); }, [reload, step]);
   const reading = state?.documents.some((d) => d.status === "reading");
@@ -38,7 +40,8 @@ export default function Case({ id, step }) {
   const Screen = { check: Check, questions: Questions, tax: Tax, winman: Winman }[step] || Documents;
   const rail = (
     <nav aria-label="Steps" className="steps">
-      <p><strong>{state.label}</strong>{state.form && <span className="tag">{state.form.form}</span>}</p>
+      {renaming ? <RenameForm label={state.label} save={(label) => act(() => patch(`/cases/${id}`, { label }))} close={() => setRenaming(false)} />
+        : <p><strong>{state.label}</strong><RenameButton label={state.label} open={() => setRenaming(true)} />{state.form && <span className="tag">{state.form.form}</span>}</p>}
       <ol>{steps.map(([key, name, about, done]) => (
         <li key={key} className={done ? "done" : ""}><a href={`#/case/${id}/${key}`} aria-current={step === key ? "step" : undefined}><i>{done && <Icon name="check" />}</i><span>{name}<small>{about}</small></span></a></li>
       ))}</ol>

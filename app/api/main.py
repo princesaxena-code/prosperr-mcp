@@ -64,7 +64,7 @@ async def only_this_computer(request: Request, call_next):
     return await call_next(request)
 
 
-class NewCase(BaseModel):
+class Label(BaseModel):
     label: str = Field(min_length=1, max_length=60)
 
 
@@ -93,20 +93,33 @@ def cases(s: Session = Depends(session)) -> list[dict]:
     out = []
     for c in s.scalars(select(TaxCase).order_by(TaxCase.id.desc())):
         run = c.runs[-1] if c.runs else None
-        out.append({"id": c.id, "label": c.label, "documents": len(c.documents), "form": c.form_checks[-1].form if c.form_checks else None,
+        out.append({"id": c.id, "label": c.label, "documents": len(c.documents), "form": c.form_checks[-1].form if c.form_checks else (work(c)["form"] or {}).get("form"), "typed": bool(c.edits),
                     "final": bool(run and run.result.get("final")), "winman": len(c.winman), "feedback": len(c.feedback), "created_at": c.created_at.isoformat()})
     return out
 
 
 @app.post("/api/cases")
-def new_case(body: NewCase, request: Request, s: Session = Depends(session)) -> dict:
-    if PERSONAL.search(body.label):
-        raise HTTPException(422, "Use a label such as Case 12, not a PAN or Aadhaar number")
-    case = TaxCase(label=body.label.strip(), edits=[], confirmed=[])
+def new_case(body: Label, request: Request, s: Session = Depends(session)) -> dict:
+    case = TaxCase(label=_label(body), edits=[], confirmed=[])
     s.add(case)
     s.commit()
     request.state.case_id = case.id
     return state(case.id, s)
+
+
+@app.patch("/api/cases/{case_id}")
+def rename_case(case_id: int, body: Label, s: Session = Depends(session)) -> dict:
+    _case(s, case_id).label = _label(body)
+    s.commit()
+    return state(case_id, s)
+
+
+def _label(body: Label) -> str:
+    if PERSONAL.search(body.label):
+        raise HTTPException(422, "Use a label such as Case 12, not a PAN or Aadhaar number")
+    if not body.label.strip():
+        raise HTTPException(422, "Enter a name for the case")
+    return body.label.strip()
 
 
 @app.delete("/api/cases/{case_id}")
@@ -142,8 +155,8 @@ async def upload(case_id: int, request: Request, file: UploadFile = File(), pass
     if not data:
         raise HTTPException(422, "The file is empty")
     mark = pipeline.fingerprint(data)
-    for d in list(case.documents):  # a locked or failed file can be sent again
-        if d.id == replaces or d.fingerprint == mark and d.status in ("needs_password", "failed"):
+    for d in list(case.documents):  # a locked, failed or unread file can be sent again
+        if d.id == replaces or d.fingerprint == mark and (d.status in ("needs_password", "failed") or d.status == "done" and d.problem):
             case.documents.remove(d)
         elif d.fingerprint == mark:
             raise HTTPException(409, "This file is already in the case")

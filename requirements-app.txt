@@ -1,5 +1,6 @@
 # For the upload app only. The tax engine needs just requirements.txt
 -r requirements.txt
+cryptography>=45
 docling[ocrmac]>=2.159,<3
 fastapi>=0.168,<1
 httpx>=0.28,<1

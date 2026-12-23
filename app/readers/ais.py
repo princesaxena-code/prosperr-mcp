@@ -22,14 +22,6 @@ def pan(reading: Reading) -> str | None:
     return match[0] if match else None
 
 
-def year(text: str) -> str | None:
-    match = re.search(r"assessment\s+year\D{0,60}?(20\d\d-\d\d)\b", text, re.I)
-    if match:
-        return match[1]
-    match = re.search(r"financial\s+year\D{0,60}?(20\d\d)-\d\d\b", text, re.I)
-    return f"{int(match[1]) + 1}-{(int(match[1]) + 2) % 100:02d}" if match else None
-
-
 def code_in(row: Row) -> str | None:
     match = next((m for c in row.cells if (m := CODE.search(c))), None)
     return f"{match[1]}-{match[2]}{match[3] or ''}{(match[4] or '')}".upper().replace(" ", "") if match else None
@@ -76,6 +68,17 @@ def read(reading: Reading) -> Extract:
             found[paid.key] = paid
     finish()
     return Extract(list(found.values()), checks)
+
+
+def read_file(reading: Reading, summaries: int, changed: bool) -> Extract:
+    """The portal's data file. If a section was not understood, or feedback changed an amount, every figure goes to the user."""
+    found, checks = read(reading)
+    understood = sum(_is_summary(r) for r in reading.rows if r.page == 2)
+    fields = tuple({f.field for f in found})
+    checks.append(Check(f"All {summaries} sections of the file were understood", understood == summaries, fields))
+    if changed:
+        checks.append(Check("The amounts reported are also the ones accepted in AIS feedback", False, fields))
+    return Extract(found, checks)
 
 
 def _tax_paid(row: Row) -> Found | None:

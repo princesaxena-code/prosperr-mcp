@@ -30,13 +30,6 @@ def pan(reading: Reading) -> str | None:
     return match[1] if match else None
 
 
-def year(text: str) -> str | None:
-    if match := re.search(r"assessment\s+year\W{0,20}(20\d\d-\d\d)\b", text, re.I):
-        return match[1]
-    years = re.search(r"\b(20\d\d-\d\d)\s+(20\d\d-\d\d)\b", text)  # text file: financial year, then assessment year
-    return years[2] if years else None
-
-
 def read(reading: Reading) -> Extract:
     part, deductor = "I", ""
     entries: dict[tuple[str, str, str], list] = defaultdict(list)  # (I or VI, deductor, section) -> (row, paid, tax, status)

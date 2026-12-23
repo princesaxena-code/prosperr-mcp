@@ -13,13 +13,13 @@ from ..engine import version
 from ..readers import NAMES
 
 ACTIONS = {
-    "new_case": "Case started", "delete_case": "Case deleted", "upload": "File added", "remove_document": "File removed", "settle_values": "Figures accepted or changed",
+    "new_case": "Case started", "rename_case": "Case renamed", "delete_case": "Case deleted", "upload": "File added", "remove_document": "File removed", "settle_values": "Figures accepted or changed",
     "answer": "Question answered", "edit": "Figures typed in", "confirm": "Facts confirmed", "put_winman": "Winman figures entered", "send_feedback": "Feedback sent",
     "change_feedback": "Feedback updated", "rerun": "All cases run again", "file_read": "File read", "tax_computed": "Tax computed", "request": "Page request",
     "reader": "Second reader", "app_started": "App started",
 }
 FORMS = ("ITR-1", "ITR-2", "ITR-3", "ITR-4")
-REASONS = ("locked", "wrong_password", "other_year", "other_person", "no_figures", "bad_scan", "encrypted_ais", "not_supported", "crashed")
+REASONS = ("locked", "wrong_password", "other_year", "other_person", "no_figures", "bad_scan", "not_supported", "crashed")
 
 
 def _count(v) -> bool:
