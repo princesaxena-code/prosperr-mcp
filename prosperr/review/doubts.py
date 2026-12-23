@@ -3,7 +3,6 @@ from collections.abc import Iterator
 
 from ..common import RULES, in_words
 from ..income import hra_exemption
-from ..models import RevisedReturn, SpecialReturn, UpdatedReturn
 from ..tax import age_during_year
 from .case import Ask, Case, not_given, rupees, today
 
@@ -29,11 +28,10 @@ def _person(case: Case) -> Iterator[Ask]:
 
 
 def _filing_date(case: Case) -> Iterator[Ask]:
-    where = {RevisedReturn: "revised.", SpecialReturn: "special.", UpdatedReturn: "updated."}.get(type(case.details), "")
-    filed_on = (case.details or case.t).filing_date
+    field, filed_on = case.filing
     if filed_on < today():
         yield Ask("already_filed", f"Was this return really filed on {in_words(filed_on)}? If it has not been filed yet, on what date will it be?",
-                  "That date has passed. The regimes that can be used, the interest and the late fee all depend on it", [f"{where}filing_date"])
+                  "That date has passed. The regimes that can be used, the interest and the late fee all depend on it", [field])
 
 
 def _salary(case: Case) -> Iterator[Ask]:

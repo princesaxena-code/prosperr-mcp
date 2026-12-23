@@ -18,6 +18,10 @@ def _why_not(s: Sale, x: Reinvestment, gain: int, long_term: bool) -> str | None
     land = s.kind == "land_or_building"
     if x.section != "54B" and not long_term:
         return "the asset sold was not held long enough"
+    if x.two_houses and x.section != "54":
+        return "only section 54 allows two houses"
+    if x.section == "115F" and s.special_section != "115E":
+        return "it is only for a non-resident Indian's foreign exchange asset, sold under special_section 115E"
     if x.section == "54" and not (land and s.residential_house):
         return "the asset sold was not a residential house"
     if x.section == "54F" and s.residential_house:
@@ -40,7 +44,7 @@ def _why_not(s: Sale, x: Reinvestment, gain: int, long_term: bool) -> str | None
 
 def exemption(s: Sale, gain: int, net_price: int, long_term: bool, bonds_left: int, warnings: list) -> tuple[dict, int]:
     """({section: exempt amount}, amount put in 54EC bonds). `bonds_left` is what remains of the Rs 50 lakh limit on bonds."""
-    out, bonds = {}, 0
+    out, bonds, house_left = {}, 0, R["new_house_cost_cap"]  # one limit for all that is spent and deposited
     for x in s.reinvestments:
         reason = _why_not(s, x, gain, long_term)
         if reason:
@@ -48,7 +52,8 @@ def exemption(s: Sale, gain: int, net_price: int, long_term: bool, bonds_left: i
             continue
         money = x.spent + x.deposited
         if x.section in ("54", "54F"):
-            money = min(money, R["new_house_cost_cap"])
+            money = min(money, house_left)
+            house_left -= money
         if x.section == "54EC":
             money = min(money, bonds_left - bonds)
             bonds += money

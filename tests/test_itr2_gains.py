@@ -146,8 +146,18 @@ def test_two_houses_only_up_to_two_crore():
     assert exempt(dict(section="54", spent=30000000, bought_on="2026-02-01", two_houses=True), HOUSE | dict(sale_price=24000000))[0] == 20000000
 
 
+def test_two_houses_only_under_section_54():
+    plot = HOUSE | dict(residential_house=False)
+    amount, warnings = exempt(dict(section="54F", spent=10000000, bought_on="2026-02-01", two_houses=True), plot)
+    assert amount == 0 and "only section 54 allows two houses" in warnings[0]
+
+
 def test_new_house_counts_up_to_ten_crore():
-    assert exempt(dict(section="54", spent=150000000, bought_on="2026-02-01"), HOUSE | dict(sale_price=204000000))[0] == 100000000
+    big = HOUSE | dict(sale_price=204000000)  # gain 20 crore
+    assert exempt(dict(section="54", spent=150000000, bought_on="2026-02-01"), big)[0] == 100000000
+    # One limit, however the cost is entered (second proviso to s.54(1), and s.54(2)).
+    assert exempt(dict(section="54", spent=80000000, deposited=80000000, bought_on="2026-02-01"), big)[0] == 100000000
+    assert exempt([dict(section="54", spent=80000000, bought_on="2026-02-01"), dict(section="54", deposited=80000000)], big)[0] == 100000000
 
 
 def test_house_from_the_sale_of_shares_is_in_proportion():
@@ -163,6 +173,14 @@ def test_bonds_up_to_fifty_lakh_within_six_months():
     # One limit for all sales of the year.
     r = gains({**HOUSE, "reinvestments": [bonds]}, {**HOUSE, "reinvestments": [bonds]})
     assert r["capital_gains"]["by_rate"]["long_term_112"] == 12000000 - 5000000
+
+
+def test_foreign_exchange_asset_only_for_a_non_resident_indian():
+    shares = sale("unlisted_shares", 2000000, 1000000)
+    new = dict(section="115F", spent=1000000, bought_on="2025-10-01")
+    amount, warnings = exempt(new, shares)
+    assert amount == 0 and "only for a non-resident Indian" in warnings[0]
+    assert exempt(new, shares | dict(special_section="115E"), residence="non_resident")[0] == 500000  # half the price, half the gain
 
 
 def test_farm_land():
@@ -183,6 +201,8 @@ def test_buyback_is_dividend_and_the_cost_is_a_loss():
     assert r["other_sources"]["buyback_dividend"] == 500000 and r["gross_total_income"] == 2000000 + 500000 + 425000 - 200000
     assert r["losses_set_off_against"]["long_term_loss"] == {"long_term_112A": 200000}
     assert gains(back)["losses_carried_forward"]["long_term"] == 200000
+    with pytest.raises(ValidationError, match="shares a company bought back"):
+        tp2(0, sales=[sale("land_or_building", 500000, 200000, bought_back=True)])
 
 
 # 16. Extra compensation; 17. Crypto (s.115BBH)
@@ -198,6 +218,8 @@ def test_crypto():
     assert (new2(t)["tax_after_rebate"], old2(t)["net_tax"]) == (105000 + 90000, 374400)
     r = new2(tp2(1575000, crypto_sales=[dict(sale_price=500000, cost=200000), dict(sale_price=100000, cost=400000)]))
     assert r["tax_at_special_rates"]["crypto"]["tax"] == 90000 and warned(r, "crypto")
+    with pytest.raises(ValidationError, match="sold_on"):
+        tp2(0, crypto_sales=[dict(sale_price=500000, sold_on="2024-08-01")])
 
 
 def test_crypto_does_not_use_the_unused_exemption_or_rebate():

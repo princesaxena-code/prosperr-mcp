@@ -4,11 +4,11 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from ..common import RULES, to_date
+from ..common import check_in_year
 from ..models import Base, Rupees
 
 Term = Literal["short", "long"]
-YEAR_START, YEAR_END = to_date(RULES["fy_start"]), to_date(RULES["fy_end"])
+SHARES = ("listed_equity", "listed_security", "unlisted_shares")
 
 
 class Improvement(Base):
@@ -24,12 +24,12 @@ class Improvement(Base):
 
 class Reinvestment(Base):
     """Money put into a new asset to save tax on the gain."""
-    section: Literal["54", "54B", "54EC", "54F", "115F"] = Field(description="54: a house sold, another house in India. 54B: farm land. 54EC: NHAI, REC or other notified bonds, for land or buildings. 54F: any other long-term asset sold, a house in India. 115F: non-resident Indian's foreign exchange asset.")
+    section: Literal["54", "54B", "54EC", "54F", "115F"] = Field(description="54: a house sold, another house in India. 54B: farm land. 54EC: NHAI, REC or other notified bonds, for land or buildings. 54F: any other long-term asset sold, a house in India. 115F: non-resident Indian's foreign exchange asset, sold under special_section 115E.")
     spent: Rupees = Field(0, description="Spent on the new asset up to the filing date.")
-    deposited: Rupees = Field(0, description="Put in the Capital Gains Account Scheme before filing and by 31 Jul 2026 (54, 54B, 54F).")
+    deposited: Rupees = Field(0, description="Put in the Capital Gains Account Scheme before filing and by 31 Jul 2026 (54, 54B, 54F). A later deposit does not count.")
     bought_on: date | None = Field(None, description="Date the new asset was bought or the bonds were allotted. Leave empty if only a deposit was made.")
     constructed: bool = Field(False, description="The new house is built, not bought: 3 years allowed instead of 2.")
-    two_houses: bool = Field(False, description="s.54: two houses bought. Allowed once in a lifetime, for a gain up to Rs 2 crore.")
+    two_houses: bool = Field(False, description="s.54 only: two houses bought. Allowed once in a lifetime, for a gain up to Rs 2 crore.")
     owned_more_than_one_house: bool = Field(False, description="s.54F: owned more than one other house on the date of sale. The exemption is then not allowed.")
 
     @model_validator(mode="after")
@@ -60,8 +60,8 @@ class Sale(Base):
                   "other_asset", "business_undertaking", "depreciated_asset"] = Field(description=(
         "listed_equity: equity share, equity fund or business trust unit, with securities transaction tax (STT) paid; also a taxable ULIP payout. "
         "listed_security: other listed securities, such as listed bonds, gold bonds or listed shares sold without STT. "
-        "debt_fund_or_unlisted_bond: debt fund bought on or after 1 Apr 2023, market-linked debenture, unlisted bond or debenture (s.50AA, always short-term). "
-        "other_asset: gold, jewellery, foreign shares, debt funds bought before 1 Apr 2023, and the rest. "
+        "debt_fund_or_unlisted_bond: fund with over 65% in debt, bought on or after 1 Apr 2023, market-linked debenture, unlisted bond or debenture (s.50AA, always short-term). "
+        "other_asset: gold, jewellery, foreign shares, gold and overseas funds, debt funds bought before 1 Apr 2023, and the rest. "
         "business_undertaking: slump sale (s.50B); sale_price is the fair value and cost the net worth. "
         "depreciated_asset: asset on which depreciation was claimed (s.50); cost is the written down value. "
         "Leave out gold bonds redeemed by RBI and city farm land acquired by the government, s.10(37): not taxed."))
@@ -84,7 +84,7 @@ class Sale(Base):
     farm_land_used_two_years: bool = Field(False, description="Used for farming by the taxpayer or a parent for the 2 years before sale (s.54B).")
     loss_to_ignore: Rupees = Field(0, description="Loss not allowed because the units or shares were bought around a dividend or bonus date (s.94(7) and (8)).")
     reinvestments: list[Reinvestment] = Field(default_factory=list)
-    foreign_currency: ForeignCurrency | None = Field(None, description="Non-resident, shares or debentures of an Indian company bought in foreign currency (s.48 first proviso). Not for listed_equity held long-term.")
+    foreign_currency: ForeignCurrency | None = Field(None, description="Non-resident, shares or debentures of an Indian company bought in foreign currency (s.48 first proviso). Not used for listed_equity or unlisted_shares held long-term (s.112A, 112(1)(c)(iii)), unless the unlisted shares are under 115E.")
     special_section: Literal["115AC", "115ACA", "115AD", "115E"] | None = Field(None, description=(
         "115AC: non-resident's bonds or GDRs bought in foreign currency. 115ACA: resident employee's GDRs of the employer. "
         "115AD: foreign portfolio investor. 115E: non-resident Indian's foreign exchange asset, if Chapter XII-A is chosen."))
@@ -97,8 +97,7 @@ class Sale(Base):
                 raise ValueError("give the dates, not only the term")
         elif not self.sold_on or not (self.bought_on or self.kind in ("depreciated_asset", "debt_fund_or_unlisted_bond")):
             raise ValueError("give bought_on and sold_on, or the term for totals from a broker statement")
-        if self.sold_on and not YEAR_START <= self.sold_on <= YEAR_END:
-            raise ValueError("sold_on must fall in the year 1 Apr 2025 to 31 Mar 2026")
+        check_in_year("sold_on", self.sold_on)
         if self.bought_on and self.sold_on and self.bought_on > self.sold_on:
             raise ValueError("bought_on is after sold_on")
         if self.previous_owner_bought_on and self.bought_on and self.previous_owner_bought_on > self.bought_on:
@@ -109,6 +108,8 @@ class Sale(Base):
             raise ValueError("stamp_value is for land_or_building and fair_value for unlisted_shares")
         if self.fair_value_2018 and self.kind != "listed_equity":
             raise ValueError("fair_value_2018 is for listed_equity")
+        if self.bought_back and self.kind not in SHARES:
+            raise ValueError("bought_back is for shares a company bought back from its shareholders")
         return self
 
 
@@ -121,8 +122,7 @@ class WithdrawnExemption(Base):
 
     @model_validator(mode="after")
     def _check(self):
-        if not YEAR_START <= self.taxable_on <= YEAR_END:
-            raise ValueError("taxable_on must fall in the year 1 Apr 2025 to 31 Mar 2026")
+        check_in_year("taxable_on", self.taxable_on)
         return self
 
 
@@ -131,3 +131,8 @@ class CryptoSale(Base):
     sale_price: Rupees
     cost: Rupees = Field(0, description="Purchase price only. No other expense is allowed. For a gift, the value taxed as a gift.")
     sold_on: date | None = None
+
+    @model_validator(mode="after")
+    def _check(self):
+        check_in_year("sold_on", self.sold_on)
+        return self

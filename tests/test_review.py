@@ -180,6 +180,36 @@ def test_doubtful_sales(sale, expected):
     assert asked(two(sales=[sale], tds_tcs=500000)) == expected
 
 
+FUND = dict(kind="debt_fund_or_unlisted_bond", bought_on="2021-01-01", sold_on="2025-09-01", sale_price=1500000, cost=1000000, reinvestments=[],
+            previous_owner_bought_on=None)
+OLD_HOUSE = LAND | dict(residential_house=True, sale_price=9000000, stamp_value=9000000)
+
+
+def new_house(*new, **kw):
+    """What is asked about the new assets bought with the money from a house."""
+    return asked(two(sales=[OLD_HOUSE | dict(reinvestments=list(new))], tds_tcs=1000000, **kw))
+
+
+def test_debt_fund_from_before_april_2023():
+    assert asked(two(sales=[FUND])) == {"old_debt_fund:1"}
+    assert asked(two(sales=[FUND | dict(bought_on="2023-04-01")])) == set()
+
+
+def test_doubtful_new_house():
+    paid, paid_later = dict(section="54", spent=2000000, bought_on="2025-10-01"), dict(section="54", spent=2000000, bought_on="2026-07-25")
+    deposit, late = dict(section="54", deposited=2000000), dict(filing_date="2026-12-20")
+    assert new_house(paid) == new_house(deposit) == new_house(paid_later, filing_date="2026-07-25") == set()
+    assert new_house(paid_later) == {"new_asset_after_return:1"}
+    assert new_house(deposit, **late) == {"late_deposit:1"} and new_house(paid, **late) == set()
+    assert new_house(paid, paid | dict(bought_on="2026-02-01")) == {"two_new_houses:1"}
+    assert new_house(paid | dict(two_houses=True), paid | dict(bought_on="2026-02-01", two_houses=True)) == set()
+
+
+def test_same_new_house_for_two_sales():
+    sold = OLD_HOUSE | dict(reinvestments=[dict(section="54", spent=2000000, bought_on="2025-10-01")])
+    assert asked(two(sales=[sold, sold | dict(cost=2500000)], tds_tcs=1000000)) == {"same_new_asset"}
+
+
 def test_same_sale_twice_and_crypto_without_cost():
     assert asked(two(sales=[LAND, LAND], tds_tcs=500000)) == {"repeated_sales"}
     assert asked(two(crypto_sales=[dict(sale_price=100000)])) == {"crypto_cost:1"}
@@ -193,6 +223,14 @@ def test_deductions_not_mentioned_are_asked():
 
 def test_foreign_assets_lead_to_foreign_income():
     assert asked(two(disclosures=ITR2["disclosures"] | dict(has_foreign_assets=True))) == {"foreign_income"}
+
+
+def test_foreign_tax_relief_needs_the_income_in_the_return():
+    abroad = dict(country="USA", income=900000, tax_paid=300000, treaty_country=True)
+    here = dict(foreign_income=[abroad], disclosures=ITR2["disclosures"] | dict(has_foreign_assets=True))
+    assert asked(two(**here)) == {"foreign_income_missing"}
+    assert asked(two(**here, other_sources=ITR2["other_sources"] | dict(other=900000), tds_tcs=300000)) == set()
+    assert asked(two(**here | dict(foreign_income=[abroad | dict(kind="long_term_112")]))) == {"foreign_gain_missing:long_term_112"}
 
 
 def test_a_family_is_not_asked_personal_questions():

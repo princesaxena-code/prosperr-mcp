@@ -5,6 +5,7 @@ from pydantic import Field, model_validator
 
 from ..common import RULES
 from ..models import Base, Rupees
+from .source_models import ANYONE, RESIDENT_ONLY
 
 DAYS_THIS_YEAR = 365  # 1 Apr 2025 to 31 Mar 2026
 
@@ -93,6 +94,15 @@ def no_return_needed(residence: str, taxed: dict, gross_total_income: int, tds: 
     under_115a = all(name in INCOME_115A for name in taxed)
     under_115g = all(name.startswith("long_term") or name in CHAPTER_XIIA for name in taxed) and any(name in CHAPTER_XIIA for name in taxed)
     return (under_115a or under_115g) and tds >= sum(line["tax"] for line in taxed.values())
+
+
+def wrong_for_residence(t) -> list[str]:
+    """Income and sales under a section that is not open to someone of this residence. One of the two facts is wrong, so nothing is computed."""
+    shared = [x for x in (*t.income_of_others, *t.pass_through, t.spouse_income_5a) if x]
+    entries = [(x.kind, x.kind in RESIDENT_ONLY) for source in (t.other_sources, *shared) for x in source.flat_rate_income if x.kind not in ANYONE]
+    entries += [(f"Sale {i} under section {s.special_section}", s.special_section == "115ACA") for i, s in enumerate(t.sales, 1) if s.special_section]
+    return [f"{what}: only for {'residents' if for_residents else 'non-residents'}, but `residence` is {t.residence}. Correct one of them"
+            for what, for_residents in dict.fromkeys(entries) if for_residents != t.is_resident]
 
 
 def residential_status(stay: Stay) -> dict:

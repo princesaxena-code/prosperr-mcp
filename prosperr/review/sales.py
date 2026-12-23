@@ -2,7 +2,7 @@
 from collections.abc import Iterator
 from datetime import date
 
-from ..common import RULES, to_date
+from ..common import RULES, in_words, to_date
 from ..itr2.sales import START_2001, is_long_term
 from .case import Ask, Case, not_given, rupees
 
@@ -74,6 +74,11 @@ def doubts(case: Case) -> Iterator[Ask]:
         if s.stamp_value > s.sale_price * STAMP_TIMES_PRICE:
             yield Ask(f"stamp_value_high:{i}", f"Are the stamp value of {rupees(s.stamp_value)} and the price of {rupees(s.sale_price)} both right?",
                       "Tax is on the stamp value, which is many times the price", [f"sales[{i}]"])
+        since = RULES["capital_gains"]["debt_fund_always_short_term_from"]
+        if s.kind == "debt_fund_or_unlisted_bond" and (s.bought_on is None or s.bought_on < to_date(since)):
+            yield Ask(f"old_debt_fund:{i}", f"Is the asset sold for {rupees(s.sale_price)} a debt fund bought before {in_words(since)}?",
+                      "Such a fund can be long-term, with a lower rate: enter it as other_asset. Market-linked debentures and unlisted bonds are always "
+                      "short-term (s.50AA)", [f"sales[{i}]"])
         if not s.fair_value_2018:
             continue
         if s.term:

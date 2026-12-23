@@ -108,8 +108,10 @@ Rs 12 lakh: the Rs 60,000 limit on the rebate (s.87A) applies only up to Rs 12 l
 
 ## Choices the engine makes
 
-- **Loss set-off:** the Act lets the taxpayer choose the order. The engine tries many orders and keeps the lowest tax. Against random
-  orders it lost in about 1 of 3,000 invented cases, by under Rs 2,000.
+- **Loss set-off:** the Act lets the taxpayer choose the order. The engine tries many orders and keeps the lowest tax. A separate search that
+  splits each loss freely (`tests/second_calculator/set_off.py`) found a cheaper way in 1 of 80,000 invented cases, by Rs 1,962. With farm income in the new
+  regime, the cheapest order can leave a long-term loss unused, because of the oddity above. In the old regime up to Rs 5 lakh, the rebate covers
+  tax on short-term share gains but not on gains u/s 112A (s.112A(6)), so the engine also looks for the split where the rebate just runs out.
 - **Minor child's Rs 1,500 exemption (s.10(32)):** taken off slab-rate income first.
 - **Treaty rate or slab rates (s.90(2)):** for a non-resident's ordinary interest, the engine tries both and keeps the lower tax. With more
   than four such incomes, it takes all of them one way or the other.
@@ -123,12 +125,20 @@ The result stays a draft (`final` false) until these are answered: residential s
 losses, tax paid, the stamp value of land or buildings (s.50C), the fair value of unlisted shares (s.50CA), the 31 Jan 2018 price of older shares
 (s.55(2)(ac)), any cost left out, whether an asset was inherited or a gift (s.49(1)), a cost or stamp value many times the price, and entries that
 appear twice. Totals from a broker with 2018 prices are also questioned, because the Act compares
-each share on its own. Last, the user approves the list of facts. The code is in `prosperr/review/`.
+each share on its own. So are:
+- a debt fund bought before 1 Apr 2023, which can be long-term (s.50AA)
+- a new house, farm land or bonds paid for after the return, or used for two sales; a deposit in the Capital Gains Account when the return is
+  late; and two new houses (s.54 to 54F)
+- foreign income on which relief is claimed, but which is not in the return (s.90, 91)
+
+Last, the user approves the list of facts. The code is in `prosperr/review/`.
 
 ## Refused, or left to the user
 
 - A Hindu undivided family with income under sections that are only for individuals, or as a foreign portfolio investor.
 - A non-resident with both Portuguese Civil Code income and pass-through income.
+- Income or a sale under a section that is not open to someone of that residence, such as a non-resident's royalty for a resident. One of the
+  two facts is wrong, so nothing is computed.
 - Entered as final figures: fair values, stamp values, foreign exchange rates, relief u/s 89, royalty that qualifies for 80QQB and
   80RRB, and tax put off on start-up shares in earlier years.
 - Not produced: the filing JSON, and the detailed entries of Schedules AL, FA, FSI and TR. `schedules_to_fill` lists which are needed.

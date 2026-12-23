@@ -6,7 +6,7 @@ from typing import NamedTuple
 from ..common import RULES, nearest, to_date
 from .exemptions import add_months, exemption
 from .periods import Periods, in_period
-from .sale_models import Sale
+from .sale_models import SHARES, Sale
 
 R = RULES["capital_gains"]
 START_2001 = date(2001, 4, 1)
@@ -55,6 +55,14 @@ def _cost(s: Sale, price: int, long_term: bool) -> int:
     return cost
 
 
+def _uses_foreign_currency(s: Sale, resident: bool, long_term: bool) -> bool:
+    """s.48 first proviso: a non-resident's shares and debentures of Indian companies. Not s.50AA; nor long-term gains under s.112A
+    (s.48 third proviso) or, on unlisted shares, s.112(1)(c)(iii); nor s.115AC(3), 115ACA(3) and 115AD(3). s.115D(2) leaves it for 115E."""
+    if resident or s.kind not in SHARES or s.special_section not in (None, "115E"):
+        return False
+    return not long_term or s.kind == "listed_security" or s.kind == "unlisted_shares" and s.special_section == "115E"
+
+
 def _in_foreign_currency(s: Sale, price: int, cost: int) -> int:
     """s.48 first proviso and Rule 115A."""
     f = s.foreign_currency
@@ -79,10 +87,11 @@ def gain_on(s: Sale, resident: bool, bonds_left: int, warnings: list) -> Gain:
     long_term = is_long_term(s)
     price = _price(s)
     cost, improvements = _cost(s, price, long_term), sum(i.amount for i in s.improvements)
-    if s.foreign_currency and not resident and not s.special_section and not (s.kind == "listed_equity" and long_term):
+    gain = price - s.transfer_expenses - cost - improvements
+    if s.foreign_currency and _uses_foreign_currency(s, resident, long_term):
         gain = _in_foreign_currency(s, price, cost)
-    else:
-        gain = price - s.transfer_expenses - cost - improvements
+    elif s.foreign_currency:
+        warnings.append(f"Exchange rates not used for a sale of {s.kind}: s.48 first proviso does not cover it, so the gain is in rupees")
     if gain < 0:
         gain = min(0, gain + s.loss_to_ignore)  # s.94(7), (8)
     exempt, bonds = exemption(s, gain, price - s.transfer_expenses, long_term, bonds_left, warnings) if gain > 0 else ({}, 0)

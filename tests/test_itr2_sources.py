@@ -77,8 +77,6 @@ def test_early_provident_fund_bears_the_tax_of_the_earlier_years():
 def test_flat_rates_for_residents():
     kinds = [dict(kind="patent", amount=100000), dict(kind="carbon_credits", amount=200000), dict(kind="gdr_dividend", amount=300000)]
     assert sources(gross=2075000, flat_rate_income=kinds)["tax_after_rebate"] == 200000 + 60000
-    r = sources(flat_rate_income=[dict(kind="fpi_income", amount=100000)])
-    assert r["total_income"] == 925000 and "only for non-residents" in r["warnings"][0]
 
 
 # Money paid back by a REIT or InvIT (s.56(2)(xii)): A - B - C, never below zero

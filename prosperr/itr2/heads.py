@@ -10,7 +10,7 @@ from .models import Itr2Taxpayer
 from .periods import NONE, Periods, add, in_period
 from .rates import percent, special
 from .shared_models import IncomeByHead, IncomeOfOthers
-from .source_models import RESIDENT_ONLY, ANYONE, FlatRateIncome
+from .source_models import FlatRateIncome
 from .sources import other_sources
 from .tax import Special
 from .treaties import ordinary_rate, treaty_rate
@@ -72,9 +72,6 @@ def _half(amount: int) -> int:
 def _flat_rate(items: list[FlatRateIncome], resident: bool, warnings: list) -> list[tuple[str, int, Periods, Fraction | None]]:
     out = []
     for x in items:
-        if x.kind not in ANYONE and (x.kind in RESIDENT_ONLY) != resident:
-            warnings.append(f"{x.kind} left out: it is only for {'residents' if x.kind in RESIDENT_ONLY else 'non-residents'}")
-            continue
         rate = treaty_rate(x.treaty, percent(x.kind), resident, warnings)
         out.append((x.kind, x.amount, in_period(x.amount, x.received_on), rate))
     return out

@@ -8,7 +8,9 @@ from typing import NamedTuple
 from pydantic import BaseModel
 
 from ..itr2.models import Itr2Taxpayer
-from ..models import CommonFacts
+from ..models import CommonFacts, RevisedReturn, SpecialReturn, UpdatedReturn
+
+DETAILS = {RevisedReturn: "revised.", SpecialReturn: "special.", UpdatedReturn: "updated."}  # where their fields are in the input
 
 
 class Ask(NamedTuple):
@@ -40,6 +42,11 @@ class Case:
         for name in rest:
             value = getattr(value, name)
         return _plain(value)
+
+    @property
+    def filing(self) -> tuple[str, date]:
+        """The input field and the date of the return being computed."""
+        return f"{DETAILS.get(type(self.details), '')}filing_date", (self.details or self.t).filing_date
 
     @property
     def old_matters(self) -> bool:

@@ -2,8 +2,9 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
+from ..common import check_in_year
 from ..models import Base, Rupees
 from .source_models import FlatRateIncome
 
@@ -20,6 +21,11 @@ class IncomeByHead(Base):
     crypto: Rupees = 0
     flat_rate_income: list[FlatRateIncome] = Field(default_factory=list, description="Winnings and other income taxed at a flat rate.")
     arisen_on: date | None = Field(None, description="Used only for 234C interest on gains and dividends.")
+
+    @model_validator(mode="after")
+    def _check_date(self):
+        check_in_year("arisen_on", self.arisen_on)
+        return self
 
 
 class IncomeOfOthers(IncomeByHead):

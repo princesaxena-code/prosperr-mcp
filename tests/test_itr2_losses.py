@@ -139,6 +139,22 @@ def test_no_random_order_of_set_off_beats_the_one_chosen():
     assert checked > 1000
 
 
+def test_old_rebate_covers_short_term_share_gains_but_not_112a():
+    # Rs 5 lakh is left. On Rs 3,12,500 of short-term gain, tax is 20% of 62,500: just the rebate of 12,500. The rest is better left as s.112A gain,
+    # with 12.5% on 62,500. Bringing that gain down to the tax-free 1.25 lakh instead would cost 12,500.
+    r = old2(tp2(0, salaries=[], sales=[gain("listed_equity", 500000), gain("listed_equity", 500000, True)],
+                 losses_brought_forward=[earlier("2024-25", short_term=500000)]))
+    assert left(r) == pytest.approx({"short_term_111A": 312500, "long_term_112A": 187500}, abs=5) and r["tax_after_rebate"] == 7813
+
+
+def test_farm_income_can_make_it_cheaper_to_stay_just_above_the_rebate_limit():
+    # Rs 12,00,000 with Rs 4 lakh from farming: tax 1,20,000 - 20,000, less the rebate of at most 60,000. At Rs 12,00,010, s.87A leaves only Rs 10 of
+    # tax. So Rs 10 of the short-term loss goes against the long-term gain, and Rs 10 of the long-term loss is carried forward.
+    r = new2(tp2(1075000, agricultural_income=400000, sales=[gain("other_asset", 400000), gain("other_asset", 300000, True)],
+                 losses_brought_forward=[earlier("2024-25", short_term=200000, long_term=300000)]))
+    assert (r["total_income"], r["net_tax"], r["earlier_losses_carried_forward"]) == (1200010, 10, {"long_term": {"2024-25": 10}})
+
+
 def test_home_loan_loss_split_between_a_share_gain_and_salary():
     # Rs 1,87,411 of s.112A gain: only Rs 62,411 of the loss is worth using there. The rest saves 20% on salary.
     r = old2(tp2(1100000, sales=[gain("listed_equity", 187411, True)], house_properties=[dict(kind="self_occupied", loan_interest=200000)]))

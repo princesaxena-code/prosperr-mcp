@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from ..common import RULES, to_date
+from ..common import check_in_year
 from ..models import Base, OtherSources, Rupees
 from .sale_models import Treaty
 
@@ -110,6 +110,5 @@ class Itr2OtherSources(OtherSources):
         if self.machinery_rent_expenses and not self.machinery_rent:
             raise ValueError("machinery_rent_expenses need machinery_rent")
         for x in self.flat_rate_income:
-            if x.received_on and not to_date(RULES["fy_start"]) <= x.received_on <= to_date(RULES["fy_end"]):
-                raise ValueError("received_on must fall in the year 1 Apr 2025 to 31 Mar 2026")
+            check_in_year("received_on", x.received_on)
         return self

@@ -10,7 +10,7 @@ from .heads import Heads, income_by_head, with_spouse_interest
 from .minimum_tax import foreign_tax_relief, use_credits
 from .models import Itr2Taxpayer
 from .periods import arisen_by
-from .residence import no_return_needed
+from .residence import no_return_needed, wrong_for_residence
 from .set_off_order import Outcome, cheapest
 from .source_models import INDIVIDUAL_ONLY
 from .startup import deferred_tax
@@ -35,7 +35,7 @@ def itr2_issues(t: Itr2Taxpayer) -> list[str]:
         (t.spouse_income_5a is not None and t.residence == "non_resident" and bool(t.pass_through),
          "Portuguese Civil Code income together with pass-through income of a non-resident is not supported"),
     ]
-    return [message for failed, message in checks if failed]
+    return [message for failed, message in checks if failed] + wrong_for_residence(t)
 
 
 def _income_by_instalment(heads: Heads, best: Outcome, i: int) -> Income:

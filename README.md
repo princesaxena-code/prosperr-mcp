@@ -23,6 +23,8 @@ Tests: `.venv/bin/python -m pytest`. They include a line-by-line match with the 
 utilities on invented taxpayers; `tests/official_utility/` explains how, and which parts of the utility cannot be read.
 `tests/test_consistency.py` checks relations between results, such as more income never meaning less tax. For a longer run of it:
 `ROUNDS=600 .venv/bin/python -m pytest tests/test_consistency.py`.
+`tests/test_second_calculator.py` compares the engine with second calculations written from the Act, for what the utilities keep in locked
+macros: ITR-1 tax with interest and fees, gains and exemptions on each sale, residential status, and the order of loss set-off. `ROUNDS` works there too.
 
 ITR-1 covers salary, up to two houses, other sources, tax-free LTCG u/s 112A and agricultural income up to Rs 5,000.
 ITR-2 adds capital gains, crypto, losses, winnings, gifts, income of a spouse or child, families, non-residents and foreign

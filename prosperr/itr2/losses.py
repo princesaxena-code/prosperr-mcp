@@ -2,10 +2,10 @@
 
 Income is held in pools, one for each way it is taxed. The Act lets the taxpayer choose which income a loss goes against, so
 the set-off takes a `Plan`: the order in which pools are used. set_off_order.py tries the plans and keeps the lowest tax."""
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from fractions import Fraction
 from itertools import permutations
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 from ..common import RULES, to_date
 from .loss_models import EarlierLoss
@@ -13,6 +13,9 @@ from .loss_models import EarlierLoss
 SLAB_POOLS = ("other_heads", "short_term_slab")  # taxed together at slab rates
 MOST_TO_REORDER = 5  # flat-rate pools tried in every order; any more keep the order of their rates
 Plan = list[tuple[str, int | None]]  # (pool or "slab", most to use there)
+# Which loss gives way when two could use the same income: usually short-term losses are used after long-term ones, and a house loss
+# goes wherever the plan says. `house_off_112a` keeps the house loss away from gains u/s 112A while there is other income.
+Turns = Literal["usual", "short_term_first", "house_off_112a"]
 
 
 class Result(NamedTuple):
@@ -61,10 +64,10 @@ class _SetOff:
         return loss - used
 
 
-def plans(rates: dict[str, Fraction], slab_steps: list[int], first_from_112a: int = 0) -> Iterator[Plan]:
+def plans(rates: dict[str, Fraction], slab_steps: list[int], first_from_112a: Iterable[int] = ()) -> Iterator[Plan]:
     """Every order of the flat-rate pools in `rates`, with slab income placed anywhere among them, or first used only up to an
-    amount in `slab_steps` (what brings it down to the next slab limit). `first_from_112a` is what brings the
-    gain u/s 112A down to its tax-free amount."""
+    amount in `slab_steps` (what brings it down to the next slab limit). `first_from_112a` has amounts to use first on the
+    gain u/s 112A, such as what brings it down to its tax-free part."""
     pools = sorted(rates, key=lambda p: -rates[p])
     last = [(p, None) for p in pools[MOST_TO_REORDER:]]
     for order in permutations(pools[:MOST_TO_REORDER]):
@@ -72,8 +75,8 @@ def plans(rates: dict[str, Fraction], slab_steps: list[int], first_from_112a: in
         for i in range(len(flat) + 1):
             plan = [*flat[:i], ("slab", None), *flat[i:], *last]
             yield plan
-            if first_from_112a:
-                yield [("long_term_112A", first_from_112a), *plan]
+            for amount in first_from_112a:
+                yield [("long_term_112A", amount), *plan]
         for amount in slab_steps:
             yield [("slab", amount), *flat, ("slab", None), *last]
 
@@ -107,17 +110,18 @@ def _use_earlier(losses: list[EarlierLoss], kind: str, regime: str, against, war
 
 
 def set_off_losses(house: int, other: int, other_loss: int, race_horses: int, gains: dict[str, int], earlier: list[EarlierLoss], regime: str,
-                   plan: Plan, warnings: list, filed_late: bool) -> Result:
+                   plan: Plan, warnings: list, filed_late: bool, turns: Turns = "usual") -> Result:
     """`house`, `race_horses` and `gains` can be losses. `other` is income of the remaining heads at slab rates, and
-    `other_loss` a loss under other sources."""
+    `other_loss` a loss under other sources. s.70 and 74 do not say whether short-term or long-term losses go first."""
     horse_profit = max(0, race_horses)
     pools = {**gains, "other_heads": max(0, house) + other + horse_profit}
     state = _SetOff(pools, plan)
     used, carried, by_year = {}, {}, {}
 
-    # Within capital gains (s.70): long-term losses first, as they have fewer places to go.
-    for kind, prefix, reach in (("long_term", "long_term", "long"), ("short_term", "short_term", "any")):
-        loss = -sum(min(0, amount) for name, amount in gains.items() if name.startswith(prefix))
+    # Within capital gains (s.70): long-term losses first unless told otherwise, as they have fewer places to go.
+    kinds = [("long_term", "long"), ("short_term", "any")]
+    for kind, reach in reversed(kinds) if turns == "short_term_first" else kinds:
+        loss = -sum(min(0, amount) for name, amount in gains.items() if name.startswith(kind))
         rest = state.use(f"{kind}_loss", loss, lambda pool, reach=reach: _is_gain(pool, reach))
         used[f"{kind}_loss"], carried[kind] = loss - rest, rest
 
@@ -132,7 +136,8 @@ def set_off_losses(house: int, other: int, other_loss: int, race_horses: int, ga
         warnings.append(f"House property loss of Rs {loss} cannot be set off or carried forward in the new regime")
         loss = 0
     allowed = min(loss, RULES["house_property"]["loss_setoff_cap"])  # s.71(3A)
-    used["house_property_loss"] = allowed - state.use("house_property_loss", allowed, lambda pool: True)
+    rest = state.use("house_property_loss", allowed, lambda pool: turns != "house_off_112a" or pool != "long_term_112A")
+    used["house_property_loss"] = allowed - state.use("house_property_loss", rest, lambda pool: True)
     carried["house_property"] = loss - used["house_property_loss"]
     carried["race_horses"] = max(0, -race_horses)
 
@@ -151,10 +156,12 @@ def set_off_losses(house: int, other: int, other_loss: int, race_horses: int, ga
         rest = state.use_same_head("earlier_race_horses_loss", amount, horses_left)
         horses_left -= amount - rest
         return rest
-    against = {"house_property": against_house, "race_horses": against_horses,
-               "long_term": lambda amount: state.use("earlier_long_term_loss", amount, lambda pool: _is_gain(pool, "long")),
-               "short_term": lambda amount: state.use("earlier_short_term_loss", amount, lambda pool: _is_gain(pool, "any"))}
-    for kind, use in against.items():
+    against = [("house_property", against_house), ("race_horses", against_horses),
+               ("long_term", lambda amount: state.use("earlier_long_term_loss", amount, lambda pool: _is_gain(pool, "long"))),
+               ("short_term", lambda amount: state.use("earlier_short_term_loss", amount, lambda pool: _is_gain(pool, "any")))]
+    if turns == "short_term_first":
+        against[2:] = reversed(against[2:])
+    for kind, use in against:
         used[f"earlier_{kind}_loss"], by_year[kind] = _use_earlier(earlier, kind, regime, use, warnings)
 
     if filed_late:  # s.80 with s.139(3)

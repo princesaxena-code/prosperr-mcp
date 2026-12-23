@@ -31,6 +31,12 @@ def to_date(text: str) -> date:
     return date.fromisoformat(text)
 
 
+def check_in_year(name: str, d: date | None) -> None:
+    """For the input models: a date outside 1 Apr 2025 to 31 Mar 2026 belongs to another return."""
+    if d and not to_date(RULES["fy_start"]) <= d <= to_date(RULES["fy_end"]):
+        raise ValueError(f"{name} must fall in the year {in_words(RULES['fy_start'])} to {in_words(RULES['fy_end'])}")
+
+
 def in_words(d: date | str) -> str:
     """A date as people write it, such as 1 Apr 2019."""
     d = to_date(d) if isinstance(d, str) else d

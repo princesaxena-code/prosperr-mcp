@@ -1,7 +1,7 @@
 """ITR-2 residential status, non-residents and foreign income: scenarios 33 to 38. Figures are worked out by hand from the Act."""
 import pytest
 
-from prosperr.engine import residential_status
+from prosperr.engine import compute_itr2, residential_status
 from prosperr.itr2.residence import Stay
 from tests.helpers import new2, old2, tp2
 
@@ -81,6 +81,36 @@ def test_non_resident_rates():
              "nri_investment_income": 20000, "dividend_ifsc": 10000}
     r = new2(tp2(0, salaries=[], residence=NR, other_sources=dict(flat_rate_income=[dict(kind=k, amount=100000) for k in kinds])))
     assert {k: v["tax"] for k, v in r["tax_at_special_rates"].items()} == kinds
+
+
+RATES = dict(average_rate_at_purchase=60, average_rate_at_sale=85, buying_rate_at_sale=84.5)
+
+
+@pytest.mark.parametrize("kind, bought, section, used", [
+    ("listed_security", "2015-01-01", None, True), ("unlisted_shares", "2025-01-01", None, True), ("listed_equity", "2025-01-01", None, True),
+    ("listed_equity", "2020-01-01", None, False),  # s.48 third proviso
+    ("unlisted_shares", "2015-01-01", None, False),  # s.112(1)(c)(iii)
+    ("unlisted_shares", "2015-01-01", "115E", True),  # s.115D(2) shuts out only the second proviso
+    ("listed_security", "2015-01-01", "115AC", False), ("listed_security", "2015-01-01", "115AD", False), ("other_asset", "2015-01-01", None, False)])
+def test_gain_in_the_currency_of_purchase(kind, bought, section, used):
+    """s.48 first proviso: 17,00,000 / 85 less 6,00,000 / 60 is 10,000 units, at Rs 84.50 each. In rupees the gain is 11,00,000."""
+    s = dict(kind=kind, bought_on=bought, sold_on="2025-08-01", sale_price=1700000, cost=600000, special_section=section, foreign_currency=RATES)
+    r = new2(tp2(0, salaries=[], residence=NR, sales=[s]))
+    assert list(r["capital_gains"]["by_rate"].values()) == [845000 if used else 1100000]
+    assert any("Exchange rates not used" in w for w in r["warnings"]) != used
+
+
+# Income or a sale that does not fit the residence: one of the two is wrong, so there is no result
+
+@pytest.mark.parametrize("residence, entries, text", [
+    (R, dict(other_sources=dict(flat_rate_income=[dict(kind="royalty_or_technical_fees", amount=5000000)])), "royalty_or_technical_fees: only for non-residents"),
+    (NOR, dict(other_sources=dict(flat_rate_income=[dict(kind="fpi_income", amount=5000000)])), "fpi_income: only for non-residents"),
+    (NR, dict(other_sources=dict(flat_rate_income=[dict(kind="patent", amount=5000000)])), "patent: only for residents"),
+    (R, dict(sales=[dict(kind="unlisted_shares", bought_on="2015-01-01", sold_on="2025-08-01", sale_price=100, cost=50, special_section="115E")]),
+     "Sale 1 under section 115E: only for non-residents")])
+def test_income_of_the_wrong_residence_is_refused(residence, entries, text):
+    r = compute_itr2(tp2(2075000, residence=residence, **entries))
+    assert not r["final"] and "new_regime" not in r and text in r["issues"][0]
 
 
 # 36. Treaty rates (s.90)
