@@ -4,3 +4,8 @@ __pycache__/
 # Client documents must never be committed
 client_data/
 *.pdf
+# Upload app: the database and built screens
+data/
+node_modules/
+dist/
+.DS_Store

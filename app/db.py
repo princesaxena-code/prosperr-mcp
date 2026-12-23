@@ -1,0 +1,171 @@
+"""The database. SQLite on one computer; set DATABASE_URL for PostgreSQL. No names, PAN, Aadhaar or original files are kept."""
+from collections.abc import Iterator
+from datetime import datetime, timezone
+
+from sqlalchemy import JSON, ForeignKey, Text, create_engine, event
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
+
+from .config import DATA, DATABASE_URL
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Table(DeclarativeBase):
+    type_annotation_map = {dict: JSON, list: JSON}
+
+
+class TaxCase(Table):
+    __tablename__ = "cases"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    label: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    pan_mark: Mapped[str | None]  # keyed fingerprint, only to check that files belong together
+    edits: Mapped[list] = mapped_column(default=list)  # [path, value] typed by the user, on top of documents and answers
+    confirmed: Mapped[list] = mapped_column(default=list)  # ids of the engine's questions the user has settled
+    documents: Mapped[list["Document"]] = relationship(cascade="all, delete-orphan", order_by="Document.id")
+    answers: Mapped[list["Answer"]] = relationship(cascade="all, delete-orphan")
+    form_checks: Mapped[list["FormCheck"]] = relationship(cascade="all, delete-orphan", order_by="FormCheck.id")
+    runs: Mapped[list["Run"]] = relationship(cascade="all, delete-orphan", order_by="Run.id")
+    winman: Mapped[list["WinmanResult"]] = relationship(cascade="all, delete-orphan")
+    feedback: Mapped[list["Feedback"]] = relationship(cascade="all, delete-orphan")
+
+
+class Document(Table):
+    __tablename__ = "documents"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"))
+    kind: Mapped[str] = mapped_column(default="unknown")
+    source: Mapped[str] = mapped_column(default="")  # employer's TAN and the like, to tell two of a kind apart
+    status: Mapped[str] = mapped_column(default="reading")  # reading, needs_password, done, failed
+    problem: Mapped[str] = mapped_column(default="")
+    fingerprint: Mapped[str]
+    pages: Mapped[int] = mapped_column(default=0)
+    reader_version: Mapped[str] = mapped_column(default="")
+    added_at: Mapped[datetime] = mapped_column(default=now)
+    texts: Mapped[list["DocumentText"]] = relationship(cascade="all, delete-orphan", order_by="DocumentText.page")
+    values: Mapped[list["ExtractedValue"]] = relationship(cascade="all, delete-orphan", order_by="ExtractedValue.id")
+    events: Mapped[list["Event"]] = relationship(cascade="all, delete-orphan", order_by="Event.id")
+
+
+class DocumentText(Table):
+    __tablename__ = "document_text"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id"))
+    page: Mapped[int]
+    text: Mapped[str] = mapped_column(Text)
+
+
+class ExtractedValue(Table):
+    __tablename__ = "extracted_values"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id"))
+    field: Mapped[str]
+    label: Mapped[str]
+    group: Mapped[str] = mapped_column(default="")  # which bank, employer or deductor
+    kind: Mapped[str] = mapped_column(default="amount")  # amount, date or text
+    value: Mapped[str]
+    page: Mapped[int] = mapped_column(default=1)
+    text: Mapped[str] = mapped_column(Text, default="")  # the line it was read from
+    status: Mapped[str]  # agreed, exact, check
+    readings: Mapped[dict] = mapped_column(default=dict)  # what each reader saw
+    note: Mapped[str] = mapped_column(default="")
+    confirmed: Mapped[bool] = mapped_column(default=False)
+    corrected: Mapped[str | None]
+
+
+class Event(Table):
+    """One step of reading a document, as shown on the timeline."""
+    __tablename__ = "events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id"))
+    step: Mapped[str]
+    state: Mapped[str]  # started, done, problem
+    text: Mapped[str] = mapped_column(default="")
+    detail: Mapped[dict] = mapped_column(default=dict)
+    at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Answer(Table):
+    __tablename__ = "answers"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"))
+    question: Mapped[str]
+    value: Mapped[dict]  # {"value": ...}
+    at: Mapped[datetime] = mapped_column(default=now)
+
+
+class FormCheck(Table):
+    __tablename__ = "form_checks"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"))
+    form: Mapped[str]
+    reasons: Mapped[list]
+    rules_version: Mapped[str]
+    at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Run(Table):
+    __tablename__ = "runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"))
+    engine_version: Mapped[str]
+    form: Mapped[str]
+    inputs: Mapped[dict]
+    result: Mapped[dict]
+    at: Mapped[datetime] = mapped_column(default=now)
+
+
+class WinmanResult(Table):
+    __tablename__ = "winman_results"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"))
+    regime: Mapped[str]
+    winman_version: Mapped[str] = mapped_column(default="")
+    lines: Mapped[dict]
+    at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Feedback(Table):
+    """A fixed copy of everything at the moment of the click. Later changes to the case do not touch it."""
+    __tablename__ = "feedback"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"))
+    run_id: Mapped[int]
+    case_label: Mapped[str]
+    form: Mapped[str]
+    regime: Mapped[str]
+    engine_version: Mapped[str]
+    winman_version: Mapped[str] = mapped_column(default="")
+    inputs: Mapped[dict]
+    ours: Mapped[dict]
+    winman: Mapped[dict]
+    differences: Mapped[list]
+    note: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(default="new")
+    cause: Mapped[str] = mapped_column(default="")
+    fixed_in: Mapped[str] = mapped_column(default="")
+    at: Mapped[datetime] = mapped_column(default=now)
+
+
+def open_database(url: str = DATABASE_URL) -> sessionmaker[Session]:
+    if url.startswith("sqlite:///"):
+        DATA.mkdir(parents=True, exist_ok=True)
+    engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30} if url.startswith("sqlite") else {})
+    if url.startswith("sqlite"):
+        @event.listens_for(engine, "connect")
+        def _settings(connection, _):
+            connection.execute("PRAGMA foreign_keys=ON")
+            connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute("PRAGMA secure_delete=ON")
+    Table.metadata.create_all(engine)
+    return sessionmaker(engine, expire_on_commit=False)
+
+
+SessionMaker = open_database()
+
+
+def session() -> Iterator[Session]:
+    with SessionMaker() as s:
+        yield s

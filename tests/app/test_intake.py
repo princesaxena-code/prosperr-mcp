@@ -1,0 +1,84 @@
+"""Matching across documents, the choice of form, and turning answers into the engine's input."""
+import pytest
+
+from app.intake.build import build, none_value, put
+from app.intake.form_choice import choose
+from app.intake.merge import Value, merge
+from app.intake.questions import QUESTIONS, asked, unanswered
+from app.results.compare import compare
+
+SIMPLE = dict(date_of_birth="1990-06-15", filing_date="2026-07-20", residence="resident", business=False, fno=False, sold="none", crypto=False, foreign=False, director=False,
+              unlisted=False, many_houses=False, losses=False, farm=0, special=False, rare=False)
+
+
+@pytest.mark.parametrize("change, form", [
+    ({}, "ITR-1"), ({"sold": "only_112a", "gain_112a": 125000}, "ITR-1"), ({"sold": "only_112a", "gain_112a": 125001}, "ITR-2"), ({"sold": "other"}, "ITR-2"),
+    ({"crypto": True}, "ITR-2"), ({"foreign": True}, "ITR-2"), ({"director": True}, "ITR-2"), ({"unlisted": True}, "ITR-2"), ({"many_houses": True}, "ITR-2"),
+    ({"losses": True}, "ITR-2"), ({"farm": 5000}, "ITR-1"), ({"farm": 5001}, "ITR-2"), ({"special": True}, "ITR-2"), ({"rare": True}, "ITR-2"),
+    ({"residence": "non_resident"}, "ITR-2"), ({"residence": "not_ordinarily_resident"}, "ITR-2"),
+    ({"fno": True}, "ITR-3"), ({"business": True, "presumptive": False}, "ITR-3"), ({"business": True, "presumptive": True}, "ITR-4"),
+    ({"business": True, "presumptive": True, "director": True}, "ITR-3"), ({"business": True, "presumptive": True, "fno": True}, "ITR-3")])
+def test_form_by_rule_12(change, form):
+    choice = choose({**SIMPLE, **change})
+    assert choice.form == form and choice.reasons
+    assert choice.can_compute == (form in ("ITR-1", "ITR-2"))
+
+
+def test_only_questions_that_apply_are_asked():
+    assert unanswered(SIMPLE) == [] and len(unanswered({})) == len(QUESTIONS) - 2
+    assert "presumptive" in [q.id for q in asked({"business": True})] and "gain_112a" in [q.id for q in asked({"sold": "only_112a"})]
+
+
+def form16(tan, **fields):
+    return [Value("form16", tan, k, tan, v) for k, v in fields.items()]
+
+
+def tds(tan, section, paid, tax):
+    return [Value("form26as", "", "paid_tds", f"{tan} {section}", paid), Value("form26as", "", "tds", f"{tan} {section}", tax)]
+
+
+def test_two_employers_and_a_missing_form16():
+    m = merge([*form16("AAAA11111A", gross_salary=800000, tds=20000, d80c=150000, professional_tax=1200),
+               *form16("BBBB22222B", gross_salary=700000, tds=30000, d80c=150000, professional_tax=1300),
+               *tds("AAAA11111A", "192", 800000, 20000), *tds("BBBB22222B", "192", 700000, 25000), *tds("CCCC33333C", "192", 90000, 900)])
+    assert [s["gross_salary"] for s in m.inputs["salaries"]] == [800000, 700000, 90000]
+    assert m.inputs["deductions"] == {"section_80c": 150000}  # the same investment told to both
+    assert m.inputs["tds_tcs"] == 45900
+    texts = " | ".join(n["text"] for n in m.notes)
+    assert "BBBB22222B is ₹30,000 in Form 16 but ₹25,000" in texts and "no Form 16" in texts
+
+
+def test_income_reported_twice_counts_once():
+    m = merge([Value("ais", "", "SFT-016(TD)", "GOOD BANK LIMITED", 50000), Value("ais", "", "TDS-194A", "GOOD BANK LTD (DELB54321C)", 50000),
+               Value("ais", "", "SFT-016(TD)", "OTHER BANK", 7000), Value("ais", "", "SFT-015", "CO LTD", 900), Value("ais", "", "TDS-194", "CO LIMITED", 900)])
+    assert m.inputs["other_sources"] == {"deposit_interest": 57000, "dividend": 900}
+
+
+def test_signals_only_hint():
+    m = merge([*tds("AAAA11111A", "194J", 400000, 40000), Value("ais", "", "SFT-17-LES(M)", "D", 5), Value("ais", "", "SFT-17(PUR)", "D", 5)])
+    assert "business" in m.signals and len(m.signals["sold"]) == 1
+    assert "has_business_income" not in m.inputs
+
+
+def test_edits_and_none():
+    out = build("ITR-1", {"salaries": [{"gross_salary": 5}]}, SIMPLE, [["salaries[1].rent_paid", 9], ["other_sources.dividend", 3], ["not_a_field", 1], ["salaries[4].rent_paid", 1]])
+    assert out["salaries"] == [{"gross_salary": 5, "rent_paid": 9}] and out["other_sources"] == {"dividend": 3} and "not_a_field" not in out
+    assert out["is_company_director"] is False and out["ltcg_112a"] == 0
+    assert "is_company_director" not in build("ITR-1", {}, {"foreign": False}, [])  # unanswered is not a no
+    assert none_value("ITR-1", "house_properties") == [] and none_value("ITR-1", "salaries[1].gross_salary") == 0
+    assert none_value("ITR-2", "sales[1].previous_owner_bought_on") is None  # not a gift
+    for path in ("date_of_birth", "salaries[1].basic_plus_da", "salaries[1].employer_category"):
+        with pytest.raises(ValueError):
+            none_value("ITR-1", path)
+    target = {}
+    put(target, "house_properties", [{"kind": "let_out"}])
+    put(target, "house_properties[1].annual_rent", 4)
+    assert target == {"house_properties": [{"kind": "let_out", "annual_rent": 4}]}
+
+
+def test_comparison_never_calls_a_missing_line_matched():
+    ours = {"total_income": 100000, "net_tax": 5000, "cess": 200}
+    assert compare(ours, {})["state"] == "nothing_entered"
+    assert compare(ours, {"total_income": 100000})["state"] == "partly_matched"
+    assert compare(ours, {"net_tax": 5010})["state"] == "matched" and compare(ours, {"net_tax": 5011})["state"] == "different"
+    assert compare(ours, {"net_tax": 5000, "surcharge": 1})["state"] == "different"

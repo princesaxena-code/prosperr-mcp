@@ -1,0 +1,122 @@
+"""The state of a case: what is known, what is still open, the form and the tax. Worked out fresh each time, never stored half-done."""
+import copy
+import json
+
+from pydantic import ValidationError
+from sqlalchemy.orm import Session
+
+from ..db import FormCheck, Run, TaxCase
+from ..engine import compute, version
+from ..intake import questions as q
+from ..intake.build import build, can_be_none, field_of
+from ..intake.form_choice import Choice, choose
+from ..intake.merge import Merged, Value, merge
+from ..results.explain import explain
+from ..results.lines import lines
+
+
+def merged(case: TaxCase) -> Merged:
+    values = []
+    for d in case.documents:
+        if d.status == "done":
+            for v in d.values:
+                if v.confirmed:
+                    text = v.corrected if v.corrected is not None else v.value
+                    values.append(Value(d.kind, d.source, v.field, v.group, int(text) if v.kind == "amount" else text))
+    return merge(values)
+
+
+def unconfirmed(case: TaxCase) -> int:
+    return sum(not v.confirmed for d in case.documents if d.status == "done" for v in d.values)
+
+
+def answers_of(case: TaxCase, found: Merged | None = None) -> dict:
+    out = {a.question: a.value["value"] for a in case.answers}
+    born = (found or merged(case)).inputs.get("date_of_birth")
+    if born and "date_of_birth" not in out:
+        out["date_of_birth"] = born
+    return out
+
+
+def work(case: TaxCase) -> dict:
+    found = merged(case)
+    answers = answers_of(case, found)
+    open_questions = q.unanswered(answers)
+    left = unconfirmed(case)
+    # Documents can only be held against each other once all their figures are in.
+    state = {"notes": [] if left else found.notes, "origins": found.origins, "answers": answers, "to_confirm": left,
+             "questions": [_question(x, found, answers) for x in q.asked(answers)], "open_questions": open_questions, "form": None, "result": None, "errors": []}
+    if open_questions:
+        return state
+    choice = choose(answers)
+    result, inputs = None, None
+    if choice.can_compute:
+        inputs, result, errors = _compute(choice.form, found.inputs, answers, case)
+        if choice.form == "ITR-1" and result and not result["eligible"]:
+            why = _needs_itr2(result)
+            if why:
+                choice = choose(answers, why)
+                inputs, result, errors = _compute(choice.form, found.inputs, answers, case)
+        state["errors"] = errors
+    state["form"] = choice._asdict()
+    state["inputs"] = inputs
+    if result:
+        result = {**result, "questions": [_with_fields(choice.form, x) for x in result["questions"]], "doubts": [_with_fields(choice.form, x) for x in result["doubts"]]}
+        state["result"] = result
+        state["lines"] = {g: lines(result[f"{g}_regime"]) for g in ("new", "old") if f"{g}_regime" in result}
+        state["workings"] = {g: explain(choice.form, inputs, result[f"{g}_regime"]) for g in state["lines"]}
+    return state
+
+
+def _compute(form: str, from_documents: dict, answers: dict, case: TaxCase) -> tuple[dict, dict | None, list[str]]:
+    inputs = build(form, from_documents, answers, case.edits)
+    inputs["confirmed"] = list(case.confirmed)
+    try:
+        return inputs, compute(form, inputs), []
+    except ValidationError as e:
+        return inputs, None, [_friendly(x) for x in e.errors()]
+
+
+def _friendly(error: dict) -> str:
+    place = " ".join(str(p + 1) if isinstance(p, int) else str(p).replace("_", " ") for p in error["loc"])
+    text = error["msg"].removeprefix("Value error, ")
+    return f"{place}: {text}" if place else text
+
+
+def _needs_itr2(result: dict) -> list[str]:
+    issues = [*result["issues"], *(i for g in ("new_regime", "old_regime") for i in (result.get(g) or {}).get("issues", []))]
+    return list(dict.fromkeys(i.split(": use ITR-2")[0] for i in issues if "use ITR-2" in i))
+
+
+def _question(x: q.Question, found: Merged, answers: dict) -> dict:
+    hints = list(found.signals.get(x.id, []))
+    if x.id == "sold":
+        hints += found.signals.get("sold_property", [])
+    return {"id": x.id, "ask": x.ask, "help": x.help, "kind": x.kind, "choices": x.choices, "hints": hints, "answer": answers.get(x.id), "answered": x.id in answers}
+
+
+def _with_fields(form: str, ask: dict) -> dict:
+    """The engine's question with what each field accepts, so the screen can offer the right input."""
+    fields = []
+    for path in ask["fields"]:
+        field = field_of(form, path) or {}
+        kind = {"integer": "amount", "number": "number", "boolean": "yesno", "array": "list"}.get(field.get("type"), "text")
+        kind = "choice" if field.get("enum") else "date" if field.get("format") == "date" else "group" if field.get("properties") else kind
+        fields.append({"path": path, "kind": kind, "choices": field.get("enum"), "help": field.get("description", ""), "can_be_none": can_be_none(form, path)})
+    return {**ask, "inputs": fields}
+
+
+def record(s: Session, case: TaxCase, state: dict) -> Run | None:
+    """Saves the form and the result, unless nothing changed since the last time."""
+    if not state["form"] or not state["result"]:
+        return None
+    last_form, last = case.form_checks[-1] if case.form_checks else None, case.runs[-1] if case.runs else None
+    form, reasons, engine = state["form"]["form"], state["form"]["reasons"], version()
+    if not last_form or (last_form.form, last_form.reasons) != (form, reasons):
+        case.form_checks.append(FormCheck(form=form, reasons=reasons, rules_version=engine))
+    inputs = json.loads(json.dumps(state["inputs"], default=str))
+    if not last or (last.inputs, last.engine_version, last.form) != (inputs, engine, form):
+        last = Run(engine_version=engine, form=form, inputs=copy.deepcopy(inputs), result=json.loads(json.dumps(state["result"], default=str)))
+        case.runs.append(last)
+    s.commit()
+    return last

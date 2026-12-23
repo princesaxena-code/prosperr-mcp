@@ -64,3 +64,28 @@ change, and the approval ends when anything changes. The code is in `prosperr/re
 `final` means nothing is left to ask; it does not replace a professional's check. `tests/test_scenarios_backwards.py` takes real-life cases from draft to final and works the tax back to the income.
 
 Keep client files in `client_data/` (ignored by git). The tools do not accept names or PAN.
+
+## Upload app
+
+A web app on this computer: upload documents, check what was read, answer questions, see the tax with its working, and compare with Winman.
+
+```bash
+.venv/bin/pip install -r requirements-app.txt
+cd ui && npm install && npm run build && cd ..
+.venv/bin/python -m app        # http://127.0.0.1:8765
+```
+
+| Folder | Job |
+|---|---|
+| `app/reading/` | The two PDF readers (pdfplumber and Docling), the comparison between them, removal of personal details |
+| `app/readers/` | One file for each document: Form 16, Form 26AS, AIS, prefilled return |
+| `app/intake/` | Matching across documents, the form questions, the choice of ITR form, the engine's input |
+| `app/results/` | The working for each line, the comparison with Winman |
+| `app/api/` | The server |
+| `ui/` | The screens |
+
+- **Reading:** a figure counts as agreed only if both readers saw the same amount and the document's own totals add up. Scans always need a check. Nothing is used until the user accepts it.
+- **Tested only on made-up documents** in the official layouts (`tests/app/documents.py`). Real files may need changes in `app/readers/`.
+- **Forms:** the app recognises ITR-1 to ITR-4 and computes ITR-1 and ITR-2.
+- **Privacy:** uploaded files stay in memory and are dropped after reading. PAN, names and addresses are not stored. The database is `data/prosperr.db`, which git ignores.
+- **No login yet**, so the app answers only this computer. Database changes have no migrations yet; both are needed before hosting.
