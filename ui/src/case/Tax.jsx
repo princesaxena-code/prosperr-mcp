@@ -1,55 +1,69 @@
-import { useState } from "react";
-import { post, rupees } from "../api.js";
-import { Structure } from "../parts/Fields.jsx";
+import { useEffect, useState } from "react";
+import { get, post, rupees } from "../api.js";
+import { Field, Structure } from "../parts/Fields.jsx";
+import { Icon } from "../parts/Icon.jsx";
 import { kindOf, nameOf, plain, useSchema } from "../parts/schema.js";
-import { Field } from "../parts/Fields.jsx";
+import { Title } from "../parts/Shell.jsx";
 
 const REGIME = { new: "New regime", old: "Old regime" };
 
+const PARTS = [["Income", "How the income adds up"], ["Tax", "Tax on it"], ["Interest and fee", "Interest and late fee"], ["Payment", "Already paid, and what is left"]];
+const SUMS = ["total_income", "net_tax", "total_liability", "refund", "tax_payable"];
+
 export default function Tax({ id, state, act }) {
-  const [open, setOpen] = useState(null);
-  if (!state.form) return <p className="empty">The tax appears once the form is known. <a href={`#/case/${id}/questions`}>Answer {state.open_questions.length} questions</a></p>;
-  if (!state.form.can_compute) return <p className="empty">This case needs {state.form.form}: {state.form.reasons.join(". ")}. Its tax is not built yet. ITR-1 and ITR-2 are.</p>;
-  if (!state.result) return <ul className="notes">{state.errors.map((e) => <li key={e} className="mismatch">{e}</li>)}</ul>;
+  const [parts, setParts] = useState(null);
+  useEffect(() => { get("/lines").then((all) => setParts(Object.fromEntries(all.map((l) => [l.line, l.part]))), () => setParts({})); }, []);
+  const stop = (text) => <><Title>Tax</Title><div className="empty card">{text}</div></>;
+  if (!state.form) return stop(<>The tax appears once the form is known. <a href={`#/case/${id}/questions`}>Answer {state.open_questions.length} questions</a></>);
+  if (!state.form.can_compute) return stop(`This case needs ${state.form.form}. Its tax is not built yet; ITR-1 and ITR-2 are.`);
+  if (!state.result) return stop(state.errors.join(". "));
   const { result, lines, workings } = state, regimes = Object.keys(lines);
-  if (!regimes.length) return <ul className="notes">{result.issues.map((i) => <li key={i} className="mismatch">{i}</li>)}</ul>;
-  const best = regimes.find((g) => result.lower_tax_regime?.startsWith(g));
-  const names = [...new Set(regimes.flatMap((g) => workings[g].map((w) => w.line)))];
-  const find = (g, name) => workings[g].find((w) => w.line === name);
+  if (!regimes.length) return stop(result.issues.join(". "));
+  const best = regimes.find((g) => result.lower_tax_regime?.startsWith(g)), lead = best || regimes[0];
   const still = result.questions.length + result.doubts.length;
   const warnings = [...new Set(regimes.flatMap((g) => result[`${g}_regime`].warnings || []))];
+  const find = (g, name) => workings[g].find((w) => w.line === name);
+  const names = [...new Set(regimes.flatMap((g) => workings[g].map((w) => w.line)))].filter((n) => n === "net_tax" || regimes.some((g) => find(g, n)?.value));
   return (
     <>
-      {!result.final && <p className="draft"><strong>Draft.</strong> {still} open question{still === 1 ? "" : "s"} can still change these figures. <a href={`#/case/${id}/questions`}>Answer them</a></p>}
-      <div className="outcomes">{regimes.map((g) => <Outcome key={g} name={REGIME[g]} l={lines[g]} best={g === best} tie={!best} />)}</div>
-      {warnings.length > 0 && <ul className="notes">{warnings.map((w) => <li key={w}>{w.replace(/\b[a-z]+(_[a-z0-9]+)+\b/g, (m) => m.replaceAll("_", " "))}</li>)}</ul>}
-      <p className="hint">Choose a line to see how it was worked out.</p>
-      <div className="scroll"><table className="lines">
-        <thead><tr><th>Line</th>{regimes.map((g) => <th key={g}>{REGIME[g]}</th>)}</tr></thead>
-        <tbody>{names.map((name) => {
-          const any = regimes.map((g) => find(g, name)).find(Boolean), on = open === name;
-          if (regimes.every((g) => !find(g, name)?.value) && !["net_tax"].includes(name)) return null;
-          return [
-            <tr key={name} className={`${on ? "on" : ""} ${["total_income", "net_tax", "gross_total_income", "total_liability"].includes(name) ? "sum" : ""}`}>
-              <th scope="row"><button onClick={() => setOpen(on ? null : name)} aria-expanded={on}>{any.label}</button></th>{regimes.map((g) => <td key={g}>{rupees(find(g, name)?.value)}</td>)}</tr>,
-            on && <tr key={`${name}-how`} className="how"><td colSpan={regimes.length + 1}><div>{regimes.map((g) => find(g, name) && <Working key={g} name={REGIME[g]} w={find(g, name)} />)}</div></td></tr>,
-          ];
-        })}</tbody>
-      </table></div>
+      <Hero lines={lines} lead={lead} best={best} regimes={regimes} form={state.form.form} />
+      {!result.final && <p className="draft"><b>Draft</b> {still} open question{still === 1 ? "" : "s"} can still change this. <a href={`#/case/${id}/questions`}>Answer them</a></p>}
+      {warnings.length > 0 && <section className="card notes-card"><ul>{warnings.map((w) => <li key={w}>{w.replace(/\b[a-z]+(_[a-z0-9]+)+\b/g, (m) => m.replaceAll("_", " "))}</li>)}</ul></section>}
+      {parts && PARTS.map(([part, about]) => { const own = names.filter((n) => parts[n] === part); return own.length > 0 && (
+        <section key={part} className="card bill"><header><h2>{about}</h2>{regimes.map((g) => <span key={g} className={g === lead ? "lead" : ""}>{REGIME[g]}</span>)}</header>
+          {own.map((n) => <Row key={n} name={n} regimes={regimes} lead={lead} find={find} />)}</section>); })}
       <Inputs id={id} state={state} act={act} />
       <p className="foot">Engine version {state.engine_version}</p>
     </>
   );
 }
 
-const Outcome = ({ name, l, best, tie }) => (
-  <section className={best ? "best" : ""}><h2>{name}{best ? ": lower tax" : tie ? ": same tax" : ""}</h2>
-    <p className="big">{rupees(l.refund || l.tax_payable || 0)}</p><p>{l.refund ? "refund" : l.tax_payable ? "to pay" : "nothing to pay"}</p>
-    <p className="under">Net tax {rupees(l.net_tax)} on {rupees(l.total_income)}</p></section>
-);
+function Hero({ lines, lead, best, regimes, form }) {
+  const l = lines[lead], most = Math.max(...regimes.map((g) => lines[g].net_tax), 1);
+  const saved = regimes.length > 1 ? Math.abs(lines.new.net_tax - lines.old.net_tax) : 0;
+  return (
+    <section className="hero">
+      <div><p>{l.refund ? "Refund" : l.tax_payable ? "Tax to pay" : "Nothing to pay"} in the {REGIME[lead].toLowerCase()}, {form}</p>
+        <h1>{rupees(l.refund || l.tax_payable || 0)}</h1>
+        {best && saved > 0 && <p className="saves">{REGIME[best]} saves {rupees(saved)} in tax</p>}{!best && regimes.length > 1 && <p className="saves">Both regimes give the same tax</p>}</div>
+      <ul>{regimes.map((g) => <li key={g} className={g === lead ? "lead" : ""}><span>{REGIME[g]}</span><b>{rupees(lines[g].net_tax)}</b><i><u style={{ width: `${Math.max(2, (lines[g].net_tax / most) * 100)}%` }} /></i>
+        <small>on {rupees(lines[g].total_income)} of income</small></li>)}</ul>
+    </section>
+  );
+}
+
+function Row({ name, regimes, lead, find }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`bill-row ${open ? "open" : ""} ${SUMS.includes(name) ? "sum" : ""}`}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open}><span>{regimes.map((g) => find(g, name)).find(Boolean).label}<Icon name="down" /></span>{regimes.map((g) => <b key={g} className={g === lead ? "lead" : ""}>{rupees(find(g, name)?.value)}</b>)}</button>
+      {open && <div className="how">{regimes.map((g) => find(g, name) && <Working key={g} name={REGIME[g]} w={find(g, name)} />)}</div>}
+    </div>
+  );
+}
 
 const Working = ({ name, w }) => (
-  <div className="working"><h4>{name}</h4>
+  <div className="working"><h3>{name}</h3>
     {w.steps.length > 0 && <ul>{w.steps.map((s, i) => <li key={i}><span>{s.text}</span><b>{rupees(s.amount)}</b></li>)}<li className="total"><span>{w.label}</span><b>{rupees(w.value)}</b></li></ul>}
     {w.text && <p>{w.text}</p>}<p className="rule">{w.rule}</p></div>
 );
@@ -62,7 +76,7 @@ function Inputs({ id, state, act }) {
   const save = (value) => act(() => post(`/cases/${id}/edits`, [{ path, value }]));
   const node = path && plain(schema, schema.properties[path]);
   return (
-    <details className="change"><summary>Add or change a figure</summary>
+    <details className="card change"><summary>Add or change a figure</summary>
       <label htmlFor="which">What to change</label>
       <select id="which" value={path} onChange={(e) => setPath(e.target.value)}><option value="">Choose</option>{names.map((n) => <option key={n} value={n}>{nameOf(n)}</option>)}</select>
       {path && (["list", "group"].includes(kindOf(node)) ? <Structure key={path} name={nameOf(path)} node={node} schema={schema} now={state.inputs[path]} save={save} />

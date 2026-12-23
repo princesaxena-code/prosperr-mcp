@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { get, post, remove } from "../api.js";
+import { Icon } from "../parts/Icon.jsx";
+import { Title } from "../parts/Shell.jsx";
 import Timeline from "./Timeline.jsx";
 
 const STATE = { reading: "Reading", done: "Read", needs_password: "Locked", failed: "Problem" };
@@ -54,45 +56,40 @@ export default function Documents({ id, state, act, reload }) {
   const reading = documents.some((d) => d.status === "reading");
   const usable = documents.some((d) => d.status === "done");
 
+  const choose = () => input.current.click();
   return (
-    <main className="stage" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
-      <aside>
-        <button className={`drop ${over ? "over" : ""}`} onClick={() => input.current.click()}>
-          <strong>{documents.length ? "Add another file" : "Drop files here"}</strong>
-          <span>or choose them. PDF, or the portal's text and JSON files, up to 25 MB</span>
-        </button>
-        <input ref={input} type="file" multiple hidden accept=".pdf,.txt,.json" onChange={(e) => { send([...e.target.files]); e.target.value = ""; }} />
-        {problems.map((p) => <p key={p} className="stage-problem" role="alert">{p}</p>)}
+    <div className="reading" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
+      <Title sub="Two readers go through every PDF separately, and only matching figures pass."
+        side={usable && !reading && <a className="button dark" href={`#/case/${id}/check`}>Check the figures <Icon name="next" /></a>}>Documents</Title>
+      <input ref={input} type="file" multiple hidden accept=".pdf,.txt,.json" onChange={(e) => { send([...e.target.files]); e.target.value = ""; }} />
+      {problems.map((p) => <p key={p} className="alert" role="alert">{p}</p>)}
+      {documents.length > 0 ? (
         <ul className="files">
           {documents.map((d) => (
-            <li key={d.id} className={d.id === current?.id ? "on" : ""}>
-              <button onClick={() => setChosen(d.id)}><strong>{d.kind === "unknown" && d.status === "reading" ? "New file" : d.name}</strong><span className={`file-state ${d.status}`}>{STATE[d.status]}</span></button>
-              {d.status !== "reading" && <button className="drop-file" aria-label={`Remove ${d.name}`} onClick={() => confirm(`Remove this ${d.name} and its figures?`) && act(async () => { await remove(`/documents/${d.id}`); setLive((l) => ({ ...l, documents: l.documents.filter((x) => x.id !== d.id) })); })}>×</button>}
+            <li key={d.id} className={`${d.id === current?.id ? "on" : ""} ${d.status}`}>
+              <button onClick={() => setChosen(d.id)}><i><Icon name={d.status === "done" ? "check" : d.status === "reading" ? "file" : "alert"} /></i><span>{d.kind === "unknown" && d.status === "reading" ? "New file" : d.name}<small>{STATE[d.status]}</small></span></button>
+              {d.status !== "reading" && <button className="icon-only" aria-label={`Remove ${d.name}`} onClick={() => confirm(`Remove this ${d.name} and its figures?`) && act(async () => { await remove(`/documents/${d.id}`); setLive((l) => ({ ...l, documents: l.documents.filter((x) => x.id !== d.id) })); })}><Icon name="close" /></button>}
             </li>
           ))}
+          <li className={`add ${over ? "over" : ""}`}><button onClick={choose}><i><Icon name="plus" /></i><span>Add files<small>or drop them here</small></span></button></li>
         </ul>
-        {usable && !reading && <a className="main link" href={`#/case/${id}/check`}>Check {state.to_confirm || "the"} figures</a>}
-        <p className="stage-note">Files are read on this computer and are not kept. Names, PAN and addresses are left out of what is saved.</p>
-      </aside>
-      <section aria-live="polite">
-        {current ? <Timeline key={current.id} document={current} events={live.events.filter((e) => e.document_id === current.id)}
-          unlock={files.current.has(current.id) ? (password) => send([files.current.get(current.id)], password, current.id) : null} /> : <Welcome id={id} />}
-      </section>
-    </main>
+      ) : <Empty id={id} choose={choose} over={over} />}
+      {current && <Timeline key={current.id} document={current} events={live.events.filter((e) => e.document_id === current.id)}
+        unlock={files.current.has(current.id) ? (password) => send([files.current.get(current.id)], password, current.id) : null} />}
+    </div>
   );
 }
 
 const merge = (old, fresh) => { const seen = new Set(old.map((e) => e.id)); return [...old, ...fresh.filter((e) => !seen.has(e.id))]; };
 
-const Welcome = ({ id }) => (
-  <div className="welcome">
-    <h2>Every figure is read twice</h2>
-    <p>Two readers go through each PDF on their own. Where they agree, the figure is tied off. Where they differ, you decide.</p>
-    <svg viewBox="0 0 600 190" aria-hidden="true" fill="none" strokeWidth="5" strokeLinecap="round">
-      <path d="M10 40C90 40 100 95 160 95S230 40 300 40 370 95 440 95 510 40 590 40" stroke="var(--one)" />
-      <path d="M10 150C90 150 100 95 160 95S230 150 300 150 370 95 440 95 510 150 590 150" stroke="var(--two)" />
-      <circle cx="160" cy="95" r="11" fill="var(--agree)" /><circle cx="440" cy="95" r="11" fill="var(--agree)" />
-    </svg>
-    <p>Works with Form 16, 26AS, the AIS (PDF) and the prefilled return (JSON). No documents? <a href={`#/case/${id}/questions`}>Type the figures instead</a>.</p>
+const KINDS = [["Form 16", "PDF from the employer"], ["Form 26AS", "PDF or text file"], ["AIS", "PDF, locked is fine"], ["Prefilled return", "JSON from the portal"]];
+
+const Empty = ({ id, choose, over }) => (
+  <div className={`dropzone ${over ? "over" : ""}`}>
+    <div className="fan" aria-hidden="true">{KINDS.map(([name], i) => <div key={name} style={{ "--n": i - 1.5 }}><b>{name}</b><u /><u /><u /><u /></div>)}</div>
+    <h2>Drop the documents here</h2>
+    <button className="lime" onClick={choose}><Icon name="up" /> Choose files</button>
+    <ul>{KINDS.map(([name, about]) => <li key={name}><strong>{name}</strong>{about}</li>)}</ul>
+    <p>No documents? <a href={`#/case/${id}/questions`}>Type the figures instead</a></p>
   </div>
 );

@@ -1,88 +1,105 @@
 import { useState } from "react";
-import { post, put } from "../api.js";
-import { useSchema } from "../parts/schema.js";
+import { date, post, put, rupees } from "../api.js";
 import { Entry, Field } from "../parts/Fields.jsx";
+import { Icon } from "../parts/Icon.jsx";
+import { useSchema } from "../parts/schema.js";
+import { Title } from "../parts/Shell.jsx";
 
+// First the questions that decide the form, then what the tax engine still needs, then the facts to approve. One at a time.
 export default function Questions({ id, state, act }) {
-  const answer = (q, value) => act(() => put(`/cases/${id}/answers/${q}`, { value }));
-  const left = state.open_questions.length;
+  const [changing, setChanging] = useState(null);
+  const left = state.open_questions.length, total = state.questions.length;
+  const answer = async (q, value) => { if (await act(() => put(`/cases/${id}/answers/${q}`, { value }))) setChanging(null); };
+  const open = state.questions.filter((q) => !q.answered), change = state.questions.find((q) => q.id === changing);
+  const answered = state.questions.filter((q) => q.answered);
   return (
     <>
-      <div className="lead"><h2>{left ? `${left} questions decide the form` : `This is an ${state.form.form}`}</h2>
-        {!left && <ul className="reasons">{state.form.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
-        {!left && !state.form.can_compute && <p className="problem">The tax for {state.form.form} is not built yet. ITR-1 and ITR-2 are.</p>}
-      </div>
-      {!left && <Engine id={id} state={state} act={act} />}
-      <details className="asked" open={left > 0} key={left > 0}>
-        <summary>{left ? "Questions" : "Change an answer"}</summary>
-        <ul>{state.questions.map((q) => <Question key={q.id} q={q} answer={answer} />)}</ul>
-      </details>
+      <Title sub={left ? "Yes or no is enough for most of them." : state.form.reasons.join(". ")}>{left ? "Which form fits?" : `This is an ${state.form.form}`}</Title>
+      {change ? <Question key={change.id} q={change} answer={answer} close={() => setChanging(null)} />
+        : left ? <Deck items={open} done={total - left} total={total} draw={(q, skip) => <Question key={q.id} q={q} answer={answer} skip={skip} />} />
+          : state.form.can_compute ? <Engine id={id} state={state} act={act} /> : <p className="alert">The tax for {state.form.form} is not built yet. ITR-1 and ITR-2 are.</p>}
+      {answered.length > 0 && <section className="answered"><h2>Your answers</h2><ul>{answered.map((q) => <li key={q.id}><button onClick={() => { setChanging(q.id); window.scrollTo(0, 0); }}><span>{q.ask}</span><b>{said(q)}</b></button></li>)}</ul></section>}
     </>
   );
 }
 
-function Question({ q, answer }) {
-  const choices = q.kind === "yesno" ? [[true, "Yes"], [false, "No"]] : q.choices;
+const said = (q) => (q.kind === "yesno" ? (q.answer ? "Yes" : "No") : q.kind === "choice" ? q.choices.find(([v]) => v === q.answer)?.[1] : q.kind === "date" ? date(q.answer) : rupees(q.answer));
+
+function Deck({ items, done, total, draw }) {
+  const [at, setAt] = useState(0);
+  const item = items[at % items.length];
   return (
-    <li className={q.answered ? "answered" : ""}>
-      <div><strong id={`q-${q.id}`}>{q.ask}</strong>{q.help && <span>{q.help}</span>}{q.hints.map((h) => <em key={h}>{h}</em>)}</div>
-      {q.kind === "yesno" || q.kind === "choice"
-        ? <div className="choices" role="group" aria-labelledby={`q-${q.id}`}>{choices.map(([value, name]) => <button key={name} aria-pressed={q.answered && q.answer === value} onClick={() => answer(q.id, value)}>{name}</button>)}</div>
-        : <Entry id={`a-${q.id}`} kind={q.kind} label={q.ask} value={q.answered ? q.answer : ""} save={(v) => answer(q.id, v)} />}
-    </li>
+    <div className="deck">
+      <div className="progress"><div className="meter"><i style={{ width: `${(done / total) * 100}%` }} /></div><span>{items.length} left</span></div>
+      {draw(item, items.length > 1 ? () => setAt((at + 1) % items.length) : null)}
+    </div>
   );
 }
 
-// What the tax engine still wants to know, then its list of facts to approve.
+function Question({ q, answer, skip, close }) {
+  const choices = q.kind === "yesno" ? [[true, "Yes"], [false, "No"]] : q.choices;
+  return (
+    <section className="question">
+      <h2 id={`q-${q.id}`}>{q.ask}</h2>{q.help && <p>{q.help}</p>}
+      {q.hints.length > 0 && <ul className="hints">{q.hints.map((h) => <li key={h}>{h}</li>)}</ul>}
+      {q.kind === "yesno" || q.kind === "choice"
+        ? <div className={`big-choices ${q.kind}`} role="group" aria-labelledby={`q-${q.id}`}>{choices.map(([value, name]) => <button key={name} aria-pressed={q.answered && q.answer === value} onClick={() => answer(q.id, value)}>{name}</button>)}</div>
+        : <Entry id={`a-${q.id}`} kind={q.kind} label={q.ask} value={q.answered ? q.answer : ""} save={(v) => answer(q.id, v)} />}
+      {(skip || close) && <button className="text" onClick={skip || close}>{close ? "Keep the answer" : "Answer later"}</button>}
+    </section>
+  );
+}
+
 function Engine({ id, state, act }) {
-  const schema = useSchema(state.form.can_compute ? state.form.form : null);
-  if (state.errors.length) return <ul className="notes">{state.errors.map((e) => <li key={e} className="mismatch">{e}</li>)}</ul>;
+  const schema = useSchema(state.form.form);
+  const [most, setMost] = useState(0);
+  if (state.errors.length) return <ul className="alert">{state.errors.map((e) => <li key={e}>{e}</li>)}</ul>;
   if (!state.result || !schema) return null;
-  const { questions, doubts, facts, issues } = state.result;
+  const { questions, doubts, facts, issues, final } = state.result;
   const approval = questions.find((q) => q.id.startsWith("approve"));
   const edit = (edits) => act(() => post(`/cases/${id}/edits`, edits));
   const settle = (ids) => act(() => post(`/cases/${id}/confirm`, { ids }));
-  const open = questions.filter((q) => q !== approval);
-  const reminders = state.result.final ? [] : state.notes.filter((n) => n.level === "missing");
+  const items = [...questions.filter((q) => q !== approval), ...doubts.map((q) => ({ ...q, doubt: true }))];
+  if (items.length > most) setMost(items.length);
+  const reminders = state.notes.filter((n) => n.level === "missing");
+  if (final) return <section className="finished"><span><Icon name="check" /></span><h2>Everything is answered</h2><a className="button lime" href={`#/case/${id}/tax`}>See the tax <Icon name="next" /></a></section>;
   return (
     <>
-      {reminders.length > 0 && <><h3>Keep in mind from the documents</h3><ul className="notes">{reminders.map((n) => <li key={n.text} className="missing">{n.text}</li>)}</ul></>}
-      {issues.length > 0 && <ul className="notes">{issues.map((i) => <li key={i} className="mismatch">{i}</li>)}</ul>}
-      {open.length + doubts.length > 0 && <h3>{open.length + doubts.length} more to finish the tax</h3>}
-      <ul className="asks">
-        {open.map((q) => <Ask key={q.id} q={q} state={state} schema={schema} edit={edit} />)}
-        {doubts.map((q) => <Ask key={q.id} q={q} state={state} schema={schema} edit={edit} settle={() => settle([q.id])} />)}
-      </ul>
-      {approval && !open.length && !doubts.length && <Approve facts={facts} ask={approval} settle={() => settle([approval.id])} waiting={state.to_confirm} id={id} />}
-      {state.result.final && <p className="done">The result is final. <a href={`#/case/${id}/tax`}>See the tax</a></p>}
+      {issues.length > 0 && <ul className="alert">{issues.map((i) => <li key={i}>{i}</li>)}</ul>}
+      {reminders.length > 0 && <section className="card notes-card"><h2>Keep in mind from the documents</h2><ul>{reminders.map((n) => <li key={n.text} className="missing">{n.text}</li>)}</ul></section>}
+      {items.length > 0 && <Deck items={items} done={Math.max(0, most - items.length)} total={most || 1} draw={(q, skip) => <Ask key={q.id} q={q} state={state} schema={schema} edit={edit} skip={skip} settle={q.doubt ? () => settle([q.id]) : null} />} />}
+      {approval && !items.length && <Approve facts={facts} settle={() => settle([approval.id])} waiting={state.to_confirm} id={id} />}
     </>
   );
 }
 
-function Ask({ q, state, schema, edit, settle }) {
-  const canBeNone = q.inputs.filter((f) => f.can_be_none);
+function Ask({ q, state, schema, edit, settle, skip }) {
+  const none = q.inputs.filter((f) => f.can_be_none);
   return (
-    <li>
-      <div className="ask"><strong>{q.ask}</strong><span>{q.why}</span></div>
+    <section className="question">
+      <h2>{q.ask}</h2><p>{q.why}</p>
       <div className="fields">{q.inputs.map((f) => <Field key={f.path} f={f} schema={schema} inputs={state.inputs} save={(value) => edit([{ path: f.path, value }])} />)}</div>
-      {settle ? <button className="main small" onClick={settle}>It is correct</button>
-        : canBeNone.length > 0 && <button className="main small" onClick={() => edit(canBeNone.map((f) => ({ path: f.path, none: true })))}>{canBeNone.length > 1 ? "None of these" : "None"}</button>}
-    </li>
+      <div className="actions">
+        {settle ? <button className="dark" onClick={settle}>It is correct</button> : none.length > 0 && <button className="dark" onClick={() => edit(none.map((f) => ({ path: f.path, none: true })))}>{none.length > 1 ? "None of these" : "None"}</button>}
+        {skip && <button className="text" onClick={skip}>Answer later</button>}
+      </div>
+    </section>
   );
 }
 
-const Approve = ({ facts, ask, settle, waiting, id }) => (
-  <section className="approve">
-    <h3>Is all of this right?</h3>
-    <p>{ask.why}</p>
-    <Facts facts={facts} />
-    {waiting ? <p className="problem">{waiting} figures from the documents are not checked yet. <a href={`#/case/${id}/check`}>Check them first</a></p> : <button className="main" onClick={settle}>Yes, it is right</button>}
+const Approve = ({ facts, settle, waiting, id }) => (
+  <section className="question approve">
+    <h2>Is all of this right?</h2><p>The tax rests on these facts. Something nobody mentioned looks the same as a no.</p>
+    <h3>Entered</h3><Facts rows={facts.entered} />
+    <details><summary>Taken as no, none or zero</summary><Facts rows={facts.taken_as_no_or_zero} /></details>
+    {waiting ? <p className="alert">{waiting} figures from the documents are not accepted yet. <a href={`#/case/${id}/check`}>Check them first</a></p> : <button className="dark" onClick={settle}><Icon name="check" /> Yes, all of it is right</button>}
   </section>
 );
 
-const Facts = ({ facts }) => (
-  <>
-    <h4>Entered</h4><ul className="facts">{facts.entered.map((f) => <li key={f}>{f}</li>)}</ul>
-    <h4>Taken as no, none or zero</h4><ul className="facts">{facts.taken_as_no_or_zero.map((f) => <li key={f}>{f}</li>)}</ul>
-  </>
+// Each row comes as "Salary 1: gross salary Rs 5, professional tax Rs 2".
+const Facts = ({ rows }) => (
+  <dl className="facts">{rows.map((row) => {
+    const [, title, rest] = row.match(/^([A-Z][^:,]{0,40}): (.*)$/) || [null, "This person", row];
+    return <div key={row}><dt>{title}</dt><dd>{rest.split(/, (?!not stated)/).map((f) => <span key={f}>{f}</span>)}</dd></div>;
+  })}</dl>
 );

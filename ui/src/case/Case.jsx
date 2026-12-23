@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { get } from "../api.js";
+import { Icon } from "../parts/Icon.jsx";
+import Shell from "../parts/Shell.jsx";
 import Check from "./Check.jsx";
 import Documents from "./Documents.jsx";
 import Questions from "./Questions.jsx";
@@ -22,29 +24,30 @@ export default function Case({ id, step }) {
     try { setProblem(""); const next = await change(); if (next?.documents) setState(next); else await reload(); return true; } catch (e) { setProblem(e.message); return false; }
   }, [reload]);
 
-  if (!state) return <main className="page">{problem ? <p className="problem" role="alert">{problem}</p> : <p className="empty">Opening…</p>}</main>;
-  const engineAsks = state.result ? state.result.questions.length + state.result.doubts.length : 0;
-  const steps = [
-    ["documents", "Documents", ""],
-    ["check", "Check", state.to_confirm || ""],
-    ["questions", "Questions", state.open_questions.length + engineAsks || ""],
-    ["tax", "Tax", ""],
-    ["winman", "Winman", ""],
+  if (!state) return <Shell at="case">{problem ? <p className="alert" role="alert">{problem}</p> : <p className="empty">Opening…</p>}</Shell>;
+  const asks = state.open_questions.length + (state.result ? state.result.questions.length + state.result.doubts.length : 0);
+  const read = state.documents.some((d) => d.status === "done"), final = !!state.result?.final;
+  const compared = Object.values(state.comparison).some((c) => c.state !== "nothing_entered");
+  const steps = [ // key, name, what is known about it, finished
+    ["documents", "Documents", read ? `${state.documents.length} added` : "Add files", read],
+    ["check", "Check figures", state.to_confirm ? `${state.to_confirm} to accept` : read ? "All accepted" : "", read && !state.to_confirm],
+    ["questions", "Questions", asks ? `${asks} left` : final ? "All answered" : "", final],
+    ["tax", "Tax", final ? "Final" : state.result ? "Draft" : "", final],
+    ["winman", "Compare", compared ? "Winman entered" : "With Winman", compared],
   ];
-  const Screen = { check: Check, questions: Questions, tax: Tax, winman: Winman }[step];
+  const Screen = { check: Check, questions: Questions, tax: Tax, winman: Winman }[step] || Documents;
+  const rail = (
+    <nav aria-label="Steps" className="steps">
+      <p><strong>{state.label}</strong>{state.form && <span className="tag">{state.form.form}</span>}</p>
+      <ol>{steps.map(([key, name, about, done]) => (
+        <li key={key} className={done ? "done" : ""}><a href={`#/case/${id}/${key}`} aria-current={step === key ? "step" : undefined}><i>{done && <Icon name="check" />}</i><span>{name}<small>{about}</small></span></a></li>
+      ))}</ol>
+    </nav>
+  );
   return (
-    <>
-      <div className="case-head">
-        <h1>{state.label}</h1>
-        {state.form && <span className="form-mark">{state.form.form}</span>}
-        <nav aria-label="Steps" className="steps">
-          {steps.map(([key, name, count]) => (
-            <a key={key} href={`#/case/${id}/${key}`} aria-current={step === key ? "step" : undefined}>{name}{count ? <b>{count}</b> : null}</a>
-          ))}
-        </nav>
-      </div>
-      {problem && <p className="problem wide" role="alert">{problem}</p>}
-      {Screen ? <main className="page"><Screen id={id} state={state} act={act} /></main> : <Documents id={id} state={state} act={act} reload={reload} />}
-    </>
+    <Shell at="case" rail={rail}>
+      {problem && <p className="alert" role="alert">{problem}</p>}
+      <Screen id={id} state={state} act={act} reload={reload} />
+    </Shell>
   );
 }

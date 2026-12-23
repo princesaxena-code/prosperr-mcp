@@ -13,7 +13,7 @@ export function Entry({ id, kind, value, save, label }) {
     <form className="entry" onSubmit={async (e) => { e.preventDefault(); if (parsed !== null && await save(parsed)) setSaved(true); }}>
       <input id={id} type={kind === "date" ? "date" : "text"} inputMode={kind === "amount" ? "numeric" : undefined} aria-label={label} value={text} placeholder={kind === "amount" ? "₹" : ""}
         aria-invalid={text !== "" && parsed === null} onChange={(e) => { setText(e.target.value); setSaved(false); }} />
-      <button className="main small" disabled={parsed === null}>{saved ? "Saved" : "Save"}</button>
+      <button className="dark" disabled={parsed === null}>{saved ? "Saved" : "Save"}</button>
     </form>
   );
 }
@@ -51,10 +51,10 @@ export function Structure({ name, node, schema, now, save }) {
   return (
     <fieldset className="structure"><legend>{name}</legend>
       {rows.map((row, i) => <div key={i} className="row"><Group node={item} schema={schema} value={row} change={(r) => change(i, r)} place={`${name}-${i}`} />
-        {list && <button type="button" className="quiet" onClick={() => setDraft(draft.filter((_, j) => j !== i))}>Remove</button>}</div>)}
+        {list && <button type="button" className="text" onClick={() => setDraft(draft.filter((_, j) => j !== i))}>Remove</button>}</div>)}
       <div className="actions">{list && <button type="button" onClick={() => setDraft([...draft, {}])}>Add another</button>}
-        <button type="button" className="main small" disabled={missing} onClick={async () => { if (await save(draft)) setDraft(null); }}>Save</button>
-        <button type="button" className="quiet" onClick={() => setDraft(null)}>Cancel</button></div>
+        <button type="button" className="dark" disabled={missing} onClick={async () => { if (await save(draft)) setDraft(null); }}>Save</button>
+        <button type="button" className="text" onClick={() => setDraft(null)}>Cancel</button></div>
     </fieldset>
   );
 }
@@ -89,7 +89,7 @@ function Group({ node, schema, value, change, place }) {
             : <Raw id={id} kind={kind} value={value[n]} change={(v) => set(n, v)} />}
           <Help text={part.description} /></div>;
       })}
-      {shown.length < names.length && <button type="button" className="quiet" onClick={() => setAll(true)}>{names.length - shown.length} more fields</button>}
+      {shown.length < names.length && <button type="button" className="text" onClick={() => setAll(true)}>{names.length - shown.length} more fields</button>}
     </div>
   );
 }
@@ -101,7 +101,7 @@ function Nested({ name, node, schema, value, change, place }) {
   return <fieldset className="structure"><legend>{name}</legend>{rows.map((r, i) => item.properties
     ? <Group key={i} node={item} schema={schema} value={r} change={(x) => change(list ? value.map((y, j) => (j === i ? x : y)) : x)} place={`${place}-${i}`} />
     : <Raw key={i} id={`${place}-${i}`} kind={kindOf(item)} value={typeof r === "object" ? undefined : r} change={(x) => change(value.map((y, j) => (j === i ? x : y)))} />)}
-    <div className="actions">{list && <button type="button" onClick={() => change([...value, {}])}>Add another</button>}<button type="button" className="quiet" onClick={() => change(undefined)}>Remove</button></div></fieldset>;
+    <div className="actions">{list && <button type="button" onClick={() => change([...value, {}])}>Add another</button>}<button type="button" className="text" onClick={() => change(undefined)}>Remove</button></div></fieldset>;
 }
 
 function Raw({ id, kind, value, change }) {
