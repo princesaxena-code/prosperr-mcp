@@ -4,7 +4,7 @@ from collections import defaultdict
 from typing import NamedTuple
 
 from .money import rupees as _rupees
-from .sales import listed_sales, long_term_gain
+from .sales import listed_sales, listed_total, long_term_gain
 
 TOLERANCE = 10
 
@@ -51,6 +51,8 @@ def merge(values: list[Value]) -> Merged:
     signals = _signals(by_doc, credits)
     if gain := long_term_gain(inputs.get("sales", [])):
         signals.setdefault("gain_112a", []).append(f"The AIS adds up to {_rupees(gain)}")
+    if total := listed_total(by_doc["ais"]):
+        signals["more_sales"] = [total]
     return Merged(inputs, origins, notes, signals)
 
 

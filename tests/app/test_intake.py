@@ -4,7 +4,7 @@ import pytest
 from app.intake.build import build, none_value, put
 from app.intake.form_choice import choose
 from app.intake.merge import Value, merge
-from app.intake.questions import QUESTIONS, asked, unanswered
+from app.intake.questions import QUESTIONS, asked, sales_missing, unanswered
 from app.engine import compute
 from app.results.compare import compare
 
@@ -26,7 +26,7 @@ def test_form_by_rule_12(change, form):
 
 
 def test_only_questions_that_apply_are_asked():
-    assert unanswered(SIMPLE) == [] and len(unanswered({})) == len(QUESTIONS) - 2
+    assert unanswered(SIMPLE) == [] and len(unanswered({})) == len(QUESTIONS) - 3
     assert "presumptive" in [q.id for q in asked({"business": True})] and "gain_112a" in [q.id for q in asked({"sold": "only_112a"})]
 
 
@@ -92,6 +92,18 @@ def test_sales_from_the_ais_reach_the_engine():
     gains = compute("ITR-2", build("ITR-2", m.inputs, answers, []))["new_regime"]["capital_gains"]["by_rate"]
     assert sorted(gains.values()) [-2:] == [30000, 160000]
     assert "sales" not in build("ITR-1", m.inputs, answers, []) and build("ITR-2", m.inputs, {**answers, "sold": "none"}, [])["sales"] == []
+
+
+def test_sales_the_ais_may_miss_are_asked_about():
+    """Only when the AIS lists a sale and something was sold."""
+    m = merge([Value("ais", "", "SFT-17-LES(M)", "D", 300000), Value("ais", "", "SFT-17(Pur)", "D", 999)])
+    assert m.signals["more_sales"] == ["The AIS lists sales of ₹3,00,000 in all"] and any("may not list every sale" in n["text"] for n in m.notes)
+    ids = lambda sold, hints: [q.id for q in asked({**SIMPLE, "sold": sold}, hints)]  # noqa: E731
+    assert "more_sales" in ids("other", m.signals) and "more_sales" in ids("only_112a", m.signals)
+    assert "more_sales" not in ids("none", m.signals) and "more_sales" not in ids("other", {})
+    assert "more_sales" not in merge([Value("ais", "", "SFT-17(Pur)", "D", 999)]).signals
+    answers = {**SIMPLE, "sold": "other", "more_sales": "missing"}
+    assert sales_missing(answers, m.signals) and not sales_missing({**answers, "sold": "none"}, m.signals) and not sales_missing({**answers, "more_sales": "added"}, m.signals)
 
 
 def test_signals_only_hint():

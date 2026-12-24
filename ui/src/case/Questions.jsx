@@ -17,13 +17,22 @@ export default function Questions({ id, state, act }) {
       <Title sub={left ? "Yes or no is enough for most of them." : state.form.reasons.join(". ")}>{left ? "Which form fits?" : `This is an ${state.form.form}`}</Title>
       {change ? <Question key={change.id} q={change} answer={answer} close={() => setChanging(null)} />
         : left ? <Deck items={open} done={total - left} total={total} draw={(q, skip) => <Question key={q.id} q={q} answer={answer} skip={skip} />} />
-          : state.form.can_compute ? <Engine id={id} state={state} act={act} /> : <>
+          : state.form.can_compute ? <>
+            {state.sales_missing && <SalesMissing id={id} form={state.form.form} done={() => answer("more_sales", "added")} change={() => setChanging("gain_112a")} />}
+            <Engine id={id} state={state} act={act} /></> : <>
             {state.answers.presumptive === false && !state.answers.fno && <section className="card wrong-form"><h2>Was ITR-4 filed instead?</h2><p>It came out as ITR-3 because you said the profit was not declared as a fixed share of the receipts. ITR-4 needs a yes there.</p><button className="dark" onClick={() => setChanging("presumptive")}>Change that answer</button></section>}
             <p className="alert">The tax for {state.form.form} is not built yet. ITR-1 and ITR-2 are.</p></>}
       {answered.length > 0 && <section className="answered"><h2>Your answers</h2><ul>{answered.map((q) => <li key={q.id}><button onClick={() => { setChanging(q.id); window.scrollTo(0, 0); }}><span>{q.ask}</span><b>{said(q)}</b></button></li>)}</ul></section>}
     </>
   );
 }
+
+const SalesMissing = ({ id, form, done, change }) => (
+  <section className="card wrong-form"><h2>Some sales are still missing</h2>
+    <p>{form === "ITR-1" ? "Add their gain to the total gain on shares and funds." : "Add them on the Tax page, under Add or change a figure, Sales."} The tax stays a draft until then.</p>
+    <div className="actions">{form === "ITR-1" ? <button className="dark" onClick={change}>Change the total gain</button> : <a className="button dark" href={`#/case/${id}/tax`}>Add the sales</a>}
+      <button className="text" onClick={done}>I have added them</button></div></section>
+);
 
 const said = (q) => (q.kind === "yesno" ? (q.answer ? "Yes" : "No") : q.kind === "choice" ? q.choices.find(([v]) => v === q.answer)?.[1] : q.kind === "date" ? date(q.answer) : rupees(q.answer));
 

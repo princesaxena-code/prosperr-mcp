@@ -37,7 +37,7 @@ def samples() -> list[Sample]:
         Sample("Sample 4: Filed late, with fund gains", "ITR-1", dict(date_of_birth="1994-01-25", filing_date="2026-11-15", sold="only_112a", gain_112a=96000),
                {"salaries": [dict(employer_category="other", gross_salary=1840000, basic_plus_da=800000)], "house_properties": [],
                 "other_sources": dict(savings_interest=14000, deposit_interest=120000, dividend=18000, family_pension=0, other=0), "tds_tcs": 120000, "advance_tax": []}),
-        Sample("Sample 5: Salary and shares sold", "ITR-2", dict(date_of_birth="1990-06-15", filing_date="2026-07-20", sold="other"),
+        Sample("Sample 5: Salary and shares sold", "ITR-2", dict(date_of_birth="1990-06-15", filing_date="2026-07-20", sold="other", more_sales="no"),
                {"salaries[1].basic_plus_da": 700000, "salaries[1].employer_category": "other",
                 "sales": [dict(kind="listed_equity", sold_on="2025-11-10", bought_on="2023-06-01", sale_price=400000, cost=150000)]}, files(sale=400000)),
         Sample("Sample 6: Flat sold, new home bought", "ITR-2", dict(date_of_birth="1979-08-09", filing_date="2026-07-25", sold="other"),

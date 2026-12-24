@@ -42,11 +42,12 @@ def answers_of(case: TaxCase, found: Merged | None = None) -> dict:
 def work(case: TaxCase) -> dict:
     found = merged(case)
     answers = answers_of(case, found)
-    open_questions = q.unanswered(answers)
+    open_questions = q.unanswered(answers, found.signals)
     left = unconfirmed(case)
     # Documents can only be held against each other once all their figures are in.
     state = {"notes": [] if left else found.notes, "origins": found.origins, "answers": answers, "to_confirm": left,
-             "questions": [_question(x, found, answers) for x in q.asked(answers)], "open_questions": open_questions, "form": None, "result": None, "errors": []}
+             "questions": [_question(x, found, answers) for x in q.asked(answers, found.signals)], "open_questions": open_questions, "form": None, "result": None, "errors": [],
+             "sales_missing": q.sales_missing(answers, found.signals)}
     if open_questions:
         return state
     choice = choose(answers)
@@ -62,7 +63,7 @@ def work(case: TaxCase) -> dict:
     state["form"] = choice._asdict()
     state["inputs"] = inputs
     if result:
-        result = {**result, "questions": [_with_fields(choice.form, x) for x in result["questions"]], "doubts": [_with_fields(choice.form, x) for x in result["doubts"]]}
+        result = {**result, "final": result["final"] and not state["sales_missing"], "questions": [_with_fields(choice.form, x) for x in result["questions"]], "doubts": [_with_fields(choice.form, x) for x in result["doubts"]]}
         state["result"] = result
         state["lines"] = {g: lines(result[f"{g}_regime"]) for g in ("new", "old") if f"{g}_regime" in result}
         state["workings"] = {g: explain(choice.form, inputs, result[f"{g}_regime"]) for g in state["lines"]}
