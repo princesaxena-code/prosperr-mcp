@@ -8,10 +8,12 @@ from .found import Check, Extract, Found
 from .years import YEAR
 
 PAN = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b")
-CODE = re.compile(r"\b(TDS|TCS|SFT)\s?-\s?(\d{2,3}[A-Z]{0,3}|Ann\.II-SAL)((?:-[A-Z]{3})?)\s?(\([A-Za-z]{1,4}\))?", re.I)
+CODE = re.compile(r"\b(TDS|TCS|SFT|EXC)\s?-\s?(\d{2,3}[A-Z]{0,3}|Ann\.II-(?:SAL|HRA)|GSTR\d[A-Z]?)((?:-[A-Z]{3})?)\s?(\([A-Za-z]{1,4}\))?", re.I)
+UNKNOWN_CODE = re.compile(r"[A-Z]{3}-[A-Z][\w.()-]*(?=\s|$)")  # a kind of line not met before: shown under its own name, never mixed into the line above it
 LABELS = {"SFT-016(SB)": "Savings interest", "SFT-016(TD)": "Fixed deposit interest", "SFT-016(RD)": "Recurring deposit interest",
           "SFT-016(OTHERS)": "Other interest", "SFT-015": "Dividend", "TDS-192": "Salary", "TDS-ANN.II-SAL": "Salary, employer's yearly statement", "TDS-194A": "Interest with TDS", "TDS-194": "Dividend with TDS",
-          "TDS-194K": "Fund income with TDS"}
+          "TDS-194K": "Fund income with TDS", "TDS-ANN.II-HRA": "Rent a tenant told their employer about", "EXC-GSTR1": "Sales in GST return 1",
+          "EXC-GSTR3B": "Sales in GST return 3B", "EXC-GSTR1(P)": "Purchases in sellers' GST returns"}
 ADVANCE, SELF = re.compile(r"advance tax|\(?\b0?100\b\)?", re.I), re.compile(r"self[- ]assessment|\(?\b0?300\b\)?", re.I)
 
 
@@ -26,7 +28,12 @@ def pan(reading: Reading) -> str | None:
 
 def code_in(row: Row) -> str | None:
     match = next((m for c in row.cells if (m := CODE.search(c))), None)
-    return f"{match[1]}-{match[2]}{match[3] or ''}{(match[4] or '')}".upper().replace(" ", "") if match else None
+    if match:
+        return f"{match[1]}-{match[2]}{match[3] or ''}{(match[4] or '')}".upper().replace(" ", "")
+    is_detail = any(c.lower() in ("active", "inactive") for c in row.cells)  # a tenant's or a share's name can look like a code
+    if len(row.cells) > 1 and row.cells[0].isdigit() and not is_detail and (new := UNKNOWN_CODE.match(row.cells[1])):
+        return new[0].upper()
+    return None
 
 
 def _is_summary(row: Row) -> bool:
@@ -51,7 +58,7 @@ def read(reading: Reading) -> Extract:
             finish()
             code, value = code_in(row), amounts(row)[-1]
             sales.section(code, value)
-            at = next(i for i, c in enumerate(row.cells) if CODE.search(c))
+            at = next((i for i, c in enumerate(row.cells) if CODE.search(c)), 1)
             texts = [c for c in row.cells[at + 1:] if c and amount(c) is None]
             source = texts[-1] if len(texts) > 1 else ""
             source = PAN.sub("", source).replace("()", "").strip(" .")[:60] or f"unnamed, row {row.cells[0] or len(found) + 1}"  # two rows without a name are not one bank
@@ -64,8 +71,8 @@ def read(reading: Reading) -> Extract:
             current = current._replace(value=own)
         elif sales.heading(row) or sales.add(row):
             detail_columns = None
-        elif any("STATUS" == h for h in heads) and any("AMOUNT" in h or "CONSIDERATION" in h or h == "GROSS SALARY" for h in heads):
-            wanted = [i for i, h in enumerate(heads) if re.search(r"GROSS AMOUNT RECEIVED|^AMOUNT PAID|CONSIDERATION|DIVIDEND AMOUNT|INTEREST AMOUNT|^AMOUNT$|^GROSS SALARY$|AMOUNT PAID/CREDITED", h)]
+        elif any("STATUS" == h for h in heads) and any("AMOUNT" in h or "CONSIDERATION" in h or h in ("GROSS SALARY", "RENT/HRA CLAIMED", "PURCHASE FROM SUPPLIER") for h in heads):
+            wanted = [i for i, h in enumerate(heads) if re.search(r"GROSS AMOUNT RECEIVED|^AMOUNT PAID|CONSIDERATION|DIVIDEND AMOUNT|INTEREST AMOUNT|^AMOUNT$|^GROSS SALARY$|^RENT/HRA CLAIMED$|^PURCHASE FROM SUPPLIER$|AMOUNT PAID/CREDITED", h)]
             detail_columns = [wanted[0], heads.index("STATUS")] if wanted else None
         elif current and detail_columns and max(detail_columns) < len(row.cells) and row.cells[detail_columns[1]].lower() == "active":
             if (value := amount(row.cells[detail_columns[0]])) is not None:

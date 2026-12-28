@@ -36,9 +36,11 @@ def _pdf(story, pagesize=A4, password="") -> bytes:
 
 
 def form16(salary=1450000, perquisites=50000, hra=180000, professional_tax=2500, d80c=(165000, 150000), d80d=25000, nps=60000, standard=50000,
-           quarters=(30000, 30000, 30000, 42000), tan=TAN, wrong_total=0, year="2026-27", pan=PAN) -> bytes:
+           quarters=(30000, 30000, 30000, 42000), tan=TAN, wrong_total=0, year="2026-27", pan=PAN, leave=0, gap="") -> bytes:
+    """`gap` goes between a section and its clause: some employers print "section 10 (10AA)"."""
     title, gross = STYLES["Heading4"], salary + perquisites
-    income = gross - hra - standard - professional_tax
+    exempt = hra + leave
+    income = gross - exempt - standard - professional_tax
     allowed = d80c[1] + d80d + nps
     part_a = [
         Paragraph("FORM NO. 16", title), Paragraph("[See rule 31(1)(a)] PART A", SMALL),
@@ -70,12 +72,12 @@ def form16(salary=1450000, perquisites=50000, hra=180000, professional_tax=2500,
             ["(a)", "Travel concession or assistance under section 10(5)", "0.00", ""],
             ["(b)", "Death-cum-retirement gratuity under section 10(10)", "0.00", ""],
             ["(c)", "Commuted value of pension under section 10(10A)", "0.00", ""],
-            ["(d)", "Cash equivalent of leave salary encashment under section 10(10AA)", "0.00", ""],
+            ["(d)", f"Cash equivalent of leave salary encashment under section 10{gap}(10AA)", money(leave), ""],
             ["(e)", "House rent allowance under section 10(13A)", money(hra), ""],
             ["(f)", "Other special allowances under section 10(14)", "0.00", ""],
             ["(h)", "Total amount of any other exemption under section 10", "0.00", ""],
-            ["(i)", "Total amount of exemption claimed under section 10 [2(a)+2(b)+2(c)+2(d)+2(e)+2(f)+2(h)]", "", money(hra)],
-            ["3.", "Total amount of salary received from current employer [1(d)-2(i)]", "", money(gross - hra)],
+            ["(i)", "Total amount of exemption claimed under section 10 [2(a)+2(b)+2(c)+2(d)+2(e)+2(f)+2(h)]", "", money(exempt)],
+            ["3.", "Total amount of salary received from current employer [1(d)-2(i)]", "", money(gross - exempt)],
             ["4.", "Less: Deductions under section 16", "", ""],
             ["(a)", "Standard deduction under section 16(ia)", money(standard), ""],
             ["(b)", "Entertainment allowance under section 16(ii)", "0.00", ""],
@@ -125,12 +127,16 @@ def form26as_text(entries=ENTRIES, tcs=(), pan=PAN, year="2026-27") -> str:
     return "\r\n".join([*out, "", "^PART-VII - Details of Paid Refund^", "^^^No Transactions Present^"])
 
 
-def form26as_pdf(entries=ENTRIES) -> bytes:
+def form26as_pdf(entries=ENTRIES, tcs=(), collector="TAN of Collector") -> bytes:
+    """The part headings are outside the tables, as in the portal's PDF."""
     w = [30, 150, 80, 70, 60, 65, 90, 90, 90]
     story = []
-    for i, (tan, section, items) in enumerate(entries, 1):
+    for i, (tan, section, items) in enumerate([*entries, *tcs], 1):
         paid, tax = sum(x[1] for x in items), sum(x[2] for x in items)
-        rows = [["Sr. No.", "Name of Deductor", "TAN of Deductor", "", "", "", "Total Amount Paid / Credited", "Total Tax Deducted", "Total TDS Deposited"],
+        if i == len(entries) + 1:
+            story.append(Paragraph("PART-VI-Details of Tax Collected at Source", SMALL))
+        who = ["Name of Deductor", "TAN of Deductor"] if i <= len(entries) else ["Name of Collector", collector]
+        rows = [["Sr. No.", *who, "", "", "", "Total Amount Paid / Credited", "Total Tax Deducted", "Total TDS Deposited"],
                 [i, f"INVENTED PAYER {i}", tan, "", "", "", money(paid), money(tax), money(tax)]]
         rows.append(["Sr. No.", "Section", "Transaction Date", "Status of Booking", "Date of Booking", "Remarks", "Amount Paid / Credited", "Tax Deducted", "TDS Deposited"])
         rows += [[n, section, when, status, when, "-", money(a), money(t), money(t)] for n, (when, a, t, status) in enumerate(items, 1)]
@@ -140,7 +146,7 @@ def form26as_pdf(entries=ENTRIES) -> bytes:
                  Spacer(1, 8), Paragraph("PART-I - Details of Tax Deducted at Source", SMALL), Spacer(1, 4), *story], landscape(A4))
 
 
-def ais(savings=18450, deposits=62000, dividend=24500, sale=0, advance=((15000, "14-12-2025"),), password="", wrong_details=0, salary=1500000, late_tax=(), sales=()) -> bytes:
+def ais(savings=18450, deposits=62000, dividend=24500, sale=0, advance=((15000, "14-12-2025"),), password="", wrong_details=0, salary=1500000, late_tax=(), sales=(), rent=0, turnover=0, new_kind=0) -> bytes:
     w = [30, 85, 210, 200, 45, 100]
     head = ["SR. NO.", "INFORMATION CODE", "INFORMATION DESCRIPTION", "INFORMATION SOURCE", "COUNT", "AMOUNT"]
     story = [Paragraph("Annual Information Statement (AIS)", STYLES["Heading3"]), Paragraph("Financial Year 2025-26 Assessment Year 2026-27", SMALL),
@@ -162,6 +168,12 @@ def ais(savings=18450, deposits=62000, dividend=24500, sale=0, advance=((15000, 
     info(1, "SFT-016(SB)", "Interest income (SFT-016) - Savings", "INVENTED BANK LIMITED (AAACB2222L)", [("28/05/2026", savings)], "INTEREST AMOUNT")
     info(2, "SFT-016(TD)", "Interest income (SFT-016) - Term Deposit", "INVENTED BANK LIMITED (AAACB2222L)", [("28/05/2026", deposits)], "INTEREST AMOUNT")
     info(3, "SFT-015", "Dividend income (SFT-015)", "INVENTED MOTORS LIMITED (AAACM3333M)", [("30/08/2025", dividend)], "DIVIDEND AMOUNT")
+    if rent:
+        info(5, "TDS-Ann.II-HRA", "Rent/HRA claim of the tenant reported by employer (TDS Annexure II)", f"INVENTED TENANTS LIMITED ({TAN2})", [("31/03/2026", rent)], "RENT/HRA CLAIMED")
+    if turnover:
+        info(6, "EXC-GSTR3B", "Sales reported under GSTR-3B", "INVENTED TRADERS (AAACT5555P)", [("31/03/2026", turnover)], "TOTAL TURNOVER")
+    if new_kind:
+        info(7, "ABC-NEW(X)", "A line of a new kind", "INVENTED OFFICE (AAACN6666Q)", [("31/03/2026", new_kind)], "AMOUNT")
     if sale:
         info(4, "SFT-17-LES(M)", "Sale of listed equity share (Depository)", "INVENTED DEPOSITORY LIMITED (AAACD4444N)", [("10/11/2025", sale)], "SALES CONSIDERATION")
     if sales:

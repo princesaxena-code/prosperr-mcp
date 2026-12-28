@@ -54,6 +54,23 @@ def test_both_readers_agree_on_random_form16():
         assert {c.status for c in found.values()} == {"agreed"}, [c for c in found.values() if c.status != "agreed"]
 
 
+def test_form16_leave_encashment_with_and_without_a_gap_in_the_section():
+    for gap in ("", " "):
+        found, checks = both(form16, d.form16(leave=234567, gap=gap))
+        assert found["exempt_leave"].found.value == 234567 and found["exempt_leave"].status == "agreed"
+        assert found["exempt_total"].found.value == 180000 + 234567 and all(c.passed for c in checks), checks
+
+
+@pytest.mark.parametrize("field, words", [
+    ("salary_17_1", "Salary as per provisions contained in section 17 (1)"), ("exempt_travel", "Travel concession or assistance under section 10 (5)"),
+    ("exempt_gratuity", "Death-cum-retirement gratuity under section 10 (10)"), ("exempt_pension", "Commuted value of pension under section 10 (10A)"),
+    ("exempt_hra", "House rent allowance under section 10 (13A)"), ("exempt_special", "Other special allowances under section 10 (14)"),
+    ("standard_deduction", "Standard deduction under section 16 (ia)"), ("professional_tax", "Tax on employment under section 16 (iii)")])
+def test_form16_sections_printed_with_a_gap(field, words):
+    extract = form16.read(Reading("x", [Row(1, ["(a)", words, "4321.00"])], [], 1))
+    assert {f.field: f.value for f in extract.found}[field] == 4321
+
+
 def test_ais_and_26as_random_figures():
     rng = random.Random("ais")
     for _ in range(5):
@@ -65,6 +82,37 @@ def test_ais_and_26as_random_figures():
         for reading in (form26as.from_text(d.form26as_text(entries)), plumber.read(d.form26as_pdf(entries))):
             assert figures(form26as.read(reading)) == {("paid_tds", f"{d.TAN} 192"): savings + deposits, ("tds", f"{d.TAN} 192"): tax + 7,
                                                       ("paid_tds", f"{d.TAN2} 194J"): dividend, ("tds", f"{d.TAN2} 194J"): 99}
+
+
+RENT = [(d.TAN2, "194I(b)", [("31-Mar-2026", 480000, 48000, "F")])]
+CAR = [(d.TAN, "206CL", [("10-Oct-2025", 1200000, 12000, "F")]), (d.TAN2, "206CQ", [("05-Nov-2025", 900000, 45000, "F")])]
+
+
+@pytest.mark.parametrize("make", [d.form26as_text, d.form26as_pdf])
+def test_26as_sections_with_brackets_and_tax_collected(make):
+    """One TAN both deducts and collects, as a bank does."""
+    made = make([*d.ENTRIES, *RENT], tcs=CAR)
+    extract = form26as.read(form26as.from_text(made) if isinstance(made, str) else plumber.read(made))
+    got = figures(extract)
+    assert got["tds", f"{d.TAN2} 194I(b)"] == 48000 and got["paid_tds", f"{d.TAN2} 194I(b)"] == 480000
+    assert got["tcs", f"{d.TAN} 206CL"] == 12000 and got["tcs", f"{d.TAN2} 206CQ"] == 45000
+    assert not [k for k in got if k[0].endswith("tds") and "206C" in k[1]] and all(c.passed for c in extract.checks), extract.checks
+
+
+def test_tax_collected_is_known_by_its_section_if_the_heading_is_lost():
+    extract = form26as.read(plumber.read(d.form26as_pdf(tcs=CAR, collector="TAN of Deductor")))
+    assert figures(extract)["tcs", f"{d.TAN} 206CL"] == 12000 and all(c.passed for c in extract.checks), extract.checks
+
+
+def test_ais_lines_that_are_not_tds_tcs_or_sft():
+    found, checks = both(ais, d.ais(rent=360000, turnover=777000, new_kind=4321))
+    assert {k: found[k].found.value for k in ("TDS-ANN.II-HRA", "EXC-GSTR3B", "ABC-NEW(X)")} == {"TDS-ANN.II-HRA": 360000, "EXC-GSTR3B": 777000, "ABC-NEW(X)": 4321}
+    assert all(c.passed for c in checks), checks  # their details are not added to the line above
+
+
+def test_a_name_that_looks_like_a_code_stays_a_detail():
+    assert ais.code_in(Row(1, ["1", "SRI-RAM TRADERS", "31/03/2026", "360,000", "Active"])) is None
+    assert ais.code_in(Row(1, ["7", "ABC-NEW(X) A line of a new", "kind", "1", "4,321"])) == "ABC-NEW(X)"
 
 
 def test_unbooked_tax_is_left_out_and_marked():

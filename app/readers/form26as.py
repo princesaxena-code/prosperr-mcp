@@ -6,7 +6,9 @@ from ..reading.rows import Reading, Row, amounts, clean, day
 from .found import Check, Extract, Found
 
 PAN, TAN = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b"), re.compile(r"\b[A-Z]{4}\d{5}[A-Z]\b")
-SECTION = re.compile(r"^(19[2-6]\w{0,4}|206\w{1,4})$")
+SECTION = re.compile(r"^(19[2-6]\w{0,4}|206\w{1,4})\s?(\(\w{1,3}\))*$")  # 194A, 194I(b)
+PART = re.compile(r"PART\s*-?\s*(X|IX|IV|V?I{1,3}|V)\b")
+OTHER_TABLE = re.compile(r"Sr\. ?No.*(Acknowledgement|Certificate Number|Challan Details|Refund Issued|Short Payment)", re.I)
 BOOKED = {"F": "", "O": "over-booked", "U": "not matched with a payment by the deductor", "P": "provisional"}
 
 
@@ -30,12 +32,30 @@ def pan(reading: Reading) -> str | None:
     return match[1] if match else None
 
 
+def _part_by_columns(text: str) -> str | None:
+    """In the PDF the part headings are outside the tables, so the column names tell what a table is."""
+    if re.search(r"TAN of Collector", text, re.I):
+        return "VI"
+    if re.search(r"TAN of Deductor", text, re.I):
+        return "I"
+    return "other" if OTHER_TABLE.search(text) else None
+
+
+def _add(total: list[int], amounts: tuple[int, int]) -> None:
+    total[0] += amounts[0]
+    total[1] += amounts[1]
+
+
 def read(reading: Reading) -> Extract:
-    part, deductor = "I", ""
+    part, deductor, own = "I", "", (0, 0)
+    headed = any(PART.search(r.text) for r in reading.rows)
     entries: dict[tuple[str, str, str], list] = defaultdict(list)  # (I or VI, deductor, section) -> (row, paid, tax, status)
     totals: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])  # paid, tax
     for row in reading.rows:
-        if heading := re.search(r"PART\s*-?\s*(X|IX|IV|V?I{1,3}|V)\b", row.text):
+        if not headed and (named := _part_by_columns(row.text)):
+            part = named
+            continue
+        if heading := PART.search(row.text):
             part = heading[1]
             if not TAN.search(row.text):
                 continue
@@ -44,10 +64,14 @@ def read(reading: Reading) -> Extract:
         if part not in ("I", "VI") or len(values) < 3:
             continue
         if tan := TAN.search(row.text):
-            deductor = tan[0]
-            totals[part, deductor][0] += values[-3]
-            totals[part, deductor][1] += values[-2]
+            deductor, own = tan[0], (values[-3], values[-2])
+            _add(totals[part, deductor], own)
         elif section and any(day(c) for c in row.cells):
+            section = section.replace(" ", "")
+            if part == "I" and section.startswith("206C"):  # tax collected, under a heading the reader lost
+                _add(totals["I", deductor], (-own[0], -own[1]))
+                part = "VI"
+                _add(totals[part, deductor], own)
             status = next((c for c in row.cells if c in BOOKED), "F")
             entries[part, deductor, section].append((row, values[-3], values[-2], status))
     found, checks = [], []
@@ -60,6 +84,8 @@ def read(reading: Reading) -> Extract:
         found.append(Found(f"paid_{tax}", f"Amount paid, s.{section}", sum(x[1] for x in counted), row.page, row.text, group, note=note))
         found.append(Found(tax, f"{what} u/s {section}", sum(x[2] for x in counted), row.page, row.text, group, note=note))
     for (part, tan), total in totals.items():
+        if total == [0, 0] and not any((p, d) == (part, tan) for p, d, _ in entries):
+            continue  # moved to tax collected
         mine = [x for (p, d, _), rows in entries.items() if (p, d) == (part, tan) for x in rows]
         right = abs(sum(x[1] for x in mine) - total[0]) <= 2 and abs(sum(x[2] for x in mine) - total[1]) <= 2
         checks.append(Check(f"Entries of {tan} add up to its totals", right, ("paid_tds", "tds", "paid_tcs", "tcs"), tan))

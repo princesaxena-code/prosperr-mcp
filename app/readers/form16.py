@@ -38,6 +38,7 @@ FIELDS = [
 ]
 PATTERNS = [(f, label, re.compile(p, re.I), which) for f, label, p, which in FIELDS]
 PAN, TAN = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b"), re.compile(r"\b[A-Z]{4}\d{5}[A-Z]\b")
+GAP = re.compile(r"(?<=\d)\s+(?=\()")  # some forms print "section 10 (10AA)", others "section 10(10AA)"
 ALWAYS = ("salary_17_1", "gross_salary")
 
 
@@ -69,8 +70,9 @@ def read(reading: Reading) -> Extract:
         values = amounts(row)
         if not values:
             continue
+        text = GAP.sub("", row.text)
         for field, label, pattern, which in PATTERNS:
-            if field not in found and pattern.search(row.text):
+            if field not in found and pattern.search(text):
                 found[field] = Found(field, label, values[which], row.page, row.text, group)
                 break
     quarters, total = _tax_deducted(reading)

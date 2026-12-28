@@ -49,6 +49,8 @@ def merge(values: list[Value]) -> Merged:
         if v.field == "date_of_birth":
             inputs["date_of_birth"], origins["date_of_birth"] = v.value, "Prefilled return"
     signals = _signals(by_doc, credits)
+    if rent := signals.get("rent"):
+        note("missing", f"{'. '.join(rent)}. Rent is not in the income yet, and one rent can be listed more than once. Enter it under House property, or under Other sources if it was for machinery")
     if gain := long_term_gain(inputs.get("sales", [])):
         signals.setdefault("gain_112a", []).append(f"The AIS adds up to {_rupees(gain)}")
     if total := listed_total(by_doc["ais"]):
@@ -202,10 +204,11 @@ def _tax_paid(by_doc, credits, inputs, origins, note) -> None:
 
 SECTION_SIGNALS = [("business", r"194(J|C|H|O|M|R|D)", "fees, contract, commission or online sales"), ("sold_property", r"194IA", "sale of land or a building"),
                    ("crypto", r"194S", "sale of crypto"), ("special", r"194(B|BB|BA)$", "winnings"), ("rare", r"194N", "cash withdrawals"),
-                   ("residence", r"195|196", "payments to a non-resident"), ("rent", r"194(I|IB)$", "rent received")]
+                   ("residence", r"195|196", "payments to a non-resident"), ("rent", r"194(I(\([ab]\))?|IB)$", "rent received")]
 CODE_SIGNALS = [("sold", r"SFT-?0?1(7|8)(?!.*PUR)", "sale of shares or funds"), ("sold_property", r"SFT-?012(?!\(P)|TDS-194IA(?!\(P)", "sale of property"),
                 ("business", r"TDS-194(J|C|H|O|M|R|D)", "fees, contract, commission or online sales"), ("crypto", r"TDS-194S", "sale of crypto"),
-                ("special", r"TDS-194B", "winnings"), ("foreign", r"TCS-206CQ", "money sent abroad"), ("rent", r"TDS-194(I|IB)$", "rent received")]
+                ("special", r"TDS-194B", "winnings"), ("foreign", r"TCS-206CQ", "money sent abroad"), ("business", r"EXC-GSTR(1|3B)$", "sales reported under GST"),
+                ("rent", r"TDS-194(I(\([AB]\))?|IB)$", "rent received"), ("rent", r"TDS-ANN\.II-HRA", "rent a tenant told their employer about")]
 
 
 def _signals(by_doc, credits) -> dict[str, list[str]]:

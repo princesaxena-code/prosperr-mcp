@@ -106,6 +106,18 @@ def test_sales_the_ais_may_miss_are_asked_about():
     assert sales_missing(answers, m.signals) and not sales_missing({**answers, "sold": "none"}, m.signals) and not sales_missing({**answers, "more_sales": "added"}, m.signals)
 
 
+@pytest.mark.parametrize("value", [Value("ais", "", "TDS-ANN.II-HRA", "TENANT", 360000), Value("ais", "", "TDS-194I(B)", "TENANT", 360000),
+                                   Value("form26as", "", "paid_tds", "AAAA11111A 194I(b)", 360000)])
+def test_rent_seen_in_a_document_is_told_to_the_user(value):
+    m = merge([value])
+    assert any("₹3,60,000" in n["text"] and "House property" in n["text"] for n in m.notes) and "house_properties" not in m.inputs
+
+
+def test_gst_sales_hint_at_a_business_but_purchases_do_not():
+    assert "business" in merge([Value("ais", "", "EXC-GSTR3B", "SELF", 5)]).signals
+    assert "business" not in merge([Value("ais", "", "EXC-GSTR1(P)", "SHOP", 5)]).signals
+
+
 def test_signals_only_hint():
     m = merge([*tds("AAAA11111A", "194J", 400000, 40000), Value("ais", "", "SFT-17-LES(M)", "D", 5), Value("ais", "", "SFT-17(PUR)", "D", 5)])
     assert "business" in m.signals and len(m.signals["sold"]) == 1
