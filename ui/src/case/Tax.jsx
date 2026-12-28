@@ -28,7 +28,7 @@ export default function Tax({ id, state, act }) {
     <>
       <Hero lines={lines} lead={lead} best={best} regimes={regimes} form={state.form.form} />
       {state.sales_missing && <p className="draft"><b>Sales missing</b> You said some sales are not in the AIS. Add {state.form.form === "ITR-1" ? "their gain to the total gain" : "them under Add or change a figure, Sales"}, then <a href={`#/case/${id}/questions`}>change your answer</a></p>}
-      {!result.final && still > 0 && <p className="draft"><b>Draft</b> {still} open question{still === 1 ? "" : "s"} can still change this. <a href={`#/case/${id}/questions`}>Answer them</a></p>}
+      {!result.final && still > 0 && <p className="draft"><b>Draft</b> {still} open question{still === 1 ? "" : "s"} can still change this. <a href={`#/case/${id}/checklist`}>See what is missing</a></p>}
       {warnings.length > 0 && <section className="card notes-card"><ul>{warnings.map((w) => <li key={w}>{w.replace(/\b[a-z]+(_[a-z0-9]+)+\b/g, (m) => m.replaceAll("_", " "))}</li>)}</ul></section>}
       {parts && PARTS.map(([part, about]) => { const own = names.filter((n) => parts[n] === part); return own.length > 0 && (
         <section key={part} className="card bill"><header><h2>{about}</h2>{regimes.map((g) => <span key={g} className={g === lead ? "lead" : ""}>{REGIME[g]}</span>)}</header>

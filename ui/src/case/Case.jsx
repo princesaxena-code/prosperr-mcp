@@ -4,6 +4,7 @@ import { Icon } from "../parts/Icon.jsx";
 import { RenameButton, RenameForm } from "../parts/Rename.jsx";
 import Shell from "../parts/Shell.jsx";
 import Check from "./Check.jsx";
+import Checklist from "./Checklist.jsx";
 import Documents from "./Documents.jsx";
 import Questions from "./Questions.jsx";
 import Tax from "./Tax.jsx";
@@ -30,14 +31,16 @@ export default function Case({ id, step }) {
   const asks = state.open_questions.length + (state.result ? state.result.questions.length + state.result.doubts.length : 0);
   const read = state.documents.some((d) => d.status === "done"), final = !!state.result?.final;
   const compared = Object.values(state.comparison).some((c) => c.state !== "nothing_entered");
+  const { needed, ready } = state.checklist;
   const steps = [ // key, name, what is known about it, finished
     ["documents", "Documents", read ? `${state.documents.length} added` : "Add files", read],
     ["check", "Check figures", state.to_confirm ? `${state.to_confirm} to accept` : read ? "All accepted" : "", read && !state.to_confirm],
     ["questions", "Questions", asks ? `${asks} left` : final ? "All answered" : "", final],
+    ["checklist", "Checklist", needed ? `${needed} needed` : ready ? "Nothing missing" : "", ready],
     ["tax", "Tax", final ? "Final" : state.result ? "Draft" : "", final],
     ["winman", "Compare", compared ? "Winman entered" : "With Winman", compared],
   ];
-  const Screen = { check: Check, questions: Questions, tax: Tax, winman: Winman }[step] || Documents;
+  const Screen = { check: Check, questions: Questions, checklist: Checklist, tax: Tax, winman: Winman }[step] || Documents;
   const rail = (
     <nav aria-label="Steps" className="steps">
       {renaming ? <RenameForm label={state.label} save={(label) => act(() => patch(`/cases/${id}`, { label }))} close={() => setRenaming(false)} />

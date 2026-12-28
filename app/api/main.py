@@ -15,6 +15,7 @@ from starlette.formparsers import MultiPartParser
 from ..config import MAX_FILE_BYTES, ROOT
 from ..db import Answer, Document, Event, LogDetail, TaxCase, session
 from ..engine import MODELS, version
+from ..intake.checklist import AddedFile, checklist
 from ..intake.build import known, none_value
 from ..intake.questions import BY_ID
 from ..reading import docling_reader, pipeline
@@ -135,8 +136,12 @@ def state(case_id: int, s: Session = Depends(session)) -> dict:
     case = _case(s, case_id)
     current = work(case)
     return {"id": case.id, "label": case.label, "engine_version": version(), "documents": [_document(d) for d in case.documents], **current,
-            "comparison": comparisons(case, current), "winman": {w.regime: {"lines": w.lines, "winman_version": w.winman_version} for w in case.winman},
+            "checklist": checklist([_file(d) for d in case.documents], current), "comparison": comparisons(case, current), "winman": {w.regime: {"lines": w.lines, "winman_version": w.winman_version} for w in case.winman},
             "feedback": len(case.feedback)}
+
+
+def _file(d: Document) -> AddedFile:
+    return AddedFile(d.kind, NAMES.get(d.kind, d.kind), d.source, d.status, d.problem, frozenset(v.field for v in d.values))
 
 
 def _document(d: Document) -> dict:
