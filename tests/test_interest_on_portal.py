@@ -50,7 +50,7 @@ def compared(form: str, dated: bool) -> list:
     rng = random.Random(f"{form} {dated}")
     people = [x for x in (taxpayer(rng, form, dated) for _ in range(ROUNDS)) if x]
     cases = [offline.itr1(t, r) if form == "itr1" else offline.itr2(t, r, short, long) for t, r, short, long in people]
-    return [(t, r, u) for (t, r, _, _), u in zip(people, offline.run(cases))]
+    return [(t, r, u) for (t, r, _, _), u in zip(people, offline.interest(cases))]
 
 
 @pytest.mark.parametrize("dated", [False, True])

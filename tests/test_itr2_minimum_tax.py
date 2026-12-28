@@ -81,6 +81,11 @@ def test_credit_used_oldest_first_up_to_the_excess():
     assert r["minimum_tax_credit_used"] == 0 and any("115JD(7)" in w for w in r["warnings"])
 
 
+def test_credit_is_kept_when_there_is_no_income():
+    r = old2(tp2(0, minimum_tax_credits=credits(y2425=5000)))
+    assert (r["net_tax"], r["minimum_tax_credit_used"], r["minimum_tax_credits_left"]) == (0, 0, {"2024-25": 5000})
+
+
 def test_credit_stops_at_minimum_tax():
     t = royalty(4050000, 300000, deductions=dict(section_80qqb=300000, claim_royalties_despite_minimum_tax=True), minimum_tax_credits=credits(y2425=900000))
     r = old2(t)  # normal tax 10,12,500 + cess = 10,53,000; minimum tax on 43 lakh 7,95,500 + cess = 8,27,320

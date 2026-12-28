@@ -27,7 +27,7 @@ def minimum_tax(total_income: int, royalty_deduction: int, regime: str, whoever:
         return nearest(amount * Fraction(str(r["percent"])) / 100)
     # FA 2026 s.2(4) table row 1 and s.2(5): the surcharge rates and relief of the old regime, on adjusted income.
     rates = [(0, 0), *RULES["old"]["surcharge"]]
-    step = max(i for i, (floor, _) in enumerate(rates) if round10(income) > floor)
+    step = max(i for i, (floor, _) in enumerate(rates) if round10(income) > floor or not i)
     due = tax_on(income)
     if step:
         floor = rates[step][0]

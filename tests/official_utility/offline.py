@@ -1,9 +1,12 @@
-"""Types our taxpayers into the fields of the department's offline utility and runs its interest formulas."""
+"""Runs the formulas of the department's offline utility on our taxpayers, and types what its interest formulas need."""
 import json
 import subprocess
 from pathlib import Path
 
 FORMULAS = Path(__file__).parent.parent.parent / "reference/cbdt/utilities/offline_1.2.5"
+LINES = ("234F", "234C", "234B", "234A")
+INTEREST = {form: [start + name for name in ("LateFilingFee234F", "IntrstPayUs234C", "IntrstPayUs234B", "IntrstPayUs234A")] for form, start in
+            (("itr1", "Total_Tax_Liability.Total_Int_fee."), ("itr2", "PartB_TTI.ComputationOfTaxLiability.IntrstPay."))}
 PERIODS = ("Upto15Of6", "Upto15Of9", "Up16Of9To15Of12", "Up16Of12To15Of3", "Up16Of3To31Of3")
 
 
@@ -48,5 +51,13 @@ def itr2(t, r, short_term: list, long_term: list) -> dict:
 
 
 def run(cases: list) -> list[dict]:
+    """offline.js explains a case. Each result is {field: value} for the fields in its `want`."""
     done = subprocess.run(["node", str(Path(__file__).with_name("offline.js")), str(FORMULAS)], input=json.dumps(cases), capture_output=True, text=True, check=True)
     return json.loads(done.stdout)
+
+
+def interest(cases: list) -> list[dict]:
+    """{"234F": , "234C": , "234B": , "234A": } for each case of itr1() or itr2()."""
+    fields = [INTEREST[case["form"]] for case in cases]
+    results = run([case | {"want": f, "only": f} for case, f in zip(cases, fields)])
+    return [{line: u[field] for line, field in zip(LINES, f)} for u, f in zip(results, fields)]

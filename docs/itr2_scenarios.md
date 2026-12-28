@@ -5,8 +5,10 @@ Taken from the CBDT ITR-2 schema V1.2 (every schedule), the CBDT ITR-2 validatio
 
 All 43 are built. For each, the law was read, the rule and its source are in the code, and there are tests worked out by hand.
 `tests/test_itr2_official_utility.py` also compares random invented taxpayers with the official ITR-2 utility (V1.5), from
-income under each head to net tax. These parts cannot be compared, because locked macros do them: the order of loss set-off,
-the five-period split for s.234C, relief for foreign tax, residential status, and exemptions u/s 54 to 54F.
+income under each head to net tax. `tests/test_offline_utility.py` does so with the offline utility (v1.2.5), from sales, rent and interest
+typed in, with the order of loss set-off. These parts cannot be compared, because both utilities have the user type the answer:
+relief for foreign tax, residential status, and exemptions u/s 54 to 54F. Treaty rates and gains u/s 115AC, 115AD and 115E are compared
+with the Excel utility only.
 
 ## A. Base
 
@@ -145,19 +147,36 @@ Last, the user approves the list of facts. The code is in `prosperr/review/`.
 
 ## Where the engine follows the Act and not the utility
 
-The tests have an example of each, and will show when a new version of the utility fixes them.
+The tests have an example of each, and will show when a new version of the utility fixes them. "Excel" is the ITR-2 utility V1.5,
+"offline" the common offline utility v1.2.5.
 
-| Who | What the utility does | Effect |
-|---|---|---|
-| Agricultural income, age 60 to 79, old regime, other income from Rs 3 lakh to 4 lakh | Uses an exemption of Rs 4 lakh. FA 2026 s.2(2) says Rs 3 lakh | Charges no tax |
-| Agricultural income, new regime, income just above Rs 50 lakh, 1 crore or 2 crore | Works out marginal relief with old-regime slabs | Tax too high |
-| Agricultural income, total income just above Rs 1 crore, 2 crore or 5 crore | Leaves the extra tax out of the surcharge at that limit | Tax slightly too low |
-| New regime, slab income up to about Rs 13 lakh with large gains, total just above a surcharge limit | Works out marginal relief without the rebate | Tax too high |
-| New regime, total above Rs 5 crore, with income other than dividend and gains just above Rs 2 crore | Gives marginal relief at Rs 5 crore. The table in FA 2026 s.2(5), row 6, stops at Rs 2 crore | Tax too low, by up to several lakh |
-| New regime, non-resident with a large dividend | Charges 25% surcharge. FA 2026 s.2(4) limits it to 15% for any dividend | Tax too high |
-| Non-resident with a dividend from a business trust | The 10% rate is missing | Charges no tax on it |
-| Minimum tax, income just above Rs 50 lakh, 1 crore, 2 crore or 5 crore | Works out marginal relief on the whole income | Tax slightly too high |
-| Unexplained income, total just above Rs 5 crore | Counts its 25% surcharge twice in marginal relief | Tax too high |
+| Who | What the utility does | Effect | Where |
+|---|---|---|---|
+| Agricultural income, age 60 to 79, old regime, other income from Rs 3 lakh to 4 lakh | Uses an exemption of Rs 4 lakh. FA 2026 s.2(2) says Rs 3 lakh | Charges no tax | Excel |
+| Agricultural income, new regime, income just above Rs 50 lakh, 1 crore or 2 crore | Works out marginal relief with old-regime slabs | Tax too high | Excel |
+| Agricultural income, total income just above Rs 1 crore, 2 crore or 5 crore | Leaves the extra tax out of the surcharge at that limit | Tax slightly too low | Excel |
+| New regime, slab income up to about Rs 13 lakh with large gains, total just above a surcharge limit | Works out marginal relief without the rebate | Tax too high | Both |
+| New regime, total above Rs 5 crore, with income other than dividend and gains just above Rs 2 crore | Gives marginal relief at Rs 5 crore. The table in FA 2026 s.2(5), row 6, stops at Rs 2 crore | Tax too low, by up to several lakh | Both |
+| New regime, non-resident with a large dividend | Charges 25% surcharge. FA 2026 s.2(4) limits it to 15% for any dividend | Tax too high | Both |
+| Non-resident with a dividend from a business trust | The 10% rate is missing | Charges no tax on it | Excel |
+| Minimum tax, income just above Rs 50 lakh, 1 crore, 2 crore or 5 crore | Works out marginal relief on the whole income | Tax slightly too high | Excel |
+| Unexplained income, total just above Rs 5 crore | Counts its 25% surcharge twice in marginal relief | Tax too high | Excel |
+| New regime, age 80 or more, total just above a surcharge limit; old regime, non-resident aged 60 or more | Gives the higher exemption for age in marginal relief, which they do not have | Tax too low, by up to Rs 25,000 or so | Offline |
+| New regime, slab income below the exemption with large gains, total just above a surcharge limit | Works out marginal relief without the exemption that the gains use | Tax too high | Offline |
+| New regime, slab income of Rs 20 lakh to 24 lakh with gains, total just above a surcharge limit | Does not cut back the 25% slab in marginal relief | Tax too high | Offline |
+| Slab income mostly dividend, with lottery or crypto, total just above Rs 5 crore | Gives the 15% limit to the tax on the lottery too, in marginal relief | Tax too low | Offline |
+| New regime, resident employee's GDR dividend (s.115ACA), total above Rs 2 crore | Charges 25% surcharge. FA 2026 s.2(4) limits it to 15% for any dividend | Tax too high | Offline |
+| New regime, agricultural income, slab income just above Rs 12 lakh | Works out the s.87A rebate before the relief on agricultural income, so it is larger than the proviso allows | Tax too low | Offline |
+| Start-up shares with unexplained income | Counts the tax on unexplained income twice when it shares out the surcharge | Puts off less tax | Offline |
+
+The Act does not settle these, and the two utilities differ. The engine follows the Excel utility:
+
+- Unexplained income, total just above a surcharge limit: which income to leave out of marginal relief. The offline utility leaves out other
+  income first, and its tax is higher.
+- Dividend with agricultural income, total above Rs 2 crore: how much of the slab tax belongs to the dividend. The difference is small.
+
+The offline utility fills in one order of loss set-off. The engine looks for the cheapest order the Act allows, so its tax can be lower. To
+file that, the user has to turn on editing in the loss schedules and type the engine's shares.
 
 In two rare cases the tests skip surcharge, cess and net tax, because the utility leaves income out of marginal relief:
 agricultural income together with special-rate income, and a non-resident's 9% interest or business trust dividend.

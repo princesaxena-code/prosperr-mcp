@@ -21,7 +21,9 @@ Setup: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 
 Tests: `.venv/bin/python -m pytest`. They include a line-by-line match with the department's ITR-1 (v1.2) and ITR-2 (v1.5) Excel
 utilities on invented taxpayers; `tests/official_utility/` explains how, and which parts of the utility cannot be read.
-`tests/test_interest_on_portal.py` compares interest and the late fee with the formulas of the department's offline utility (v1.2.5); it needs Node.
+`tests/test_offline_utility.py` does the same with the formulas of the department's offline utility (v1.2.5), which also show the slab tax, the
+80D limits and the order of loss set-off, and lists where it differs from the engine; it needs Node.
+`tests/test_interest_on_portal.py` compares interest and the late fee with the same formulas.
 `tests/test_consistency.py` checks relations between results, such as more income never meaning less tax. For a longer run of it:
 `ROUNDS=600 .venv/bin/python -m pytest tests/test_consistency.py`.
 `tests/test_second_calculator.py` compares the engine with second calculations written from the Act, for what the utilities keep in locked
