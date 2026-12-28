@@ -1,3 +1,2 @@
-mcp>=1.30,<2
 pydantic>=2.14,<3
 pytest>=9,<10

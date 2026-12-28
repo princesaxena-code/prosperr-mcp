@@ -1,6 +1,6 @@
-# Prosperr MCP
+# Prosperr
 
-Computes ITR-1 and ITR-2 for AY 2026-27 (FY 2025-26) under both regimes: original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. All tax maths is in `prosperr/`; `server.py` only exposes it.
+Computes ITR-1 and ITR-2 for AY 2026-27 (FY 2025-26) under both regimes: original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. All tax maths is in `prosperr/`; the upload app in `app/` and `ui/` uses it.
 
 - `prosperr/rules/ay_2026_27.json`: slabs, limits and dates
 - `prosperr/models.py`: taxpayer input
@@ -12,9 +12,8 @@ Computes ITR-1 and ITR-2 for AY 2026-27 (FY 2025-26) under both regimes: origina
     `exemptions.py` do capital gains, `losses.py` and `set_off_order.py` losses, `tax.py` and `minimum_tax.py` tax,
     `treaties.py` treaty rates, and `residence.py` residential status
   - `eligibility.py`, `income.py`, `deductions.py`, `tax.py`, `interest.py`, `instalments.py` (s.234C): one step of the computation each
-  - `comparison.py`: Winman comparison
+  - `comparison.py`: Winman comparison (ITR-1 only)
   - `common.py`: rules file, rounding and dates
-- `prosperr/server.py`: MCP tools `compute_itr1`, `compute_itr2`, `compute_revised_return`, `compute_special_return`, `compute_updated_return`, `residential_status` and `compare_with_winman` (ITR-1 only)
 - `reference/`: the Act, Rules, Finance Acts and CBDT documents for ITR-1 to ITR-4; start with its README
 
 Setup: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`
@@ -84,7 +83,7 @@ entry is right as it is, add its `id` to `confirmed`. The end of an id depends o
 change, and the approval ends when anything changes. The code is in `prosperr/review/`, apart from the tax rules. It never changes a figure.
 `final` means nothing is left to ask; it does not replace a professional's check. `tests/test_scenarios_backwards.py` takes real-life cases from draft to final and works the tax back to the income.
 
-Keep client files in `client_data/` (ignored by git). The tools do not accept names or PAN.
+Keep client files in `client_data/` (ignored by git). The engine does not accept names or PAN.
 
 ## Upload app
 
