@@ -1,0 +1,137 @@
+{
+ "id": "royalties",
+ "status": "unclear",
+ "rule": "80QQB gives an author the royalty on the book up to Rs 3,00,000. 80RRB gives a patentee the royalty on the patent up to Rs 3,00,000. The limits are separate. Both sections are under heading C of Chapter VI-A, so section 80AC allows neither unless the return is furnished by the due date under section 139(1). That is 31 August for income from business or profession without audit and 31 July for any other person not listed. 80QQB covers only income derived in the exercise of the author's profession, so on the words of the Act a person with qualifying book royalty has until 31 August 2026.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) The deduction under this section shall be equal to the whole of such income referred to in sub-section (1), or an amount of three lakh rupees, whichever"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "deduction, from such income, of an amount equal to the whole of such income or three lakh rupees, whichever is less:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80QQB. (1) Where, in the case of an individual resident in India, being an author, the gross total income includes any income, derived by him in the\nexercise of his profession"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) the 1st day of April, 2018, any deduction is admissible under any provision of this Chapter under the heading \"C.—Deductions in respect of certain\n         incomes\","
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "no such deduction shall be allowed to him unless he furnishes a return of his income for such assessment year on or before the due date specified under sub-\nsection (1) of section 139."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) Assessee having income from profits and gains of business or profession whose accounts are not Where the provisions of               31st August."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.     Any other assessee.                                                                                                                            31st July.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "54. Sub. by Act No. 4 of 2026, w.e.f. 1-3-2026."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "filed_on": "2026-07-31",
+    "book_royalty": 299999,
+    "patent_royalty": 300001
+   },
+   "expected": 599999,
+   "why": "In time. Book 2,99,999 in full; patent restricted to 3,00,000."
+  },
+  {
+   "inputs": {
+    "filed_on": "2026-07-31",
+    "book_royalty": 300000,
+    "patent_royalty": 300000
+   },
+   "expected": 600000,
+   "why": "In time. Each exactly at its own limit; there is no joint limit of 3,00,000."
+  },
+  {
+   "inputs": {
+    "filed_on": "2026-07-31",
+    "book_royalty": 300001,
+    "patent_royalty": 299999
+   },
+   "expected": 599999,
+   "why": "In time. Book restricted to 3,00,000; patent 2,99,999 in full."
+  },
+  {
+   "inputs": {
+    "filed_on": "2026-07-15",
+    "book_royalty": 500000,
+    "patent_royalty": 100000
+   },
+   "expected": 400000,
+   "why": "Book 3,00,000 + patent 1,00,000. The unused patent limit cannot be used for the book."
+  },
+  {
+   "inputs": {
+    "filed_on": "2026-07-15",
+    "book_royalty": 100000,
+    "patent_royalty": 500000
+   },
+   "expected": 400000,
+   "why": "Book 1,00,000 + patent 3,00,000."
+  },
+  {
+   "inputs": {
+    "filed_on": "2026-07-15",
+    "book_royalty": 0,
+    "patent_royalty": 350000
+   },
+   "expected": 300000,
+   "why": "Patent only: 3,00,000."
+  },
+  {
+   "inputs": {
+    "filed_on": "2026-08-01",
+    "book_royalty": 200000,
+    "patent_royalty": 150000
+   },
+   "expected": 350000,
+   "why": "Doubtful date, see notes. Professional income without audit makes the due date 31 August, so in time: 2,00,000 + 1,50,000."
+  },
+  {
+   "inputs": {
+    "filed_on": "2026-08-31",
+    "book_royalty": 200000,
+    "patent_royalty": 150000
+   },
+   "expected": 350000,
+   "why": "Doubtful date, see notes. Last day on the same reading."
+  },
+  {
+   "inputs": {
+    "filed_on": "2026-09-01",
+    "book_royalty": 200000,
+    "patent_royalty": 150000
+   },
+   "expected": 0,
+   "why": "After 31 July and 31 August alike: section 80AC allows neither."
+  },
+  {
+   "inputs": {
+    "filed_on": "2026-12-31",
+    "book_royalty": 400000,
+    "patent_royalty": 400000
+   },
+   "expected": 0,
+   "why": "Belated return: section 80AC allows neither."
+  }
+ ],
+ "notes": [
+  "Unclear only for returns filed from 1 to 31 August 2026. The question does not say under which head the royalties are taxed. On the words of section 80QQB the income is professional, so the due date is 31 August and the deduction stands. If the royalties are income from other sources (the portal compares the deduction with Schedule OS 1e in ITR-2, rule 337, and so accepts it there), the due date is 31 July and the answer for 2026-08-01 and 2026-08-31 is 0. A person must decide which head the engine means.",
+  "With patent royalty only, section 80RRB does not require a profession, so the due date depends even more on the head; I tested that only in July.",
+  "Portal rules 340 and 341 (itr2.txt) also accept a return within an 'extended due date'. The folder has no order extending the date.",
+  "The 31 August date is new: Explanation 2 to section 139(1) was substituted by the Finance Act 2026 from 1-3-2026, so it covers returns for this year."
+ ]
+}

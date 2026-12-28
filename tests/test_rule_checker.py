@@ -6,7 +6,8 @@ import pytest
 from prosperr.common import RULES
 from rule_checker.__main__ import HERE, check
 from rule_checker.compare import Answer, in_the_law, judge, read, same
-from rule_checker.mistakes import MISTAKES, caught
+from rule_checker.mistakes import caught
+from rule_checker.planted import MISTAKES
 from rule_checker.rules import BY_ID, RULES_TO_CHECK
 from rule_checker.workspace import LAW, prepare
 

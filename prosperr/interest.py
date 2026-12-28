@@ -39,14 +39,17 @@ def must_pay_advance_tax(position: TaxPosition, assessed: int) -> bool:
 
 
 def instalment_interest(t: CommonFacts, assessed: int, tax_by_instalment: Callable[[int], int]) -> int:
-    """s.234C. Income that could not be foreseen, such as dividend, counts only from the instalment after it arose."""
-    a, total = RULES["advance_tax"], 0
-    advance = sum(p.amount for p in t.advance_tax)
-    for i, q in enumerate(a["instalments"]):
-        # Income after 15 March is left out only if its tax was paid by 31 March.
-        left_out = i < 3 or advance >= assessed
-        due_tax = max(0, tax_by_instalment(i) - t.tds_tcs) if left_out else assessed
+    """s.234C. Income that could not be foreseen, such as dividend, counts only from the instalment after it arose, if the whole tax
+    on it was then paid in the remaining instalments or by 31 March (first proviso)."""
+    total, advance, relief = 0, sum(p.amount for p in t.advance_tax), True
+    for i, q in reversed(list(enumerate(RULES["advance_tax"]["instalments"]))):  # from March back: tax on later income left unpaid ends the relief for all before
         paid = sum(p.amount for p in t.advance_tax if p.paid_on <= to_date(q["pay_by"]))
+        due_tax = max(0, tax_by_instalment(i) - t.tds_tcs)
+        # The Act does not say which tax a payment is for. What was paid after this instalment, or beyond the other tax before it, counts
+        # for the later income. Less than Rs 100 short is as good as paid, as interest runs only on full hundreds (Rule 119A).
+        paid_for_later_income = advance - paid + max(0, paid - due_tax)
+        relief = relief and not one_percent(assessed - due_tax - paid_for_later_income)
+        due_tax = due_tax if relief else assessed
         if paid * 100 < due_tax * q["safe_percent"]:
             total += one_percent(due_tax * q["required_percent"] // 100 - paid) * q["months"]
     return total
@@ -91,4 +94,5 @@ def interest_and_fee(t: CommonFacts, position: TaxPosition, refiled_on: date | N
 
 def warn_dividend(t: CommonFacts, interest_234c: int, warnings: list) -> None:
     if interest_234c and t.other_sources.dividend and t.other_sources.dividend_by_period is None:
-        warnings.append("234C may be overstated: give dividend_by_period to leave out dividend received after each instalment date")
+        warnings.append("234C may be overstated: give dividend_by_period. Dividend received after an instalment date is left out of it if its tax was "
+                        "paid in the remaining instalments or by 31 Mar 2026")

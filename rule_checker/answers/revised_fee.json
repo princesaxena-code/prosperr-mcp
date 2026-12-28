@@ -1,0 +1,134 @@
+{
+ "id": "revised_fee",
+ "status": "unclear",
+ "rule": "Section 234-I charges a fee on a section 139(5) revised return furnished beyond nine months but before twelve months: Rs 1,000 if total income does not exceed Rs 5,00,000, otherwise Rs 5,000. The section counts the months from the end of the relevant assessment year. The cases count them from the end of the previous year (31 March 2026), the only count under which the section can work: no fee up to 31 December 2026, fee from 1 January 2027 to 31 March 2027. There is no exception for low income or nil tax.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "234-I.Without prejudice to the provisions of this Act, where any person furnishes a return of income under sub-section (5) of section 139, beyond nine"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "months but before twelve months from the end of the relevant assessment year, he shall pay by way of a fee,––"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) a sum of one thousand rupees, if the total income of such person does not exceed five lakh rupees;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) a sum of five thousand rupees, in any other case.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "subject to the provisions of section 234-I, furnish a revised return at any time before the end of the relevant assessment year or before the completion of the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "\"assessment year\" means the period of twelve months commencing on the 1st day of April every year ;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "87. Ins. by Act No. 4 of 2026, w.e.f. 1-3-2026."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "months from the end of relevant tax year, he shall be liable to pay by"
+  },
+  {
+   "file": "cbdt/validation_rules/itr1.txt",
+   "text": "after 31/12/2026 and filing section is 139(5) and total income does not exceed 5lakh Rs."
+  },
+  {
+   "file": "cbdt/validation_rules/itr1.txt",
+   "text": "after 31/12/2026 and filing section is 139(5) and total income exceeds 5lakh Rs."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "filed_on": "2026-08-01",
+    "total_income": 900000
+   },
+   "expected": 0,
+   "why": "Within nine months of 31 March 2026: no fee."
+  },
+  {
+   "inputs": {
+    "filed_on": "2026-12-31",
+    "total_income": 500000
+   },
+   "expected": 0,
+   "why": "Last day of the nine months: not beyond, no fee."
+  },
+  {
+   "inputs": {
+    "filed_on": "2026-12-31",
+    "total_income": 2000000
+   },
+   "expected": 0,
+   "why": "Same day, higher income: no fee."
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-01-01",
+    "total_income": 500000
+   },
+   "expected": 1000,
+   "why": "Beyond nine months; income does not exceed 5,00,000."
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-01-01",
+    "total_income": 500010
+   },
+   "expected": 5000,
+   "why": "Beyond nine months; income exceeds 5,00,000."
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-01-01",
+    "total_income": 499990
+   },
+   "expected": 1000,
+   "why": "Beyond nine months; just below 5,00,000."
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-02-15",
+    "total_income": 300000
+   },
+   "expected": 1000,
+   "why": "No exception where income is below the taxable limit: 1,000."
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-02-15",
+    "total_income": 1200000
+   },
+   "expected": 5000,
+   "why": "The rebate making tax nil does not matter: income exceeds 5,00,000."
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-03-31",
+    "total_income": 500000
+   },
+   "expected": 1000,
+   "why": "Last day of the assessment year: a revised return is still allowed; 1,000."
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-03-31",
+    "total_income": 500010
+   },
+   "expected": 5000,
+   "why": "Last day; income exceeds 5,00,000."
+  }
+ ],
+ "notes": [
+  "Read word by word, section 234-I can never apply. Nine months from the end of assessment year 2026-27 (31 March 2027) end on 31 December 2027, but section 139(5) allows a revised return only before 31 March 2027 is over. On that reading the fee is 0 in every case.",
+  "The cases follow the purpose. Section 139(5) is made subject to section 234-I, both came in by the same Finance Act 2026, and its matching section 428(b) of the Income-tax Act 2025 counts beyond nine months from the end of the tax year. A person should decide whether to charge the fee despite the words.",
+  "Validation rules (ITR-1 rules 324 and 328, ITR-2 rules 694 and 695) charge Rs 1,000 or Rs 5,000 if filed after 31/12/2026 under section 139(5), split at total income of Rs 5 lakh. This differs from the literal words and agrees with the cases."
+ ]
+}

@@ -1,0 +1,197 @@
+{
+ "id": "home_loan",
+ "status": "clear",
+ "rule": "For a self-occupied house bought in time with a loan taken after 1-4-1999, section 24(b) allows interest up to Rs 2,00,000. Interest deducted there cannot be deducted again, so only the rest counts. 80EE: up to Rs 50,000 if the loan was sanctioned from 1-4-2016 to 31-3-2017, the loan is not above Rs 35 lakh, the house value is not above Rs 50 lakh, and no residential house was owned on the date of sanction. 80EEA: up to Rs 1,50,000 if sanctioned from 1-4-2019 to 31-3-2022, the stamp duty value is not above Rs 45 lakh, no residential house was owned on the date of sanction, and the person is not eligible under 80EE; it has no loan limit. If any condition fails, nothing is allowed. Both windows concern the sanction date only; the deduction continues in later years.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "amount of deduction or, as the case may be, the aggregate of the amounts of deduction under this clause shall not exceed two lakh rupees."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) The deduction under sub-section (1) shall not exceed fifty thousand rupees and shall be allowed in computing the total income of the individual for the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) the loan has been sanctioned by the financial institution during the period beginning on the 1st day of April, 2016 and ending on the 31st day of\n         March, 2017;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) the amount of loan sanctioned for acquisition of the residential house property does not exceed thirty-five lakh rupees;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(iii) the value of residential house property does not exceed fifty lakh rupees;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(iv) the assessee does not own any residential house property on the date of sanction of loan."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) The deduction under sub-section (1) shall not exceed one lakh and fifty thousand rupees and shall be allowed in computing the total income of the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) the loan has been sanctioned by the financial institution during the period beginning on the 1st day of April, 2019 and ending on the 31st day of\n         March, 2022;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) the stamp duty value of residential house property does not exceed forty-five lakh rupees;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "being an individual not eligible to claim deduction under section 80EE, there shall be deducted,"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "section": "80EE",
+    "sanctioned_on": "2016-04-01",
+    "loan_amount": 3500000,
+    "house_value": 5000000,
+    "owned_another_house": false,
+    "interest_for_year": 250001
+   },
+   "expected": 50000,
+   "why": "First day of the window, loan and value exactly at their limits. 2,50,001 - 2,00,000 = 50,001; limit 50,000."
+  },
+  {
+   "inputs": {
+    "section": "80EE",
+    "sanctioned_on": "2017-03-31",
+    "loan_amount": 3000000,
+    "house_value": 4500000,
+    "owned_another_house": false,
+    "interest_for_year": 230000
+   },
+   "expected": 30000,
+   "why": "Last day of the window. 2,30,000 - 2,00,000 = 30,000, below 50,000."
+  },
+  {
+   "inputs": {
+    "section": "80EE",
+    "sanctioned_on": "2016-03-31",
+    "loan_amount": 3000000,
+    "house_value": 4500000,
+    "owned_another_house": false,
+    "interest_for_year": 260000
+   },
+   "expected": 0,
+   "why": "Sanctioned a day before the window opens on 1-4-2016."
+  },
+  {
+   "inputs": {
+    "section": "80EE",
+    "sanctioned_on": "2017-04-01",
+    "loan_amount": 3000000,
+    "house_value": 4500000,
+    "owned_another_house": false,
+    "interest_for_year": 260000
+   },
+   "expected": 0,
+   "why": "Sanctioned a day after the window closed on 31-3-2017."
+  },
+  {
+   "inputs": {
+    "section": "80EE",
+    "sanctioned_on": "2016-10-01",
+    "loan_amount": 3500001,
+    "house_value": 5000000,
+    "owned_another_house": false,
+    "interest_for_year": 260000
+   },
+   "expected": 0,
+   "why": "Loan exceeds 35 lakh by one rupee."
+  },
+  {
+   "inputs": {
+    "section": "80EE",
+    "sanctioned_on": "2016-10-01",
+    "loan_amount": 3500000,
+    "house_value": 5000001,
+    "owned_another_house": false,
+    "interest_for_year": 260000
+   },
+   "expected": 0,
+   "why": "House value exceeds 50 lakh by one rupee."
+  },
+  {
+   "inputs": {
+    "section": "80EE",
+    "sanctioned_on": "2016-10-01",
+    "loan_amount": 3000000,
+    "house_value": 4500000,
+    "owned_another_house": true,
+    "interest_for_year": 260000
+   },
+   "expected": 0,
+   "why": "Owned another residential house on the date of sanction."
+  },
+  {
+   "inputs": {
+    "section": "80EEA",
+    "sanctioned_on": "2019-04-01",
+    "loan_amount": 4000000,
+    "house_value": 4500000,
+    "owned_another_house": false,
+    "interest_for_year": 350001
+   },
+   "expected": 150000,
+   "why": "First day, stamp duty value exactly 45 lakh; 80EEA has no loan limit. 3,50,001 - 2,00,000 = 1,50,001; limit 1,50,000."
+  },
+  {
+   "inputs": {
+    "section": "80EEA",
+    "sanctioned_on": "2022-03-31",
+    "loan_amount": 3000000,
+    "house_value": 4000000,
+    "owned_another_house": false,
+    "interest_for_year": 349999
+   },
+   "expected": 149999,
+   "why": "Last day. 3,49,999 - 2,00,000 = 1,49,999, below 1,50,000."
+  },
+  {
+   "inputs": {
+    "section": "80EEA",
+    "sanctioned_on": "2022-04-01",
+    "loan_amount": 3000000,
+    "house_value": 4000000,
+    "owned_another_house": false,
+    "interest_for_year": 350000
+   },
+   "expected": 0,
+   "why": "Sanctioned a day after the window closed on 31-3-2022."
+  },
+  {
+   "inputs": {
+    "section": "80EEA",
+    "sanctioned_on": "2020-10-01",
+    "loan_amount": 3000000,
+    "house_value": 4500001,
+    "owned_another_house": false,
+    "interest_for_year": 350000
+   },
+   "expected": 0,
+   "why": "Stamp duty value exceeds 45 lakh by one rupee."
+  },
+  {
+   "inputs": {
+    "section": "80EEA",
+    "sanctioned_on": "2020-10-01",
+    "loan_amount": 3000000,
+    "house_value": 4000000,
+    "owned_another_house": false,
+    "interest_for_year": 200000
+   },
+   "expected": 0,
+   "why": "All 2,00,000 is already deducted under section 24(b), so no interest is left."
+  }
+ ],
+ "notes": [
+  "Portal rules 620 to 628 and 639 (itr2.txt) agree on using up section 24(b) first, the dates, the Rs 35 lakh loan limit and the Rs 45 lakh value limit. Those I read do not mention the Rs 50 lakh value limit of section 80EE(3)(iii).",
+  "No case tests a house already owned, or a sanction date before 1-4-2019, under 80EEA; the first condition reads the same as under 80EE."
+ ]
+}

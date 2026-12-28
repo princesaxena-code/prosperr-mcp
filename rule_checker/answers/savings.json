@@ -1,0 +1,212 @@
+{
+ "id": "savings",
+ "status": "clear",
+ "rule": "80C: payments up to 1,50,000. 80CCD(1): own NPS contribution of an employee up to 10% of salary (basic plus dearness allowance where the terms of employment provide). 80C + 80CCC + 80CCD(1) together cannot exceed 1,50,000 (80CCE). 80CCD(1B) is separate, up to 50,000, on top of that ceiling, and not for an amount already allowed under 80CCD(1). Total = min(1,50,000, min(80C, 1,50,000) + min(own NPS, 10% of salary)) + min(extra NPS, 50,000).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "exceed one hundred and fifty thousand rupees"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) in the case of an employee, ten per cent of his salary in the previous year; and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "by the Central Government, which shall not exceed fifty thousand rupees:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that no deduction under this sub-section shall be allowed in respect of the amount on which a deduction has been claimed and allowed under sub-"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80CCE. The aggregate amount of deductions under section 80C, section 80CCC and sub-section (1) of section 80CCD shall not, in any case, exceed one\nhundred and fifty thousand rupees."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "\"salary\" includes dearness allowance, if the terms of employment so provide, but excludes all other allowances and perquisites.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) The aggregate amount of the deductions under this Chapter shall not, in any case, exceed the gross total income of the assessee."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "basic_and_da": 1000000,
+    "investments": 100000,
+    "own_nps": 49999,
+    "extra_own_nps": 0
+   },
+   "expected": 149999,
+   "why": "10% of salary 1,00,000, so NPS 49,999 in full; 1,00,000 + 49,999 = 1,49,999, just under 1,50,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1000000,
+    "investments": 100000,
+    "own_nps": 50000,
+    "extra_own_nps": 50000
+   },
+   "expected": 200000,
+   "why": "1,00,000 + 50,000 = 1,50,000, exactly the ceiling; plus (1B) 50,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1000000,
+    "investments": 100001,
+    "own_nps": 50000,
+    "extra_own_nps": 0
+   },
+   "expected": 150000,
+   "why": "1,50,001 cut to 1,50,000 by 80CCE"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 600000,
+    "investments": 50000,
+    "own_nps": 59999,
+    "extra_own_nps": 0
+   },
+   "expected": 109999,
+   "why": "10% of salary 60,000; 50,000 + 59,999"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 600000,
+    "investments": 50000,
+    "own_nps": 60001,
+    "extra_own_nps": 0
+   },
+   "expected": 110000,
+   "why": "NPS cut to 10% of salary = 60,000; 50,000 + 60,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 600000,
+    "investments": 120000,
+    "own_nps": 100000,
+    "extra_own_nps": 20000
+   },
+   "expected": 170000,
+   "why": "NPS cut to 60,000; 1,20,000 + 60,000 = 1,80,000, cut to 1,50,000; plus (1B) 20,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 800000,
+    "investments": 200000,
+    "own_nps": 0,
+    "extra_own_nps": 0
+   },
+   "expected": 150000,
+   "why": "80C cut to 1,50,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 800000,
+    "investments": 150000,
+    "own_nps": 80000,
+    "extra_own_nps": 30000
+   },
+   "expected": 180000,
+   "why": "1,50,000 + 80,000 cut to 1,50,000; (1B) 30,000 lies outside the 80CCE ceiling"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 800000,
+    "investments": 0,
+    "own_nps": 0,
+    "extra_own_nps": 49999
+   },
+   "expected": 49999,
+   "why": "only (1B), under 50,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 800000,
+    "investments": 0,
+    "own_nps": 0,
+    "extra_own_nps": 50001
+   },
+   "expected": 50000,
+   "why": "(1B) cut to 50,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 2000000,
+    "investments": 0,
+    "own_nps": 200000,
+    "extra_own_nps": 50000
+   },
+   "expected": 200000,
+   "why": "10% of salary is 2,00,000, but 80CCE allows 1,50,000; plus (1B) 50,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 500000,
+    "investments": 60000,
+    "own_nps": 90000,
+    "extra_own_nps": 20000
+   },
+   "expected": 130000,
+   "why": "NPS cut to 50,000; 60,000 + 50,000 = 1,10,000; plus (1B) 20,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1000000,
+    "investments": 165000,
+    "own_nps": 0,
+    "extra_own_nps": 0
+   },
+   "expected": 150000,
+   "why": "80C alone, 15,000 above its limit: cut to 1,50,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 600000,
+    "investments": 50000,
+    "own_nps": 75000,
+    "extra_own_nps": 0
+   },
+   "expected": 110000,
+   "why": "NPS 15,000 above 10% of salary: cut to 60,000; 50,000 + 60,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1000000,
+    "investments": 100000,
+    "own_nps": 70000,
+    "extra_own_nps": 0
+   },
+   "expected": 150000,
+   "why": "NPS 70,000 is within 10% (1,00,000); 1,70,000 cut to 1,50,000 by 80CCE"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 800000,
+    "investments": 0,
+    "own_nps": 0,
+    "extra_own_nps": 65000
+   },
+   "expected": 50000,
+   "why": "(1B) 15,000 above its limit: cut to 50,000"
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1200000,
+    "investments": 170000,
+    "own_nps": 130000,
+    "extra_own_nps": 70000
+   },
+   "expected": 200000,
+   "why": "80C cut to 1,50,000, NPS to 1,20,000, together to 1,50,000; (1B) cut to 50,000"
+  }
+ ],
+ "notes": [
+  "Section 80A(2) caps all Chapter VI-A deductions at gross total income. The question gives no gross total income, so the cases assume it is high enough for that cap not to bite.",
+  "The own_nps amount above 10% of salary is not moved to (1B), because the question says own_nps is claimed under 80CCD(1) and only extra_own_nps under (1B). In law the proviso to (1B) bars only amounts 'claimed and allowed' under (1), so a person could choose to claim the excess under (1B) if room is left there. This would change the last case (to 1,60,000) and others where (1B) has room.",
+  "The dearness allowance is taken to count under the terms of employment."
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "id": "unexplained_money",
+ "status": "clear",
+ "rule": "Tax is 60% of the unexplained money, with no deduction and no use of the basic exemption, plus slab tax on the rest as if it were the total income. The 60% tax always bears 25% surcharge; slab tax bears none as total income is not above 50 lakh. Section 87A looks at total income including the unexplained money. Up to 12 lakh the rebate is the tax, at most 60,000. Above 12 lakh, if the whole income-tax exceeds the income over 12 lakh, the excess is rebated. In both cases the rebate cannot exceed the tax at the slab rates of 115BAC(1A), so it never reduces the 60% tax.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) the amount of income-tax calculated on the income referred to in clause (a) and clause (b), at the rate of sixty per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) the amount of income-tax with which the assessee would have been chargeable had his total income been reduced by the amount of income referred\n         to in clause (i)."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "8.    115BBE      Any assessee.                    Twenty-five per cent."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) does not exceed 2[twelve] hundred thousand rupees, the assessee shall be entitled to a deduction from the amount of income-tax (as computed before"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "hundred per cent of such income-tax or an amount of 3[sixty] thousand rupees, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) exceeds 2[twelve] hundred thousand rupees and the income-tax payable on such total income exceeds the amount by which the total income is in\n        excess of 2[twelve] hundred thousand rupees, the assessee shall be entitled to a deduction from the amount of income-tax (as computed before"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "allowing the deductions under this Chapter) on his total income, of an amount equal to the amount by which the income-tax payable on such total\n        income is in excess of the amount by which the total income exceeds 4[twelve] hundred thousand rupees:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[Provided further that the deduction under the first proviso, shall not exceed the amount of income-tax payable as per the rates provided in sub-section\n(1A) of section 115BAC.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(iii) for any previous year relevant to the assessment year beginning on or after the 1st April, 2026, shall be computed at the rate of tax given in the\n            following Table, namely:—"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "2.          From Rs. 4,00,001 to Rs. 8,00,000                                                                    5 per cent\n        3.          From Rs. 8,00,001 to Rs. 12,00,000                                                                   10 per cent\n        4.          From Rs. 12,00,001 to Rs. 16,00,000                                                                  15 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "5.          From Rs. 16,00,001 to Rs. 20,00,000                                                                  20 per cent\n        6.          From Rs. 20,00,001 to Rs. 24,00,000                                                                  25 per cent\n        7.          Above Rs. 24,00,000                                                                                  30 per cent."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "unexplained_money": 500000,
+    "interest_income": 0
+   },
+   "expected": 375000,
+   "why": "60% = 300000, plus 25% surcharge = 375000; slab tax on interest 0; total 500000 is within 12 lakh: rebate is limited to slab tax, 0. Total 375000."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 1000000,
+    "interest_income": 400000
+   },
+   "expected": 750000,
+   "why": "60% = 600000, plus 25% surcharge = 750000; slab tax on interest 0; total 1400000: whole tax 600000 is above the 200000 over 12 lakh, relief 400000 limited to slab tax, 0. Total 750000."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 100000,
+    "interest_income": 1100000
+   },
+   "expected": 75000,
+   "why": "60% = 60000, plus 25% surcharge = 75000; slab tax on interest 50000; total 1200000 is within 12 lakh: rebate is limited to slab tax, 50000. Total 75000."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 100000,
+    "interest_income": 1100010
+   },
+   "expected": 75000,
+   "why": "60% = 60000, plus 25% surcharge = 75000; slab tax on interest 50001; total 1200010: whole tax 110001 is above the 10 over 12 lakh, relief 109991 limited to slab tax, 50001. Total 75000."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 600000,
+    "interest_income": 900000
+   },
+   "expected": 450000,
+   "why": "60% = 360000, plus 25% surcharge = 450000; slab tax on interest 30000; total 1500000: whole tax 390000 is above the 300000 over 12 lakh, relief 90000 limited to slab tax, 30000. Total 450000."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 600000,
+    "interest_income": 970000
+   },
+   "expected": 460000,
+   "why": "60% = 360000, plus 25% surcharge = 450000; slab tax on interest 37000; total 1570000: whole tax 397000 is above the 370000 over 12 lakh, relief 27000 limited to slab tax, 27000. Total 460000."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 600000,
+    "interest_income": 1000000
+   },
+   "expected": 490000,
+   "why": "60% = 360000, plus 25% surcharge = 450000; slab tax on interest 40000; total 1600000: whole tax 400000 is not above the 400000 over 12 lakh, no rebate. Total 490000."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 600000,
+    "interest_income": 1010000
+   },
+   "expected": 491000,
+   "why": "60% = 360000, plus 25% surcharge = 450000; slab tax on interest 41000; total 1610000: whole tax 401000 is not above the 410000 over 12 lakh, no rebate. Total 491000."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 0,
+    "interest_income": 1200000
+   },
+   "expected": 0,
+   "why": "60% = 0, plus 25% surcharge = 0; slab tax on interest 60000; total 1200000 is within 12 lakh: rebate is limited to slab tax, 60000. Total 0."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 0,
+    "interest_income": 1250000
+   },
+   "expected": 50000,
+   "why": "60% = 0, plus 25% surcharge = 0; slab tax on interest 67500; total 1250000: whole tax 67500 is above the 50000 over 12 lakh, relief 17500 limited to slab tax, 17500. Total 50000."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 10000,
+    "interest_income": 2400000
+   },
+   "expected": 307500,
+   "why": "60% = 6000, plus 25% surcharge = 7500; slab tax on interest 300000; total 2410000: whole tax 306000 is not above the 1210000 over 12 lakh, no rebate. Total 307500."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 2000000,
+    "interest_income": 3000000
+   },
+   "expected": 1980000,
+   "why": "60% = 1200000, plus 25% surcharge = 1500000; slab tax on interest 480000; total 5000000: whole tax 1680000 is not above the 3800000 over 12 lakh, no rebate. Total 1980000."
+  }
+ ],
+ "notes": [
+  "Above 12 lakh the words of section 87A compare the income-tax on the whole total income, so the 60% tax counts in that comparison. A tool that compares only slab tax gives a higher figure for the cases with totals between 12,00,010 and 15,70,000 that include unexplained money.",
+  "The rebate is set against slab tax, not the 60% tax, because its limit is measured by slab tax. This matters for the 25% surcharge.",
+  "The portal rules (ITR-2 rules 484 and 663) only refer back to section 87A and do not settle this.",
+  "The answer is before cess and before rounding under section 288B. Penalty is not included."
+ ]
+}

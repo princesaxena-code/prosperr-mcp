@@ -4,7 +4,8 @@ import sys
 from pathlib import Path
 
 from .compare import judge, read
-from .mistakes import MISTAKES, caught
+from .mistakes import caught
+from .planted import MISTAKES
 from .report import report
 from .rules import RULES_TO_CHECK
 from .workspace import prepare

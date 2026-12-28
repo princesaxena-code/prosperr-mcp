@@ -1,0 +1,97 @@
+{
+ "id": "vehicle_loan",
+ "status": "clear",
+ "rule": "Interest payable on a loan from a financial institution (a bank is one) to buy an electric vehicle is deductible up to Rs 1,50,000 for the year, only if the loan was sanctioned from 1-4-2019 to 31-3-2023, both days included. It is allowed for assessment year 2020-21 and later years, with no condition on the price of the vehicle.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "interest payable on loan taken by him from any financial institution for the purpose of purchase of an electric vehicle."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) The deduction under sub-section (1) shall not exceed one lakh and fifty thousand rupees and shall be allowed in computing the total income of the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "beginning on the 1st day of April, 2019 and ending on the 31st day of March, 2023."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "sanctioned_on": "2019-03-31",
+    "interest_for_year": 100000
+   },
+   "expected": 0,
+   "why": "A day before the window opens on 1-4-2019."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2019-04-01",
+    "interest_for_year": 100000
+   },
+   "expected": 100000,
+   "why": "First day of the window; below 1,50,000, so all of it."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2023-03-31",
+    "interest_for_year": 100000
+   },
+   "expected": 100000,
+   "why": "Last day of the window; the end date is 2023, not 2022 as in 80EEA."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2023-04-01",
+    "interest_for_year": 100000
+   },
+   "expected": 0,
+   "why": "A day after the window closed."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2021-06-15",
+    "interest_for_year": 149999
+   },
+   "expected": 149999,
+   "why": "Just below the limit."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2021-06-15",
+    "interest_for_year": 150000
+   },
+   "expected": 150000,
+   "why": "Exactly at the limit."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2021-06-15",
+    "interest_for_year": 150001
+   },
+   "expected": 150000,
+   "why": "Just above the limit; restricted to 1,50,000."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2022-10-01",
+    "interest_for_year": 400000
+   },
+   "expected": 150000,
+   "why": "Well above the limit; sanctioned after the 80EEA window but inside this one."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2025-05-01",
+    "interest_for_year": 80000
+   },
+   "expected": 0,
+   "why": "Sanctioned in the income year itself, long after the window closed."
+  }
+ ],
+ "notes": [
+  "Portal rule 630 (itr2.txt) gives the same dates.",
+  "The cases take the car to be an 'electric vehicle' as section 80EEB(5)(a) defines it: exclusively electric, so not a hybrid."
+ ]
+}

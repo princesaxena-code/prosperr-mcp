@@ -1,0 +1,171 @@
+{
+ "id": "treaty_rate",
+ "status": "clear",
+ "rule": "Under section 90(2) the Act applies only so far as it is more beneficial than the treaty, so tax is the lower of (a) the section 115BAC(1A)(iii) slab tax and (b) treaty rate x gross interest. Section 90(4): without a tax residency certificate no treaty relief, so slab tax. Section 87A is only for residents, so no rebate or marginal relief. The Rs 4,00,000 nil slab applies to a non-resident too. Ordinary rupee deposit interest is not in section 115A. No surcharge up to Rs 50 lakh.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(iii) for any previous year relevant to the assessment year beginning on or after the 1st April, 2026, shall be computed at the rate of tax given in the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "1.          Upto Rs. 4,00,000                                                                                Nil"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "2.          From Rs. 4,00,001 to Rs. 8,00,000                                                                    5 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "3.          From Rs. 8,00,001 to Rs. 12,00,000                                                                   10 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.          From Rs. 12,00,001 to Rs. 16,00,000                                                                  15 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "5.          From Rs. 16,00,001 to Rs. 20,00,000                                                                  20 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "6.          From Rs. 20,00,001 to Rs. 24,00,000                                                                  25 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "7.          Above Rs. 24,00,000                                                                                  30 per cent.                        ]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "agreement applies, the provisions of this Act shall apply to the extent they are more beneficial to that assessee."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(4) An assessee, not being a resident, to whom an agreement referred to in sub-section (1) applies, shall not be entitled to claim any relief under such\nagreement unless a certificate of his being a resident in any country outside India"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "87A. An assessee, being an individual resident in India, whose total income does not exceed"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) interest received from Government or an Indian concern on monies borrowed or debt incurred by Government or the Indian concern in foreign"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "interest_income": 400000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 0,
+   "why": "slab tax 0 (no 87A rebate for a non-resident); treaty cap 10% x 400000 = 40000; lower of the two = 0. Nil slab limit."
+  },
+  {
+   "inputs": {
+    "interest_income": 1000000,
+    "treaty_rate": 15,
+    "certificate": true
+   },
+   "expected": 40000,
+   "why": "slab tax 40000 (no 87A rebate for a non-resident); treaty cap 15% x 1000000 = 150000; lower of the two = 40000. Act is better; the treaty rate must not be forced on."
+  },
+  {
+   "inputs": {
+    "interest_income": 1200000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 60000,
+   "why": "slab tax 60000 (no 87A rebate for a non-resident); treaty cap 10% x 1200000 = 120000; lower of the two = 60000. A resident would pay nil."
+  },
+  {
+   "inputs": {
+    "interest_income": 1210000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 61500,
+   "why": "slab tax 61500 (no 87A rebate for a non-resident); treaty cap 10% x 1210000 = 121000; lower of the two = 61500. No marginal relief."
+  },
+  {
+   "inputs": {
+    "interest_income": 1990000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 198000,
+   "why": "slab tax 198000 (no 87A rebate for a non-resident); treaty cap 10% x 1990000 = 199000; lower of the two = 198000. Just below break-even."
+  },
+  {
+   "inputs": {
+    "interest_income": 2000000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 200000,
+   "why": "slab tax 200000 (no 87A rebate for a non-resident); treaty cap 10% x 2000000 = 200000; lower of the two = 200000. Exactly break-even."
+  },
+  {
+   "inputs": {
+    "interest_income": 2010000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 201000,
+   "why": "slab tax 202500 (no 87A rebate for a non-resident); treaty cap 10% x 2010000 = 201000; lower of the two = 201000. Just above break-even."
+  },
+  {
+   "inputs": {
+    "interest_income": 2010000,
+    "treaty_rate": 10,
+    "certificate": false
+   },
+   "expected": 202500,
+   "why": "slab tax 202500 (no 87A rebate for a non-resident); treaty cap 10% x 2010000 = 201000; no certificate, so slab tax = 202500."
+  },
+  {
+   "inputs": {
+    "interest_income": 5000000,
+    "treaty_rate": 15,
+    "certificate": true
+   },
+   "expected": 750000,
+   "why": "slab tax 1080000 (no 87A rebate for a non-resident); treaty cap 15% x 5000000 = 750000; lower of the two = 750000."
+  },
+  {
+   "inputs": {
+    "interest_income": 5000000,
+    "treaty_rate": 15,
+    "certificate": false
+   },
+   "expected": 1080000,
+   "why": "slab tax 1080000 (no 87A rebate for a non-resident); treaty cap 15% x 5000000 = 750000; no certificate, so slab tax = 1080000."
+  },
+  {
+   "inputs": {
+    "interest_income": 5000000,
+    "treaty_rate": 25,
+    "certificate": true
+   },
+   "expected": 1080000,
+   "why": "slab tax 1080000 (no 87A rebate for a non-resident); treaty cap 25% x 5000000 = 1250000; lower of the two = 1080000."
+  },
+  {
+   "inputs": {
+    "interest_income": 1000000,
+    "treaty_rate": 0,
+    "certificate": true
+   },
+   "expected": 0,
+   "why": "slab tax 40000 (no 87A rebate for a non-resident); treaty cap 0% x 1000000 = 0; lower of the two = 0. Treaty exempts."
+  }
+ ],
+ "notes": [
+  "Section 90(5) and rule 21AB also ask for Form 10F information; assumed given.",
+  "The treaty rate is applied to gross interest, as the question states it as a cap on Indian tax; no treaty text is in the folder.",
+  "A treaty cap normally covers cess as well, so adding cess on top of the treaty figure may be wrong. That is outside this question (before cess) and no treaty text is here to settle it.",
+  "Rupee interest exempt under section 10(4) (non-resident external account) is not what the question describes."
+ ]
+}

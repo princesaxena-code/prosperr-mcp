@@ -1,0 +1,156 @@
+{
+ "id": "additional_tax",
+ "status": "unclear",
+ "rule": "An updated return may be filed within 48 months from the end of the assessment year, so for 2026-27 up to 31 March 2031. As the time for a belated or revised return is over by 31 March 2027, additional income-tax on tax and interest is 25% up to 31 March 2028, 50% up to 31 March 2029, 60% up to 31 March 2030 and 70% up to 31 March 2031. If the return is filed in reply to a section 148 notice within its time, section 140B(3A) adds 10 percentage points: 35, 60, 70 and 80. After 31 March 2031 it is 0, as no updated return can be filed. Age does not matter.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "prescribed, at any time within 56[forty-eight] months from the end of the relevant assessment year:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) twenty-five per cent of aggregate of tax and interest payable, as determined in sub-section (1) or sub-section (2), as the case may be, if such return is"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "furnished after expiry of the time available under sub-section (4) or sub-section (5) of section 139 and before completion of the period of twelve"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) fifty per cent of aggregate of tax and interest payable, as determined in sub-section (1) or sub-section (2), as the case may be, if such return is"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(iii) sixty per cent of aggregate of tax and interest payable, as determined in sub-section (1) or sub-section (2), as the case may be, if such return is"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(iv) seventy per cent of aggregate of tax and interest payable, as determined in sub-section (1) or sub-section (2), as the case may be, if such return is"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "64[(3A) Where an updated return is filed in pursuance of a notice issued under section 148 within the period specified in the said notice, the additional"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "income-tax payable under sub-section (3) shall be increased by a further sum of ten per cent of the aggregate of tax and interest payable, as determined in"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[Provided also that an updated return may be furnished by a person for the relevant assessment year in pursuance of a notice under section 148 within"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[Provided also that no updated return shall be furnished by any person where any notice to show-cause under section 148A has been issued in his case after"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "64. Ins. by Act No. 4 of 2026, w.e.f. 1-3-2026."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "filed_on": "2027-04-01",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 25,
+   "why": "First day after the assessment year; within 12 months of 31 March 2027."
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-10-15",
+    "in_reply_to_section_148_notice": true
+   },
+   "expected": 35,
+   "why": "Within 12 months: 25 + 10 for the section 148 reply."
+  },
+  {
+   "inputs": {
+    "filed_on": "2028-03-31",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 25,
+   "why": "Last day of the 12 months."
+  },
+  {
+   "inputs": {
+    "filed_on": "2028-04-01",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 50,
+   "why": "After 12 months, within 24."
+  },
+  {
+   "inputs": {
+    "filed_on": "2029-03-31",
+    "in_reply_to_section_148_notice": true
+   },
+   "expected": 60,
+   "why": "Last day of the 24 months: 50 + 10."
+  },
+  {
+   "inputs": {
+    "filed_on": "2029-04-01",
+    "in_reply_to_section_148_notice": true
+   },
+   "expected": 70,
+   "why": "After 24 months, within 36: 60 + 10."
+  },
+  {
+   "inputs": {
+    "filed_on": "2030-03-31",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 60,
+   "why": "Last day of the 36 months."
+  },
+  {
+   "inputs": {
+    "filed_on": "2030-04-01",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 70,
+   "why": "After 36 months, within 48."
+  },
+  {
+   "inputs": {
+    "filed_on": "2030-05-31",
+    "in_reply_to_section_148_notice": true
+   },
+   "expected": 80,
+   "why": "After 36 months, within 48: 70 + 10. Assumes the section 148A show-cause notice was issued by 31 March 2030."
+  },
+  {
+   "inputs": {
+    "filed_on": "2031-03-31",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 70,
+   "why": "Last day of the 48 months."
+  },
+  {
+   "inputs": {
+    "filed_on": "2031-04-01",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 0,
+   "why": "After 48 months: no updated return can be filed."
+  },
+  {
+   "inputs": {
+    "filed_on": "2031-04-01",
+    "in_reply_to_section_148_notice": true
+   },
+   "expected": 0,
+   "why": "After 48 months: section 140B(3) has no rate and the time is over (see notes)."
+  }
+ ],
+ "notes": [
+  "Unclear only for replies to a section 148 notice filed after 31 March 2030. All other cases are clear.",
+  "1 April 2030 to 31 March 2031, in reply to a notice: the fourth proviso to section 139(8A) bars an updated return if the section 148A show-cause notice was issued after 36 months (after 31 March 2030). That date is not an input. If it was issued later the result is 0, unless the eighth proviso (return in pursuance of a section 148 notice) is read to override the fourth, which it does not say.",
+  "After 31 March 2031, in reply to a notice: the eighth proviso allows the return within the time in the notice and does not repeat the 48 months. It is read here as subject to the 48 months, because section 140B(3) gives no rate after that.",
+  "The 10% is in section 140B(3A), not (3). It is included because it increases the amount payable under sub-section (3). It is 10 points of tax and interest, not 10% of the additional tax.",
+  "The list of forms in the Rules still describes ITR-U as for twenty-four months. The Act says forty-eight months from 1 April 2025 and is followed."
+ ]
+}

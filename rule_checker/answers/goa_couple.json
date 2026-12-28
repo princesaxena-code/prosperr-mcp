@@ -1,0 +1,166 @@
+{
+ "id": "goa_couple",
+ "status": "clear",
+ "rule": "Under section 5A salary stays with the spouse who earned it; income under each other head of both spouses is pooled and split equally. So this spouse's total income = own salary less the new-regime standard deduction of Rs 75,000, plus half of both spouses' interest, plus half of both houses' income (rent less 30%). The total is rounded under 288A: drop paise, then to the nearest ten, with five or more going up.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "husband and of the wife under any head of income shall not be assessed as that of such community of property (whether treated as an association of persons"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "apportioned equally between the husband and the wife and the income so apportioned shall be included separately in the total income of the husband and of"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "\"Salaries\", such income shall be included in the total income of the spouse who has actually earned it."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "of this clause shall have effect as if for the words \"fifty thousand rupees\", the words \"seventy-five thousand rupees\" had been substituted;]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "53. Ins. by Act No. 29 of 2025, w.e.f. 1-4-2025."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) a sum equal to thirty per cent of the annual value;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "rupees and for this purpose any part of a rupee consisting of paise shall be ignored and thereafter if such amount is not a multiple of ten, then, if the last"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "figure in that amount is five or more, the amount shall be increased to the next higher amount which is a multiple of ten and if the last figure is less than"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 0,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 925000,
+   "why": "Salary 1000000-75000=925000; half of interest 0 = 0.00; half of rent 0 less 30% = 0.00; sum 925000.00, drop paise, nearest ten = 925000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 100000,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 975000,
+   "why": "Salary 1000000-75000=925000; half of interest 100000 = 50000.00; half of rent 0 less 30% = 0.00; sum 975000.00, drop paise, nearest ten = 975000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 0,
+    "own_rent": 0,
+    "spouse_interest": 100000,
+    "spouse_rent": 0
+   },
+   "expected": 975000,
+   "why": "Salary 1000000-75000=925000; half of interest 100000 = 50000.00; half of rent 0 less 30% = 0.00; sum 975000.00, drop paise, nearest ten = 975000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 0,
+    "own_rent": 240000,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 1009000,
+   "why": "Salary 1000000-75000=925000; half of interest 0 = 0.00; half of rent 240000 less 30% = 84000.00; sum 1009000.00, drop paise, nearest ten = 1009000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 0,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 240000
+   },
+   "expected": 1009000,
+   "why": "Salary 1000000-75000=925000; half of interest 0 = 0.00; half of rent 240000 less 30% = 84000.00; sum 1009000.00, drop paise, nearest ten = 1009000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1200000,
+    "own_interest": 40000,
+    "own_rent": 300000,
+    "spouse_interest": 60000,
+    "spouse_rent": 120000
+   },
+   "expected": 1322000,
+   "why": "Salary 1200000-75000=1125000; half of interest 100000 = 50000.00; half of rent 420000 less 30% = 147000.00; sum 1322000.00, drop paise, nearest ten = 1322000."
+  },
+  {
+   "inputs": {
+    "own_salary": 100000,
+    "own_interest": 20000,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 600000
+   },
+   "expected": 245000,
+   "why": "Salary 100000-75000=25000; half of interest 20000 = 10000.00; half of rent 600000 less 30% = 210000.00; sum 245000.00, drop paise, nearest ten = 245000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 8,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 925000,
+   "why": "Salary 1000000-75000=925000; half of interest 8 = 4.00; half of rent 0 less 30% = 0.00; sum 925004.00, drop paise, nearest ten = 925000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 10,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 925010,
+   "why": "Salary 1000000-75000=925000; half of interest 10 = 5.00; half of rent 0 less 30% = 0.00; sum 925005.00, drop paise, nearest ten = 925010."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 9,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 925000,
+   "why": "Salary 1000000-75000=925000; half of interest 9 = 4.50; half of rent 0 less 30% = 0.00; sum 925004.50, drop paise, nearest ten = 925000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1500000,
+    "own_interest": 50001,
+    "own_rent": 0,
+    "spouse_interest": 30000,
+    "spouse_rent": 360000
+   },
+   "expected": 1591000,
+   "why": "Salary 1500000-75000=1425000; half of interest 80001 = 40000.50; half of rent 360000 less 30% = 126000.00; sum 1591000.50, drop paise, nearest ten = 1591000."
+  }
+ ],
+ "notes": [
+  "The case with interest of Rs 9 gives Rs 9,25,004.50 before rounding: section 288A drops the paise first, so Rs 9,25,000. Rounding each head to a whole rupee before adding would wrongly give Rs 9,25,010.",
+  "The other spouse's own salary, if any, would not be shared. All section 24(a) figures are the same whether the 30% is taken before or after the split."
+ ]
+}

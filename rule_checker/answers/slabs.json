@@ -1,0 +1,570 @@
+{
+ "id": "slabs",
+ "status": "clear",
+ "rule": "New regime, AY 2026-27 (s. 115BAC(1A)(iii)): nil to 4 lakh, then 5% to 8 lakh, 10% to 12 lakh, 15% to 16 lakh, 20% to 20 lakh, 25% to 24 lakh, 30% above; same for every age. Old regime (Finance Act 2026, First Schedule, Part I-A, Paragraph A): under 60, nil to 2.5 lakh, 5% to 5 lakh, 20% to 10 lakh, 30% above; a resident aged 60 or more but under 80 at any time in the year, nil to 3 lakh, then the same rates; a resident aged 80 or more, nil to 5 lakh, 20% to 10 lakh, 30% above. Each rate applies only to the slice in its band.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(iii) for any previous year relevant to the assessment year beginning on or after the 1st April, 2026, shall be computed at the rate of tax given in the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "1.          Upto Rs. 4,00,000                                                                                Nil"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "2.          From Rs. 4,00,001 to Rs. 8,00,000                                                                    5 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "3.          From Rs. 8,00,001 to Rs. 12,00,000                                                                   10 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.          From Rs. 12,00,001 to Rs. 16,00,000                                                                  15 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "5.          From Rs. 16,00,001 to Rs. 20,00,000                                                                  20 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "6.          From Rs. 20,00,001 to Rs. 24,00,000                                                                  25 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "7.          Above Rs. 24,00,000                                                                                  30 per cent."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "34. Ins. by Act No. 7 of 2025, w.e.f. 1-4-2026."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(1) where the total income does not                         Nil;\n     exceed Rs. 2,50,000"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(2) where the total income exceeds           5 per cent. of the amount by which\n     Rs. 2,50,000 but does not exceed            the total income exceeds Rs. 2,50,000;\n     Rs. 5,00,000"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(3) where the total income exceeds          Rs. 12,500 plus 20 per cent. of the\n     Rs. 5,00,000 but does not exceed            amount by which the total income\n     Rs. 10,00,000                               exceeds Rs. 5,00,000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(4) where the total income exceeds          Rs. 1,12,500 plus 30 per cent. of the\n     Rs.10,00,000                                amount by which the total income\n                                                 exceeds Rs. 10,00,000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(II) In the case of every individual, being a resident in India, who is of the age of\n sixty years or more but less than eighty years at any time during the previous year,—"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Rs. 3,00,000 but does not exceed            the     total      income     exceeds\n     Rs. 5,00,000                                Rs. 3,00,000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(3) where the total income exceeds          Rs. 10,000 plus 20 per cent. of the\n     Rs. 5,00,000 but does not exceed            amount by which the total income\n     Rs. 10,00,000                               exceeds Rs. 5,00,000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(4) where the total income exceeds          Rs. 1,10,000 plus 30 per cent. of the\n     Rs. 10,00,000                               amount by which the total income\n                                                 exceeds Rs. 10,00,000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(III) In the case of every individual, being a resident in India, who is of the\n age of eighty years or more at any time during the previous year,—"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(2) where the total income exceeds           20 per cent. of the amount by which\n     Rs. 5,00,000 but does not exceed            the     total      income      exceeds\n     Rs. 10,00,000                               Rs. 5,00,000;\n       (3) where the total income exceeds          Rs. 1,00,000 plus 30 per cent. of the"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(3) where the total income exceeds          Rs. 1,00,000 plus 30 per cent. of the\n     Rs. 10,00,000                               amount by which the total income\n                                                 exceeds Rs. 10,00,000."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 399980
+   },
+   "expected": 0,
+   "why": "within the nil band."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 400000
+   },
+   "expected": 0,
+   "why": "within the nil band. Last year the nil band ended at 3,00,000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 400020
+   },
+   "expected": 1,
+   "why": "5% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 799980
+   },
+   "expected": 19999,
+   "why": "5% of 399980."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 800000
+   },
+   "expected": 20000,
+   "why": "5% of 400000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 800020
+   },
+   "expected": 20002,
+   "why": "5% of 400000 + 10% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1199980
+   },
+   "expected": 59998,
+   "why": "5% of 400000 + 10% of 399980."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1200000
+   },
+   "expected": 60000,
+   "why": "5% of 400000 + 10% of 400000. Last year this gave 80,000; the rebate is not counted here."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1200020
+   },
+   "expected": 60003,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1599980
+   },
+   "expected": 119997,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 399980."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1600000
+   },
+   "expected": 120000,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 400000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1600020
+   },
+   "expected": 120004,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 400000 + 20% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1999980
+   },
+   "expected": 199996,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 400000 + 20% of 399980."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2000000
+   },
+   "expected": 200000,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 400000 + 20% of 400000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2000020
+   },
+   "expected": 200005,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 400000 + 20% of 400000 + 25% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2399980
+   },
+   "expected": 299995,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 400000 + 20% of 400000 + 25% of 399980."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2400000
+   },
+   "expected": 300000,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 400000 + 20% of 400000 + 25% of 400000. Last year 30% began at 15,00,000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2400020
+   },
+   "expected": 300006,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 400000 + 20% of 400000 + 25% of 400000 + 30% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 59,
+    "total_income": 5000000
+   },
+   "expected": 1080000,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 400000 + 20% of 400000 + 25% of 400000 + 30% of 2600000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 85,
+    "total_income": 2600000
+   },
+   "expected": 360000,
+   "why": "5% of 400000 + 10% of 400000 + 15% of 400000 + 20% of 400000 + 25% of 400000 + 30% of 200000. Age makes no difference in the new regime."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 60,
+    "total_income": 410000
+   },
+   "expected": 500,
+   "why": "5% of 10000. No higher nil band for age 60 in the new regime."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 18,
+    "total_income": 300020
+   },
+   "expected": 0,
+   "why": "within the nil band. Nil this year; taxed in last year's table."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 249980
+   },
+   "expected": 0,
+   "why": "within the nil band."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 250000
+   },
+   "expected": 0,
+   "why": "within the nil band."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 250020
+   },
+   "expected": 1,
+   "why": "5% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 499980
+   },
+   "expected": 12499,
+   "why": "5% of 249980."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 500000
+   },
+   "expected": 12500,
+   "why": "5% of 250000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 500020
+   },
+   "expected": 12504,
+   "why": "5% of 250000 + 20% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 999980
+   },
+   "expected": 112496,
+   "why": "5% of 250000 + 20% of 499980."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 1000000
+   },
+   "expected": 112500,
+   "why": "5% of 250000 + 20% of 500000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 1000020
+   },
+   "expected": 112506,
+   "why": "5% of 250000 + 20% of 500000 + 30% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 299980
+   },
+   "expected": 0,
+   "why": "within the nil band."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 300000
+   },
+   "expected": 0,
+   "why": "within the nil band."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 300020
+   },
+   "expected": 1,
+   "why": "5% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 499980
+   },
+   "expected": 9999,
+   "why": "5% of 199980."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 500000
+   },
+   "expected": 10000,
+   "why": "5% of 200000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 500020
+   },
+   "expected": 10004,
+   "why": "5% of 200000 + 20% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 999980
+   },
+   "expected": 109996,
+   "why": "5% of 200000 + 20% of 499980."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 1000000
+   },
+   "expected": 110000,
+   "why": "5% of 200000 + 20% of 500000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 1000020
+   },
+   "expected": 110006,
+   "why": "5% of 200000 + 20% of 500000 + 30% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 499980
+   },
+   "expected": 0,
+   "why": "within the nil band."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 500000
+   },
+   "expected": 0,
+   "why": "within the nil band."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 500020
+   },
+   "expected": 4,
+   "why": "20% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 999980
+   },
+   "expected": 99996,
+   "why": "20% of 499980."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 1000000
+   },
+   "expected": 100000,
+   "why": "20% of 500000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 1000020
+   },
+   "expected": 100006,
+   "why": "20% of 500000 + 30% of 20."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 59,
+    "total_income": 600000
+   },
+   "expected": 32500,
+   "why": "5% of 250000 + 20% of 100000. Age-group limit."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 60,
+    "total_income": 600000
+   },
+   "expected": 30000,
+   "why": "5% of 200000 + 20% of 100000. Age-group limit."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 79,
+    "total_income": 600000
+   },
+   "expected": 30000,
+   "why": "5% of 200000 + 20% of 100000. Age-group limit."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 80,
+    "total_income": 600000
+   },
+   "expected": 20000,
+   "why": "20% of 100000. Age-group limit."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 5000000
+   },
+   "expected": 1312500,
+   "why": "5% of 250000 + 20% of 500000 + 30% of 4000000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 60,
+    "total_income": 5000000
+   },
+   "expected": 1310000,
+   "why": "5% of 200000 + 20% of 500000 + 30% of 4000000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 95,
+    "total_income": 5000000
+   },
+   "expected": 1300000,
+   "why": "20% of 500000 + 30% of 4000000."
+  }
+ ],
+ "notes": [
+  "More than 12 cases, because the question asks for every slab limit and age group. Steps of Rs 20 around the limits keep the 5% slices in whole rupees.",
+  "The law asks for the age 'at any time during the previous year'. That equals the age at the end of the year. A 60th or 80th birthday on 1 April 2026 is a doubtful edge the input cannot show."
+ ]
+}

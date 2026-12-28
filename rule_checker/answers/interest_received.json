@@ -1,0 +1,135 @@
+{
+ "id": "interest_received",
+ "status": "clear",
+ "rule": "A resident individual aged 60 or more at any time in the year is a senior citizen: 80TTB gives the interest on all bank deposits, savings and fixed together, up to Rs 50,000, and 80TTA does not apply. Anyone younger gets 80TTA: interest on savings accounts only, up to Rs 10,000; interest on time deposits does not count.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80TTA. (1) Where the gross total income of an assessee (other than the assessee referred to in section 80TTB)], being an individual or a Hindu undivided"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "family, includes any income by way of interest on deposits (not being time deposits) in a savings account with—"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) in any other case, ten thousand rupees."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80TTB. (1) Where the gross total income of an assessee, being a senior citizen, includes any income by way of interest on deposits with—"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) in any other case, fifty thousand rupees."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "\"senior citizen\" means an individual resident in India who is of the age of sixty years or more at any time\nduring the relevant previous year."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "age": 35,
+    "savings_interest": 5000,
+    "deposit_interest": 5000
+   },
+   "expected": 5000,
+   "why": "Under 60: 80TTA covers savings interest only; the fixed deposit gets nothing."
+  },
+  {
+   "inputs": {
+    "age": 59,
+    "savings_interest": 9999,
+    "deposit_interest": 50000
+   },
+   "expected": 9999,
+   "why": "Under 60, savings interest just below 10,000: all of it."
+  },
+  {
+   "inputs": {
+    "age": 59,
+    "savings_interest": 10000,
+    "deposit_interest": 0
+   },
+   "expected": 10000,
+   "why": "Exactly at 10,000."
+  },
+  {
+   "inputs": {
+    "age": 59,
+    "savings_interest": 10001,
+    "deposit_interest": 0
+   },
+   "expected": 10000,
+   "why": "Just above: restricted to 10,000."
+  },
+  {
+   "inputs": {
+    "age": 59,
+    "savings_interest": 0,
+    "deposit_interest": 60000
+   },
+   "expected": 0,
+   "why": "Fixed deposit interest is on time deposits, outside 80TTA; 80TTB needs age 60."
+  },
+  {
+   "inputs": {
+    "age": 60,
+    "savings_interest": 20000,
+    "deposit_interest": 29999
+   },
+   "expected": 49999,
+   "why": "60 is enough for 80TTB. 20,000 + 29,999 = 49,999, below 50,000."
+  },
+  {
+   "inputs": {
+    "age": 60,
+    "savings_interest": 20000,
+    "deposit_interest": 30000
+   },
+   "expected": 50000,
+   "why": "Together exactly 50,000."
+  },
+  {
+   "inputs": {
+    "age": 60,
+    "savings_interest": 20000,
+    "deposit_interest": 30001
+   },
+   "expected": 50000,
+   "why": "Together 50,001: restricted to 50,000."
+  },
+  {
+   "inputs": {
+    "age": 60,
+    "savings_interest": 60000,
+    "deposit_interest": 0
+   },
+   "expected": 50000,
+   "why": "80TTB covers savings interest too, up to 50,000; the 10,000 limit does not apply."
+  },
+  {
+   "inputs": {
+    "age": 60,
+    "savings_interest": 0,
+    "deposit_interest": 40000
+   },
+   "expected": 40000,
+   "why": "Fixed deposits alone qualify under 80TTB."
+  },
+  {
+   "inputs": {
+    "age": 75,
+    "savings_interest": 10000,
+    "deposit_interest": 100000
+   },
+   "expected": 50000,
+   "why": "50,000 under 80TTB only; 80TTA is closed to a senior citizen, so not 60,000."
+  }
+ ],
+ "notes": [
+  "Portal rule text of rule 323 (itr2.txt) says 80TTB 'is not allowed to senior citizen'; that contradicts section 80TTB and looks like a misprint, as rule 344 allows it for a resident senior citizen."
+ ]
+}

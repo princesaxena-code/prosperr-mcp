@@ -1,0 +1,109 @@
+{
+ "id": "compensation_interest",
+ "status": "clear",
+ "rule": "Interest on compensation or enhanced compensation is income of the year it is received, whatever years it is for (s.145B(1)), and is income from other sources (s.56(2)(viii)). Section 57(iv) gives a flat deduction of 50% of it and bars every other deduction under s.57, so legal fees do not count. Section 115BAC(2) does not take this deduction away. Taxed = half the interest received.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(viii) income by way of interest received on compensation or on enhanced compensation referred to in sub-section (1) of section 145B;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(iv) in the case of income of the nature referred to in clause (viii) of sub-section (2) of section 56, a deduction of a sum equal to fifty per cent of such"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "income and no deduction shall be allowed under any other clause of this section:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "compensation, as the case may be, shall be deemed to be the income of the previous year in which it is received."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "interest_on_compensation": 0,
+    "legal_fees": 0
+   },
+   "expected": 0,
+   "why": "No interest, no income."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 0,
+    "legal_fees": 50000
+   },
+   "expected": 0,
+   "why": "No interest; the fees give no loss."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 100000,
+    "legal_fees": 0
+   },
+   "expected": 50000,
+   "why": "50% of 100,000 is deducted."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 100000,
+    "legal_fees": 20000
+   },
+   "expected": 50000,
+   "why": "Fees are not allowed on top of the 50%."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 100000,
+    "legal_fees": 50000
+   },
+   "expected": 50000,
+   "why": "Fees equal to the flat deduction change nothing."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 100000,
+    "legal_fees": 80000
+   },
+   "expected": 50000,
+   "why": "Fees above 50% do not replace the flat deduction."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 1200000,
+    "legal_fees": 0
+   },
+   "expected": 600000,
+   "why": "Interest for several years is all income of the year received; half is taxed."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 1200000,
+    "legal_fees": 300000
+   },
+   "expected": 600000,
+   "why": "Half of 1,200,000; not 900,000 or 300,000."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 5000000,
+    "legal_fees": 2600000
+   },
+   "expected": 2500000,
+   "why": "No upper limit on the 50% deduction; fees ignored."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 2,
+    "legal_fees": 0
+   },
+   "expected": 1,
+   "why": "Smallest whole-rupee result: half of 2."
+  }
+ ],
+ "notes": [
+  "Section 10(37) exempts only income chargeable under the head Capital gains, for some farm land; interest falls under other sources, so I did not apply it. The question also does not say the land was farm land.",
+  "The Act gives no rounding for an odd amount of interest, so all cases use even amounts."
+ ]
+}

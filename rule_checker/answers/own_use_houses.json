@@ -1,0 +1,64 @@
+{
+ "id": "own_use_houses",
+ "status": "clear",
+ "rule": "A house the owner uses as a home, or cannot occupy for any reason, has a nil annual value if it is not let and gives no other benefit. With more than two such houses this applies only to two that the owner chooses; the others are valued as if let. So all can be nil only for one or two houses.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "56[(2) The annual value of the property consisting of a house or any part thereof shall be taken as nil, if the owner occupies it for his own residence or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(4) Where the property referred to in sub-section (21) consists of more than two houses"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) the provisions of that sub-section shall apply only in respect of two of such houses, which the assessee may, at his option, specify in this behalf;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "shall be determined under sub-section (1) as if such house or houses had been let."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "houses": 1
+   },
+   "expected": true,
+   "why": "One house: nil."
+  },
+  {
+   "inputs": {
+    "houses": 2
+   },
+   "expected": true,
+   "why": "Two is not more than two, so both are nil; the limit is not one."
+  },
+  {
+   "inputs": {
+    "houses": 3
+   },
+   "expected": false,
+   "why": "More than two: only two are nil, the third is deemed let."
+  },
+  {
+   "inputs": {
+    "houses": 4
+   },
+   "expected": false,
+   "why": "Two of four are deemed let."
+  },
+  {
+   "inputs": {
+    "houses": 5
+   },
+   "expected": false,
+   "why": "Three of five are deemed let."
+  }
+ ],
+ "notes": [
+  "Assumes no house gives the owner another benefit (section 23(3)(b)) or is stock-in-trade (section 23(5)).",
+  "ITR-2 portal rule 80 agrees: no more than two self-occupied houses."
+ ]
+}

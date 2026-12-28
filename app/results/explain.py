@@ -239,7 +239,7 @@ class _Explain:
             if paid * 100 < self.assessed * q["safe_percent"]:
                 short = self.assessed * q["required_percent"] // 100 - paid
                 steps.append((f"By {date.fromisoformat(q['pay_by']):%d %b %Y}: {money(short)} short of {q['required_percent']}%, 1% × {q['months']}", one_percent(short) * q["months"]))
-        return self._if_right(steps, "interest_234C", "1% a month on each advance tax instalment that fell short. Gains and dividends count only after they arose")
+        return self._if_right(steps, "interest_234C", "1% a month on each advance tax instalment that fell short. Gains and dividends count only after they arose, if their tax was then paid by 31 March")
 
     def _if_right(self, steps, name: str, text: str):
         """Part payments and dated income need the engine's month-by-month working, so simple steps are shown only if they give its figure."""

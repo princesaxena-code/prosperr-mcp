@@ -1,6 +1,7 @@
 """The full computation of an original or revised return: one regime, or both side by side."""
 from datetime import date
 
+from .act_differences import warn_family_pension
 from .common import RULES, round10, to_date
 from .forms import form_of
 from .interest import TaxPosition, interest_and_fee, warn_dividend
@@ -10,6 +11,7 @@ from .models import CommonFacts
 def income_and_tax(t: CommonFacts, regime: str) -> tuple[dict, TaxPosition | None]:
     """One regime of the taxpayer's form, from income to net tax, and whether that regime can still be chosen."""
     result, position = form_of(t).income_and_tax(t, regime)
+    warn_family_pension(regime, result["other_sources"]["family_pension_deduction"], result["warnings"])
     if regime == "old" and t.filing_date > to_date(RULES["due_date"]):
         result["issues"].insert(0, "Old regime is not available in a belated return (it must be opted for by 31 Jul 2026)")
         result["usable"] = False

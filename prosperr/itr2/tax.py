@@ -3,7 +3,7 @@ from fractions import Fraction
 from typing import NamedTuple
 
 from ..common import RULES, nearest, pct
-from ..tax import rebate_87a, slab_tax, slabs_for
+from ..tax import rebate_87a, rebate_by_the_act, slab_tax, slabs_for
 
 
 class Special(NamedTuple):
@@ -40,6 +40,7 @@ class Income(NamedTuple):
     agricultural: int = 0  # net agricultural income, on top of total income
     special: tuple[Special, ...] = ()
     tax_to_ignore: int = 0  # land and buildings bought before 23 Jul 2024: s.112(1)(a) second proviso
+    rebate_by_the_act: bool = False  # new regime: only to work out a warning, see act_differences.py
 
     @property
     def at_slab_rates(self) -> int:
@@ -85,7 +86,10 @@ def _tax(at_slab_rates: int, special: list[tuple[Special, int]], income: Income,
     if person.resident and not person.huf:
         # Old regime: rebate also covers tax at special rates, but not on gains u/s 112A (s.112A(6)).
         covered = sum(tax for line, _, tax in lines if line.name != "long_term_112A") if regime == "old" else 0
-        rebate = rebate_87a(max(0, slab - relief) + covered, at_slab_rates, total, regime)
+        if income.rebate_by_the_act and regime == "new":
+            rebate = rebate_by_the_act(max(0, slab - relief), sum(tax for _, _, tax in lines), total)
+        else:
+            rebate = rebate_87a(max(0, slab - relief) + covered, at_slab_rates, total, regime)
     # The Act does not say how to split the slab tax: the utility gives dividends their share of the tax without agricultural
     # income. The rebate is taken off that share too.
     on_dividend = Fraction(max(0, plain - rebate) * min(income.dividend, at_slab_rates), at_slab_rates or 1)

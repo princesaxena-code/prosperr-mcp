@@ -1,0 +1,183 @@
+{
+ "id": "minimum_tax_credit",
+ "status": "unclear",
+ "rule": "Under 115BAC(1A) no credit is allowed. In the old regime the credit may be used although no deduction is claimed and whatever the income (115JEE(3)), but only up to the excess of regular income-tax over alternate minimum tax (18.5% of adjusted total income, here total income). It lapses after the fifteenth assessment year after the year it arose, so credits from 2012-13 onwards are all still alive in 2026-27. Both taxes are compared with 4% cess; no surcharge arises up to 50 lakh. Used = lower of the credit and that excess.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(5) In any assessment year in which the regular income-tax exceeds the alternate minimum tax, the tax credit shall be allowed to be set off to the extent of\nthe excess of regular income-tax over the alternate minimum tax and the balance of the tax credit, if any, shall be carried forward."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(6) but such carry forward shall not be allowed beyond the fifteenth assessment year immediately succeeding the assessment year for which tax credit\nbecomes allowable under sub-section (1)."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(7) The provisions of this section shall not apply to a person, where—"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) income-tax payable in respect of the total income of such person is computed under sub-section (1A) of section 115BAC."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(3) Notwithstanding anything contained in sub-section (1) or sub-section (2), the credit for tax paid under section 115JC shall be allowed in accordance\nwith the provisions of section 115JD."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) The provisions of this Chapter shall not apply to an individual or a Hindu undivided family or an association of persons or a body of individuals,\nwhether incorporated or not, or an artificial juridical person referred to in sub-clause (vii) of clause (31) of section 2, if the adjusted total income of such\nperson does not exceed twenty lakh rupees."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) \"alternate minimum tax\" means the amount of tax computed on adjusted total income,—"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) in any other case, at a rate of eighteen and one-half per cent;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(d) \"regular income-tax\" means the income-tax payable for a previous year by a person on his total income] in accordance with the provisions of this\n       Act other than the provisions of this Chapter;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "income-tax”, calculated at the rate of four per cent. of such income-tax and\n surcharge"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(4) where the total income exceeds          Rs. 1,12,500 plus 30 per cent. of the\n     Rs.10,00,000                                amount by which the total income\n                                                 exceeds Rs. 10,00,000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(2) where the total income exceeds           5 per cent. of the amount by which\n     Rs. 2,50,000 but does not exceed            the total income exceeds Rs. 2,50,000;\n     Rs. 5,00,000\n       (3) where the total income exceeds          Rs. 12,500 plus 20 per cent. of the\n     Rs. 5,00,000 but does not exceed            amount by which the total income\n     Rs. 10,00,000"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2015-16",
+    "credit": 50000,
+    "interest_income": 3000000
+   },
+   "expected": 50000,
+   "why": "Regular tax 712500, minimum tax 18.5% = 555000; excess with 4% cess 163800; credit 50000; the lower is 50000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2015-16",
+    "credit": 500000,
+    "interest_income": 3000000
+   },
+   "expected": 163800,
+   "why": "Regular tax 712500, minimum tax 18.5% = 555000; excess with 4% cess 163800; credit 500000; the lower is 163800."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "credit_from": "2015-16",
+    "credit": 50000,
+    "interest_income": 3000000
+   },
+   "expected": 0,
+   "why": "Section 115JD(7)(ii): no credit when tax is computed under 115BAC(1A)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2012-13",
+    "credit": 50000,
+    "interest_income": 4000000
+   },
+   "expected": 50000,
+   "why": "Regular tax 1012500, minimum tax 18.5% = 740000; excess with 4% cess 283400; credit 50000; the lower is 50000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2025-26",
+    "credit": 163800,
+    "interest_income": 3000000
+   },
+   "expected": 163800,
+   "why": "Regular tax 712500, minimum tax 18.5% = 555000; excess with 4% cess 163800; credit 163800; the lower is 163800."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2024-25",
+    "credit": 163810,
+    "interest_income": 3000000
+   },
+   "expected": 163800,
+   "why": "Regular tax 712500, minimum tax 18.5% = 555000; excess with 4% cess 163800; credit 163810; the lower is 163800."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2018-19",
+    "credit": 100000,
+    "interest_income": 2100000
+   },
+   "expected": 56160,
+   "why": "Regular tax 442500, minimum tax 18.5% = 388500; excess with 4% cess 56160; credit 100000; the lower is 56160."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2018-19",
+    "credit": 10000,
+    "interest_income": 1700000
+   },
+   "expected": 8320,
+   "why": "Regular tax 322500, minimum tax 18.5% = 314500; excess with 4% cess 8320; credit 10000; the lower is 8320."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2020-21",
+    "credit": 50000,
+    "interest_income": 1000000
+   },
+   "expected": 0,
+   "why": "Regular tax 112500, minimum tax 18.5% = 185000; excess with 4% cess 0; credit 50000; the lower is 0."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2020-21",
+    "credit": 50000,
+    "interest_income": 1600000
+   },
+   "expected": 0,
+   "why": "Regular tax 292500, minimum tax 18.5% = 296000; excess with 4% cess 0; credit 50000; the lower is 0."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2019-20",
+    "credit": 100000,
+    "interest_income": 2000000
+   },
+   "expected": 44200,
+   "why": "Regular tax 412500, minimum tax 18.5% = 370000; excess with 4% cess 44200; credit 100000; the lower is 44200."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2016-17",
+    "credit": 500000,
+    "interest_income": 5000000
+   },
+   "expected": 403000,
+   "why": "Regular tax 1312500, minimum tax 18.5% = 925000; excess with 4% cess 403000; credit 500000; the lower is 403000."
+  }
+ ],
+ "notes": [
+  "UNCLEAR for adjusted total income up to 20 lakh. 115JEE(2) switches the Chapter off, but 115JEE(3) restores the credit 'in accordance with section 115JD', which compares regular tax with the 18.5% tax. I still compare them. The portal (ITR-2 rule 428) computes the 18.5% tax only above 20 lakh; if it is then taken as nil, the credit could be used against the whole regular tax. On that reading the cases at 10, 16, 17 and 20 lakh give 50000, 50000, 10000 and 100000.",
+  "UNCLEAR on cess. The Act defines minimum tax as 18.5% and regular tax as income-tax payable, and does not mention cess. I include cess on both sides because the Finance Act adds it to income-tax as an additional surcharge, and the portal (rules 422 to 424 with 522 and 525) compares figures with cess. Without cess on both sides, the limits at 30, 21, 20 and 50 lakh are 157500, 54000, 42500 and 387500.",
+  "The fifteen-year limit is in section 115JD(4). A tool using a ten-year limit would wrongly refuse a credit from 2015-16 or earlier.",
+  "Whether an individual could have had such a credit for 2012-13 is not shown by the folder; the question's input is taken as given."
+ ]
+}

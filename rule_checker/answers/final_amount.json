@@ -1,0 +1,194 @@
+{
+ "id": "final_amount",
+ "status": "clear",
+ "rule": "Round total income to the nearest 10 (drop paise first; 5 or more goes up). No deduction under Chapter VI-A such as 80TTB in the new regime. Tax at the s. 115BAC(1A)(iii) slabs. Rebate: all the tax up to 60,000 if total income is at most 12 lakh; above that, the tax in excess of (total income - 12 lakh). Add 4% cess, subtract tax deducted, then round the amount payable or the refund to the nearest 10 in the same way. A person of 60 or more without business income pays no advance tax, and the return is before the due date, so no interest or fee.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(iii) for any previous year relevant to the assessment year beginning on or after the 1st April, 2026, shall be computed at the rate of tax given in the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "1.          Upto Rs. 4,00,000                                                                                Nil"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "2.          From Rs. 4,00,001 to Rs. 8,00,000                                                                    5 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "3.          From Rs. 8,00,001 to Rs. 12,00,000                                                                   10 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.          From Rs. 12,00,001 to Rs. 16,00,000                                                                  15 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "5.          From Rs. 16,00,001 to Rs. 20,00,000                                                                  20 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "6.          From Rs. 20,00,001 to Rs. 24,00,000                                                                  25 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "7.          Above Rs. 24,00,000                                                                                  30 per cent."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "34. Ins. by Act No. 7 of 2025, w.e.f. 1-4-2026."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[twelve] hundred thousand rupees, the assessee shall be entitled to a deduction from the amount of income-tax (as computed before"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "hundred per cent of such income-tax or an amount of 3[sixty] thousand rupees, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) exceeds 2[twelve] hundred thousand rupees and the income-tax payable on such total income exceeds the amount by which the total income is in\n        excess of 2[twelve] hundred thousand rupees"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "income is in excess of the amount by which the total income exceeds 4[twelve] hundred thousand rupees:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[Provided further that the deduction under the first proviso, shall not exceed the amount of income-tax payable as per the rates provided in sub-section\n(1A) of section 115BAC.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "288A. The amount of total income computed in accordance with the foregoing provisions of this Act shall be rounded off to the nearest multiple of ten\nrupees and for this purpose any part of a rupee consisting of paise shall be ignored"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "288B. Any amount payable, and the amount of refund due, under the provisions of this Act shall be rounded off to the nearest multiple of ten rupees and for\nthis purpose any part of a rupee consisting of paise shall be ignored"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "income-tax”, calculated at the rate of four per cent. of such income-tax and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) is of the age of sixty years or more at any time during the previous year."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "section 35AD or section 35CCC or under any of the provisions of Chapter VI-A other than the provisions of sub-section (2) of section 80CCD or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) any tax deducted or collected at source;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "4.        Any other assessee.                                     31st July.’;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "income": 1200004.99,
+    "tax_deducted": 0
+   },
+   "expected": 0,
+   "why": "Total income 1200000; tax 60000, rebate 60000, left 0; with 4% cess 0.0; less 0 = 0.0, rounded to 0. Paise dropped, last figure 4, so income is exactly 12 lakh."
+  },
+  {
+   "inputs": {
+    "income": 1200005,
+    "tax_deducted": 0
+   },
+   "expected": 10,
+   "why": "Total income 1200010; tax 60001.5, rebate 59991.5, left 10; with 4% cess 10.4; less 0 = 10.4, rounded to 10. Last figure 5 goes up, so income passes 12 lakh; tax left is limited to the excess of 10."
+  },
+  {
+   "inputs": {
+    "income": 1200120,
+    "tax_deducted": 0
+   },
+   "expected": 120,
+   "why": "Total income 1200120; tax 60018, rebate 59898, left 120; with 4% cess 124.8; less 0 = 124.8, rounded to 120. 124.80: paise are dropped first, so 124 becomes 120, not 130."
+  },
+  {
+   "inputs": {
+    "income": 1200130,
+    "tax_deducted": 0
+   },
+   "expected": 140,
+   "why": "Total income 1200130; tax 60019.5, rebate 59889.5, left 130; with 4% cess 135.2; less 0 = 135.2, rounded to 140. 135.20 becomes 135, then 140."
+  },
+  {
+   "inputs": {
+    "income": 1200000,
+    "tax_deducted": 60004
+   },
+   "expected": -60000,
+   "why": "Total income 1200000; tax 60000, rebate 60000, left 0; with 4% cess 0.0; less 60004 = -60004.0, rounded to -60000. Refund, last figure 4 goes down."
+  },
+  {
+   "inputs": {
+    "income": 1200000,
+    "tax_deducted": 60005
+   },
+   "expected": -60010,
+   "why": "Total income 1200000; tax 60000, rebate 60000, left 0; with 4% cess 0.0; less 60005 = -60005.0, rounded to -60010. Refund, last figure 5 goes up."
+  },
+  {
+   "inputs": {
+    "income": 1200120,
+    "tax_deducted": 60000
+   },
+   "expected": -59880,
+   "why": "Total income 1200120; tax 60018, rebate 59898, left 120; with 4% cess 124.8; less 60000 = -59875.2, rounded to -59880. Refund of 59,875.20: the refund itself is rounded up to 59,880."
+  },
+  {
+   "inputs": {
+    "income": 400000,
+    "tax_deducted": 40000
+   },
+   "expected": -40000,
+   "why": "Total income 400000; tax 0, rebate 0, left 0; with 4% cess 0.0; less 40000 = -40000.0, rounded to -40000. Whole amount deducted comes back."
+  },
+  {
+   "inputs": {
+    "income": 1270580,
+    "tax_deducted": 0
+   },
+   "expected": 73400,
+   "why": "Total income 1270580; tax 70587, rebate 7, left 70580; with 4% cess 73403.2; less 0 = 73403.2, rounded to 73400. Last step of relief: tax 70,587 against an excess of 70,580."
+  },
+  {
+   "inputs": {
+    "income": 1270590,
+    "tax_deducted": 0
+   },
+   "expected": 73410,
+   "why": "Total income 1270590; tax 70588.5, rebate 0, left 70588.5; with 4% cess 73412.04; less 0 = 73412.04, rounded to 73410. Tax 70,588.50 is below the excess of 70,590, so no rebate."
+  },
+  {
+   "inputs": {
+    "income": 1240000,
+    "tax_deducted": 24000
+   },
+   "expected": 17600,
+   "why": "Total income 1240000; tax 66000, rebate 26000, left 40000; with 4% cess 41600.0; less 24000 = 17600.0, rounded to 17600. No section 80TTB deduction in the new regime."
+  },
+  {
+   "inputs": {
+    "income": 5000000,
+    "tax_deducted": 500000
+   },
+   "expected": 623200,
+   "why": "Total income 5000000; tax 1080000, rebate 0, left 1080000; with 4% cess 1123200.0; less 500000 = 623200.0, rounded to 623200. No surcharge: income does not exceed 50 lakh."
+  }
+ ],
+ "notes": [
+  "The Act rounds only total income (288A) and the amount payable or refund (288B). Tax, rebate and cess are kept unrounded in between.",
+  "The rounding rule is applied to the size of the refund, so -59,875.20 gives -59,880.",
+  "Neither the Act nor these cases need surcharge: income is at most 50 lakh."
+ ]
+}

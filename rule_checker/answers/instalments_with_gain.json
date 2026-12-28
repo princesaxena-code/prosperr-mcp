@@ -1,0 +1,237 @@
+{
+ "id": "instalments_with_gain",
+ "status": "unclear",
+ "rule": "Total tax is Rs 3,12,000 on interest of Rs 24,00,000 (slabs give 3,00,000, plus 4% cess) plus 20.8% of the section 111A gain (20% plus cess). No rebate (income above Rs 12 lakh) and no surcharge (income at most Rs 44 lakh). Section 234C compares payments with 15/45/75/100% of that total. A shortfall caused by failing to foresee the gain is excused only if the whole tax on the gain was paid in the instalments that remained when it arose, or by 31 March if none remained. An instalment due on or after the date of the gain is a remaining one and is not excused. If the tax on the gain was not fully paid in that way, the proviso fails and all dates are charged on the full tax. The shortfall on the interest income is never excused. The 12% and 36% reliefs and rounding down to 100 apply.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "on or before the 15th day of June is less than fifteen per cent of the tax due on\n                 the returned income or the amount of such advance tax paid on or before the 15th day of September is less than forty-five per cent of the tax\n                 due on the returned income"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "on or before the 15th day of December is less than seventy-five per cent\n                 of the tax due on the returned income, then, the assessee shall be liable to pay simple interest at the rate of one per cent per month for a\n                 period of three months"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "on or before the 15th day of March is less than the tax due on the returned\n                 income, then, the assessee shall be liable to pay simple interest at the rate of one per cent on the amount of the shortfall"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "is not less than\ntwelve per cent or, as the case may be, thirty-six per cent of the tax due on the returned income, then, the assessee shall not be liable to pay any interest on\nthe amount of the shortfall on those dates;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "accordance with the provisions of this Chapter, is ten thousand rupees or more."
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "the amount of tax, penalty or other sum in respect of which such interest is to be calculated shall be rounded off to the nearest multiple of one hundred\n       rupees and for this purpose any fraction of one hundred rupees shall be ignored"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that nothing contained in this sub-section shall apply to any shortfall in the payment of the tax due on the returned income where such shortfall is\non account of under-estimate or failure to estimate—\n   (a) the amount of capital gains; or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "and the assessee has paid the whole of the amount of tax payable in respect of income referred to in clause (a) or clause (b) or clause (c) or clause (d), as the\ncase may be, had such income been a part of the total income, as part of the remaining instalments of advance tax which are due or where no such\ninstalments are due, by the 31st day of March of the financial year:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) at the rate of twenty per cent for any transfer which takes place on or after the 23rd day of July, 2024;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "1.          Upto Rs. 4,00,000                                                                                Nil"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "2.          From Rs. 4,00,001 to Rs. 8,00,000                                                                    5 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "3.          From Rs. 8,00,001 to Rs. 12,00,000                                                                   10 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.          From Rs. 12,00,001 to Rs. 16,00,000                                                                  15 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "5.          From Rs. 16,00,001 to Rs. 20,00,000                                                                  20 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "6.          From Rs. 20,00,001 to Rs. 24,00,000                                                                  25 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) does not exceed 2[twelve] hundred thousand rupees, the assessee shall be entitled to a deduction"
+  },
+  {
+   "file": "law/finance_act_2025.txt",
+   "text": "calculated at the rate of four per cent. of such income-tax and surcharge"
+  },
+  {
+   "file": "law/finance_act_2025.txt",
+   "text": "                     (i) having a total income (including the income by way of dividend or\n                income under the provisions of sections 111A, 112 and 112A of the\n                Income-tax Act) exceeding fifty lakh rupees but not exceeding one crore\n                rupees, at the rate of ten per cent. of such “advance tax”;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "calculated at the rate of four per cent. of such income-tax and\n surcharge"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gain": 0,
+    "gain_on": "2025-08-01",
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 15756,
+   "why": "tax 312000 + 0 on the gain = 312000.  15% of 312000 less 0: 46800 x 3% = 1404; 45% of 312000 less 0: 140400 x 3% = 4212; 75% of 312000 less 0: 234000 x 3% = 7020; 100% of 312000 less 0: 312000 x 1% = 3120"
+  },
+  {
+   "inputs": {
+    "gain": 2000000,
+    "gain_on": "2025-04-10",
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 36764,
+   "why": "tax 312000 + 416000 on the gain = 728000. Gain before the first date, no relief. 15% of 728000 less 0: 109200 x 3% = 3276; 45% of 728000 less 0: 327600 x 3% = 9828; 75% of 728000 less 0: 546000 x 3% = 16380; 100% of 728000 less 0: 728000 x 1% = 7280"
+  },
+  {
+   "inputs": {
+    "gain": 100000,
+    "gain_on": "2025-04-10",
+    "paid_10_june": 39935,
+    "paid_10_september": 79873,
+    "paid_10_december": 129792,
+    "paid_10_march": 83200
+   },
+   "expected": 297,
+   "why": "tax 312000 + 20800 on the gain = 332800. June is 1 below 12%; September is exactly 36%. 15% of 332800 less 39935: 9900 x 3% = 297; 45%: paid 119808, relief limit met, 0; 75% of 332800 less 249600: 0 x 3% = 0; 100% of 332800 less 332800: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2025-08-01",
+    "paid_10_june": 46800,
+    "paid_10_september": 187200,
+    "paid_10_december": 156000,
+    "paid_10_march": 130000
+   },
+   "expected": 0,
+   "why": "tax 312000 + 208000 on the gain = 520000. Gain after June, its tax paid in full in the remaining instalments: June shortfall on the gain excused. 15% of 312000 less 46800: 0 x 3% = 0; 45%: paid 234000, relief limit met, 0; 75% of 520000 less 390000: 0 x 3% = 0; 100% of 520000 less 520000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2025-09-15",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 249600,
+    "paid_10_march": 130000
+   },
+   "expected": 2808,
+   "why": "tax 312000 + 208000 on the gain = 520000. Gain on the September due date: September still remains, only June excused. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 390000: 0 x 3% = 0; 100% of 520000 less 520000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2025-09-16",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 249600,
+    "paid_10_march": 130000
+   },
+   "expected": 0,
+   "why": "tax 312000 + 208000 on the gain = 520000. Gain after the September date: June and September excused. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 520000 less 390000: 0 x 3% = 0; 100% of 520000 less 520000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2025-12-20",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 93600,
+    "paid_10_march": 286000
+   },
+   "expected": 0,
+   "why": "tax 312000 + 208000 on the gain = 520000. Whole tax on the gain paid in March: first three excused. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 312000 less 234000: 0 x 3% = 0; 100% of 520000 less 520000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2025-12-20",
+    "paid_10_june": 0,
+    "paid_10_september": 140400,
+    "paid_10_december": 93600,
+    "paid_10_march": 286000
+   },
+   "expected": 1404,
+   "why": "tax 312000 + 208000 on the gain = 520000. Gain part excused; June shortfall on the interest income is not. 15% of 312000 less 0: 46800 x 3% = 1404; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 312000 less 234000: 0 x 3% = 0; 100% of 520000 less 520000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2025-12-20",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 93600,
+    "paid_10_march": 78000
+   },
+   "expected": 10504,
+   "why": "tax 312000 + 208000 on the gain = 520000. Tax on the gain never paid by 31 March: the proviso condition fails, so no date is excused. 15% of 520000 less 46800: 31200 x 3% = 936; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 312000: 208000 x 1% = 2080"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2026-03-20",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 93600,
+    "paid_10_march": 78000
+   },
+   "expected": 10504,
+   "why": "tax 312000 + 208000 on the gain = 520000. Tax on the gain not paid by 31 March: condition fails. 15% of 520000 less 46800: 31200 x 3% = 936; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 312000: 208000 x 1% = 2080"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2026-03-20",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 93600,
+    "paid_10_march": 286000
+   },
+   "expected": 0,
+   "why": "tax 312000 + 208000 on the gain = 520000. Whole tax already paid by 31 March: all excused. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 312000 less 234000: 0 x 3% = 0; 100% of 312000 less 520000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2025-08-01",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 93600,
+    "paid_10_march": 286000
+   },
+   "expected": 7488,
+   "why": "tax 312000 + 208000 on the gain = 520000. June excused; September and December fell due after the gain and are not. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 520000: 0 x 1% = 0"
+  }
+ ],
+ "notes": [
+  "Why unclear, 1: the proviso says relief needs 'the whole' tax on the gain to be paid in the remaining instalments or by 31 March. I apply that as a condition. A calculation that simply leaves the gain out of instalments before it arose, paid or not, gives 2080 instead of 10504 for the 2025-12-20 case with 78000 in March, and 0 instead of 10504 for the 2026-03-20 case with 78000 in March.",
+  "Why unclear, 2: for a gain on 2025-08-01 whose tax was all paid only in March, I charge September and December (7488), because they fell due after the gain arose. The words 'as part of the remaining instalments' could also be read to excuse them, giving 0. The same reading would give 0 instead of 2808 for the gain on 2025-09-15.",
+  "Not tested: whether the 12% and 36% limits are measured on total tax or on tax without the excused gain. The proviso says 'tax due on the returned income', the total.",
+  "A gain on the due date itself (15 September) is taken as arising in time for that instalment.",
+  "Section 288B rounds an 'amount payable' to the nearest ten rupees. I took it to act on the total payable, not on each interest figure, so expected results are not rounded to ten.",
+  "The portal validation rules do not compute section 234C."
+ ]
+}

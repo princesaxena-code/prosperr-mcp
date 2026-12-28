@@ -1,10 +1,11 @@
 """ITR-1: who can use it, and one regime from income to net tax."""
-from .common import RULES, round10
+from .act_differences import warn_rebate
+from .common import RULES, pct, round10
 from .deductions import chapter_via_deductions
 from .income import house_property_income, other_sources_income, salary_income
 from .interest import TaxPosition
 from .models import Taxpayer
-from .tax import age_during_year, slabs_for, tax_on_income
+from .tax import age_during_year, rebate_by_the_act, slabs_for, tax_on_income
 
 
 def itr1_issues(t: Taxpayer) -> list[str]:
@@ -72,6 +73,9 @@ def income_and_tax(t: Taxpayer, regime: str) -> tuple[dict, TaxPosition | None]:
 
     slab, rebate, cess = tax_on_income(taxable, total_income, regime, age)
     after_rebate = slab - rebate
+    if regime == "new":
+        by_the_act = slab - rebate_by_the_act(slab, 0, total_income)
+        warn_rebate(after_rebate + cess, by_the_act + pct(by_the_act, RULES["cess_percent"]), warnings)
     relief = min(t.relief_section_89, after_rebate + cess)
     if relief and not (salary["gross_salary"] or o.family_pension):
         warnings.append("Section 89 relief not allowed: there is no salary or family pension")

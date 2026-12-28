@@ -1,0 +1,169 @@
+{
+ "id": "hra",
+ "status": "clear",
+ "rule": "New regime: nothing is exempt, because section 115BAC(2)(i) removes section 10(13A). Old regime: the least of (a) the allowance received, (b) rent paid less one-tenth of salary (nil if rent does not exceed it), (c) half of salary if the home is in Bombay (Mumbai), Calcutta (Kolkata), Delhi or Madras (Chennai), or two-fifths of salary for a home anywhere else. Salary is basic pay plus dearness allowance where the terms of employment so provide.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "without any exemption or deduction under the provisions of clause (5) or clause (13A) or prescribed under clause (14) (other than those as may be"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(a) the actual amount of such allowance received by the assessee in respect of the relevant period; or"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "exceeds one-tenth of the amount of salary due to the assessee in respect of the relevant period; or"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(i) where such accommodation is situate at Bombay, Calcutta, Delhi or Madras, one-half of the amount of salary due to the assessee in respect of"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(ii) where such accommodation is situate at any other place, two-fifth of the amount of salary due to the assessee in respect of the relevant period,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(h) \"salary\" includes dearness allowance, if the terms of employment so provide, but excludes all other allowances and perquisites."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "city": "Delhi",
+    "basic_and_da": 600000,
+    "hra_received": 300000,
+    "rent_paid": 360000
+   },
+   "expected": 0,
+   "why": "10(13A) not available in the new regime."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Mumbai",
+    "basic_and_da": 600000,
+    "hra_received": 400000,
+    "rent_paid": 480000
+   },
+   "expected": 300000,
+   "why": "min(400000, 480000-60000=420000, 50% = 300000)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Bengaluru",
+    "basic_and_da": 600000,
+    "hra_received": 400000,
+    "rent_paid": 480000
+   },
+   "expected": 240000,
+   "why": "min(400000, 420000, 40% = 240000); Bengaluru is not one of the four cities."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Hyderabad",
+    "basic_and_da": 600000,
+    "hra_received": 400000,
+    "rent_paid": 480000
+   },
+   "expected": 240000,
+   "why": "min(400000, 420000, 40% = 240000)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Pune",
+    "basic_and_da": 600000,
+    "hra_received": 400000,
+    "rent_paid": 480000
+   },
+   "expected": 240000,
+   "why": "min(400000, 420000, 40% = 240000)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Jaipur",
+    "basic_and_da": 600000,
+    "hra_received": 239999,
+    "rent_paid": 480000
+   },
+   "expected": 239999,
+   "why": "Allowance 239999 is just below 40% = 240000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Kolkata",
+    "basic_and_da": 600000,
+    "hra_received": 300001,
+    "rent_paid": 480000
+   },
+   "expected": 300000,
+   "why": "Allowance is just above 50% = 300000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Delhi",
+    "basic_and_da": 600000,
+    "hra_received": 300000,
+    "rent_paid": 240000
+   },
+   "expected": 180000,
+   "why": "min(300000, 240000-60000=180000, 300000)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Chennai",
+    "basic_and_da": 600000,
+    "hra_received": 150000,
+    "rent_paid": 480000
+   },
+   "expected": 150000,
+   "why": "Allowance received is the least: min(150000, 420000, 300000)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Delhi",
+    "basic_and_da": 600000,
+    "hra_received": 300000,
+    "rent_paid": 60000
+   },
+   "expected": 0,
+   "why": "Rent equals one-tenth of salary: no excess."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Delhi",
+    "basic_and_da": 600000,
+    "hra_received": 300000,
+    "rent_paid": 60001
+   },
+   "expected": 1,
+   "why": "Rent exceeds one-tenth of salary by 1."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Jaipur",
+    "basic_and_da": 600000,
+    "hra_received": 300000,
+    "rent_paid": 48000
+   },
+   "expected": 0,
+   "why": "Rent below one-tenth of salary: nil, never negative."
+  }
+ ],
+ "notes": [
+  "Rule 2A in the folder names only four cities for the one-half rate. No amendment adding Bengaluru, Hyderabad or Pune for this year is in the folder.",
+  "ITR-1 portal rule 176 also limits the exemption to one-third of section 17(1) salary, and ITR-2 rule 603 mentions only 50%. Neither is in the Act or rule 2A; both ignored. ITR-1 rules 262-263 and ITR-2 rule 604 match the law."
+ ]
+}

@@ -1,0 +1,154 @@
+{
+ "id": "donations",
+ "status": "clear",
+ "rule": "Donations outside sub-section (4) are deductible in full or at half, with no income limit. Those counted for sub-section (4) are added together, and whatever exceeds 10% of adjusted gross total income is ignored before the rates are applied. Adjusted means less income on which no tax is payable and less deductions under other provisions of the Chapter; here there are none, so it is 10% of gross total income. In the amount kept, the sums deductible in full come first (whole of those sums), and 50% is given on the balance. All Chapter VI-A deductions together cannot exceed gross total income.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "of such nature plus fifty per cent of the balance of such aggregate; and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(4) Where the aggregate of the sums referred to in sub-clauses (iv), (v), (vi), (via) and (vii) of clause (a) and in clauses (b) and (c) of sub-section (2) exceeds\nten per cent of the gross total income"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "amount in respect of which the assessee is entitled to a deduction under any other provision of this Chapter), then the amount in excess of ten per cent of the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "gross total income shall be ignored for the purpose of computing the aggregate of the sums in respect of which deduction is to be allowed under sub-section"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) The aggregate amount of the deductions under this Chapter shall not, in any case, exceed the gross total income of the assessee."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 10000,
+    "half_no_limit": 20000,
+    "full_with_limit": 30000,
+    "half_with_limit": 40000
+   },
+   "expected": 70000,
+   "why": "Limited 70,000 is within 1,00,000. 10,000 + 10,000 + 30,000 + 20,000 = 70,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 40000,
+    "half_with_limit": 59990
+   },
+   "expected": 69995,
+   "why": "Limited 99,990, just within 1,00,000. 40,000 + 29,995."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 40000,
+    "half_with_limit": 60000
+   },
+   "expected": 70000,
+   "why": "Limited exactly 1,00,000. 40,000 + 30,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 40000,
+    "half_with_limit": 60010
+   },
+   "expected": 70000,
+   "why": "Limited 1,00,010 is cut to 1,00,000: 40,000 in full + half of 60,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 80000,
+    "half_with_limit": 100000
+   },
+   "expected": 90000,
+   "why": "Limited 1,80,000 cut to 1,00,000: 80,000 in full + half of the remaining 20,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 0,
+    "half_with_limit": 200000
+   },
+   "expected": 50000,
+   "why": "The donation is cut to 1,00,000 first and then halved, not halved and then compared with the limit."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 120000,
+    "half_with_limit": 50000
+   },
+   "expected": 100000,
+   "why": "Full-rate donations alone use up the 1,00,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 300000,
+    "half_no_limit": 0,
+    "full_with_limit": 0,
+    "half_with_limit": 150000
+   },
+   "expected": 350000,
+   "why": "3,00,000 in full does not use or reduce the 10% limit. 3,00,000 + half of 1,00,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 500000,
+    "full_with_limit": 0,
+    "half_with_limit": 0
+   },
+   "expected": 250000,
+   "why": "Half of 5,00,000; the 10% limit does not apply."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 500000,
+    "full_no_limit": 480000,
+    "half_no_limit": 0,
+    "full_with_limit": 50000,
+    "half_with_limit": 0
+   },
+   "expected": 500000,
+   "why": "Limit 50,000. 4,80,000 + 50,000 = 5,30,000, cut to gross total income by section 80A(2)."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 555000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 55501,
+    "half_with_limit": 0
+   },
+   "expected": 55500,
+   "why": "Limit is 10% of 5,55,000 = 55,500; one rupee over is ignored."
+  }
+ ],
+ "notes": [
+  "When the limit cuts the total, sub-section (4) does not say in words which donation is cut first. Sub-section (1)(i) gives the whole of the full-rate sums plus 50% of the balance of the aggregate, so I keep the full-rate sums first. Two cases rest on this: 80,000/1,00,000 and 1,20,000/50,000.",
+  "Donations without a limit do not reduce the income for the 10%, because the reduction is for deductions under any OTHER provision of the Chapter."
+ ]
+}

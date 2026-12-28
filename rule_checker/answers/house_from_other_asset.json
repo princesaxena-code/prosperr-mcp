@@ -1,0 +1,174 @@
+{
+ "id": "house_from_other_asset",
+ "status": "clear",
+ "rule": "If the house costs at least the net price of the gold, the whole gain is exempt; if less, gain x cost of house / net price. Cost counted is at most Rs 10 crore. The house must be bought from one year before to two years after the sale (1 August 2024 to 1 August 2027). No exemption if the person owned more than one other house on the date of sale. The gain is price less cost, without indexation, as the sale is after 23 July 2024.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "assessee has, within a period of one year before or two years after the date on which the transfer took place purchased, or has within a period of three years"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) if the cost of the new asset is not less than the net consideration in respect of the original asset, the whole of such capital gain shall not be charged"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) if the cost of the new asset is less than the net consideration in respect of the original asset, so much of the capital gain as bears to the whole of the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "capital gain the same proportion as the cost of the new asset bears to the net consideration, shall not be charged under section 45:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) owns more than one residential house, other than the new asset, on the date of transfer of the original asset; or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided further that where the cost of new asset exceeds ten crore rupees, the amount exceeding ten crore rupees shall not be taken into account for the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided further that where long-term capital gain arises from the transfer 74[(which takes place before the 23rd day of July, 2024)] of a long-term capital"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 5000000,
+    "bought_on": "2025-12-01",
+    "other_houses_owned": 0
+   },
+   "expected": 3000000,
+   "why": "Gain 60,00,000 x 50/100 = 30,00,000 (not 50,00,000 as under section 54)"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 10000000,
+    "bought_on": "2025-12-01",
+    "other_houses_owned": 0
+   },
+   "expected": 6000000,
+   "why": "House cost equals net price: whole gain"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 9000000,
+    "bought_on": "2025-12-01",
+    "other_houses_owned": 0
+   },
+   "expected": 5400000,
+   "why": "60,00,000 x 90/100"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 12000000,
+    "bought_on": "2025-12-01",
+    "other_houses_owned": 1
+   },
+   "expected": 6000000,
+   "why": "One other house is allowed; cost over price: whole gain"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 12000000,
+    "bought_on": "2025-12-01",
+    "other_houses_owned": 2
+   },
+   "expected": 0,
+   "why": "More than one other house on the date of sale"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 6000000,
+    "bought_on": "2025-12-01",
+    "other_houses_owned": 0
+   },
+   "expected": 3600000,
+   "why": "60,00,000 x 60/100: a house that costs as much as the gain does not free the whole gain"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 5000000,
+    "bought_on": "2024-08-01",
+    "other_houses_owned": 0
+   },
+   "expected": 3000000,
+   "why": "Exactly one year before: in time"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 5000000,
+    "bought_on": "2024-07-31",
+    "other_houses_owned": 0
+   },
+   "expected": 0,
+   "why": "More than one year before"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 5000000,
+    "bought_on": "2027-08-01",
+    "other_houses_owned": 0
+   },
+   "expected": 3000000,
+   "why": "Last day of two years, price paid before the return"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 5000000,
+    "bought_on": "2027-08-02",
+    "other_houses_owned": 0
+   },
+   "expected": 0,
+   "why": "After two years"
+  },
+  {
+   "inputs": {
+    "sale_price": 120000000,
+    "cost": 60000000,
+    "spent": 120000000,
+    "bought_on": "2025-12-01",
+    "other_houses_owned": 0
+   },
+   "expected": 50000000,
+   "why": "Cost counted up to 10 crore: 6 crore x 10/12 = 5 crore"
+  },
+  {
+   "inputs": {
+    "sale_price": 100000000,
+    "cost": 40000000,
+    "spent": 110000000,
+    "bought_on": "2025-12-01",
+    "other_houses_owned": 0
+   },
+   "expected": 60000000,
+   "why": "Counted cost 10 crore is not less than the price of 10 crore: whole gain"
+  }
+ ],
+ "notes": [
+  "The bar for more than one house also needs the income of such a house to be chargeable as income from house property; I take that as met for ordinary houses.",
+  "Dates of purchase after the return are read as the question says: the price was already paid by the date of the return. If it was not, and nothing was deposited, section 54F(4) would refuse the exemption.",
+  "Buying another house within one year, or building one within three years, after the sale also ends the exemption; the inputs do not reach it."
+ ]
+}

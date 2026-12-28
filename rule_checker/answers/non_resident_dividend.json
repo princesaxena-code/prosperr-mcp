@@ -1,0 +1,136 @@
+{
+ "id": "non_resident_dividend",
+ "status": "clear",
+ "rule": "Section 115A(1)(a)(A): a non-resident's dividend is taxed at a flat 20% from the first rupee. Section 115A(3) bars every deduction under section 57, so loan interest is not deducted, not even within the 20% limit of the section 57 proviso. Section 115BAC(1A) is subject to Chapter XII, which contains 115A, so its slabs and nil slab do not apply. Age changes nothing: the higher exemptions are for residents. No section 87A rebate (residents only).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(A) the amount of income-tax calculated on the amount of income by way of dividends, if any, included in the total income, at the rate of\n                            twenty per cent :"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(3) No deduction in respect of any expenditure or allowance shall be allowed to the assessee under sections 28 to 44C and section 57 in computing his or its"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(1A) Notwithstanding anything contained in this Act but subject to the provi- sions of this Chapter, the income-tax payable in respect of the total income"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "87A. An assessee, being an individual resident in India, whose total income does not exceed"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "of interest expense, and in any previous year such deduction shall not exceed twenty per cent of the dividend income"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(3) In cases to which the provisions of Chapter XII or Chapter XII-A or"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "dividend": 0,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 0,
+   "why": "20% x 0 = 0; loan interest 0 not deducted, no nil slab."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 20000,
+   "why": "20% x 100000 = 20000; loan interest 0 not deducted, no nil slab. A slab reading gives nil."
+  },
+  {
+   "inputs": {
+    "dividend": 400000,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 80000,
+   "why": "20% x 400000 = 80000; loan interest 0 not deducted, no nil slab. At the nil slab limit."
+  },
+  {
+   "inputs": {
+    "dividend": 400050,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 80010,
+   "why": "20% x 400050 = 80010; loan interest 0 not deducted, no nil slab."
+  },
+  {
+   "inputs": {
+    "dividend": 1000000,
+    "loan_interest": 150000,
+    "age": 35
+   },
+   "expected": 200000,
+   "why": "20% x 1000000 = 200000; loan interest 150000 not deducted, no nil slab. Section 57 would allow 150000."
+  },
+  {
+   "inputs": {
+    "dividend": 1000000,
+    "loan_interest": 250000,
+    "age": 35
+   },
+   "expected": 200000,
+   "why": "20% x 1000000 = 200000; loan interest 250000 not deducted, no nil slab. Interest above 20% of dividend."
+  },
+  {
+   "inputs": {
+    "dividend": 1200000,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 240000,
+   "why": "20% x 1200000 = 240000; loan interest 0 not deducted, no nil slab. No rebate."
+  },
+  {
+   "inputs": {
+    "dividend": 250000,
+    "loan_interest": 0,
+    "age": 65
+   },
+   "expected": 50000,
+   "why": "20% x 250000 = 50000; loan interest 0 not deducted, no nil slab."
+  },
+  {
+   "inputs": {
+    "dividend": 500000,
+    "loan_interest": 100000,
+    "age": 85
+   },
+   "expected": 100000,
+   "why": "20% x 500000 = 100000; loan interest 100000 not deducted, no nil slab."
+  },
+  {
+   "inputs": {
+    "dividend": 5000000,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 1000000,
+   "why": "20% x 5000000 = 1000000; loan interest 0 not deducted, no nil slab. Above slab tax at lower incomes, but flat rate at all levels."
+  },
+  {
+   "inputs": {
+    "dividend": 5000000,
+    "loan_interest": 1200000,
+    "age": 70
+   },
+   "expected": 1000000,
+   "why": "20% x 5000000 = 1000000; loan interest 1200000 not deducted, no nil slab."
+  }
+ ],
+ "notes": [
+  "Dividend from a unit in an International Financial Services Centre is taxed at 10%. The inputs cannot show it; assumed not to be such.",
+  "Shares bought in foreign exchange by a non-resident Indian under Chapter XII-A also give 20% without deductions (sections 115D, 115E), so the result is the same."
+ ]
+}

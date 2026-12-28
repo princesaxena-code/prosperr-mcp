@@ -1,0 +1,147 @@
+{
+ "id": "buyback",
+ "status": "clear",
+ "rule": "The buy-back was after 1 October 2024, so the whole amount received is a dividend (s.2(22)(f)), taxed as income from other sources with no deduction at all: neither the cost of the shares nor interest (second proviso to s.57). For capital gains the consideration is deemed nil (proviso to s.46A), so the result is 0 less the cost: a capital loss equal to the full cost. The shares' cost is not indexed, as indexing is only for transfers before 23 July 2024. The old exemption in s.10(34A) and company tax in s.115QA stopped for buy-backs from 1 October 2024.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(f) any payment by a company on purchase of its own shares from a shareholder in accordance with the provisions of section 68 of the\n                 Companies Act, 2013 (18 of 2013);]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "in respect of any buy-back of shares, that takes place on or after the 1st day of October, 2024, then for the purposes of this section, the value of\nconsideration received by the shareholder shall be deemed to be nil.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[Provided further that no deduction shall be allowed in case of dividend income of the nature referred to in sub-clause (f) of clause (22) of section 2.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[Provided that this clause shall not apply with respect to any buy back of shares by a company on or after the 1st day of October, 2024;]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided further that where long-term capital gain arises from the transfer 74[(which takes place before the 23rd day of July, 2024)] of a long-term capital"
+  },
+  {
+   "file": "cbdt/validation_rules/itr2.txt",
+   "text": "Kindly fill in the details of dividend in Sl. No. 1a(iii) of schedule OS if buy back loss"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "asked": "dividend",
+    "received": 500000,
+    "cost": 200000
+   },
+   "expected": 500000,
+   "why": "The whole receipt is dividend; cost is not deducted."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 500000,
+    "cost": 200000
+   },
+   "expected": -200000,
+   "why": "Consideration deemed nil: 0 - 200,000. Not a gain of 300,000."
+  },
+  {
+   "inputs": {
+    "asked": "dividend",
+    "received": 300000,
+    "cost": 300000
+   },
+   "expected": 300000,
+   "why": "Received equals cost; still all dividend."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 300000,
+    "cost": 300000
+   },
+   "expected": -300000,
+   "why": "0 - 300,000, although nothing was lost in money terms."
+  },
+  {
+   "inputs": {
+    "asked": "dividend",
+    "received": 150000,
+    "cost": 400000
+   },
+   "expected": 150000,
+   "why": "Received below cost; the dividend is still the full receipt."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 150000,
+    "cost": 400000
+   },
+   "expected": -400000,
+   "why": "The loss is the full cost, not 250,000."
+  },
+  {
+   "inputs": {
+    "asked": "dividend",
+    "received": 1,
+    "cost": 100000
+   },
+   "expected": 1,
+   "why": "Any payment counts; no small-amount limit."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 1,
+    "cost": 100000
+   },
+   "expected": -100000,
+   "why": "Consideration nil even for a one-rupee receipt."
+  },
+  {
+   "inputs": {
+    "asked": "dividend",
+    "received": 1000000,
+    "cost": 0
+   },
+   "expected": 1000000,
+   "why": "Free shares (such as bonus shares): all dividend."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 1000000,
+    "cost": 0
+   },
+   "expected": 0,
+   "why": "Nil consideration less nil cost."
+  },
+  {
+   "inputs": {
+    "asked": "dividend",
+    "received": 2500000,
+    "cost": 1000000
+   },
+   "expected": 2500000,
+   "why": "Not exempt under s.10(34A), as that stopped on 1-10-2024."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 2500000,
+    "cost": 1000000
+   },
+   "expected": -1000000,
+   "why": "0 - 1,000,000, with no indexing of the 2020 cost."
+  }
+ ],
+ "notes": [
+  "Assumes the buy-back was under section 68 of the Companies Act, 2013, as s.2(22)(f) requires, and that there were no transfer expenses.",
+  "Finance Act 2026 (clauses 35 and 42) goes back to taxing buy-backs as capital gains, but it amends the Income-tax Act, 2025, not the 1961 Act used for AY 2026-27. A reader using next year's law would get this wrong.",
+  "The loss is long-term (shares held from 2020 to August 2025) and can be used only under the capital loss set-off rules; it does not reduce the dividend.",
+  "Portal check 600 in itr2.txt asks for the dividend to be shown when a buy-back loss is claimed; it agrees with the Act."
+ ]
+}

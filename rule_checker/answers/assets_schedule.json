@@ -1,0 +1,90 @@
+{
+ "id": "assets_schedule",
+ "status": "clear",
+ "rule": "The CBDT's ITR-2 rule 456 (a Category A check, which blocks upload) asks for Schedule AL when total income is greater than Rs 1 crore. At exactly Rs 1 crore or less it is not asked for.",
+ "quotes": [
+  {
+   "file": "cbdt/validation_rules/itr2.txt",
+   "text": "456.   Schedule AL should be filled if total Income is greater than 1 crore."
+  },
+  {
+   "file": "cbdt/validation_rules/itr2.txt",
+   "text": "A              Return will not be allowed to be uploaded. Error message will be displayed."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "total_income": 400000
+   },
+   "expected": false,
+   "why": "400000 is not above 1,00,00,000"
+  },
+  {
+   "inputs": {
+    "total_income": 5000000
+   },
+   "expected": false,
+   "why": "5000000 is not above 1,00,00,000"
+  },
+  {
+   "inputs": {
+    "total_income": 5000010
+   },
+   "expected": false,
+   "why": "5000010 is not above 1,00,00,000; shows a wrong Rs 50 lakh limit"
+  },
+  {
+   "inputs": {
+    "total_income": 7500000
+   },
+   "expected": false,
+   "why": "7500000 is not above 1,00,00,000"
+  },
+  {
+   "inputs": {
+    "total_income": 9999980
+   },
+   "expected": false,
+   "why": "9999980 is not above 1,00,00,000"
+  },
+  {
+   "inputs": {
+    "total_income": 9999990
+   },
+   "expected": false,
+   "why": "9999990 is not above 1,00,00,000"
+  },
+  {
+   "inputs": {
+    "total_income": 10000000
+   },
+   "expected": false,
+   "why": "10000000 is not above 1,00,00,000"
+  },
+  {
+   "inputs": {
+    "total_income": 10000010
+   },
+   "expected": true,
+   "why": "10000010 is above 1,00,00,000"
+  },
+  {
+   "inputs": {
+    "total_income": 10000020
+   },
+   "expected": true,
+   "why": "10000020 is above 1,00,00,000"
+  },
+  {
+   "inputs": {
+    "total_income": 20000000
+   },
+   "expected": true,
+   "why": "20000000 is above 1,00,00,000"
+  }
+ ],
+ "notes": [
+  "The question is about the validation rules, so they are the source. The Act and Rules in the folder give no limit for Schedule AL; the form itself is not in the folder."
+ ]
+}

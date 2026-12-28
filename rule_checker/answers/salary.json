@@ -1,0 +1,187 @@
+{
+ "id": "salary",
+ "status": "unclear",
+ "rule": "Old regime: gross salary less (a) the lower of Rs 50,000 and the salary, (b) for a person paid by the Government who gets an entertainment allowance, the lower of Rs 5,000 and one-fifth of basic pay without allowances, and (c) the tax on employment actually paid. A company, even one owned by the Government, is not the Government, so its employee gets no deduction (b). New regime (section 115BAC(1A)(iii) for this year): only the standard deduction, the lower of Rs 75,000 and the salary; section 115BAC(2)(i) removes clauses (ii) and (iii) of section 16.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ia) a deduction of fifty thousand rupees or the amount of the salary, whichever is less:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[Providedthat in a case where income-tax is computed under clause (ii) 53[or clause (iii)] of sub-section (1A) of section 115BAC, the provisions"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "of this clause shall have effect as if for the words \"fifty thousand rupees\", the words \"seventy-five thousand rupees\" had been substituted;]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) a deduction in respect of any allowance in the nature of an entertainment allowance specifically granted by an employer to the assessee who is in"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "receipt of a salary from the Government, a sum equal to one-fifth of his salary (exclusive of any allowance, benefit or other perquisite) or five"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(iii) a deduction of any sum paid by the assessee on account of a tax on employment within the meaning of clause (2) of article 276 of the Constitution,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "prescribed for this purpose) or clause (17) or clause (32), of section 10 or section 10AA or clause (ii) or clause (iii) of section 16 or clause (b) of"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "gross_salary": 1200000,
+    "basic": 600000,
+    "entertainment_allowance": 0,
+    "professional_tax": 2400
+   },
+   "expected": 1125000,
+   "why": "1200000 - 75000; professional tax not deductible in the new regime."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "central_government",
+    "gross_salary": 1200000,
+    "basic": 600000,
+    "entertainment_allowance": 12000,
+    "professional_tax": 2500
+   },
+   "expected": 1125000,
+   "why": "1200000 - 75000; entertainment allowance and professional tax both barred by 115BAC(2)(i)."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "gross_salary": 74000,
+    "basic": 40000,
+    "entertainment_allowance": 0,
+    "professional_tax": 0
+   },
+   "expected": 0,
+   "why": "Standard deduction is limited to the salary, 74000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "gross_salary": 75001,
+    "basic": 40000,
+    "entertainment_allowance": 0,
+    "professional_tax": 0
+   },
+   "expected": 1,
+   "why": "75001 - 75000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "gross_salary": 50000,
+    "basic": 30000,
+    "entertainment_allowance": 0,
+    "professional_tax": 0
+   },
+   "expected": 0,
+   "why": "Salary exactly equal to the 50000 deduction."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "gross_salary": 1200000,
+    "basic": 600000,
+    "entertainment_allowance": 0,
+    "professional_tax": 2400
+   },
+   "expected": 1147600,
+   "why": "1200000 - 50000 - 2400."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "central_government",
+    "gross_salary": 1200000,
+    "basic": 600000,
+    "entertainment_allowance": 12000,
+    "professional_tax": 2500
+   },
+   "expected": 1142500,
+   "why": "1200000 - 50000 - min(5000, 120000) - 2500; not the whole allowance."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "state_government",
+    "gross_salary": 300000,
+    "basic": 24000,
+    "entertainment_allowance": 12000,
+    "professional_tax": 2400
+   },
+   "expected": 242800,
+   "why": "1/5 of basic = 4800, below 5000. 300000 - 50000 - 4800 - 2400."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "state_government",
+    "gross_salary": 300000,
+    "basic": 25000,
+    "entertainment_allowance": 12000,
+    "professional_tax": 0
+   },
+   "expected": 245000,
+   "why": "1/5 of basic = 5000, exactly the limit. 300000 - 50000 - 5000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "central_government",
+    "gross_salary": 300000,
+    "basic": 25500,
+    "entertainment_allowance": 12000,
+    "professional_tax": 0
+   },
+   "expected": 245000,
+   "why": "1/5 of basic = 5100, so 5000 applies. 300000 - 50000 - 5000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "psu",
+    "gross_salary": 1200000,
+    "basic": 600000,
+    "entertainment_allowance": 12000,
+    "professional_tax": 2400
+   },
+   "expected": 1147600,
+   "why": "PSU pay is not salary from the Government: no 16(ii) deduction. 1200000 - 50000 - 2400."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "gross_salary": 1200000,
+    "basic": 600000,
+    "entertainment_allowance": 12000,
+    "professional_tax": 0
+   },
+   "expected": 1150000,
+   "why": "Private employer: no entertainment deduction. 1200000 - 50000."
+  }
+ ],
+ "notes": [
+  "Why unclear: section 16(ii) gives 'a sum equal to' the lower of one-fifth of salary and Rs 5,000 'in respect of' the allowance. It does not say what happens when the allowance itself is smaller than that sum. Read literally the deduction is still the full sum; read as a deduction for the allowance it stops at the allowance. No case here turns on this (the allowance is always larger); everything else in the question is clear.",
+  "PSU: the portal rules (ITR-1 rule 57, ITR-2 rule 36) allow the entertainment allowance deduction to PSU employees. The Act gives it only to a person 'in receipt of a salary from the Government'. The Act is followed: nothing for a PSU.",
+  "ITR-2 portal rule 37 caps professional tax at Rs 5,000. Section 16(iii) has no cap of its own and refers to article 276(2) of the Constitution, which is not in the folder. Cases stay at Rs 2,500 or less.",
+  "If the salary is only just above the standard deduction, deductions (ii) and (iii) could take the result below zero; section 16 does not address that. Not tested."
+ ]
+}

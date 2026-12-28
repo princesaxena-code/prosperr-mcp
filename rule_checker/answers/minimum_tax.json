@@ -1,0 +1,174 @@
+{
+ "id": "minimum_tax",
+ "status": "clear",
+ "rule": "Chapter XII-BA applies to an individual who claims a deduction in Part C of Chapter VI-A (80QQB is one) and whose adjusted total income exceeds 20 lakh. Adjusted total income is total income plus that deduction (the royalty, at most 3 lakh), which here is interest plus royalty. The tax is 18.5% of it, plus surcharge by adjusted total income (deemed to be the total income): 10% above 50 lakh, 15% above 1 crore, 25% above 2 crore, 37% above 5 crore, with marginal relief worked out on the 18.5% tax at the limit crossed, plus 4% cess. Without the deduction it is 0.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "such previous year, the adjusted total income shall be deemed to be the total income of that person for such\nprevious year and he shall be liable to pay income-tax on such total income at the rate of eighteen and one-half per cent."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) Adjusted total income referred to in sub-section (1) shall be the total income before giving effect to this Chapter as increased by—"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) deductions claimed, if any, under any section (other than section 80P) included in Chapter VI-A under the heading \"C.—Deductions in respect of\n         certain incomes\";"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "115JEE. (1) The provisions of this Chapter shall apply to a person who has claimed any deduction under—\n    (a) any section (other than section 80P) included in Chapter VI-A under the heading \"C.—Deductions in respect of certain incomes\"; or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "person does not exceed twenty lakh rupees."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) The deduction under this section shall be equal to the whole of such income referred to in sub-section (1), or an amount of three lakh rupees, whichever\nis less :"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceeds      Rs.     50,00,000\n                                (ii) Hindu undivided\n               115AC,                                   but does not exceed\n                             family; or\n               115ACA,                                  Rs. 1,00,00,000, at the rate\n               115AD,           (iii)   association  of of ten per cent.;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceeds Rs. 1,00,00,000\n               115BB,        persons consisting of only\n                                                        but does not exceed\n               115BBA,       companies as its members,\n                                                        Rs. 2,00,00,000, at the rate\n               115BBC,       whether incorporated or"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "of fifteen per cent.;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(iii) where the total income\n         115E,    whether incorporated or            exceeds Rs. 2,00,00,000\n         115JB or not; or                            but does not exceed\n         115JC.                                      Rs. 5,00,00,000, at the rate of\n                     (v)    every     artificial\n                                                     twenty-five per cent.;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceeds Rs. 5,00,00,000, at\n                                                the rate of thirty-seven\n                    not having any income\n                                                per cent."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "To = the total amount beyond which the total amount payable as\n            income-tax and surcharge thereon shall not exceed;\n                  Ro = the total amount payable as income-tax and surcharge, if\n            applicable, on an amount as specified in column C of the Table below; and\n                 So = the total income – amount as specified in column C of the said Table."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Sl. Nos. 1 and 2 in column C.\n                                                         Rs. 1,00,00,000.   Rs. 2,00,00,000.\n                                                         Rs. 2,00,00,000.   Rs. 5,00,00,000.\n                                                         Rs. 5,00,00,000.          -"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "income-tax”, calculated at the rate of four per cent. of such income-tax and\n surcharge"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "interest_income": 3000000,
+    "book_royalty": 0
+   },
+   "expected": 0,
+   "why": "No royalty, so no deduction claimed: section 115JEE(1) is not met."
+  },
+  {
+   "inputs": {
+    "interest_income": 1700000,
+    "book_royalty": 300000
+   },
+   "expected": 0,
+   "why": "Adjusted total income 2000000 does not exceed 20 lakh: section 115JEE(2)."
+  },
+  {
+   "inputs": {
+    "interest_income": 1700000,
+    "book_royalty": 300010
+   },
+   "expected": 384802,
+   "why": "Total income 1700010 + 80QQB 300000 = 2000010; 18.5% = 370001.85; surcharge at 0% = 0.00; with 4% cess 384802."
+  },
+  {
+   "inputs": {
+    "interest_income": 2000000,
+    "book_royalty": 100000
+   },
+   "expected": 404040,
+   "why": "Total income 2000000 + 80QQB 100000 = 2100000; 18.5% = 388500.00; surcharge at 0% = 0.00; with 4% cess 404040."
+  },
+  {
+   "inputs": {
+    "interest_income": 3000000,
+    "book_royalty": 500000
+   },
+   "expected": 673400,
+   "why": "Total income 3200000 + 80QQB 300000 = 3500000; 18.5% = 647500.00; surcharge at 0% = 0.00; with 4% cess 673400."
+  },
+  {
+   "inputs": {
+    "interest_income": 4700000,
+    "book_royalty": 300000
+   },
+   "expected": 962000,
+   "why": "Total income 4700000 + 80QQB 300000 = 5000000; 18.5% = 925000.00; surcharge at 0% = 0.00; with 4% cess 962000."
+  },
+  {
+   "inputs": {
+    "interest_income": 4710000,
+    "book_royalty": 300000
+   },
+   "expected": 972400,
+   "why": "Total income 4710000 + 80QQB 300000 = 5010000; 18.5% = 926850.00; surcharge at 10% cut by relief to 8150.00; with 4% cess 972400."
+  },
+  {
+   "inputs": {
+    "interest_income": 4800000,
+    "book_royalty": 500000
+   },
+   "expected": 1121692,
+   "why": "Total income 5000000 + 80QQB 300000 = 5300000; 18.5% = 980500.00; surcharge at 10% = 98050.00; with 4% cess 1121692."
+  },
+  {
+   "inputs": {
+    "interest_income": 9800000,
+    "book_royalty": 300000
+   },
+   "expected": 2220400,
+   "why": "Total income 9800000 + 80QQB 300000 = 10100000; 18.5% = 1868500.00; surcharge at 15% cut by relief to 266500.00; with 4% cess 2220400."
+  },
+  {
+   "inputs": {
+    "interest_income": 14700000,
+    "book_royalty": 300000
+   },
+   "expected": 3318900,
+   "why": "Total income 14700000 + 80QQB 300000 = 15000000; 18.5% = 2775000.00; surcharge at 15% = 416250.00; with 4% cess 3318900."
+  },
+  {
+   "inputs": {
+    "interest_income": 19700000,
+    "book_royalty": 300000
+   },
+   "expected": 4425200,
+   "why": "Total income 19700000 + 80QQB 300000 = 20000000; 18.5% = 3700000.00; surcharge at 15% = 555000.00; with 4% cess 4425200."
+  },
+  {
+   "inputs": {
+    "interest_income": 24700000,
+    "book_royalty": 300000
+   },
+   "expected": 6012500,
+   "why": "Total income 24700000 + 80QQB 300000 = 25000000; 18.5% = 4625000.00; surcharge at 25% = 1156250.00; with 4% cess 6012500."
+  },
+  {
+   "inputs": {
+    "interest_income": 50000000,
+    "book_royalty": 1000000
+   },
+   "expected": 13065000,
+   "why": "Total income 50700000 + 80QQB 300000 = 51000000; 18.5% = 9435000.00; surcharge at 37% cut by relief to 3127500.00; with 4% cess 13065000."
+  }
+ ],
+ "notes": [
+  "Results are to the nearest rupee, before rounding to ten rupees under section 288B.",
+  "'Qualifies in full' may mean the whole royalty is eligible; the deduction is still at most 3 lakh. The adjusted total income is interest plus royalty either way.",
+  "The portal rule for Schedule AMT (rules 420, 421 and 428) gives the same base and 18.5% above 20 lakh."
+ ]
+}

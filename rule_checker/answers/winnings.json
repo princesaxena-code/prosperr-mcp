@@ -1,0 +1,213 @@
+{
+ "id": "winnings",
+ "status": "clear",
+ "rule": "Winnings are taxed at a flat 30% (lottery s. 115BB, online games s. 115BBJ on net winnings under rule 133), with no exemption limit and, for a lottery, no deduction for losing tickets (s. 58(4)). Interest is taxed at the new-regime slabs as if it were the whole income. Winnings count in total income for the 12 lakh limit of s. 87A. Up to 12 lakh the rebate is the tax up to 60,000; above it, the tax on total income in excess of (total income - 12 lakh); never more than the slab tax, so the 30% tax is not rebated.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "and other game of any sort or from gambling or betting of any form or nature whatsoever, at the rate of thirty per cent; and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) the amount of income-tax with which the assessee would have been chargeable had his total income been reduced by the amount of income referred"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "prescribed, at the rate of thirty per cent; and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) the amount of income-tax with which the assessee would have been chargeable had his total income been reduced by the net winnings referred to in"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "allowance in connection with such income shall be allowed under any provision of this Act in computing the income by way of any winnings from lotteries,"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "[133. (1) Net winnings from online games during the previous year, for the purposes of section 115BBJ, shall be calculated using the following formula,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[twelve] hundred thousand rupees, the assessee shall be entitled to a deduction from the amount of income-tax (as computed before"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "hundred per cent of such income-tax or an amount of 3[sixty] thousand rupees, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) exceeds 2[twelve] hundred thousand rupees and the income-tax payable on such total income exceeds the amount by which the total income is in\n        excess of 2[twelve] hundred thousand rupees"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "income is in excess of the amount by which the total income exceeds 4[twelve] hundred thousand rupees:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[Provided further that the deduction under the first proviso, shall not exceed the amount of income-tax payable as per the rates provided in sub-section\n(1A) of section 115BAC.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(iii) for any previous year relevant to the assessment year beginning on or after the 1st April, 2026, shall be computed at the rate of tax given in the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "1.          Upto Rs. 4,00,000                                                                                Nil"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "2.          From Rs. 4,00,001 to Rs. 8,00,000                                                                    5 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "3.          From Rs. 8,00,001 to Rs. 12,00,000                                                                   10 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.          From Rs. 12,00,001 to Rs. 16,00,000                                                                  15 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "5.          From Rs. 16,00,001 to Rs. 20,00,000                                                                  20 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "6.          From Rs. 20,00,001 to Rs. 24,00,000                                                                  25 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "7.          Above Rs. 24,00,000                                                                                  30 per cent."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "34. Ins. by Act No. 7 of 2025, w.e.f. 1-4-2026."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 100000,
+    "cost_of_playing": 0,
+    "interest_income": 0
+   },
+   "expected": 30000,
+   "why": "Total income 100000; 30% of 100000 = 30000; slab tax on interest 0; rebate 0. The exemption limit does not cover winnings."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 100000,
+    "cost_of_playing": 30000,
+    "interest_income": 0
+   },
+   "expected": 30000,
+   "why": "Total income 100000; 30% of 100000 = 30000; slab tax on interest 0; rebate 0. Losing tickets are not deductible."
+  },
+  {
+   "inputs": {
+    "kind": "online_games",
+    "winnings": 100000,
+    "cost_of_playing": 0,
+    "interest_income": 300000
+   },
+   "expected": 30000,
+   "why": "Total income 400000; 30% of 100000 = 30000; slab tax on interest 0; rebate 0. Unused exemption of 1,00,000 does not reduce winnings."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 199980,
+    "cost_of_playing": 0,
+    "interest_income": 1000000
+   },
+   "expected": 59994,
+   "why": "Total income 1199980; 30% of 199980 = 59994; slab tax on interest 40000; rebate 40000. Just below 12 lakh: rebate covers slab tax only."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 200000,
+    "cost_of_playing": 50000,
+    "interest_income": 1000000
+   },
+   "expected": 60000,
+   "why": "Total income 1200000; 30% of 200000 = 60000; slab tax on interest 40000; rebate 40000. Exactly 12 lakh, counted on gross winnings."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 200020,
+    "cost_of_playing": 0,
+    "interest_income": 1000000
+   },
+   "expected": 60006,
+   "why": "Total income 1200020; 30% of 200020 = 60006; slab tax on interest 40000; rebate 40000. 20 over 12 lakh; rebate capped at the slab tax."
+  },
+  {
+   "inputs": {
+    "kind": "online_games",
+    "winnings": 200000,
+    "cost_of_playing": 0,
+    "interest_income": 1000000
+   },
+   "expected": 60000,
+   "why": "Total income 1200000; 30% of 200000 = 60000; slab tax on interest 40000; rebate 40000. Same for online games."
+  },
+  {
+   "inputs": {
+    "kind": "online_games",
+    "winnings": 20000,
+    "cost_of_playing": 0,
+    "interest_income": 1190000
+   },
+   "expected": 10000,
+   "why": "Total income 1210000; 30% of 20000 = 6000; slab tax on interest 59000; rebate 55000. Excess 10,000; rebate 65,000 - 10,000 = 55,000, below the slab tax."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 300000,
+    "cost_of_playing": 0,
+    "interest_income": 1000000
+   },
+   "expected": 100000,
+   "why": "Total income 1300000; 30% of 300000 = 90000; slab tax on interest 40000; rebate 30000. Excess 1,00,000; rebate 1,30,000 - 1,00,000 = 30,000."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 100000,
+    "cost_of_playing": 0,
+    "interest_income": 1200000
+   },
+   "expected": 90000,
+   "why": "Total income 1300000; 30% of 100000 = 30000; slab tax on interest 60000; rebate 0. Tax 90,000 is below the excess of 1,00,000: no rebate."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 1000000,
+    "cost_of_playing": 0,
+    "interest_income": 2000000
+   },
+   "expected": 500000,
+   "why": "Total income 3000000; 30% of 1000000 = 300000; slab tax on interest 200000; rebate 0. No rebate."
+  },
+  {
+   "inputs": {
+    "kind": "online_games",
+    "winnings": 4000000,
+    "cost_of_playing": 0,
+    "interest_income": 1000000
+   },
+   "expected": 1240000,
+   "why": "Total income 5000000; 30% of 4000000 = 1200000; slab tax on interest 40000; rebate 0. Total income 50 lakh."
+  }
+ ],
+ "notes": [
+  "Above 12 lakh, s. 87A(b) measures the relief from 'the income-tax payable on such total income', which includes the 30% tax on winnings; the second proviso then only caps the rebate at the slab tax. So relief can remain well above 12,70,588 of total income (interest 10,00,000 and lottery 3,00,000: 1,00,000 left, not 1,30,000). Someone who leaves the 30% tax out of the measure gets a higher tax in two cases (interest 11,90,000 with winnings 20,000, and interest 10,00,000 with winnings 3,00,000) and Rs 20 more where winnings are 2,00,020. The text supports the reading used; no portal check settles it.",
+  "The winnings of a lottery are the gross prize: cost_of_playing is never subtracted."
+ ]
+}

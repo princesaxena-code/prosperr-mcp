@@ -1,0 +1,154 @@
+{
+ "id": "old_surcharge",
+ "status": "clear",
+ "rule": "Finance Act 2026 s.2(1) charges AY 2026-27 at Part I-A of the First Schedule. For an individual below 60 under the old rates: nil to 2.5 lakh, 5% to 5 lakh, 20% to 10 lakh, 30% above. Surcharge on that tax (Paragraph F), all income being ordinary: nil up to and including 50 lakh, 10% above 50 lakh to 1 crore, 15% above 1 crore to 2 crore, 25% above 2 crore to 5 crore, 37% above 5 crore. Tax plus surcharge may not exceed tax plus surcharge payable on the limit just crossed (at the lower rate) plus the income above that limit; the surcharge is cut to that.",
+ "quotes": [
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(i) Where the total income\n                                                     (including dividend income or\n                   (ii)     Hindu      undivided\n                                                     capital gains under the provisions of\n                 family; or\n                                                     sections 111A, 112 and 112A of the"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(iii) association of persons,    said Act) exceeds Rs. 50,00,000 but\n                 except in a case of an              does not exceed Rs. 1,00,00,000, at\n                 association       of     persons    the rate of 10 per cent.;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(ii) where the total income\n                 as its members, whether\n                                                     (including dividend income or\n                 incorporated or not; or\n                                                     capital gains under the provisions of\n                   (iv) body of individuals,         sections 111A, 112 and 112A of the"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "whether incorporated or             said Act) exceeds Rs. 1,00,00,000\n                 not; or                             but does not exceed Rs. 2,00,00,000,\n                                                     at the rate of 15 per cent.;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "said Act) exceeds Rs. 2,00,00,000\n                                                     but does not exceed Rs. 5,00,00,000,\n                                                     at the rate of 25 per cent.;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "said Act) exceeds Rs. 5,00,00,000, at\n                                                     the rate of 37 per cent.;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Wo= the total amount beyond which the total amount payable as\n                            income-tax and surcharge thereon shall not exceed;\n                                  Uo= the total amount payable as income-tax and surcharge, if\n                            applicable, on an amount as specified in column C of the Table 2 below; and"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Vo= the total income – amount as specified in column C of the said\n                            Table."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Table 1: Sl. No. 1.B.           Rs. 50,00,000.           Rs. 1,00,00,000.\n                                                             Rs. 1,00,00,000.          Rs. 2,00,00,000.\n                                                             Rs. 2,00,00,000.          Rs. 5,00,00,000.\n                                                             Rs. 5,00,00,000.                 -"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(4) where the total income exceeds          Rs. 1,12,500 plus 30 per cent. of the\n     Rs.10,00,000                                amount by which the total income\n                                                 exceeds Rs. 10,00,000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(2) where the total income exceeds           5 per cent. of the amount by which\n     Rs. 2,50,000 but does not exceed            the total income exceeds Rs. 2,50,000;\n     Rs. 5,00,000\n       (3) where the total income exceeds          Rs. 12,500 plus 20 per cent. of the\n     Rs. 5,00,000 but does not exceed            amount by which the total income\n     Rs. 10,00,000"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "total_income": 4999000
+   },
+   "expected": 0,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 1312200; surcharge at 0% = 0; no limit crossed."
+  },
+  {
+   "inputs": {
+    "total_income": 5000000
+   },
+   "expected": 0,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 1312500; surcharge at 0% = 0; no limit crossed."
+  },
+  {
+   "inputs": {
+    "total_income": 5001000
+   },
+   "expected": 700,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 1312800; surcharge at 10% = 131280; tax with surcharge capped at 1313500, so surcharge 700."
+  },
+  {
+   "inputs": {
+    "total_income": 5190000
+   },
+   "expected": 133000,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 1369500; surcharge at 10% = 136950; tax with surcharge capped at 1502500, so surcharge 133000."
+  },
+  {
+   "inputs": {
+    "total_income": 5200000
+   },
+   "expected": 137250,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 1372500; surcharge at 10% = 137250; cap 1512500 is not exceeded, so no relief."
+  },
+  {
+   "inputs": {
+    "total_income": 10000000
+   },
+   "expected": 281250,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 2812500; surcharge at 10% = 281250; cap 6312500 is not exceeded, so no relief."
+  },
+  {
+   "inputs": {
+    "total_income": 10001000
+   },
+   "expected": 281950,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 2812800; surcharge at 15% = 421920; tax with surcharge capped at 3094750, so surcharge 281950."
+  },
+  {
+   "inputs": {
+    "total_income": 10200000
+   },
+   "expected": 421250,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 2872500; surcharge at 15% = 430875; tax with surcharge capped at 3293750, so surcharge 421250."
+  },
+  {
+   "inputs": {
+    "total_income": 15000000
+   },
+   "expected": 646875,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 4312500; surcharge at 15% = 646875; cap 8093750 is not exceeded, so no relief."
+  },
+  {
+   "inputs": {
+    "total_income": 20000000
+   },
+   "expected": 871875,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 5812500; surcharge at 15% = 871875; cap 13093750 is not exceeded, so no relief."
+  },
+  {
+   "inputs": {
+    "total_income": 20001000
+   },
+   "expected": 872575,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 5812800; surcharge at 25% = 1453200; tax with surcharge capped at 6685375, so surcharge 872575."
+  },
+  {
+   "inputs": {
+    "total_income": 50000000
+   },
+   "expected": 3703125,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 14812500; surcharge at 25% = 3703125; cap 36684375 is not exceeded, so no relief."
+  },
+  {
+   "inputs": {
+    "total_income": 50001000
+   },
+   "expected": 3703825,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 14812800; surcharge at 37% = 5480736; tax with surcharge capped at 18516625, so surcharge 3703825."
+  },
+  {
+   "inputs": {
+    "total_income": 60000000
+   },
+   "expected": 6590625,
+   "why": "Tax 1,12,500 + 30% above 10 lakh = 17812500; surcharge at 37% = 6590625; cap 28515625 is not exceeded, so no relief."
+  }
+ ],
+ "notes": [
+  "The rates for AY 2026-27 are in Finance Act 2026, Part I-A of the First Schedule; the Finance Act 2025 rates for that year are for deduction at source and advance tax."
+ ]
+}

@@ -1,0 +1,276 @@
+{
+ "id": "rebate_with_gains",
+ "status": "unclear",
+ "rule": "The income limit counts total income, which includes the gain, even the first 1,25,000 of a s. 112A gain. New regime: at most 12 lakh, the rebate is all the tax up to 60,000; above 12 lakh, it is the tax on total income in excess of (total income - 12 lakh); in both cases not more than the tax at the s. 115BAC(1A) slab rates, so tax at special rates on a gain is never rebated. Old regime: total income at most 5 lakh, rebate up to 12,500 of the tax, including tax under s. 111A and s. 112, but not tax under s. 112A (s. 112A(6)). Tax on the gain is worked out after the unused exemption.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[twelve] hundred thousand rupees, the assessee shall be entitled to a deduction from the amount of income-tax (as computed before"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "hundred per cent of such income-tax or an amount of 3[sixty] thousand rupees, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) exceeds 2[twelve] hundred thousand rupees and the income-tax payable on such total income exceeds the amount by which the total income is in\n        excess of 2[twelve] hundred thousand rupees"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "income is in excess of the amount by which the total income exceeds 4[twelve] hundred thousand rupees:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[Provided further that the deduction under the first proviso, shall not exceed the amount of income-tax payable as per the rates provided in sub-section\n(1A) of section 115BAC.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(6) Where the total income of an assessee includes any long-term capital gains referred to in sub-section (1), the rebate under section 87A shall be allowed\nfrom the income-tax on the total income as reduced by tax payable on such capital gains."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "87A. An assessee, being an individual resident in India, whose total income does not exceed five hundred thousand rupees, shall be entitled to a deduction,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "assessment year, of an amount equal to hundred per cent of such income-tax or an amount of twelve thousand and five hundred rupees, whichever is less:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(45) \"total income\" means the total amount of income referred to in section 5"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "5. Ins. by Act No. 7 of 2025, w.e.f. 1-4-2026."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) at the rate of twenty per cent for any transfer which takes place on or after the 23rd day of July, 2024;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "is below the maximum amount which is not chargeable to income-tax, then, such short-term capital gains shall be reduced by the amount by which the total\nincome as so reduced falls short of the maximum amount which is not chargeable to income-tax"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(i) the amount of income-tax calculated on such long-term capital gains exceeding one lakh twenty-five thousand rupees––"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) on long-term capital gains, at the rate of twelve and one-half per cent for any transfer which takes place on or after the 23rd day of July,\n                 2024:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "is below the maximum amount which is not chargeable to income-tax, then, the long-term capital gains, for the purposes of clause (i), shall be reduced by\nthe amount by which the total income as so reduced falls short of the maximum amount which is not chargeable to income-tax."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(B) at the rate of twelve and one-half per cent for any transfer which takes place on or after the 23rd day of July, 2024:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that where the total income as reduced by such long-term capital gains is below the maximum amount which is not chargeable to income-\n        tax, then, such long-term capital gains shall be reduced by the amount by which the total income as so reduced falls short of the maximum amount"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "4.        Assessee whose income is chargeable to tax           Rs. 4,00,000.\n                                  under section 115BAC(1A) of the said Act."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "1.         (i) Every individual other than the                 Rs. 2,50,000."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(iii) for any previous year relevant to the assessment year beginning on or after the 1st April, 2026, shall be computed at the rate of tax given in the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "1.          Upto Rs. 4,00,000                                                                                Nil"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "2.          From Rs. 4,00,001 to Rs. 8,00,000                                                                    5 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "3.          From Rs. 8,00,001 to Rs. 12,00,000                                                                   10 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.          From Rs. 12,00,001 to Rs. 16,00,000                                                                  15 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "5.          From Rs. 16,00,001 to Rs. 20,00,000                                                                  20 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "6.          From Rs. 20,00,001 to Rs. 24,00,000                                                                  25 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "7.          Above Rs. 24,00,000                                                                                  30 per cent."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "34. Ins. by Act No. 7 of 2025, w.e.f. 1-4-2026."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(1) where the total income does not                         Nil;\n     exceed Rs. 2,50,000"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(2) where the total income exceeds           5 per cent. of the amount by which\n     Rs. 2,50,000 but does not exceed            the total income exceeds Rs. 2,50,000;\n     Rs. 5,00,000"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1000000,
+    "gain_kind": "short_term_shares",
+    "gain": 199980
+   },
+   "expected": 39996,
+   "why": "Total income 1199980; slab tax 40000, tax on gain 39996, rebate 40000. Just below 12 lakh; the rebate cannot cover tax on the gain."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1000000,
+    "gain_kind": "short_term_shares",
+    "gain": 200000
+   },
+   "expected": 40000,
+   "why": "Total income 1200000; slab tax 40000, tax on gain 40000, rebate 40000. Exactly 12 lakh."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1000000,
+    "gain_kind": "short_term_shares",
+    "gain": 200010
+   },
+   "expected": 40002,
+   "why": "Total income 1200010; slab tax 40000, tax on gain 40002, rebate 40000. 10 over: rebate limited to the slab tax of 40,000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 300000,
+    "gain_kind": "short_term_shares",
+    "gain": 500000
+   },
+   "expected": 80000,
+   "why": "Total income 800000; slab tax 0, tax on gain 80000, rebate 0. Slab tax is nil, so nothing to rebate."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1190000,
+    "gain_kind": "long_term_gold",
+    "gain": 40000
+   },
+   "expected": 30000,
+   "why": "Total income 1230000; slab tax 59000, tax on gain 5000, rebate 34000. Excess over 12 lakh is 30,000; rebate 64,000 - 30,000 = 34,000, below the slab tax."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1200000,
+    "gain_kind": "long_term_gold",
+    "gain": 100000
+   },
+   "expected": 72500,
+   "why": "Total income 1300000; slab tax 60000, tax on gain 12500, rebate 0. Gain counts towards the limit; tax 72,500 is below the excess of 1,00,000, so no rebate."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1150000,
+    "gain_kind": "long_term_shares",
+    "gain": 100000
+   },
+   "expected": 50000,
+   "why": "Total income 1250000; slab tax 55000, tax on gain 0, rebate 5000. The gain is under 1,25,000 and bears no tax, but still counts in total income; excess 50,000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 900000,
+    "gain_kind": "long_term_shares",
+    "gain": 300000
+   },
+   "expected": 21875,
+   "why": "Total income 1200000; slab tax 30000, tax on gain 21875, rebate 30000. Exactly 12 lakh."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1100000,
+    "gain_kind": "long_term_shares",
+    "gain": 135000
+   },
+   "expected": 35000,
+   "why": "Total income 1235000; slab tax 50000, tax on gain 1250, rebate 16250. DISPUTED, see notes: tax 51,250 less excess 35,000 = 16,250 rebate. On the other reading 36,250 is left."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 400000,
+    "gain_kind": "long_term_gold",
+    "gain": 99920
+   },
+   "expected": 7490,
+   "why": "Total income 499920; slab tax 7500, tax on gain 12490, rebate 12500. Old limit 5 lakh, just below; the 12,500 may cover tax under s. 112."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 400000,
+    "gain_kind": "long_term_gold",
+    "gain": 100000
+   },
+   "expected": 7500,
+   "why": "Total income 500000; slab tax 7500, tax on gain 12500, rebate 12500. Exactly 5 lakh."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 400000,
+    "gain_kind": "long_term_gold",
+    "gain": 100080
+   },
+   "expected": 20010,
+   "why": "Total income 500080; slab tax 7500, tax on gain 12510, rebate 0. Just above 5 lakh: no rebate."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 200000,
+    "gain_kind": "short_term_shares",
+    "gain": 300000
+   },
+   "expected": 37500,
+   "why": "Total income 500000; slab tax 0, tax on gain 50000, rebate 12500. Unused exemption 50,000; rebate covers tax under s. 111A."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 350000,
+    "gain_kind": "long_term_shares",
+    "gain": 150000
+   },
+   "expected": 3125,
+   "why": "Total income 500000; slab tax 5000, tax on gain 3125, rebate 5000. s. 112A(6): rebate only from the tax other than on the gain."
+  }
+ ],
+ "notes": [
+  "Unclear on one point only: new regime, s. 112A gain above the 1,25,000 limit, total income above 12 lakh. Section 87A(b) measures the relief from 'the income-tax payable on such total income', which includes tax on the gain. Section 112A(6) allows the rebate from the tax 'as reduced by tax payable on such capital gains'. I read 112A(6) as limiting the tax the rebate comes off, not the measure in (b). If (b) must also leave out tax on the gain, interest 11,00,000 with a s. 112A gain of 1,35,000 gives 36,250 instead of 35,000. All other cases are clear.",
+  "For gains under s. 111A and s. 112 no such sub-section exists, so (b) counts tax on the gain and the second proviso only caps the rebate at the slab tax. A reader who leaves tax on the gain out of the measure in (b) gets a higher tax (interest 11,90,000 and gold gain 40,000: 35,000 instead of 30,000). I do not find that in the text.",
+  "Because (b) counts tax on the gain, some relief can remain above 12,70,588 of total income, the point where it ends for interest alone.",
+  "Portal check 191 for ITR-1 tests 'Total income excluding LTCG' against 12,70,590. The Act counts total income including the gain, so I followed the Act. The ITR-1 check 23 for the old regime does include it.",
+  "Interest is taken as total income apart from the gain, with no deduction such as 80TTA in the old regime."
+ ]
+}

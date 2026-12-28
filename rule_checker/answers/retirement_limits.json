@@ -1,0 +1,153 @@
+{
+ "id": "retirement_limits",
+ "status": "clear",
+ "rule": "The new regime does not remove clauses (10), (10AA) or (10C) of section 10; section 115BAC(2)(i) does not list them. Gratuity outside the 1972 Act, private employer: the amount given, up to Rs 20 lakh less what was exempt in earlier years. Leave encashment, non-Government employee: up to Rs 25 lakh less what was exempt under the clause in earlier years. Voluntary retirement under a complying scheme: up to Rs 5 lakh, once only.",
+ "quotes": [
+  {
+   "file": "notifications/gratuity_limit_so_1213_2019.txt",
+   "text": "the Central Government, having regard to the maximum amount of any gratuity payable\nto employees, hereby specifies twenty lakh rupees as the limit for the purposes of the\nsaid sub-clause"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "exempt from income-tax under this clause shall not exceed the limit so specified as reduced by the amount or, as the case may be, the aggregate"
+  },
+  {
+   "file": "notifications/leave_encashment_limit_press_release_2023.txt",
+   "text": "25 lakh w.e.f. 01.04.2023."
+  },
+  {
+   "file": "notifications/leave_encashment_limit_press_release_2023.txt",
+   "text": "Act shall not exceed the limit of Rs. 25 lakh as reduced by the tax exemption already"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "amount exempt from income-tax under this sub-clause shall not exceed the limit so specified, as reduced by the amount or, as the case may be, the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "public sector company referred to in sub-clause (i), a scheme of voluntary separation, to the extent such amount does not exceed five lakh rupees :"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "without any exemption or deduction under the provisions of clause (5) or clause (13A) or prescribed under clause (14) (other than those as may be"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "prescribed for this purpose) or clause (17) or clause (32), of section 10 or section 10AA or clause (ii) or clause (iii) of section 16 or clause (b) of"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 1999999,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 1999999,
+   "why": "Below 20 lakh: all exempt, also in the new regime."
+  },
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 2000000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2000000,
+   "why": "Exactly the limit."
+  },
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 2500000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2000000,
+   "why": "Limit is 20 lakh; 25 lakh is only for Government staff on the portal."
+  },
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 1500000,
+    "exempt_in_earlier_years": 800000
+   },
+   "expected": 1200000,
+   "why": "Limit left 2000000 - 800000 = 1200000."
+  },
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 500000,
+    "exempt_in_earlier_years": 2000000
+   },
+   "expected": 0,
+   "why": "Limit already used."
+  },
+  {
+   "inputs": {
+    "kind": "leave_encashment",
+    "amount": 2499999,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2499999,
+   "why": "Below 25 lakh; the old 3 lakh limit no longer applies."
+  },
+  {
+   "inputs": {
+    "kind": "leave_encashment",
+    "amount": 2500000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2500000,
+   "why": "Exactly the limit."
+  },
+  {
+   "inputs": {
+    "kind": "leave_encashment",
+    "amount": 2500001,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2500000,
+   "why": "One rupee over the limit."
+  },
+  {
+   "inputs": {
+    "kind": "leave_encashment",
+    "amount": 2400000,
+    "exempt_in_earlier_years": 300000
+   },
+   "expected": 2200000,
+   "why": "Limit left 2500000 - 300000 = 2200000."
+  },
+  {
+   "inputs": {
+    "kind": "voluntary_retirement",
+    "amount": 499999,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 499999,
+   "why": "Below 5 lakh."
+  },
+  {
+   "inputs": {
+    "kind": "voluntary_retirement",
+    "amount": 500000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 500000,
+   "why": "Exactly the limit."
+  },
+  {
+   "inputs": {
+    "kind": "voluntary_retirement",
+    "amount": 800000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 500000,
+   "why": "Limited to 5 lakh."
+  }
+ ],
+ "notes": [
+  "The leave encashment figure comes from the CBDT press release of 25 May 2023, which describes Notification 31/2023; the notification itself is not in the folder.",
+  "ITR-1 portal rule 267 and ITR-2 rule 28 mention Rs 25 lakh for gratuity, but only for Central and State Government employment. ITR-2 rule 28 keeps Rs 20 lakh for others, as in S.O. 1213(E)."
+ ]
+}

@@ -12,13 +12,14 @@ You are given a folder and the ids of the questions to answer.
 **What is in it**
 - `law/`: the Income-tax Act 1961 and the Income-tax Rules 1962 as amended, and the Finance Acts of 2025 and 2026. The two `.tsv` files give the lines of each section and rule, so read those lines and not the whole file.
 - `cbdt/validation_rules/`: the checks the filing portal runs. They are not law. Where they differ from the Act or the Rules, follow the Act or the Rules and say so in `notes`.
+- `notifications/`: limits and index numbers that the Government notified under the Act.
 - `questions/<id>.json`: what to find out, the inputs a case has, and what to work out.
 
 **The year** is assessment year 2026-27: income from 1 April 2025 to 31 March 2026. Check from when each amendment applies: footnotes in the Act and the Finance Acts say so. Slab rates may be in section 115BAC or a Finance Act's First Schedule. Definitions, provisos, explanations and other sections can change the answer, so follow them.
 
 **For each question**
 1. Read the passages and write the rule in your own words, with every condition and exception that the inputs can reach.
-2. Make 8 to 12 cases. Cover each limit just below, exactly at and just above it, each exception, and each side of every "higher of" and "lower of". Think of how someone could misread this rule or use last year's version, and add a case that would show it.
+2. Make 8 to 12 cases, or as many as the question asks for. Cover each limit just below, exactly at and just above it, and once some thousands above it (a difference of Rs 1 is ignored), each exception, and each side of every "higher of" and "lower of". Think of how someone could misread this rule or use last year's version, and add a case that would show it.
 3. Work out each expected result from the rule, step by step, and check the arithmetic again. Amounts in whole rupees.
 4. Write `answers/<id>.json`:
 

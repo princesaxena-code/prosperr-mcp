@@ -1,90 +1,57 @@
-"""The rules to check. The agent sees `question`, `inputs` and `output`, so none of them may give away our reading of the law, such as a limit.
-`run` gives the engine's result for one case. `ours` is the source we noted for the rule; only the report shows it."""
-from collections.abc import Callable
-from typing import NamedTuple
-
+"""The first ten rules that were checked."""
 from prosperr.common import RULES
-from prosperr.engine import compute_itr1, compute_itr2, residential_status
-from prosperr.itr2.models import Itr2Taxpayer
+from prosperr.engine import residential_status
 from prosperr.itr2.residence import Stay
-from prosperr.models import Taxpayer
 
-PERSON = dict(date_of_birth="1990-06-15", filing_date="2026-07-20")
-SOLD = "2025-08-01"
-
-
-class Rule(NamedTuple):
-    id: str
-    form: str
-    name: str
-    question: str
-    inputs: dict[str, str]
-    output: str
-    run: Callable[..., object]
-    ours: str
-
-
-def _itr1(regime: str, **facts) -> dict:
-    return compute_itr1(Taxpayer(**PERSON | facts))[f"{regime}_regime"]
-
-
-def _itr2(**facts) -> dict:
-    return compute_itr2(Itr2Taxpayer(**PERSON | facts))["new_regime"]
-
-
-def _interest(amount: int) -> dict:
-    return {"other_sources": {"other": amount}}
+from .base import OLD, ORDINARY, SOLD, Rule, interest, itr1, itr2
 
 
 def _rebate(total_income):
-    return _itr1("new", **_interest(total_income))["tax_after_rebate"]
+    return itr1("new", **interest(total_income))["tax_after_rebate"]
 
 
 def _house_interest(interest_purchase, interest_repairs):
     houses = [dict(kind="self_occupied", loan_interest=interest_purchase), dict(kind="self_occupied", loan_interest=interest_repairs, repairs_or_pre_1999_loan=True)]
-    return -_itr1("old", house_properties=houses, **_interest(2000000))["income_from_house_property"]
+    return -itr1("old", house_properties=houses, **interest(2000000))["income_from_house_property"]
 
 
 def _rent(rent_paid, months, income):
-    r = _itr1("old", deductions=dict(rent_paid_80gg=rent_paid, rent_months_80gg=months), **_interest(income))
+    r = itr1("old", deductions=dict(rent_paid_80gg=rent_paid, rent_months_80gg=months), **interest(income))
     return r["deductions_chapter_via"].get("80GG", 0)
 
 
 def _itr1_allowed(other_income, gain_112a):
-    return _itr1("new", ltcg_112a=gain_112a, **_interest(other_income))["usable"]
+    return itr1("new", ltcg_112a=gain_112a, **interest(other_income))["usable"]
 
 
 def _late_fee(filed_on, total_income):
-    return _itr1("new", filing_date=filed_on, **_interest(total_income))["fee_234F"]
+    return itr1("new", filing_date=filed_on, **interest(total_income))["fee_234F"]
 
 
 def _share_tax(other_income, gain):
-    r = _itr2(sales=[dict(kind="listed_equity", sale_price=gain, cost=0, bought_on="2020-01-01", sold_on=SOLD)], **_interest(other_income))
+    r = itr2("new", sales=[dict(kind="listed_equity", sale_price=gain, cost=0, bought_on="2020-01-01", sold_on=SOLD)], **interest(other_income))
     return r["tax_at_special_rates"]["long_term_112A"]["tax"]
 
 
 def _old_shares(bought_on, sale_price, cost, value_31_jan_2018):
     share = dict(kind="listed_equity", sale_price=sale_price, cost=cost, bought_on=bought_on, sold_on=SOLD, fair_value_2018=value_31_jan_2018)
-    return _itr2(sales=[share], **_interest(2000000))["capital_gains"]["by_rate"].get("long_term_112A", 0)
+    return itr2("new", sales=[share], **interest(2000000))["capital_gains"]["by_rate"].get("long_term_112A", 0)
 
 
 def _bonds(gain, sold_on, bonds_on, invested):
     land = dict(kind="land_or_building", sale_price=gain, cost=0, bought_on="2010-05-01", sold_on=sold_on, reinvestments=[dict(section="54EC", spent=invested, bought_on=bonds_on)])
-    return gain - _itr2(sales=[land], **_interest(2000000))["capital_gains"]["by_rate"].get("long_term_112", 0)
+    return gain - itr2("new", sales=[land], **interest(2000000))["capital_gains"]["by_rate"].get("long_term_112", 0)
 
 
 def _surcharge(total_income):
-    return _itr2(**_interest(total_income))["surcharge"]
+    return itr2("new", **interest(total_income))["surcharge"]
 
 
 def _residence(**facts):
     return residential_status(Stay(**facts))["residence"]
 
 
-ORDINARY = "The person is a resident individual aged 35, taxed under section 115BAC(1A) (the new regime)."
-OLD = "The person is a resident individual aged 35 who has opted out of section 115BAC(1A) (the old regime)."
-
-RULES_TO_CHECK = [
+TRIAL = [
     Rule("rebate", "ITR-1", "Rebate for smaller incomes, new regime", f"{ORDINARY} All income is ordinary interest, taxed at slab rates. How much income-tax is left after "
          "the rebate for smaller incomes in section 87A, before cess?", {"total_income": "total income in rupees, a multiple of 10, up to 50 lakh"},
          "income-tax in rupees after the rebate, before cess", _rebate, RULES["sources"]["new"]),
@@ -121,4 +88,3 @@ RULES_TO_CHECK = [
          "income_except_foreign": "total income of the year other than income from foreign sources, in rupees", "taxed_in_another_country": "true if liable to tax in another country because of domicile, residence or a similar link"},
          "resident (also ordinarily resident), not_ordinarily_resident or non_resident", _residence, RULES["sources"]["residence"]),
 ]
-BY_ID = {r.id: r for r in RULES_TO_CHECK}

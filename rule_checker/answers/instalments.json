@@ -1,0 +1,183 @@
+{
+ "id": "instalments",
+ "status": "clear",
+ "rule": "Tax due is tax less tax deducted. If it is below Rs 10,000 no advance tax and no section 234C interest is due. Otherwise compare the total advance tax paid by each date with 15% (15 June), 45% (15 September), 75% (15 December) and 100% (15 March) of tax due. Interest is 3% (1% for three months) of the shortfall for the first three dates and 1% for the last. No interest is due for June if at least 12% was paid, or for September if at least 36% was paid; below that, the shortfall is still measured from 15% or 45%. December and March have no such relief. Each shortfall is rounded down to a multiple of 100.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "on or before the 15th day of June is less than fifteen per cent of the tax due on\n                 the returned income or the amount of such advance tax paid on or before the 15th day of September is less than forty-five per cent of the tax\n                 due on the returned income"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "on or before the 15th day of December is less than seventy-five per cent\n                 of the tax due on the returned income, then, the assessee shall be liable to pay simple interest at the rate of one per cent per month for a\n                 period of three months"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "on or before the 15th day of March is less than the tax due on the returned\n                 income, then, the assessee shall be liable to pay simple interest at the rate of one per cent on the amount of the shortfall"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "is not less than\ntwelve per cent or, as the case may be, thirty-six per cent of the tax due on the returned income, then, the assessee shall not be liable to pay any interest on\nthe amount of the shortfall on those dates;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "accordance with the provisions of this Chapter, is ten thousand rupees or more."
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "the amount of tax, penalty or other sum in respect of which such interest is to be calculated shall be rounded off to the nearest multiple of one hundred\n       rupees and for this purpose any fraction of one hundred rupees shall be ignored"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 5050,
+   "why": "tax due 100000. 15% of 100000 less 0: 15000 x 3% = 450; 45% of 100000 less 0: 45000 x 3% = 1350; 75% of 100000 less 0: 75000 x 3% = 2250; 100% of 100000 less 0: 100000 x 1% = 1000"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 12000,
+    "paid_10_september": 24000,
+    "paid_10_december": 39000,
+    "paid_10_march": 25000
+   },
+   "expected": 0,
+   "why": "tax due 100000. 15%: paid 12000, relief limit met, 0; 45%: paid 36000, relief limit met, 0; 75% of 100000 less 75000: 0 x 3% = 0; 100% of 100000 less 100000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 11999,
+    "paid_10_september": 33001,
+    "paid_10_december": 30000,
+    "paid_10_march": 25000
+   },
+   "expected": 90,
+   "why": "tax due 100000. 15% of 100000 less 11999: 3000 x 3% = 90; 45%: paid 45000, relief limit met, 0; 75% of 100000 less 75000: 0 x 3% = 0; 100% of 100000 less 100000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 15000,
+    "paid_10_september": 20999,
+    "paid_10_december": 39001,
+    "paid_10_march": 25000
+   },
+   "expected": 270,
+   "why": "tax due 100000. 15%: paid 15000, relief limit met, 0; 45% of 100000 less 35999: 9000 x 3% = 270; 75% of 100000 less 75000: 0 x 3% = 0; 100% of 100000 less 100000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 15000,
+    "paid_10_september": 30000,
+    "paid_10_december": 27000,
+    "paid_10_march": 28000
+   },
+   "expected": 90,
+   "why": "tax due 100000. 15%: paid 15000, relief limit met, 0; 45%: paid 45000, relief limit met, 0; 75% of 100000 less 72000: 3000 x 3% = 90; 100% of 100000 less 100000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 15000,
+    "paid_10_september": 30000,
+    "paid_10_december": 30000,
+    "paid_10_march": 15000
+   },
+   "expected": 100,
+   "why": "tax due 100000. 15%: paid 15000, relief limit met, 0; 45%: paid 45000, relief limit met, 0; 75% of 100000 less 75000: 0 x 3% = 0; 100% of 100000 less 90000: 10000 x 1% = 100"
+  },
+  {
+   "inputs": {
+    "tax": 10000,
+    "tax_deducted": 0,
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 505,
+   "why": "tax due 10000. 15% of 10000 less 0: 1500 x 3% = 45; 45% of 10000 less 0: 4500 x 3% = 135; 75% of 10000 less 0: 7500 x 3% = 225; 100% of 10000 less 0: 10000 x 1% = 100"
+  },
+  {
+   "inputs": {
+    "tax": 60000,
+    "tax_deducted": 50010,
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 0,
+   "why": "tax due 9990. net tax below 10,000: not liable"
+  },
+  {
+   "inputs": {
+    "tax": 250000,
+    "tax_deducted": 100000,
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 150000
+   },
+   "expected": 6075,
+   "why": "tax due 150000. 15% of 150000 less 0: 22500 x 3% = 675; 45% of 150000 less 0: 67500 x 3% = 2025; 75% of 150000 less 0: 112500 x 3% = 3375; 100% of 150000 less 150000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "tax": 123456,
+    "tax_deducted": 20000,
+    "paid_10_june": 5000,
+    "paid_10_september": 20000,
+    "paid_10_december": 30000,
+    "paid_10_march": 40000
+   },
+   "expected": 1719,
+   "why": "tax due 103456. 15% of 103456 less 5000: 10500 x 3% = 315; 45% of 103456 less 25000: 21500 x 3% = 645; 75% of 103456 less 55000: 22500 x 3% = 675; 100% of 103456 less 95000: 8400 x 1% = 84"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 100000,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 0,
+   "why": "tax due 100000. 15%: paid 100000, relief limit met, 0; 45%: paid 100000, relief limit met, 0; 75% of 100000 less 100000: 0 x 3% = 0; 100% of 100000 less 100000: 0 x 1% = 0"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "tax_deducted": 100000,
+    "paid_10_june": 15000,
+    "paid_10_september": 30000,
+    "paid_10_december": 30000,
+    "paid_10_march": 24950
+   },
+   "expected": 0,
+   "why": "tax due 100000. 15%: paid 15000, relief limit met, 0; 45%: paid 45000, relief limit met, 0; 75% of 100000 less 75000: 0 x 3% = 0; 100% of 100000 less 99950: 0 x 1% = 0"
+  }
+ ],
+ "notes": [
+  "Section 288B rounds an 'amount payable' to the nearest ten rupees. I took it to act on the total payable, not on each interest figure, so expected results are not rounded to ten.",
+  "Tax deducted is taken to equal tax deductible, the word used in section 234C.",
+  "If section 288B were applied to the section 208 test, 9,995 to 9,999 would round to 10,000. My cases avoid that band.",
+  "The portal validation rules do not compute section 234C."
+ ]
+}

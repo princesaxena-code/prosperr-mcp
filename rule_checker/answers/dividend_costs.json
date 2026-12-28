@@ -1,0 +1,124 @@
+{
+ "id": "dividend_costs",
+ "status": "clear",
+ "rule": "Dividends are income from other sources (s.56(2)(i)). Under the first proviso to s.57 the only deduction from dividend income is interest expense, and in a year it cannot be more than 20% of the dividend included in total income, taken before any deduction under s.57. Adviser's fees, commission and every other cost get nothing. Section 115BAC(2) does not list s.57 among the deductions given up, so the interest deduction stays in the new regime. Taxed = dividend - min(interest, 20% of dividend).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that no deduction shall be allowed from the dividend income, or income in respect of units of a Mutual Fund specified under clause (23D) of"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "section 10 or income in respect of units from a specified company defined in the Explanation to clause (35) of section 10, other than deduction on account"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "of interest expense, and in any previous year such deduction shall not exceed twenty per cent of the dividend income, or income in respect of such units,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "included in the total income for that year, without deduction under this section:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) For the purposes of sub-section (1A), the total income of the person referred to therein, shall be computed—"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 0,
+    "other_expenses": 0
+   },
+   "expected": 100000,
+   "why": "No costs; all taxed."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 19999,
+    "other_expenses": 0
+   },
+   "expected": 80001,
+   "why": "Limit 20% = 20,000; interest 19,999 is under it. 100,000 - 19,999."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 20000,
+    "other_expenses": 0
+   },
+   "expected": 80000,
+   "why": "Interest exactly at the 20,000 limit."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 20001,
+    "other_expenses": 0
+   },
+   "expected": 80000,
+   "why": "Interest over the limit; only 20,000 allowed."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 150000,
+    "other_expenses": 0
+   },
+   "expected": 80000,
+   "why": "Interest above the whole dividend; still only 20,000, no loss."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 0,
+    "other_expenses": 15000
+   },
+   "expected": 100000,
+   "why": "Other costs are never allowed."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 10000,
+    "other_expenses": 15000
+   },
+   "expected": 90000,
+   "why": "Interest 10,000 allowed; other costs do not fill the unused 10,000 of the limit."
+  },
+  {
+   "inputs": {
+    "dividend": 250000,
+    "loan_interest": 60000,
+    "other_expenses": 5000
+   },
+   "expected": 200000,
+   "why": "20% = 50,000; interest cut to 50,000, other costs nil."
+  },
+  {
+   "inputs": {
+    "dividend": 1000000,
+    "loan_interest": 120000,
+    "other_expenses": 30000
+   },
+   "expected": 880000,
+   "why": "20% = 200,000; interest 120,000 allowed in full, other costs nil."
+  },
+  {
+   "inputs": {
+    "dividend": 0,
+    "loan_interest": 50000,
+    "other_expenses": 10000
+   },
+   "expected": 0,
+   "why": "No dividend: 20% of nil is nil, so no deduction and no loss."
+  }
+ ],
+ "notes": [
+  "Taken as ordinary dividends. For a buy-back dividend under s.2(22)(f) no deduction at all is allowed, not even interest (second proviso to s.57).",
+  "Finance Act 2026 clause 44 removes the interest deduction from dividends, but it amends s.93 of the Income-tax Act, 2025, which is not the Act for AY 2026-27. A reader using next year's law would wrongly allow nothing.",
+  "Portal check 216 in itr2.txt also caps interest on dividend at 20%; it agrees with the Act."
+ ]
+}

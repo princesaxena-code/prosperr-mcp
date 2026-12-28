@@ -1,13 +1,14 @@
 """ITR-2: who can use it here, and one regime from income to net tax."""
 from fractions import Fraction
 
+from ..act_differences import warn_minimum_tax_credit, warn_rebate
 from ..common import RULES, nearest
 from ..interest import TaxPosition
 from ..tax import age_during_year
 from .allowed import allowed_facts
 from .disclosures import schedules_to_fill
 from .heads import Heads, income_by_head, with_spouse_interest
-from .minimum_tax import foreign_tax_relief, use_credits
+from .minimum_tax import foreign_tax_relief, minimum_tax, use_credits
 from .models import Itr2Taxpayer
 from .periods import arisen_by
 from .residence import no_return_needed, wrong_for_residence
@@ -99,12 +100,16 @@ def income_and_tax(t: Itr2Taxpayer, regime: str) -> tuple[dict, TaxPosition]:
     person = Person(age_during_year(t.date_of_birth) if t.is_resident and not huf else 0, t.is_resident, huf)
     heads, best = _with_best_royalty_claim(facts, regime, person, warnings)
     lines, income = best.lines, best.income
+    if regime == "new":
+        warn_rebate(lines["tax_with_cess"], tax_lines(income._replace(rebate_by_the_act=True), regime, person)["tax_with_cess"], warnings)
 
     credit, credit_left = 0, {}
     if t.minimum_tax_credits and regime == "new":
         warnings.append("Minimum tax credit cannot be used in the new regime (s.115JD(7))")
     elif t.minimum_tax_credits:
         credit, credit_left = use_credits(t, lines["tax_with_cess"] - best.minimum.tax, warnings)
+        most = max(0, lines["tax_with_cess"] - minimum_tax(income.total, best.royalty, regime, whoever=True).tax)
+        warn_minimum_tax_credit(credit, min(credit, most), warnings)
     exemption = person.slabs(regime)[0][0]
     deferred = deferred_tax(t, heads, best.losses, income, exemption, lines, best.minimum)
     due = best.tax - deferred + t.startup_shares.earlier_tax_now_due - credit

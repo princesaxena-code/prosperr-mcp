@@ -1,0 +1,323 @@
+{
+ "id": "losses_across",
+ "status": "unclear",
+ "rule": "House loss: against any other head up to Rs 2,00,000 in the old regime (71(1), (2), (3A)); against no other head in the new regime. Short-term capital loss: against any capital gain. Long-term capital loss: only against long-term gains. Capital losses never go against another head. Machinery letting is 'other sources' (56(2)(ii)); its loss goes against another source or head, in both regimes. Race horse loss: only against race horse income. No loss of any kind goes against crypto income. Lottery: on the plain words a house or other-sources loss can be set off, because 58(4) denies only expenditure and allowances connected with the winnings and, unlike 115BBE(2) and 115BBH(2), neither it nor 115BB denies set-off of losses; but this is disputed.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "\"Capital gains\", is a loss, the assessee shall be entitled to have the amount of such loss set off against his income from any other source under the same"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "for that assessment year under any head of income including the head \"Capital gains\" (whether relating to short-term capital assets or any other capital assets)."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "entitled to set off such loss, to the extent the amount of the loss exceeds two lakh rupees, against income under the other head."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "under any other head of income, the assessee shall not be entitled to have such loss set off against income under the other head."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "for the assessment year in respect of any other capital asset not being a short-term capital asset."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "not be set off against income, if any, from any source other than the activity of owning and maintaining race horses in that year and shall, subject to the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) no deduction in respect of any expenditure (other than cost of acquisition, if any) or allowance or set off of any loss shall be allowed to the assessee"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) under the head \"Income from house property\" with any other head of income;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "allowance in connection with such income shall be allowed under any provision of this Act in computing the income by way of any winnings from lotteries,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) Notwithstanding anything contained in this Act, no deduction in respect of any expenditure or allowance or set off of any loss shall be allowed to the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) income from machinery, plant or furniture belonging to the assessee and let on hire, if the income is not chargeable to income-tax under the head"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) the amount of income-tax calculated on income by way of winnings from such lottery or crossword puzzle or race including horse race or card game"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "house",
+    "income_from": "salary"
+   },
+   "expected": true,
+   "why": "House loss of 1,00,000 is within 2,00,000; allowed by 71(1)/(2)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "house",
+    "income_from": "short_term_gold"
+   },
+   "expected": true,
+   "why": "House loss of 1,00,000 is within 2,00,000; allowed by 71(1)/(2)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "house",
+    "income_from": "long_term_gold"
+   },
+   "expected": true,
+   "why": "House loss of 1,00,000 is within 2,00,000; allowed by 71(1)/(2)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "house",
+    "income_from": "lottery"
+   },
+   "expected": true,
+   "why": "Plain words of 71(1): no provision bars set-off against winnings; 58(4) bars only expenditure and allowances. DISPUTED, see notes."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "house",
+    "income_from": "crypto"
+   },
+   "expected": false,
+   "why": "No loss may be set off against income from a virtual digital asset: 115BBH(2)(a)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "short_term_shares",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Capital loss cannot go against another head: 71(3)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "short_term_shares",
+    "income_from": "short_term_gold"
+   },
+   "expected": true,
+   "why": "Short-term loss goes against gain on any other capital asset: 70(2)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "short_term_shares",
+    "income_from": "long_term_gold"
+   },
+   "expected": true,
+   "why": "Short-term loss goes against gain on any other capital asset: 70(2)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "short_term_shares",
+    "income_from": "lottery"
+   },
+   "expected": false,
+   "why": "Capital loss cannot go against another head: 71(3)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "short_term_shares",
+    "income_from": "crypto"
+   },
+   "expected": false,
+   "why": "No loss may be set off against income from a virtual digital asset: 115BBH(2)(a)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "long_term_shares",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Capital loss cannot go against another head: 71(3)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "long_term_shares",
+    "income_from": "short_term_gold"
+   },
+   "expected": false,
+   "why": "Long-term loss cannot go against a short-term gain: 70(3)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "long_term_shares",
+    "income_from": "long_term_gold"
+   },
+   "expected": true,
+   "why": "Long-term loss goes against long-term gain: 70(3)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "long_term_shares",
+    "income_from": "lottery"
+   },
+   "expected": false,
+   "why": "Capital loss cannot go against another head: 71(3)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "long_term_shares",
+    "income_from": "crypto"
+   },
+   "expected": false,
+   "why": "No loss may be set off against income from a virtual digital asset: 115BBH(2)(a)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "other_sources",
+    "income_from": "salary"
+   },
+   "expected": true,
+   "why": "Other sources loss goes against another head: 71(1)/(2)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "other_sources",
+    "income_from": "short_term_gold"
+   },
+   "expected": true,
+   "why": "Other sources loss goes against another head: 71(1)/(2)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "other_sources",
+    "income_from": "long_term_gold"
+   },
+   "expected": true,
+   "why": "Other sources loss goes against another head: 71(1)/(2)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "other_sources",
+    "income_from": "lottery"
+   },
+   "expected": true,
+   "why": "Plain words of 70(1): no provision bars set-off against winnings; 58(4) bars only expenditure and allowances. DISPUTED, see notes."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "other_sources",
+    "income_from": "crypto"
+   },
+   "expected": false,
+   "why": "No loss may be set off against income from a virtual digital asset: 115BBH(2)(a)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "race_horses",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Race horse loss goes only against race horse income: 74A(3)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "race_horses",
+    "income_from": "short_term_gold"
+   },
+   "expected": false,
+   "why": "Race horse loss goes only against race horse income: 74A(3)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "race_horses",
+    "income_from": "long_term_gold"
+   },
+   "expected": false,
+   "why": "Race horse loss goes only against race horse income: 74A(3)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "race_horses",
+    "income_from": "lottery"
+   },
+   "expected": false,
+   "why": "Race horse loss goes only against race horse income: 74A(3)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "race_horses",
+    "income_from": "crypto"
+   },
+   "expected": false,
+   "why": "No loss may be set off against income from a virtual digital asset: 115BBH(2)(a)."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "loss_from": "house",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "New regime: house loss cannot go against any other head: 115BAC(2)(ii)(b)."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "loss_from": "house",
+    "income_from": "short_term_gold"
+   },
+   "expected": false,
+   "why": "New regime: house loss cannot go against any other head: 115BAC(2)(ii)(b)."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "loss_from": "house",
+    "income_from": "long_term_gold"
+   },
+   "expected": false,
+   "why": "New regime: house loss cannot go against any other head: 115BAC(2)(ii)(b)."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "loss_from": "house",
+    "income_from": "lottery"
+   },
+   "expected": false,
+   "why": "New regime: house loss cannot go against any other head: 115BAC(2)(ii)(b)."
+  }
+ ],
+ "notes": [
+  "UNCLEAR only for lottery, in two old-regime cases: house vs lottery and other_sources vs lottery. Reading 1 (given as expected, true): sections 70 and 71 allow the set-off and nothing removes it. Reading 2 (false): 58(4) together with the flat 30 per cent on winnings in 115BB means winnings are taxed in full with no set-off. Every other case is clear.",
+  "The ITR-2 portal schedule appears to follow reading 2: the income available in Schedule CYLA from other sources is described as excluding race horse profit and amounts chargeable at special rate. That is not law, and a return claiming set-off against lottery winnings may not be possible on the portal.",
+  "The other-sources loss is taken as a real loss after section 57 deductions, and the letting as not being a business."
+ ]
+}

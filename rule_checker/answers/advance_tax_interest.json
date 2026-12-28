@@ -1,0 +1,171 @@
+{
+ "id": "advance_tax_interest",
+ "status": "clear",
+ "rule": "Assessed tax is tax less tax deducted. No section 234B interest is due if the person was not liable to advance tax: a resident aged 60 or more without business income, or assessed tax below Rs 10,000. It is also not due if advance tax paid is 90% or more of assessed tax. Otherwise it is 1% for each month or part month from 1 April 2026 to the determination date (here the filing date) on the whole shortfall of advance tax from assessed tax (100%, not 90%), rounded down to a multiple of 100. Advance tax paid by 31 March counts.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "less than ninety per cent of the assessed tax, the\nassessee shall be liable to pay simple interest at the rate of one per cent for every month or part of a month comprised in the period from the 1st day of April\nnext following such financial year to the date of determination of total income"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "on the amount by which the advance tax paid as\naforesaid falls short of the assessed tax."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "accordance with the provisions of this Chapter, is ten thousand rupees or more."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) does not have any income chargeable under the head \"Profits and gains of business or profession\"; and\n   (b) is of the age of sixty years or more at any time during the previous year."
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "the amount of tax, penalty or other sum in respect of which such interest is to be calculated shall be rounded off to the nearest multiple of one hundred\n       rupees and for this purpose any fraction of one hundred rupees shall be ignored"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "where the interest is to be calculated for every month or part of a month comprised in a period, any fraction of a month shall be deemed to be a full\n       month"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "age": 35,
+    "filed_on": "2026-06-01"
+   },
+   "expected": 3000,
+   "why": "assessed tax 100000, advance 0 below 90%; shortfall 100000, rounded down 100000; 3 months from 1 April; x 1% = 3000"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "age": 70,
+    "filed_on": "2026-07-31"
+   },
+   "expected": 0,
+   "why": "resident aged 60 or more without business income: section 207(2), no advance tax due, so 0"
+  },
+  {
+   "inputs": {
+    "tax": 9990,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "age": 35,
+    "filed_on": "2026-07-31"
+   },
+   "expected": 0,
+   "why": "assessed tax 9990 is below 10,000: not liable, 0"
+  },
+  {
+   "inputs": {
+    "tax": 10000,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "age": 35,
+    "filed_on": "2026-07-31"
+   },
+   "expected": 400,
+   "why": "assessed tax 10000, advance 0 below 90%; shortfall 10000, rounded down 10000; 4 months from 1 April; x 1% = 400"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "tax_deducted": 100000,
+    "advance_paid": 90000,
+    "age": 35,
+    "filed_on": "2026-07-31"
+   },
+   "expected": 0,
+   "why": "assessed tax 100000; advance 90000 is at least 90%: 0"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "tax_deducted": 100000,
+    "advance_paid": 89999,
+    "age": 35,
+    "filed_on": "2026-07-31"
+   },
+   "expected": 400,
+   "why": "assessed tax 100000, advance 89999 below 90%; shortfall 10001, rounded down 10000; 4 months from 1 April; x 1% = 400"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "tax_deducted": 190010,
+    "advance_paid": 0,
+    "age": 35,
+    "filed_on": "2026-07-20"
+   },
+   "expected": 0,
+   "why": "assessed tax 9990 is below 10,000: not liable, 0"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "tax_deducted": 190000,
+    "advance_paid": 0,
+    "age": 35,
+    "filed_on": "2026-07-20"
+   },
+   "expected": 400,
+   "why": "assessed tax 10000, advance 0 below 90%; shortfall 10000, rounded down 10000; 4 months from 1 April; x 1% = 400"
+  },
+  {
+   "inputs": {
+    "tax": 123456,
+    "tax_deducted": 20000,
+    "advance_paid": 33333,
+    "age": 35,
+    "filed_on": "2026-08-01"
+   },
+   "expected": 3505,
+   "why": "assessed tax 103456, advance 33333 below 90%; shortfall 70123, rounded down 70100; 5 months from 1 April; x 1% = 3505"
+  },
+  {
+   "inputs": {
+    "tax": 300000,
+    "tax_deducted": 0,
+    "advance_paid": 150000,
+    "age": 35,
+    "filed_on": "2026-12-31"
+   },
+   "expected": 13500,
+   "why": "assessed tax 300000, advance 150000 below 90%; shortfall 150000, rounded down 150000; 9 months from 1 April; x 1% = 13500"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "tax_deducted": 180000,
+    "advance_paid": 17000,
+    "age": 35,
+    "filed_on": "2026-07-31"
+   },
+   "expected": 120,
+   "why": "assessed tax 20000, advance 17000 below 90%; shortfall 3000, rounded down 3000; 4 months from 1 April; x 1% = 120"
+  },
+  {
+   "inputs": {
+    "tax": 150000,
+    "tax_deducted": 20000,
+    "advance_paid": 50000,
+    "age": 70,
+    "filed_on": "2026-12-31"
+   },
+   "expected": 0,
+   "why": "resident aged 60 or more without business income: section 207(2), no advance tax due, so 0"
+  }
+ ],
+ "notes": [
+  "Section 288B rounds an 'amount payable' to the nearest ten rupees. I took it to act on the total payable, not on each interest figure, so expected results are not rounded to ten.",
+  "Tax deducted is taken to equal tax deductible. If a payer paid income without deducting, the proviso to section 209(1) stops that tax from lowering the Rs 10,000 test.",
+  "If section 288B were applied to the section 208 test, net tax of 9,995 to 9,999 would round to 10,000. My cases avoid that band.",
+  "The portal validation rules do not compute section 234B."
+ ]
+}

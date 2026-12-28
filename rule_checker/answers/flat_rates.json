@@ -1,0 +1,242 @@
+{
+ "id": "flat_rates",
+ "status": "clear",
+ "rule": "Each named income is taxed at the flat rate in its own section, on the full 10,00,000: these sections do not use the slab exemption. The shortfall relief for unused basic exemption under 111A and 112 is only for residents, and the section 87A rebate is only for residents with total income up to about 12 lakh, so neither reaches any case. Section 115BAC(1A) is subject to the other provisions of Chapter XII, which keep their own rates. Gains on 1 August 2025 take the rates for transfers on or after 23 July 2024.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) the amount of income-tax calculated on the income by way of royalty in respect of the patent at the rate of ten per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) the amount of income-tax calculated on the income by way of transfer of carbon credits, at the rate of ten per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) the amount of income-tax calculated on the income by way of dividends in respect of Global Depository Receipts referred to in clause (a), if any,\n         included in the total income, at the rate of ten per cent;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(A) the amount of income-tax calculated on the amount of income by way of dividends, if any, included in the total income, at the rate of\n                            twenty per cent :"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that the amount of income-tax calculated on the amount of income by way of dividend received from a unit in an\n                            International Financial Services Centre, as referred to in sub-section (1A) of section 80LA, shall be ten per cent;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(B) the amount of income-tax calculated on the amount of income by way of interest referred to in sub-clause (ii), if any, included in the\n                            total income, at the rate of twenty per cent ;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) sub-clause (iia), if any, included in the total income, at the rate of five per cent;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(C) the amount of income-tax calculated on the income in respect of units referred to in sub-clause (iii), if any, included in the total\n                            income, at the rate of twenty per cent ;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(B) the amount of income-tax calculated on the income by way of fees for technical services, if any, included in the total income, at the rate of\n                  twenty per cent;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) the amount of income-tax calculated on the income by way of interest or dividends, as the case may be, in respect of bonds referred to in clause (a)\n          or Global Depository Receipts referred to in clause (b), if any, included in the total income, at the rate of ten per cent;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(A) at the rate of twenty per cent in case of Foreign Institutional Investor;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) the amount of income-tax calculated on the income by way of short-term capital gains referred to in clause (b), if any, included in the total income,\n         at the rate of thirty per cent :"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "at the rate of 30[twelve and one-half] per cent:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "30. Sub. for \"ten\" by Act No. 7 of 2025, w.e.f. 1-4-2026."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) the amount of income-tax calculated on income referred to in clause (a) or clause (b) or clause (c) at the rate of twenty per cent; and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) the amount of income-tax calculated on the income in respect of investment income referred to in clause (a), if any, included in the total income, at\n         the rate of twenty per cent;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(B) at the rate of twelve and one-half per cent for any transfer which takes place on or after the 23rd day of July, 2024; and]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(B) at the rate of twelve and one-half per cent for any transfer which takes place on or after the 23rd day of July, 2024; and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) at the rate of twenty per cent for any transfer which takes place on or after the 23rd day of July, 2024;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "87A. An assessee, being an individual resident in India, whose total income does not exceed five hundred thousand rupees, shall be entitled to a deduction,"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "income": "resident_patent_royalty"
+   },
+   "expected": 100000,
+   "why": "Section 115BBF(1)(a): 10,00,000 x 10%."
+  },
+  {
+   "inputs": {
+    "income": "resident_carbon_credits"
+   },
+   "expected": 100000,
+   "why": "Section 115BBG(1)(a): 10,00,000 x 10%."
+  },
+  {
+   "inputs": {
+    "income": "resident_employee_gdr_dividend"
+   },
+   "expected": 100000,
+   "why": "Section 115ACA(1)(i): 10,00,000 x 10%."
+  },
+  {
+   "inputs": {
+    "income": "dividend"
+   },
+   "expected": 200000,
+   "why": "Section 115A(1)(a)(A): 10,00,000 x 20%."
+  },
+  {
+   "inputs": {
+    "income": "dividend_from_ifsc_unit"
+   },
+   "expected": 100000,
+   "why": "Section proviso to 115A(1)(a)(A): 10,00,000 x 10%."
+  },
+  {
+   "inputs": {
+    "income": "interest_on_foreign_currency_loan"
+   },
+   "expected": 200000,
+   "why": "Section 115A(1)(a)(B): 10,00,000 x 20%."
+  },
+  {
+   "inputs": {
+    "income": "interest_infrastructure_debt_fund"
+   },
+   "expected": 50000,
+   "why": "Section 115A(1)(a)(BA)(i): 10,00,000 x 5%."
+  },
+  {
+   "inputs": {
+    "income": "interest_foreign_currency_units"
+   },
+   "expected": 200000,
+   "why": "Section 115A(1)(a)(C): 10,00,000 x 20%."
+  },
+  {
+   "inputs": {
+    "income": "technical_fees"
+   },
+   "expected": 200000,
+   "why": "Section 115A(1)(b)(B): 10,00,000 x 20%."
+  },
+  {
+   "inputs": {
+    "income": "interest_bonds_115ac"
+   },
+   "expected": 100000,
+   "why": "Section 115AC(1)(i): 10,00,000 x 10%."
+  },
+  {
+   "inputs": {
+    "income": "dividend_gdr_115ac"
+   },
+   "expected": 100000,
+   "why": "Section 115AC(1)(i): 10,00,000 x 10%."
+  },
+  {
+   "inputs": {
+    "income": "fpi_interest"
+   },
+   "expected": 200000,
+   "why": "Section 115AD(1)(i)(A): 10,00,000 x 20%."
+  },
+  {
+   "inputs": {
+    "income": "fpi_dividend"
+   },
+   "expected": 200000,
+   "why": "Section 115AD(1)(i)(A): 10,00,000 x 20%."
+  },
+  {
+   "inputs": {
+    "income": "foreign_sportsperson"
+   },
+   "expected": 200000,
+   "why": "Section 115BBA(1)(i): 10,00,000 x 20%."
+  },
+  {
+   "inputs": {
+    "income": "nri_investment_income"
+   },
+   "expected": 200000,
+   "why": "Section 115E(i): 10,00,000 x 20%."
+  },
+  {
+   "inputs": {
+    "income": "nri_long_term_gain"
+   },
+   "expected": 125000,
+   "why": "Section 115E(ii)(B): 10,00,000 x 12.5%."
+  },
+  {
+   "inputs": {
+    "income": "fpi_short_term_gain"
+   },
+   "expected": 300000,
+   "why": "Section 115AD(1)(ii); not a 111A gain: 10,00,000 x 30%."
+  },
+  {
+   "inputs": {
+    "income": "fpi_long_term_gain"
+   },
+   "expected": 125000,
+   "why": "Section 115AD(1)(iii) as amended from AY 2026-27 (10% before): 10,00,000 x 12.5%."
+  },
+  {
+   "inputs": {
+    "income": "gdr_long_term_gain"
+   },
+   "expected": 125000,
+   "why": "Section 115AC(1)(ii)(B): 10,00,000 x 12.5%."
+  },
+  {
+   "inputs": {
+    "income": "long_term_gold"
+   },
+   "expected": 125000,
+   "why": "Section 112(1)(c)(ii)(B); basic exemption is only for residents: 10,00,000 x 12.5%."
+  },
+  {
+   "inputs": {
+    "income": "short_term_shares"
+   },
+   "expected": 200000,
+   "why": "Section 111A(1)(i)(b); basic exemption is only for residents: 10,00,000 x 20%."
+  }
+ ],
+ "notes": [
+  "115AD(1)(iii) was raised from 10% to 12.5% by the Finance Act 2025 with effect from 1 April 2026, so it first applies to AY 2026-27.",
+  "115A(1)(b) speaks of an agreement made by 'the foreign company' although its opening words also cover non-resident individuals. I read it as covering the individual, as the question states.",
+  "115E(a) is oddly worded ('income from investment or income from long-term capital gains of an asset other than a specified asset'); clause (i) gives 20% on investment income and clause (ii) 12.5% on long-term gains.",
+  "The 115BBF and 115ACA conditions (75% of cost incurred in India, true and first inventor; notified stock option scheme, specified knowledge industry) are assumed met, as the question implies."
+ ]
+}

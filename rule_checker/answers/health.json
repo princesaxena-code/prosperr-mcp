@@ -1,0 +1,215 @@
+{
+ "id": "health",
+ "status": "clear",
+ "rule": "Two separate groups: self and parents. Each: health premium (not in cash) plus preventive check-up (cash allowed) up to 25,000, or 50,000 where the insured is a senior citizen (resident, 60 or more at any time in the year). Check-ups count within these limits, and not more than 5,000 is deductible for check-ups of both groups together. Medical expenses of a senior citizen parent with no health insurance are deductible up to 50,000, and premium, check-up and medical expenses of the parents together up to 50,000. Medical bills of parents under 60 give nothing.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "account of preventive health check-up of the assessee or his family as does not exceed in the aggregate twenty-five thousand rupees; and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "account of preventive health check-up of the parent or parents of the assessee as does not exceed in the aggregate twenty-five thousand rupees;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(d) the whole of the amount paid on account of medical expenditure incurred on the health of any parent of the assessee, as does not exceed in the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "aggregate fifty thousand rupees:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that the amount referred to in clause (c) or clause (d) is paid in respect of a senior citizen and no amount has been paid to effect or to keep in"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(d) shall not exceed fifty thousand rupees."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "amounts shall be allowed to the extent it does not exceed in the aggregate five thousand rupees."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) any mode, including cash, in respect of any sum paid on account of preventive health check-up;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "the health of any person specified therein, and who is a senior citizen, the provisions of this section shall have effect as if for the words \"twenty-five"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "thousand rupees\", the words \"fifty thousand rupees\" had been substituted."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) \"senior citizen\" means an individual resident in India who is of the age of sixty years or more at any time during the relevant previous year;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 24999,
+    "own_checkup": 0,
+    "parents_age": 58,
+    "parents_premium": 25001,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 49999,
+   "why": "self 24,999; parents cut to 25,000"
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 22000,
+    "own_checkup": 5000,
+    "parents_age": 58,
+    "parents_premium": 0,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 25000,
+   "why": "22,000 + 5,000 = 27,000, cut to 25,000: the check-up is inside the limit"
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 15000,
+    "own_checkup": 6000,
+    "parents_age": 58,
+    "parents_premium": 0,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 20000,
+   "why": "check-up cut to 5,000; 15,000 + 5,000"
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 10000,
+    "own_checkup": 4000,
+    "parents_age": 62,
+    "parents_premium": 30000,
+    "parents_checkup": 4000,
+    "parents_medical_bills": 0
+   },
+   "expected": 45000,
+   "why": "check-ups 8,000 cut to 5,000 for both groups together; 10,000 + 30,000 + 5,000"
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 25000,
+    "own_checkup": 3000,
+    "parents_age": 65,
+    "parents_premium": 40000,
+    "parents_checkup": 5000,
+    "parents_medical_bills": 0
+   },
+   "expected": 70000,
+   "why": "self is full at 25,000 by premium, so no check-up is allowed there; parents 40,000 + 5,000 = 45,000"
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 20000,
+    "own_checkup": 0,
+    "parents_age": 59,
+    "parents_premium": 50000,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 45000,
+   "why": "parents not senior: 25,000; self 20,000"
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 20000,
+    "own_checkup": 0,
+    "parents_age": 60,
+    "parents_premium": 50001,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 70000,
+   "why": "parents senior at 60: 50,000; self 20,000"
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 20000,
+    "own_checkup": 0,
+    "parents_age": 62,
+    "parents_premium": 0,
+    "parents_checkup": 5000,
+    "parents_medical_bills": 48000
+   },
+   "expected": 70000,
+   "why": "parents 48,000 + 5,000 = 53,000, cut to 50,000; self 20,000"
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 20000,
+    "own_checkup": 0,
+    "parents_age": 58,
+    "parents_premium": 0,
+    "parents_checkup": 0,
+    "parents_medical_bills": 40000
+   },
+   "expected": 20000,
+   "why": "medical bills count only for a senior citizen; self 20,000"
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 0,
+    "own_checkup": 0,
+    "parents_age": 62,
+    "parents_premium": 0,
+    "parents_checkup": 0,
+    "parents_medical_bills": 50001
+   },
+   "expected": 50000,
+   "why": "medical bills cut to 50,000"
+  },
+  {
+   "inputs": {
+    "own_age": 59,
+    "own_premium": 50000,
+    "own_checkup": 0,
+    "parents_age": 80,
+    "parents_premium": 49999,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 74999,
+   "why": "self under 60: 25,000; parents 49,999"
+  },
+  {
+   "inputs": {
+    "own_age": 61,
+    "own_premium": 50001,
+    "own_checkup": 5000,
+    "parents_age": 82,
+    "parents_premium": 0,
+    "parents_checkup": 0,
+    "parents_medical_bills": 30000
+   },
+   "expected": 80000,
+   "why": "self senior: 50,000, check-up adds nothing; parents' bills 30,000"
+  }
+ ],
+ "notes": [
+  "Section 80A(2) caps all Chapter VI-A deductions at gross total income. The question gives no gross total income, so the cases assume it is high enough for that cap not to bite.",
+  "The 5,000 for check-ups limits the deduction, not the payment, so a check-up that gets nothing because its group is already full does not use it up. Someone who used the 5,000 on self first would get 67,000 in the fifth case; I read the law as giving 70,000.",
+  "parents_age is read as the age at the end of the year. The parents are taken to be resident in India, which 'senior citizen' requires.",
+  "Portal rules agree on the limits (ITR-1 rules 127 to 137)."
+ ]
+}

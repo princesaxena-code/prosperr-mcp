@@ -13,17 +13,36 @@ def interest_on(gain_date, paid=(), **kw):
     return new2(tp2(2075000, tds_tcs=208000, sales=sales, advance_tax=[dict(paid_on=d, amount=a) for d, a in paid], **kw))["interest_234C"]
 
 
+PAID = [("2026-03-31", 104000)]  # all the tax on the gain, by the last day
+
+
 def test_gain_counts_only_from_the_next_instalment():
     # 15%, 45%, 75% and 100% of 1,04,000, rounded down to hundreds, at 1% for 3, 3, 3 and 1 months.
-    assert interest_on("2025-06-15") == 156 * 3 + 468 * 3 + 780 * 3 + 1040
-    assert interest_on("2025-06-16") == 468 * 3 + 780 * 3 + 1040
-    assert interest_on("2025-09-16") == 780 * 3 + 1040
-    assert interest_on("2026-01-01") == 1040
+    assert interest_on("2025-06-15", PAID) == 156 * 3 + 468 * 3 + 780 * 3 + 1040
+    assert interest_on("2025-06-16", PAID) == 468 * 3 + 780 * 3 + 1040
+    assert interest_on("2025-09-16", PAID) == 780 * 3 + 1040
+    assert interest_on("2026-01-01", PAID) == 1040
 
 
-def test_gain_after_15_march_needs_tax_by_31_march():
-    assert interest_on("2026-03-20", [("2026-03-31", 104000)]) == 0
-    assert interest_on("2026-03-20") == 1040  # not paid by 31 March: the last instalment was short
+def test_gain_counts_from_june_if_its_tax_is_not_paid_by_31_march():
+    """s.234C(1), first proviso: the relief is only for someone who then paid the whole tax on the gain."""
+    assert interest_on("2026-03-20", PAID) == 0
+    all_four = 156 * 3 + 468 * 3 + 780 * 3 + 1040
+    assert interest_on("2026-03-20") == interest_on("2026-01-01") == interest_on("2025-06-16") == all_four
+    assert interest_on("2026-01-01", [("2026-03-10", 103000)]) == all_four - 1030
+
+
+def test_tax_paid_for_other_income_does_not_count_for_the_gain():
+    # Interest of 24 lakh, its tax of 3,12,000 paid in time, and a gain of 10 lakh in December whose tax of 2,08,000 was not paid.
+    paid = [dict(paid_on=d, amount=a) for d, a in (("2025-06-10", 46800), ("2025-09-10", 93600), ("2025-12-10", 93600), ("2026-03-10", 78000))]
+    sales = [dict(kind="listed_equity", bought_on="2025-04-10", sold_on="2025-12-20", sale_price=1000000, cost=0)]
+    r = new2(tp2(0, salaries=[], other_sources=dict(other=2400000), sales=sales, advance_tax=paid))
+    assert r["interest_234C"] == 312 * 3 + 936 * 3 + 1560 * 3 + 2080
+
+
+def test_tax_paid_before_the_gain_arose_counts_too():
+    # 60,000 in June and 44,000 in March, for a gain in January: nothing was due before it.
+    assert interest_on("2026-01-01", [("2025-06-10", 60000), ("2026-03-10", 44000)]) == 0
 
 
 def test_paid_in_the_next_instalment():
@@ -32,7 +51,7 @@ def test_paid_in_the_next_instalment():
 
 def test_winnings_and_dividend_with_dates():
     def interest(**o):
-        return new2(tp2(2075000, tds_tcs=208000, other_sources=o))["interest_234C"]
+        return new2(tp2(2075000, tds_tcs=208000, other_sources=o, advance_tax=[dict(paid_on="2026-03-31", amount=135200)]))["interest_234C"]
     lottery = dict(kind="lottery", amount=100000)  # tax 31,200
     assert interest(flat_rate_income=[dict(lottery, received_on="2026-02-01")]) == 312
     assert interest(flat_rate_income=[lottery]) == 46 * 3 + 140 * 3 + 234 * 3 + 312

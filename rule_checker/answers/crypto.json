@@ -1,0 +1,142 @@
+{
+ "id": "crypto",
+ "status": "clear",
+ "rule": "Tax is 30% of the income from each transfer: price less cost of acquisition only. Exchange fees and any other expense are not deducted. A loss on one crypto-currency cannot be set off against the gain on the other, or against any other income, and is not carried forward. So tax = 30% x (gain on first if positive + gain on second if positive). The slab rates and basic exemption are used only for the other income.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) the amount of income-tax calculated on the income from transfer of such virtual digital asset at the rate of thirty per cent; and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) no deduction in respect of any expenditure (other than cost of acquisition, if any) or allowance or set off of any loss shall be allowed to the assessee"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) no set off of loss from transfer of the virtual digital asset computed under clause (a) of sub-section (1) shall be allowed against income computed"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "under any provision of this Act to the assessee and such loss shall not be allowed to be carried forward to succeeding assessment years."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(d) any crypto-asset being a digital representation of value that relies on a cryptographically secured distributed ledger or a similar technology to"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "price_1": 500000,
+    "cost_1": 300000,
+    "price_2": 400000,
+    "cost_2": 300000,
+    "exchange_fees": 0
+   },
+   "expected": 90000,
+   "why": "30% x (2,00,000 + 1,00,000)"
+  },
+  {
+   "inputs": {
+    "price_1": 500000,
+    "cost_1": 300000,
+    "price_2": 400000,
+    "cost_2": 300000,
+    "exchange_fees": 10000
+   },
+   "expected": 90000,
+   "why": "Fees are not deducted"
+  },
+  {
+   "inputs": {
+    "price_1": 500000,
+    "cost_1": 300000,
+    "price_2": 200000,
+    "cost_2": 300000,
+    "exchange_fees": 0
+   },
+   "expected": 60000,
+   "why": "Loss of 1,00,000 on the second is ignored: 30% x 2,00,000"
+  },
+  {
+   "inputs": {
+    "price_1": 200000,
+    "cost_1": 300000,
+    "price_2": 500000,
+    "cost_2": 300000,
+    "exchange_fees": 5000
+   },
+   "expected": 60000,
+   "why": "Loss on the first ignored, fees not deducted: 30% x 2,00,000"
+  },
+  {
+   "inputs": {
+    "price_1": 500000,
+    "cost_1": 300000,
+    "price_2": 100000,
+    "cost_2": 500000,
+    "exchange_fees": 0
+   },
+   "expected": 60000,
+   "why": "Loss of 4,00,000 is larger than the gain, still ignored"
+  },
+  {
+   "inputs": {
+    "price_1": 200000,
+    "cost_1": 300000,
+    "price_2": 100000,
+    "cost_2": 300000,
+    "exchange_fees": 2000
+   },
+   "expected": 0,
+   "why": "Two losses: no tax, and no set off against the interest"
+  },
+  {
+   "inputs": {
+    "price_1": 300000,
+    "cost_1": 300000,
+    "price_2": 400000,
+    "cost_2": 300000,
+    "exchange_fees": 0
+   },
+   "expected": 30000,
+   "why": "No gain on the first: 30% x 1,00,000"
+  },
+  {
+   "inputs": {
+    "price_1": 300100,
+    "cost_1": 300000,
+    "price_2": 300000,
+    "cost_2": 300000,
+    "exchange_fees": 1000
+   },
+   "expected": 30,
+   "why": "Gain 100: 30% x 100 although fees are higher"
+  },
+  {
+   "inputs": {
+    "price_1": 500000,
+    "cost_1": 0,
+    "price_2": 300000,
+    "cost_2": 300000,
+    "exchange_fees": 0
+   },
+   "expected": 150000,
+   "why": "Cost nil: 30% x 5,00,000"
+  },
+  {
+   "inputs": {
+    "price_1": 5000000,
+    "cost_1": 1000000,
+    "price_2": 300000,
+    "cost_2": 200000,
+    "exchange_fees": 50000
+   },
+   "expected": 1230000,
+   "why": "30% x (40,00,000 + 1,00,000); flat 30% at any size"
+  }
+ ],
+ "notes": [
+  "Section 115BBH(2)(b) does not name set off between two crypto-currencies, but bars set off against income 'under any provision of this Act', which includes the gain on another one. Validation rule 189 agrees: the total for capital gains is the sum of the positive incomes only."
+ ]
+}

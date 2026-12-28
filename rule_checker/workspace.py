@@ -8,7 +8,9 @@ from .rules import RULES_TO_CHECK
 ROOT = Path(__file__).parent.parent
 REFERENCE, AGENT = ROOT / "reference", ROOT / ".claude/agents/rule-checker.md"
 LAW = ["law/income_tax_act_1961.txt", "law/income_tax_act_1961_sections.tsv", "law/income_tax_rules_1962.txt", "law/income_tax_rules_1962_rules.tsv", "law/finance_act_2025.txt",
-       "law/finance_act_2026.txt", "cbdt/validation_rules/itr1.txt", "cbdt/validation_rules/itr2.txt"]
+       "law/finance_act_2026.txt", "cbdt/validation_rules/itr1.txt", "cbdt/validation_rules/itr2.txt",
+       "notifications/cost_inflation_index_2001_to_2025.txt", "notifications/gratuity_limit_so_1213_2019.txt", "notifications/leave_encashment_limit_press_release_2023.txt",
+       "notifications/retrenchment_limit_10969_1999.txt"]
 
 
 def prepare(folder: Path) -> list[Path]:

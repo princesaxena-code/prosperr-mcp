@@ -40,6 +40,14 @@ def rebate_87a(tax: int, income: int, total_income: int, regime: str) -> int:
     return max(0, tax - (income - limit)) if rules["rebate_marginal_relief"] else 0
 
 
+def rebate_by_the_act(slab: int, special: int, total_income: int) -> int:
+    """New regime's rebate by the words of s.87A: total income decides, clause (b) compares the whole tax with the income above the
+    limit, and the rebate covers only tax at slab rates (second proviso). Used for a warning: see act_differences.py."""
+    rules = RULES["new"]
+    above = total_income - rules["rebate_income_limit"]
+    return min(slab, rules["rebate_max"]) if above <= 0 else min(slab, max(0, slab + special - above))
+
+
 def tax_on_income(income: int, total_income: int, regime: str, age: int) -> tuple[int, int, int]:
     """(slab tax, 87A rebate, cess). `income` is what the slabs apply to; `total_income` adds the tax-free LTCG."""
     slab = slab_tax(income, slabs_for(regime, age))

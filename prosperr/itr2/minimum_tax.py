@@ -16,11 +16,11 @@ class MinimumTax(NamedTuple):
         return self.before_cess + pct(self.before_cess, RULES["cess_percent"])
 
 
-def minimum_tax(total_income: int, royalty_deduction: int, regime: str) -> MinimumTax:
+def minimum_tax(total_income: int, royalty_deduction: int, regime: str, whoever: bool = False) -> MinimumTax:
     """s.115JC and 115JEE: only if a royalty deduction was claimed and adjusted income is above Rs 20 lakh. Old regime only.
-    As in Schedule AMT, the rate applies to the income before rounding, and the surcharge limits to the rounded income."""
+    `whoever` leaves these conditions out, as s.115JEE(3) does for earlier credit. As in Schedule AMT, the rate applies to the income before rounding, and the surcharge limits to the rounded income."""
     r, income = RULES["minimum_tax"], total_income + royalty_deduction
-    if regime == "new" or not royalty_deduction or income <= r["income_limit"]:
+    if regime == "new" or not whoever and (not royalty_deduction or income <= r["income_limit"]):
         return MinimumTax(income, 0)
 
     def tax_on(amount: int) -> int:

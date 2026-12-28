@@ -1,0 +1,342 @@
+{
+ "id": "who_can_claim",
+ "status": "clear",
+ "rule": "Read who each provision names. Individual or HUF, any residence: 80C, 80D. Individual only, any residence: 80CCD(1B), 80E. Any assessee: 80G. Individual or HUF resident in India: 80DD, 80DDB. Individual or HUF other than a resident senior citizen: 80TTA. Resident individual aged 60 or more: 80TTB and the Rs 3,00,000 basic exemption (Rs 5,00,000 from 80). Resident individual: 80U and the section 87A rebate (old regime: total income up to Rs 5,00,000).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80C. (1) In computing the total income of an assessee, being an individual or a Hindu undivided family, there shall be deducted"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "any other assessee, being an individual] has in the previous year paid or deposited any amount in his account under a"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(1B) An assessee referred to in sub-section (1), shall be allowed a deduction in computation of his total income"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80D. (1) In computing the total income of an assessee, being an individual or a Hindu undivided family, there shall be deducted such sum"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80DD. (1) Where an assessee, being an individual or a Hindu undivided family, who is a resident in India, has, during the previous year"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80DDB. Where an assessee who is resident in India has, during the previous year, actually paid any amount"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) for any member of a Hindu undivided family, in case the assessee is a Hindu undivided family,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80E. (1) In computing the total income of an assessee, being an individual, there shall be deducted"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80G. (1) In computing the total income of an assessee, there shall be deducted"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80TTA. (1) Where the gross total income of an assessee (other than the assessee referred to in section 80TTB)], being an individual or a Hindu undivided"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "\"senior citizen\" means an individual resident in India who is of the age of sixty years or more at any time"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80U. (1) In computing the total income of an individual, being a resident, who, at any time during the previous year"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "87A. An assessee, being an individual resident in India, whose total income does not exceed five hundred thousand rupees"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(II) In the case of every individual, being a resident in India, who is of the age of\n sixty years or more but less than eighty years at any time during the previous year,—"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(1) where the total income does not                         Nil;\n     exceed Rs. 3,00,000"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(1) where the total income does not                         Nil;\n     exceed Rs. 2,50,000"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80C"
+   },
+   "expected": true,
+   "why": "80C covers any individual; no residence condition"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80CCD(1B)"
+   },
+   "expected": true,
+   "why": "80CCD covers an individual assessee; no residence condition"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80D"
+   },
+   "expected": true,
+   "why": "80D covers any individual; no residence condition"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80DD"
+   },
+   "expected": false,
+   "why": "80DD needs an assessee resident in India"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80DDB"
+   },
+   "expected": false,
+   "why": "80DDB needs an assessee resident in India"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80E"
+   },
+   "expected": true,
+   "why": "80E covers any individual; no residence condition"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80G"
+   },
+   "expected": true,
+   "why": "80G is open to 'an assessee', of any kind"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80TTA"
+   },
+   "expected": true,
+   "why": "80TTA covers an individual not covered by 80TTB; 80TTB covers residents only, so it does not shut out a non-resident"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80TTB"
+   },
+   "expected": false,
+   "why": "senior citizen in 80TTB means an individual resident in India"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80U"
+   },
+   "expected": false,
+   "why": "80U needs an individual being a resident"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "87A"
+   },
+   "expected": false,
+   "why": "87A needs an individual resident in India"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "higher_exemption"
+   },
+   "expected": false,
+   "why": "the Rs 3,00,000 slab needs a resident individual; otherwise Rs 2,50,000"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80C"
+   },
+   "expected": true,
+   "why": "80C names a Hindu undivided family"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80CCD(1B)"
+   },
+   "expected": false,
+   "why": "80CCD(1)/(1B) is only for an assessee being an individual"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80D"
+   },
+   "expected": true,
+   "why": "80D names a Hindu undivided family"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80DD"
+   },
+   "expected": true,
+   "why": "resident Hindu undivided family is named in 80DD"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80DDB"
+   },
+   "expected": true,
+   "why": "80DDB(b) covers a Hindu undivided family; it is resident"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80E"
+   },
+   "expected": false,
+   "why": "80E is only for an individual"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80G"
+   },
+   "expected": true,
+   "why": "80G is open to 'an assessee', of any kind"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80TTA"
+   },
+   "expected": true,
+   "why": "80TTA names a Hindu undivided family"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80TTB"
+   },
+   "expected": false,
+   "why": "senior citizen in 80TTB means an individual"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80U"
+   },
+   "expected": false,
+   "why": "80U is only for an individual"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "87A"
+   },
+   "expected": false,
+   "why": "87A is only for an individual"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "higher_exemption"
+   },
+   "expected": false,
+   "why": "the Rs 3,00,000 slab is for individuals; a family has Rs 2,50,000"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80C"
+   },
+   "expected": true,
+   "why": "an individual"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80CCD(1B)"
+   },
+   "expected": true,
+   "why": "an individual"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80DD"
+   },
+   "expected": true,
+   "why": "an individual resident in India"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80DDB"
+   },
+   "expected": true,
+   "why": "an individual resident in India"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80E"
+   },
+   "expected": true,
+   "why": "an individual"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80TTB"
+   },
+   "expected": true,
+   "why": "resident individual aged 70, so 60 or more"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80U"
+   },
+   "expected": true,
+   "why": "an individual being a resident"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "87A"
+   },
+   "expected": true,
+   "why": "resident individual, total income 3,00,000 is not above 5,00,000"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "higher_exemption"
+   },
+   "expected": true,
+   "why": "resident individual of 60 or more but under 80: limit Rs 3,00,000, not Rs 2,50,000"
+  }
+ ],
+ "notes": [
+  "No case is given for a resident and 80TTA: it is open below age 60 and shut from 60 (80TTB applies instead), and the question does not give the age for that benefit.",
+  "80DD, 80U, 80DDB: the non-resident's 80D is open, but the higher senior-citizen amounts there need the insured person to be resident. Not a question of who may claim.",
+  "If the interest were 'investment income' from foreign exchange assets of a non-resident Indian taxed under Chapter XII-A, section 115D(2) would shut out Chapter VI-A deductions. Not assumed here; the interest is taken as ordinary interest."
+ ]
+}

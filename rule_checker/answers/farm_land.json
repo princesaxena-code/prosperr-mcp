@@ -1,0 +1,137 @@
+{
+ "id": "farm_land",
+ "status": "clear",
+ "rule": "Exempt gain is the lower of the gain and the price of the new land, if the land sold was used for farming by the person or a parent in the two years just before the sale, and other land for farming was bought within two years after the sale (by 1 August 2027). Land bought before the sale does not count. There is no Rs 10 crore limit. Money not used before the return must be in the deposit scheme.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "54B. (1) Subject to the provisions of sub-section (2), where the capital gain arises from the transfer of a capital asset being land which, in the two years"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "immediately preceding the date on which the transfer took place, was being used by the assessee being an individual or his parent, or a Hindu undivided"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "family for agricultural purposes (herein after referred to as the original asset), and the assessee has, within a period of two years after that date, purchased"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) if the amount of the capital gain is greater than the cost of the land so purchased (hereinafter referred to as the new asset), the difference between the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) if the amount of the capital gain is equal to or less than the cost of the new asset, the capital gain shall not be charged under section 45; and for the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) The amount of the capital gain which is not utilised by the assessee for the purchase of the new asset before the date of furnishing the return of income"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2025-12-01",
+    "spent": 3000000
+   },
+   "expected": 3000000,
+   "why": "Gain over cost: exempt up to cost"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2025-12-01",
+    "spent": 4999999
+   },
+   "expected": 4999999,
+   "why": "Cost one rupee under the gain"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2025-12-01",
+    "spent": 5000000
+   },
+   "expected": 5000000,
+   "why": "Cost equals gain: whole gain"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2025-12-01",
+    "spent": 7000000
+   },
+   "expected": 5000000,
+   "why": "Cost over gain: only the gain"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": false,
+    "land_bought_on": "2025-12-01",
+    "spent": 7000000
+   },
+   "expected": 0,
+   "why": "Not farmed in the two years before the sale"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2025-07-31",
+    "spent": 7000000
+   },
+   "expected": 0,
+   "why": "Bought before the sale: only purchases after it count, unlike sections 54 and 54F"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2025-08-02",
+    "spent": 4000000
+   },
+   "expected": 4000000,
+   "why": "Day after the sale: in time"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2026-07-01",
+    "spent": 4000000
+   },
+   "expected": 4000000,
+   "why": "Within two years"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2027-08-02",
+    "spent": 7000000
+   },
+   "expected": 0,
+   "why": "After two years"
+  },
+  {
+   "inputs": {
+    "gain": 150000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2025-12-01",
+    "spent": 120000000
+   },
+   "expected": 120000000,
+   "why": "No 10 crore limit in section 54B"
+  }
+ ],
+ "notes": [
+  "Land bought from 2 July 2027 to 1 August 2027 is within the two years, but then the exemption this year depends on a deposit in the Capital Gains Account Scheme before the return (section 54B(2)), which the inputs do not give. No case for those dates.",
+  "Land bought on the day of the sale itself (1 August 2025) is not tested: 'within a period of two years after that date' does not settle it."
+ ]
+}

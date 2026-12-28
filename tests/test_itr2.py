@@ -117,8 +117,9 @@ def test_agricultural_income_ignored(gross, agricultural):
 # Interest and late returns are shared with ITR-1
 
 def test_late_dividend_is_left_out_of_earlier_instalments():
-    t = {"other_sources": {"dividend": 1000000, "dividend_by_period": [0, 0, 0, 0, 1000000]}}
-    late, early = new2(tp2(5575000, **t)), new2(tp2(5575000, other_sources={"dividend": 1000000, "dividend_by_period": [1000000, 0, 0, 0, 0]}))
+    def dividend(*periods):  # its tax of 3,43,200 is paid by 31 March
+        return new2(tp2(5575000, advance_tax=[{"paid_on": "2026-03-31", "amount": 400000}], other_sources={"dividend": 1000000, "dividend_by_period": periods}))
+    late, early = dividend(0, 0, 0, 0, 1000000), dividend(1000000, 0, 0, 0, 0)
     assert late["net_tax"] == early["net_tax"] and late["interest_234C"] < early["interest_234C"]
 
 

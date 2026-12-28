@@ -1,0 +1,227 @@
+{
+ "id": "unused_exemption",
+ "status": "clear",
+ "rule": "Gains of this year (all after 23 July 2024) are taxed at 20% under s. 111A, 12.5% under s. 112, and 12.5% on the part over 1,25,000 under s. 112A. For a resident individual, if the other income is below the maximum amount not chargeable to tax (4 lakh in the new regime, 2.5 lakh in the old regime at age 35), the gain is first reduced by the shortfall; for s. 112A the 1,25,000 limit comes after that. A non-resident gets no such reduction, but still has the 1,25,000 limit.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) at the rate of twenty per cent for any transfer which takes place on or after the 23rd day of July, 2024;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "is below the maximum amount which is not chargeable to income-tax, then, such short-term capital gains shall be reduced by the amount by which the total\nincome as so reduced falls short of the maximum amount which is not chargeable to income-tax"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(i) the amount of income-tax calculated on such long-term capital gains exceeding one lakh twenty-five thousand rupees––"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) on long-term capital gains, at the rate of twelve and one-half per cent for any transfer which takes place on or after the 23rd day of July,\n                 2024:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "is below the maximum amount which is not chargeable to income-tax, then, the long-term capital gains, for the purposes of clause (i), shall be reduced by\nthe amount by which the total income as so reduced falls short of the maximum amount which is not chargeable to income-tax."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(B) at the rate of twelve and one-half per cent for any transfer which takes place on or after the 23rd day of July, 2024:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that where the total income as reduced by such long-term capital gains is below the maximum amount which is not chargeable to income-\n        tax, then, such long-term capital gains shall be reduced by the amount by which the total income as so reduced falls short of the maximum amount"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "4.        Assessee whose income is chargeable to tax           Rs. 4,00,000.\n                                  under section 115BAC(1A) of the said Act."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "1.         (i) Every individual other than the                 Rs. 2,50,000."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that in the case of an individual or a Hindu undivided family, being a resident, where the total income as reduced by such short-term capital gains"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(c) in the case of a non-resident (not being a company) or a foreign company,—"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(B) at the rate of twelve and one-half per cent for any transfer which takes place on or after the 23rd day of July, 2024; and"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 300000,
+    "gain_kind": "short_term_shares",
+    "gain": 500000
+   },
+   "expected": 80000,
+   "why": "Unused exemption 100000; gain left 400000; at 20%. Last year's 3 lakh limit would leave nothing unused."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": false,
+    "interest_income": 300000,
+    "gain_kind": "short_term_shares",
+    "gain": 500000
+   },
+   "expected": 100000,
+   "why": "Unused exemption 0; gain left 500000; at 20%. A non-resident gets no reduction."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 399920,
+    "gain_kind": "long_term_gold",
+    "gain": 200000
+   },
+   "expected": 24990,
+   "why": "Unused exemption 80; gain left 199920; at 12.5%. Interest just below 4 lakh."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 400000,
+    "gain_kind": "long_term_gold",
+    "gain": 200000
+   },
+   "expected": 25000,
+   "why": "Unused exemption 0; gain left 200000; at 12.5%. Interest exactly 4 lakh."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 400080,
+    "gain_kind": "long_term_gold",
+    "gain": 200000
+   },
+   "expected": 25000,
+   "why": "Unused exemption 0; gain left 200000; at 12.5%. Interest just above 4 lakh."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 250000,
+    "gain_kind": "long_term_shares",
+    "gain": 400000
+   },
+   "expected": 15625,
+   "why": "Unused exemption 150000; gain left 250000, over 1,25,000: 125000; at 12.5%. First the unused 1,50,000, then the 1,25,000 limit."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 250000,
+    "gain_kind": "long_term_shares",
+    "gain": 275000
+   },
+   "expected": 0,
+   "why": "Unused exemption 150000; gain left 125000, over 1,25,000: 0; at 12.5%. Exactly used up."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 250000,
+    "gain_kind": "long_term_shares",
+    "gain": 275080
+   },
+   "expected": 10,
+   "why": "Unused exemption 150000; gain left 125080, over 1,25,000: 80; at 12.5%. 80 over both amounts."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": false,
+    "interest_income": 250000,
+    "gain_kind": "long_term_shares",
+    "gain": 400000
+   },
+   "expected": 34375,
+   "why": "Unused exemption 0; gain left 400000, over 1,25,000: 275000; at 12.5%. Non-resident: only the 1,25,000 limit."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": true,
+    "interest_income": 100000,
+    "gain_kind": "short_term_shares",
+    "gain": 300000
+   },
+   "expected": 30000,
+   "why": "Unused exemption 150000; gain left 150000; at 20%. Old regime limit is 2.5 lakh."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": true,
+    "interest_income": 249920,
+    "gain_kind": "long_term_gold",
+    "gain": 100000
+   },
+   "expected": 12490,
+   "why": "Unused exemption 80; gain left 99920; at 12.5%. Just below 2.5 lakh."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": true,
+    "interest_income": 300000,
+    "gain_kind": "long_term_shares",
+    "gain": 325000
+   },
+   "expected": 25000,
+   "why": "Unused exemption 0; gain left 325000, over 1,25,000: 200000; at 12.5%. Interest is above 2.5 lakh; the new-regime limit does not apply."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": false,
+    "interest_income": 0,
+    "gain_kind": "long_term_gold",
+    "gain": 200000
+   },
+   "expected": 25000,
+   "why": "Unused exemption 0; gain left 200000; at 12.5%. Non-resident with no other income still pays on the whole gain."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 0,
+    "gain_kind": "short_term_shares",
+    "gain": 400000
+   },
+   "expected": 0,
+   "why": "Unused exemption 400000; gain left 0; at 20%. Gain wholly covered."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 0,
+    "gain_kind": "short_term_shares",
+    "gain": 400010
+   },
+   "expected": 2,
+   "why": "Unused exemption 400000; gain left 10; at 20%. 10 over the limit."
+  }
+ ],
+ "notes": [
+  "The reduction in s. 112(1)(a) is given only to residents; clause (c) for non-residents has no such proviso.",
+  "Taken as given: securities transaction tax was paid on the shares, the gold gain is long-term, there is no other deduction (for example 80TTA in the old regime would lower the other income), and Chapter XII-A or a tax treaty is not used by the non-resident.",
+  "The new-regime limit of 4 lakh is stated as the 'maximum amount not chargeable to income-tax' in the Finance Act 2026, s. 2(2) table; the capital gains sections themselves give no number."
+ ]
+}

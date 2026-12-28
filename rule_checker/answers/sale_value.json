@@ -1,0 +1,132 @@
+{
+ "id": "sale_value",
+ "status": "clear",
+ "rule": "Land (section 50C): if the stamp value is not over 110% of the price, the price stands; if it is over 110%, the stamp value is the full value. If the price is above the stamp value, the price stands. Shares not listed (section 50CA): if the price is less than the fair market value under the Rules, the fair market value is the full value; there is no 10% margin. Otherwise the price stands.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "value adopted or assessed or assessable by any authority of a State Government (hereafter in this section referred to as the \"stamp valuation authority\") for the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided also that where the value adopted or assessed or assessable by the stamp valuation authority does not exceed one hundred and ten per cent of the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "50CA. Where the consideration received or accruing as a result of the transfer by an assessee of a capital asset, being share of a company other than a"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "quoted share, is less than the fair market value of such share determined in such manner as may be prescribed, the value so determined shall, for the"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "For the purposes of section 50CA, the fair market value of the share of a company other than a quoted share, shall be determined in the manner"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 5499999
+   },
+   "expected": 5000000,
+   "why": "Just under 110% (55,00,000): price stands"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 5500000
+   },
+   "expected": 5000000,
+   "why": "Exactly 110%: does not exceed, price stands"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 5500001
+   },
+   "expected": 5500001,
+   "why": "Over 110%: whole stamp value, not only the excess"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 8000000
+   },
+   "expected": 8000000,
+   "why": "160%: stamp value"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 4000000
+   },
+   "expected": 5000000,
+   "why": "Price above stamp value: price"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 5000000
+   },
+   "expected": 5000000,
+   "why": "Equal: price"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 10000000,
+    "official_value": 10700000
+   },
+   "expected": 10000000,
+   "why": "107%: within 110%, price stands (a 5% margin would give the stamp value)"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_shares",
+    "price": 5000000,
+    "official_value": 5000001
+   },
+   "expected": 5000001,
+   "why": "Price less than fair market value: no margin for shares"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_shares",
+    "price": 5000000,
+    "official_value": 5500000
+   },
+   "expected": 5500000,
+   "why": "No 10% margin in section 50CA"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_shares",
+    "price": 5000000,
+    "official_value": 5000000
+   },
+   "expected": 5000000,
+   "why": "Equal: price is not less, price stands"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_shares",
+    "price": 5000000,
+    "official_value": 3000000
+   },
+   "expected": 5000000,
+   "why": "Price above fair market value: price"
+  }
+ ],
+ "notes": [
+  "Not reachable from the inputs: reference to a Valuation Officer (section 50C(2)) and the exempt transfers under rule 11UAD.",
+  "Validation rules 1.10 times check for land agrees with section 50C."
+ ]
+}

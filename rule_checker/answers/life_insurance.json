@@ -1,0 +1,101 @@
+{
+ "id": "life_insurance",
+ "status": "clear",
+ "rule": "Section 56(2)(xiii) taxes, as income from other sources, the sum received with bonus under a life policy (not unit linked, not a Keyman sum) that s.10(10D) does not exempt, so far as it exceeds the premiums paid that were not claimed as a deduction. Rule 11UACA(i): for a first payout, income = A (sum received in the year) - B (premiums paid till that date and not claimed). As only the excess is income, a payout at or below the premiums gives nil.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(xiii) where any sum is received, including the amount allocated by way of bonus, at any time during a previous year, under a life insurance policy, other"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "received as exceeds the aggregate of the premium paid, during the term of such life insurance policy, and not claimed as deduction under any other"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "A = the sum or aggregate of sum received under the life insurance policy during the first previous year; and"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "B = the aggregate of the premium paid during the term of the life insurance policy till the date of receipt of the sum in the first previous year that has"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "received": 1000000,
+    "premiums_paid": 999999
+   },
+   "expected": 1,
+   "why": "1,000,000 - 999,999."
+  },
+  {
+   "inputs": {
+    "received": 1000000,
+    "premiums_paid": 1000000
+   },
+   "expected": 0,
+   "why": "Payout equals the premiums; no excess."
+  },
+  {
+   "inputs": {
+    "received": 1000000,
+    "premiums_paid": 1000001
+   },
+   "expected": 0,
+   "why": "Payout is one rupee short; the clause taxes only an excess."
+  },
+  {
+   "inputs": {
+    "received": 600000,
+    "premiums_paid": 900000
+   },
+   "expected": 0,
+   "why": "Payout well below the premiums: no income, and no loss given by the clause."
+  },
+  {
+   "inputs": {
+    "received": 4500000,
+    "premiums_paid": 3000000
+   },
+   "expected": 1500000,
+   "why": "Only the excess is taxed, not the whole payout."
+  },
+  {
+   "inputs": {
+    "received": 900000,
+    "premiums_paid": 600000
+   },
+   "expected": 300000,
+   "why": "900,000 - 600,000. No yearly premium limit matters once s.10(10D) is known not to apply."
+  },
+  {
+   "inputs": {
+    "received": 700000,
+    "premiums_paid": 0
+   },
+   "expected": 700000,
+   "why": "No premium to deduct; all is taxed."
+  },
+  {
+   "inputs": {
+    "received": 10000000,
+    "premiums_paid": 2500000
+   },
+   "expected": 7500000,
+   "why": "10,000,000 - 2,500,000; no cap and no flat allowance."
+  },
+  {
+   "inputs": {
+    "received": 2650000,
+    "premiums_paid": 2600000
+   },
+   "expected": 50000,
+   "why": "Small excess is fully taxed; no 50,000 exemption here."
+  }
+ ],
+ "notes": [
+  "If the payout is less than the premiums, rule 11UACA's bare 'A-B' would be negative, but s.56(2)(xiii) taxes only 'the sum so received as exceeds' the premiums, so I read the result as nil. A rule cannot widen the clause, and I found nothing giving a loss.",
+  "Assumed not to be a Keyman policy, which s.56(2)(xiii) leaves out because s.56(2)(iv) covers it."
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "house_loss",
+ "status": "clear",
+ "rule": "Interest on a let-out house has no ceiling in section 24(b); it makes a house property loss. Old regime: the loss is set off against salary up to Rs 2,00,000 in total (71(3A)); the rest is carried forward (71B) for up to 8 assessment years. New regime: the house loss may not be set off against any other head (115BAC(2)(ii)(b)), and under 115BAC(3) the loss referred to there is deemed to have been given full effect with no deduction in any later year, so set-off and carry forward are both nil.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "entitled to set off such loss, to the extent the amount of the loss exceeds two lakh rupees, against income under the other head."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "so set-off or where he has no income under any other head, the whole loss shall, subject to the other provisions of this Chapter, be carried forward to the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "shall be carried forward to the following assessment year, not being more than eight assessment years immediately succeeding the assessment year for which"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) under the head \"Income from house property\" with any other head of income;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(3) The loss and depreciation referred to in clause (ii) of sub-section (2) shall be deemed to have been given full effect to and no further deduction for such"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "loss or depreciation shall be allowed for any subsequent year:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ia) a deduction of fifty thousand rupees or the amount of the salary, whichever is less:"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "set_off",
+    "salary": 1000000,
+    "loan_interest": 199999
+   },
+   "expected": 199999,
+   "why": "Old regime: set off is lower of loss 199999 and 2,00,000 = 199999 (salary is ample); balance 0 carried forward."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "set_off",
+    "salary": 1000000,
+    "loan_interest": 200000
+   },
+   "expected": 200000,
+   "why": "Old regime: set off is lower of loss 200000 and 2,00,000 = 200000 (salary is ample); balance 0 carried forward."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "set_off",
+    "salary": 1000000,
+    "loan_interest": 200001
+   },
+   "expected": 200000,
+   "why": "Old regime: set off is lower of loss 200001 and 2,00,000 = 200000 (salary is ample); balance 1 carried forward."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "carried_forward",
+    "salary": 1000000,
+    "loan_interest": 199999
+   },
+   "expected": 0,
+   "why": "Old regime: set off is lower of loss 199999 and 2,00,000 = 199999 (salary is ample); balance 0 carried forward."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "carried_forward",
+    "salary": 1000000,
+    "loan_interest": 200000
+   },
+   "expected": 0,
+   "why": "Old regime: set off is lower of loss 200000 and 2,00,000 = 200000 (salary is ample); balance 0 carried forward."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "carried_forward",
+    "salary": 1000000,
+    "loan_interest": 200001
+   },
+   "expected": 1,
+   "why": "Old regime: set off is lower of loss 200001 and 2,00,000 = 200000 (salary is ample); balance 1 carried forward."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "set_off",
+    "salary": 1500000,
+    "loan_interest": 350000
+   },
+   "expected": 200000,
+   "why": "Old regime: set off is lower of loss 350000 and 2,00,000 = 200000 (salary is ample); balance 150000 carried forward."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "carried_forward",
+    "salary": 1500000,
+    "loan_interest": 350000
+   },
+   "expected": 150000,
+   "why": "Old regime: set off is lower of loss 350000 and 2,00,000 = 200000 (salary is ample); balance 150000 carried forward."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "set_off",
+    "salary": 500001,
+    "loan_interest": 450000
+   },
+   "expected": 200000,
+   "why": "Old regime: set off is lower of loss 450000 and 2,00,000 = 200000 (salary is ample); balance 250000 carried forward."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "asked": "set_off",
+    "salary": 1000000,
+    "loan_interest": 150000
+   },
+   "expected": 0,
+   "why": "New regime: no set-off against another head (115BAC(2)(ii)(b)); the loss is deemed given full effect (115BAC(3)), so nothing is carried forward."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "asked": "carried_forward",
+    "salary": 1000000,
+    "loan_interest": 150000
+   },
+   "expected": 0,
+   "why": "New regime: no set-off against another head (115BAC(2)(ii)(b)); the loss is deemed given full effect (115BAC(3)), so nothing is carried forward."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "asked": "carried_forward",
+    "salary": 1500000,
+    "loan_interest": 350000
+   },
+   "expected": 0,
+   "why": "New regime: no set-off against another head (115BAC(2)(ii)(b)); the loss is deemed given full effect (115BAC(3)), so nothing is carried forward."
+  }
+ ],
+ "notes": [
+  "New regime carry forward: 115BAC(3) speaks of 'the loss ... referred to in clause (ii) of sub-section (2)', which in its plain words covers the house loss in item (b) as well as the older losses in item (a). I follow that. Some may argue that only set-off against other heads is lost and that section 71B still carries the loss forward against later house property income; a person should know this is arguable.",
+  "Portal rules agree: ITR-2 rules 264 and 265 require nil house loss set off and nil loss remaining in the new regime, and rule 249 caps set-off at Rs 2,00,000 in the old regime."
+ ]
+}

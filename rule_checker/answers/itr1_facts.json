@@ -1,0 +1,197 @@
+{
+ "id": "itr1_facts",
+ "status": "unclear",
+ "rule": "Rule 12(1)(a): ITR-1 is for an individual resident (and ordinarily resident) with income under salaries or family pension, house property (not more than two houses, no brought or carried forward loss) and other sources (no lottery or race horse winnings, no loss). The proviso shuts out, among others: assets, signing authority or income abroad; section 5A apportionment; company directors; holders of unlisted equity shares; agricultural income above Rs 5,000; total income above Rs 50 lakh; tax deducted under section 194N; tax deferred under section 191(2) or 192(1C). Other individuals without business income use ITR-2.",
+ "quotes": [
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(a) in the case of a person being [an individual who is a resident other than not ordinarily resident and] where the total income includes income"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(ii) \"Income from house property\", where assessee does not own more than 95a[two house properties] and does not have any brought forward loss"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "95a. Substituted for \"one house property\" by the IT (Second Amdt.) Rules, 2026, w.e.f. 31-3-2026."
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(iii) \"Income from other sources\", except winnings from lottery or income from race horses"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "[(I) has assets (including financial interest in any entity) located outside India;"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(IC) has income to be apportioned in accordance with provisions of section 5A;]"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(IE) is a director in any company;"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(IF) has held any unlisted equity share at any time during the previous year;"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "[(III) has agricultural income, exceeding five thousand rupees;]"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "[(IV) has total income, exceeding fifty lakh rupees;"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "[(VII) is a person in whose case tax has been deducted under section 194N; or"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(VIII) is a person in whose case payment or deduction of tax has been deferred under sub-section (2) of section 191 or sub-section (1C) of section"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "[not being an individual to whom clause (a) applies] or a Hindu undivided family where the total income"
+  },
+  {
+   "file": "cbdt/validation_rules/itr1.txt",
+   "text": "Under Exempt Income, Sl. No. iii Long term capital gains as per sec 112A should not be\n217.   more than 1,25,000"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "fact": "nothing_else"
+   },
+   "expected": true,
+   "why": "salary only, resident, 10 lakh"
+  },
+  {
+   "inputs": {
+    "fact": "two_houses"
+   },
+   "expected": true,
+   "why": "does not own more than two house properties (raised from one for this year)"
+  },
+  {
+   "inputs": {
+    "fact": "three_houses"
+   },
+   "expected": false,
+   "why": "owns more than two"
+  },
+  {
+   "inputs": {
+    "fact": "farm_income_5000"
+   },
+   "expected": true,
+   "why": "not exceeding 5,000"
+  },
+  {
+   "inputs": {
+    "fact": "farm_income_5001"
+   },
+   "expected": false,
+   "why": "exceeds 5,000"
+  },
+  {
+   "inputs": {
+    "fact": "lottery"
+   },
+   "expected": false,
+   "why": "lottery winnings are excepted from other sources"
+  },
+  {
+   "inputs": {
+    "fact": "director"
+   },
+   "expected": false,
+   "why": "proviso (IE)"
+  },
+  {
+   "inputs": {
+    "fact": "unlisted_shares"
+   },
+   "expected": false,
+   "why": "proviso (IF)"
+  },
+  {
+   "inputs": {
+    "fact": "foreign_bank_account"
+   },
+   "expected": false,
+   "why": "asset outside India, proviso (I)"
+  },
+  {
+   "inputs": {
+    "fact": "not_ordinarily_resident"
+   },
+   "expected": false,
+   "why": "clause (a) needs a resident other than not ordinarily resident"
+  },
+  {
+   "inputs": {
+    "fact": "earlier_loss"
+   },
+   "expected": false,
+   "why": "brought forward house loss"
+  },
+  {
+   "inputs": {
+    "fact": "long_term_shares_125000"
+   },
+   "expected": false,
+   "why": "capital gains is not among the three heads clause (a) names. DOUBTFUL: the portal takes this gain up to 1,25,000 in ITR-1, see notes"
+  },
+  {
+   "inputs": {
+    "fact": "long_term_shares_125001"
+   },
+   "expected": false,
+   "why": "capital gains is not a head named; also above the portal's 1,25,000"
+  },
+  {
+   "inputs": {
+    "fact": "short_term_shares"
+   },
+   "expected": false,
+   "why": "capital gains is not a head named"
+  },
+  {
+   "inputs": {
+    "fact": "business"
+   },
+   "expected": false,
+   "why": "business income is not a head named"
+  },
+  {
+   "inputs": {
+    "fact": "cash_withdrawal_tax"
+   },
+   "expected": false,
+   "why": "proviso (VII)"
+  },
+  {
+   "inputs": {
+    "fact": "deferred_share_tax"
+   },
+   "expected": false,
+   "why": "proviso (VIII)"
+  },
+  {
+   "inputs": {
+    "fact": "goa_couple"
+   },
+   "expected": false,
+   "why": "proviso (IC)"
+  }
+ ],
+ "notes": [
+  "Only long_term_shares_125000 is doubtful; every other fact is clear. Rule 12(1)(a) as printed here names three heads and says nothing about capital gains, so by the rule text the answer is false. But the CBDT's ITR-1 validation rules (22, 23, 217, 218) build section 112A gains up to Rs 1,25,000 into ITR-1, so the form itself accepts them. The form is part of the Rules (Appendix II) but only its name, under a 2024-25 heading, is in the folder.",
+  "What is needed to settle it: the notified ITR-1 for assessment year 2026-27 and its notification. If the form allows the gain, true is the practical answer and an engine giving true is not wrong on that ground alone.",
+  "The two-house limit is new for this year; last year's rule allowed one.",
+  "'includes income under the head' is read as 'consists of income under these heads'. Read literally it would also let business income and short-term gains into ITR-1, which clauses (c) and (d) do not support."
+ ]
+}

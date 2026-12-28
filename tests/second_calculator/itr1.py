@@ -113,10 +113,16 @@ def interest_and_fee(p: dict, regime: str, age: int, exemption: int, tax: int, r
     fee = (1000 if total <= 500000 else 5000) if filed > DUE and must_file else 0
     due, late_instalments = max(0, tax - tds), 0
     liable = age < 60 and due >= 10000
-    for i, (day, percent, enough, months) in enumerate(INSTALMENTS if liable else []):
-        so_far = sum(x["amount"] for x in p["advance_tax"] if x["paid_on"] <= day)
-        later = sum((p["other_sources"]["dividend_by_period"] or [])[i + 1:]) if i < 3 or paid >= due else 0
+    def before(i: int) -> tuple:
+        """(paid by the instalment, tax due on what had come in by then)"""
+        later = sum((p["other_sources"]["dividend_by_period"] or [])[i + 1:])
         base = max(0, sum(tax_on(max(0, taxable - later), max(0, total - later), regime, exemption)) - relief - tds) if later else due
+        return sum(x["amount"] for x in p["advance_tax"] if x["paid_on"] <= INSTALMENTS[i][0]), base
+    # the first proviso: the last instalment after which some dividend came whose tax was not paid, afterwards or in advance
+    unpaid_after = max((i for i in range(4) if due - before(i)[1] - (paid - min(before(i))) >= 100), default=-1)
+    for i, (_, percent, enough, months) in enumerate(INSTALMENTS if liable else []):
+        so_far, base = before(i)
+        base = due if i <= unpaid_after else base
         if so_far < F(base * enough, 100):
             late_instalments += int(max(F(0), F(base * percent, 100) - so_far) // 100) * months
     # A month at a time. Each challan pays the fee and interest due so far, and only then tax.

@@ -1,0 +1,171 @@
+{
+ "id": "who_must_file",
+ "status": "clear",
+ "rule": "A return is required if (a) total income is above the maximum amount not chargeable, which for a person taxed under section 115BAC(1A) is Rs 4,00,000 at every age, or (b) even below that, under the seventh proviso and rule 12AB(iii), tax deducted plus tax collected in the year is Rs 25,000 or more (Rs 50,000 or more for a resident individual aged 60 or more at any time in the year). The due date without business income is 31 July 2026, so a first return on 10 October 2026 is late. If a return was required, the section 234F fee is Rs 5,000, limited to Rs 1,000 if total income does not exceed Rs 5,00,000. If no return was required, there is no fee.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) being a person other than a company or a firm, if his total income or the total income of any other person in respect of which he is assessable under this"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided also that a person referred to in clause (b), who is not required to furnish a return under this sub-section, and who during the previous year—"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(iv) fulfils such other conditions as may be prescribed,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.     Any other assessee.                                                                                                                            31st July.]"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "4.        Assessee whose income is chargeable to tax           Rs. 4,00,000."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "1.          Upto Rs. 4,00,000                                                                                Nil"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(iii) if the aggregate of tax deducted at source and tax collected at source during the previous year, in the case of the person, is twenty-five thousand rupees"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "Provided that in the case of an individual resident in India who is of the age of sixty years or more, at any time during the relevant previous year, the provision"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "of clause (iii) shall have effect as if for the words \"twenty-five thousand\", the words \"fifty thousand\" had been substituted.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "234F. (1) Without prejudice to the provisions of this Act, where a person required to furnish a return of income under section 139, fails to do so within the time"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "prescribed in sub-section (1) of the said section, he shall pay, by way of a fee, a sum of five thousand rupees :"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that if the total income of the person does not exceed five lakh rupees, the fee payable under this section shall not exceed one thousand rupees."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "age": 45,
+    "gross_total_income": 400000,
+    "tax_deducted": 0
+   },
+   "expected": 0,
+   "why": "Income does not exceed 4,00,000 and no tax deducted: no return required, no fee."
+  },
+  {
+   "inputs": {
+    "age": 45,
+    "gross_total_income": 400010,
+    "tax_deducted": 0
+   },
+   "expected": 1000,
+   "why": "Income exceeds 4,00,000: return required and late; income not above 5,00,000, fee 1,000."
+  },
+  {
+   "inputs": {
+    "age": 45,
+    "gross_total_income": 500000,
+    "tax_deducted": 10000
+   },
+   "expected": 1000,
+   "why": "Required; income does not exceed 5,00,000, fee capped at 1,000."
+  },
+  {
+   "inputs": {
+    "age": 45,
+    "gross_total_income": 500010,
+    "tax_deducted": 10000
+   },
+   "expected": 5000,
+   "why": "Required; income exceeds 5,00,000, fee 5,000."
+  },
+  {
+   "inputs": {
+    "age": 45,
+    "gross_total_income": 300000,
+    "tax_deducted": 24999
+   },
+   "expected": 0,
+   "why": "Income below 4,00,000 and tax deducted below 25,000: not required."
+  },
+  {
+   "inputs": {
+    "age": 45,
+    "gross_total_income": 300000,
+    "tax_deducted": 25000
+   },
+   "expected": 1000,
+   "why": "Rule 12AB(iii): tax deducted is 25,000 or more, so required; income within 5,00,000, fee 1,000."
+  },
+  {
+   "inputs": {
+    "age": 65,
+    "gross_total_income": 350000,
+    "tax_deducted": 25000
+   },
+   "expected": 0,
+   "why": "Resident aged 60 or more: the limit is 50,000, not 25,000; income below 4,00,000. Not required."
+  },
+  {
+   "inputs": {
+    "age": 65,
+    "gross_total_income": 350000,
+    "tax_deducted": 49999
+   },
+   "expected": 0,
+   "why": "One rupee below 50,000; income below 4,00,000. Not required."
+  },
+  {
+   "inputs": {
+    "age": 65,
+    "gross_total_income": 350000,
+    "tax_deducted": 50000
+   },
+   "expected": 1000,
+   "why": "Tax deducted is 50,000 or more, so required; income within 5,00,000, fee 1,000."
+  },
+  {
+   "inputs": {
+    "age": 82,
+    "gross_total_income": 450000,
+    "tax_deducted": 0
+   },
+   "expected": 1000,
+   "why": "New regime limit is 4,00,000 at every age, not the old 5,00,000 for age 80: required, fee 1,000."
+  },
+  {
+   "inputs": {
+    "age": 35,
+    "gross_total_income": 390000,
+    "tax_deducted": 0
+   },
+   "expected": 0,
+   "why": "Above the old-regime 2,50,000 and last year's 3,00,000, but below 4,00,000: not required."
+  },
+  {
+   "inputs": {
+    "age": 65,
+    "gross_total_income": 700000,
+    "tax_deducted": 60000
+   },
+   "expected": 5000,
+   "why": "Income above 4,00,000: required; above 5,00,000, fee 5,000."
+  }
+ ],
+ "notes": [
+  "The Finance Act 2026 table that states Rs 4,00,000 as the maximum amount not chargeable is written for the net agricultural income sum. It agrees with the nil slab in section 115BAC(1A)(iii). The section 87A rebate does not change this limit.",
+  "Facts that are not inputs can also require a return: foreign assets, tax collected at source (added to tax deducted), savings deposits of Rs 50 lakh or more, current account deposits above Rs 1 crore, foreign travel above Rs 2 lakh, electricity above Rs 1 lakh. The cases assume none of these.",
+  "Section 194P frees some people aged 75 or more from section 139, but they must have pension income. Here all income is interest, so it does not apply.",
+  "An extension of the due date, if any, is not in the folder. 31 July 2026 is used."
+ ]
+}

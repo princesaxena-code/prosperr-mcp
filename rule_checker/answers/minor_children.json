@@ -1,0 +1,118 @@
+{
+ "id": "minor_children",
+ "status": "clear",
+ "rule": "A minor child's income from gifts is added to the income of the parent whose total income (before this addition) is greater (64(1A)). Old regime: section 10(32) exempts up to Rs 1,500 for each child separately; unused exemption of one child does not pass to the other. New regime: 115BAC(2)(i) denies clause (32) of section 10, so all of it is taxed.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(1A) In computing the total income of any individual, there shall be included all such income as arises or accrues to his minor child , not being a minor child"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) where the marriage of his parents subsists, in the income of that parent whose total income (excluding the income includible under this sub-section) is"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "extent such income does not exceed one thousand five hundred rupees in respect of each minor child whose income is so includible;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "prescribed for this purpose) or clause (17) or clause (32), of section 10 or section 10AA or clause (ii) or clause (iii) of section 16 or clause (b) of"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 1499,
+    "second_child": 0
+   },
+   "expected": 0,
+   "why": "Old: exempt up to 1500 for each child separately: 0 + 0 = 0."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 1500,
+    "second_child": 1500
+   },
+   "expected": 0,
+   "why": "Old: exempt up to 1500 for each child separately: 0 + 0 = 0."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 1501,
+    "second_child": 1500
+   },
+   "expected": 1,
+   "why": "Old: exempt up to 1500 for each child separately: 1 + 0 = 1."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 1501,
+    "second_child": 1501
+   },
+   "expected": 2,
+   "why": "Old: exempt up to 1500 for each child separately: 1 + 1 = 2."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 1000,
+    "second_child": 5000
+   },
+   "expected": 3500,
+   "why": "Old: exempt up to 1500 for each child separately: 0 + 3500 = 3500."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 10000,
+    "second_child": 20000
+   },
+   "expected": 27000,
+   "why": "Old: exempt up to 1500 for each child separately: 8500 + 18500 = 27000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 0,
+    "second_child": 3000
+   },
+   "expected": 1500,
+   "why": "Old: exempt up to 1500 for each child separately: 0 + 1500 = 1500."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "first_child": 1500,
+    "second_child": 1500
+   },
+   "expected": 3000,
+   "why": "New: section 10(32) is not available, so 1500 + 1500 = 3000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "first_child": 1000,
+    "second_child": 0
+   },
+   "expected": 1000,
+   "why": "New: section 10(32) is not available, so 1000 + 0 = 1000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "first_child": 10000,
+    "second_child": 20000
+   },
+   "expected": 30000,
+   "why": "New: section 10(32) is not available, so 10000 + 20000 = 30000."
+  }
+ ],
+ "notes": [
+  "Assumes neither child has a disability specified in section 80U, the parents' marriage subsists, and the interest is not from the child's own work or skill."
+ ]
+}

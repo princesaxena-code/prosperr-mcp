@@ -1,0 +1,143 @@
+{
+ "id": "old_regime_date",
+ "status": "unclear",
+ "rule": "Section 115BAC(1A) applies by default. A person without business income leaves it only by exercising the option in, and along with, the return of income to be furnished under section 139(1), which is due by 31 July 2026. A first return after that date is under section 139(4), so the old regime is not available. If the first return, filed in time, took the old regime, the option has been exercised and a later revised return keeps it. If the first return was in the new regime, the old regime can be chosen in a revised return only while the section 139(1) time is still running (up to 31 July 2026), on the reading used here.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(6) Nothing contained in sub-section (1A) shall apply to a person where an option is exercised by such person, in the manner as may be prescribed, for any"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) along with the return of income to be furnished under sub-section (1) of section 139 for such assessment year, in case of a person not having income"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(b) in the return of income to be furnished under sub-section (1) of section 139 for such assessment year, in the case of a person not having income from"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.     Any other assessee.                                                                                                                            31st July.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(4) Any person who has not furnished a return within the time allowed to him under sub-section (1), may furnish the return for any previous year at any time"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(5) If any person, having furnished a return under sub-section (1) or sub-section (4), discovers any omission or any wrong statement therein, he may,"
+  },
+  {
+   "file": "cbdt/validation_rules/itr1.txt",
+   "text": "Option to withdraw from New Tax Regime is not available after due date of filing of return"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "first",
+    "original_regime": "old",
+    "filed_on": "2026-07-30"
+   },
+   "expected": true,
+   "why": "First return within the section 139(1) time: option available."
+  },
+  {
+   "inputs": {
+    "kind": "first",
+    "original_regime": "old",
+    "filed_on": "2026-07-31"
+   },
+   "expected": true,
+   "why": "31 July 2026 is the due date itself: in time."
+  },
+  {
+   "inputs": {
+    "kind": "first",
+    "original_regime": "old",
+    "filed_on": "2026-08-01"
+   },
+   "expected": false,
+   "why": "One day late: a section 139(4) return, option not available."
+  },
+  {
+   "inputs": {
+    "kind": "first",
+    "original_regime": "old",
+    "filed_on": "2026-08-31"
+   },
+   "expected": false,
+   "why": "31 August is the due date only for business income without audit. This person's was 31 July."
+  },
+  {
+   "inputs": {
+    "kind": "first",
+    "original_regime": "old",
+    "filed_on": "2026-12-31"
+   },
+   "expected": false,
+   "why": "Belated return: option not available."
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "old",
+    "filed_on": "2026-07-31"
+   },
+   "expected": true,
+   "why": "Option exercised in the first return filed in time; revision keeps it."
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "old",
+    "filed_on": "2026-08-01"
+   },
+   "expected": true,
+   "why": "Option already exercised with the section 139(1) return; the date of revision does not undo it."
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "old",
+    "filed_on": "2026-12-31"
+   },
+   "expected": true,
+   "why": "Same: option validly exercised on 20 July 2026."
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "new",
+    "filed_on": "2026-07-31"
+   },
+   "expected": true,
+   "why": "Section 139(1) time still running, so the option can be exercised (doubtful, see notes)."
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "new",
+    "filed_on": "2026-08-01"
+   },
+   "expected": false,
+   "why": "No option in the section 139(1) return and its time is over (doubtful, see notes)."
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "new",
+    "filed_on": "2026-12-31"
+   },
+   "expected": false,
+   "why": "Same: the option cannot be exercised for the first time after the due date."
+  }
+ ],
+ "notes": [
+  "Unclear only for a revised return that moves from new to old. All other cases are clear.",
+  "New to old after 31 July: the text ties the option to the return under section 139(1), and a revised return is under section 139(5), so the answer used is false. The other reading is that a valid revised return takes the place of the first one and so carries the option (true). No passage in the folder settles it.",
+  "New to old up to 31 July: a strict reading (a revised return is never a section 139(1) return) gives false. The answer used is true because the section 139(1) time has not ended.",
+  "Validation rules: ITR-1 rules 151 and 190 and ITR-2 rules 18, 19 and 550 refuse the old regime, or leaving the new regime, after the due date. Read alone, ITR-1 rule 151 would also refuse a revised return that keeps the old regime. ITR-1 rule 189 refuses it on revision only where the first return was belated, which suggests it is allowed where the first return was in time. ITR-2 rule 21 speaks only of returns under section 139(1). The Act is followed.",
+  "An extension of the due date, if any, is not in the folder."
+ ]
+}

@@ -1,0 +1,119 @@
+{
+ "id": "agniveer",
+ "status": "clear",
+ "rule": "80CCH(1): the Agniveer's own deposit in the Agniveer Corpus Fund is deductible in full. 80CCH(2): the Central Government's contribution is deductible in full. No money ceiling, and 80CCE does not cover it. Under 115BAC(1A) only 80CCH(2) is allowed. So old regime: 30% + 30% = 60% of pay; new regime: 30% of pay.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "computation of his total income, of the whole of the amount so paid or deposited."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "assessee shall be allowed a deduction in the computation of his total income of the whole of the amount so contributed."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "section 35AD or section 35CCC or under any of the provisions of Chapter VI-A other than the provisions of sub-section (2) of section 80CCD or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "sub-section (2) of section 80CCH or section 80JJAA;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ix) the contribution made by the Central Government in the previous year, to the Agniveer Corpus Fund account of an individual enrolled in the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) The aggregate amount of the deductions under this Chapter shall not, in any case, exceed the gross total income of the assessee."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 360000
+   },
+   "expected": 108000,
+   "why": "only the Government's 30%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 360000
+   },
+   "expected": 216000,
+   "why": "own 1,08,000 + Government 1,08,000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 253000
+   },
+   "expected": 75900,
+   "why": "30%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 253000
+   },
+   "expected": 151800,
+   "why": "75,900 + 75,900; no 1,50,000 ceiling"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 250000
+   },
+   "expected": 150000,
+   "why": "75,000 + 75,000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 249000
+   },
+   "expected": 149400,
+   "why": "74,700 + 74,700"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 500000
+   },
+   "expected": 150000,
+   "why": "30%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 501000
+   },
+   "expected": 150300,
+   "why": "30%; no 1,50,000 ceiling"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 1000000
+   },
+   "expected": 600000,
+   "why": "3,00,000 + 3,00,000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 1000000
+   },
+   "expected": 300000,
+   "why": "30%"
+  }
+ ],
+ "notes": [
+  "Section 80A(2) caps the deduction at gross total income. At very low pay (roughly under 75,000 a year) this could bite after the standard deduction, but it depends on other income, which the question does not give. No case goes there.",
+  "ITR-1 rule 186 allows up to 46.2% of salary under 17(1), which includes the Government's contribution: 60/130 = 46.15%, so it agrees. ITR-2 rule 347 says 60% of salary.",
+  "ITR-1 rule 187 accepts the claim only for joining at age 17 to 27. The Act has no age test, so the age of 35 in the question does not change the answer, though the portal could refuse such a return.",
+  "Enrolment and subscription on or after 1 November 2022 are taken as met."
+ ]
+}

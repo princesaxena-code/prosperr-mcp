@@ -1,0 +1,176 @@
+{
+ "id": "interest_after_payment",
+ "status": "unclear",
+ "rule": "No advance tax was paid, so assessed tax is the whole tax, and the person is liable if it is Rs 10,000 or more. Section 234B interest runs at 1% for each month or part month from 1 April 2026 to the payment date on the whole tax. The payment is used first for a fee (none, as filing is on time), then for interest payable at that date (234B so far plus 234C; no 234A), and only the rest for tax. After that, 1% a month runs to the filing date on the tax still unpaid, with no 90% test. Each amount is rounded down to a multiple of 100. Reading adopted: the calendar month of payment is charged once, at the amount before payment, and later months at the reduced amount.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "less than ninety per cent of the assessed tax, the\nassessee shall be liable to pay simple interest at the rate of one per cent for every month or part of a month comprised in the period from the 1st day of April\nnext following such financial year to the date of determination of total income"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) interest shall be calculated in accordance with the foregoing provisions of this section up to the date on which the tax is so paid, and reduced by the\n         interest, if any, paid under section 140A towards the interest chargeable under this section;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) thereafter, interest shall be calculated at the rate aforesaid on the amount by which the tax so paid together with the advance tax paid falls short of\n         the assessed tax."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "so paid shall first be adjusted towards the fee payable and thereafter towards the interest payable as aforesaid and the balance, if any, shall be adjusted\ntowards the tax payable."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "accordance with the provisions of this Chapter, is ten thousand rupees or more."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.     Any other assessee.                                                                                                                            31st July.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "period of three months on the amount of the shortfall from fifteen per cent or forty-five per cent or seventy-five per cent, as the case may\n                 be, of the tax due on the returned income;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "income, then, the assessee shall be liable to pay simple interest at the rate of one per cent on the amount of the shortfall from the tax due on\n                 the returned income:"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "the amount of tax, penalty or other sum in respect of which such interest is to be calculated shall be rounded off to the nearest multiple of one hundred\n       rupees and for this purpose any fraction of one hundred rupees shall be ignored"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "where the interest is to be calculated for every month or part of a month comprised in a period, any fraction of a month shall be deemed to be a full\n       month"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "tax": 200000,
+    "paid_before_filing": 216100,
+    "paid_on": "2026-06-10",
+    "filed_on": "2026-07-20"
+   },
+   "expected": 6000,
+   "why": "to payment: 200000 x 3% = 6000; 234C 10100; payment left for tax 200000; short 0, rounded 0, x 1 later month(s) = 0; total 6000"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "paid_before_filing": 200000,
+    "paid_on": "2026-06-10",
+    "filed_on": "2026-07-20"
+   },
+   "expected": 6161,
+   "why": "to payment: 200000 x 3% = 6000; 234C 10100; payment left for tax 183900; short 16100, rounded 16100, x 1 later month(s) = 161; total 6161"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "paid_before_filing": 100000,
+    "paid_on": "2026-04-30",
+    "filed_on": "2026-07-31"
+   },
+   "expected": 5363,
+   "why": "to payment: 200000 x 1% = 2000; 234C 10100; payment left for tax 87900; short 112100, rounded 112100, x 3 later month(s) = 3363; total 5363"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "paid_before_filing": 100000,
+    "paid_on": "2026-05-01",
+    "filed_on": "2026-07-31"
+   },
+   "expected": 6282,
+   "why": "to payment: 200000 x 2% = 4000; 234C 10100; payment left for tax 85900; short 114100, rounded 114100, x 2 later month(s) = 2282; total 6282"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "paid_before_filing": 10000,
+    "paid_on": "2026-04-30",
+    "filed_on": "2026-07-31"
+   },
+   "expected": 8000,
+   "why": "to payment: 200000 x 1% = 2000; 234C 10100; payment left for tax 0; short 200000, rounded 200000, x 3 later month(s) = 6000; total 8000"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "paid_before_filing": 100000,
+    "paid_on": "2026-07-31",
+    "filed_on": "2026-07-31"
+   },
+   "expected": 8000,
+   "why": "to payment: 200000 x 4% = 8000; 234C 10100; payment left for tax 81900; short 118100, rounded 118100, x 0 later month(s) = 0; total 8000"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "paid_before_filing": 100000,
+    "paid_on": "2026-07-10",
+    "filed_on": "2026-07-25"
+   },
+   "expected": 8000,
+   "why": "to payment: 200000 x 4% = 8000; 234C 10100; payment left for tax 81900; short 118100, rounded 118100, x 0 later month(s) = 0; total 8000"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "paid_before_filing": 206100,
+    "paid_on": "2026-06-30",
+    "filed_on": "2026-07-31"
+   },
+   "expected": 6100,
+   "why": "to payment: 200000 x 3% = 6000; 234C 10100; payment left for tax 190000; short 10000, rounded 10000, x 1 later month(s) = 100; total 6100"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "paid_before_filing": 216050,
+    "paid_on": "2026-06-30",
+    "filed_on": "2026-07-31"
+   },
+   "expected": 6000,
+   "why": "to payment: 200000 x 3% = 6000; 234C 10100; payment left for tax 199950; short 50, rounded 0, x 1 later month(s) = 0; total 6000"
+  },
+  {
+   "inputs": {
+    "tax": 10000,
+    "paid_before_filing": 5000,
+    "paid_on": "2026-04-30",
+    "filed_on": "2026-05-31"
+   },
+   "expected": 156,
+   "why": "to payment: 10000 x 1% = 100; 234C 505; payment left for tax 4395; short 5605, rounded 5600, x 1 later month(s) = 56; total 156"
+  },
+  {
+   "inputs": {
+    "tax": 123456,
+    "paid_before_filing": 80000,
+    "paid_on": "2026-05-31",
+    "filed_on": "2026-07-15"
+   },
+   "expected": 3510,
+   "why": "to payment: 123400 x 2% = 2468; 234C 6229; payment left for tax 71303; short 52153, rounded 52100, x 2 later month(s) = 1042; total 3510"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "paid_before_filing": 212100,
+    "paid_on": "2026-04-01",
+    "filed_on": "2026-07-31"
+   },
+   "expected": 2000,
+   "why": "to payment: 200000 x 1% = 2000; 234C 10100; payment left for tax 200000; short 0, rounded 0, x 3 later month(s) = 0; total 2000"
+  }
+ ],
+ "notes": [
+  "Why unclear: section 234B(2) charges up to the payment date and 'thereafter', each for 'every month or part of a month'. Read literally with rule 119A(b), the rest of the payment month could count again as a second part month. I count each calendar month once, because the rate is 1% per month. Nothing in the folder settles this. Only these cases change under the other reading: tax 200000, paid 200000 on 2026-06-10, filed 2026-07-20: 6322 instead of 6161; tax 200000, paid 100000 on 2026-05-01, filed 2026-07-31: 7423 instead of 6282; tax 200000, paid 100000 on 2026-07-10, filed 2026-07-25: 9181 instead of 8000.",
+  "The payment is set against interest payable up to the payment date. The Act does not say whether interest for later months up to filing should also be taken out of it first; that would leave less for tax.",
+  "Expected is all section 234B interest charged, before taking off the part already paid out of the self-assessment payment (section 234B(2)(i)).",
+  "Section 288B rounds an 'amount payable' to the nearest ten rupees. I took it to act on the total payable, not on each interest figure, so expected results are not rounded to ten.",
+  "The portal validation rules do not compute this."
+ ]
+}

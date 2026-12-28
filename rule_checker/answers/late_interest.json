@@ -1,0 +1,167 @@
+{
+ "id": "late_interest",
+ "status": "clear",
+ "rule": "A person without business income must file by 31 July 2026. If the first return is later, simple interest runs at 1% for each month or part month from 1 August to the filing date, on tax less tax deducted and advance tax paid, with that amount rounded down to a multiple of 100. Age does not matter: section 207(2) frees a senior from advance tax, not from section 234A. There is no Rs 10,000 threshold and no 90% test. An amount paid as advance tax by 31 March counts as advance tax even if it was not due.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "is furnished after the due date, or is not furnished, the assessee shall be liable to pay simple interest at the rate\nof one per cent for every month or part of a month comprised in the period commencing on the date immediately following the due date"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) where the return is furnished after the due date, ending on the date of furnishing of the return; or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) advance tax, if any, paid;\n    (ii) any tax deducted or collected at source;\n  (iia) any relief of tax allowed under section 89;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.     Any other assessee.                                                                                                                            31st July.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "54. Sub. by Act No. 4 of 2026, w.e.f. 1-3-2026."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that any amount paid by way of advance tax on or before the 31st day of March shall also be treated as advance tax paid during the financial year"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "the amount of tax, penalty or other sum in respect of which such interest is to be calculated shall be rounded off to the nearest multiple of one hundred\n       rupees and for this purpose any fraction of one hundred rupees shall be ignored"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "where the interest is to be calculated for every month or part of a month comprised in a period, any fraction of a month shall be deemed to be a full\n       month"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "filed_on": "2026-07-31"
+   },
+   "expected": 0,
+   "why": "net 100000, rounded down 100000; 0 month(s) from 1 Aug 2026; x 1% = 0"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "filed_on": "2026-08-01"
+   },
+   "expected": 1000,
+   "why": "net 100000, rounded down 100000; 1 month(s) from 1 Aug 2026; x 1% = 1000"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "filed_on": "2026-08-31"
+   },
+   "expected": 1000,
+   "why": "net 100000, rounded down 100000; 1 month(s) from 1 Aug 2026; x 1% = 1000"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "filed_on": "2026-09-01"
+   },
+   "expected": 2000,
+   "why": "net 100000, rounded down 100000; 2 month(s) from 1 Aug 2026; x 1% = 2000"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 20000,
+    "advance_paid": 30000,
+    "filed_on": "2026-10-15"
+   },
+   "expected": 1500,
+   "why": "net 50000, rounded down 50000; 3 month(s) from 1 Aug 2026; x 1% = 1500"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 60000,
+    "advance_paid": 40000,
+    "filed_on": "2026-12-31"
+   },
+   "expected": 0,
+   "why": "net 0, rounded down 0; 5 month(s) from 1 Aug 2026; x 1% = 0"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 70000,
+    "advance_paid": 40000,
+    "filed_on": "2026-09-10"
+   },
+   "expected": 0,
+   "why": "net 0, rounded down 0; 2 month(s) from 1 Aug 2026; x 1% = 0"
+  },
+  {
+   "inputs": {
+    "tax": 123456,
+    "tax_deducted": 20000,
+    "advance_paid": 3333,
+    "filed_on": "2026-11-30"
+   },
+   "expected": 4004,
+   "why": "net 100123, rounded down 100100; 4 month(s) from 1 Aug 2026; x 1% = 4004"
+  },
+  {
+   "inputs": {
+    "tax": 5000,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "filed_on": "2026-12-31"
+   },
+   "expected": 250,
+   "why": "net 5000, rounded down 5000; 5 month(s) from 1 Aug 2026; x 1% = 250"
+  },
+  {
+   "inputs": {
+    "tax": 50199,
+    "tax_deducted": 50000,
+    "advance_paid": 0,
+    "filed_on": "2026-08-20"
+   },
+   "expected": 1,
+   "why": "net 199, rounded down 100; 1 month(s) from 1 Aug 2026; x 1% = 1"
+  },
+  {
+   "inputs": {
+    "tax": 50100,
+    "tax_deducted": 50000,
+    "advance_paid": 1,
+    "filed_on": "2026-08-20"
+   },
+   "expected": 0,
+   "why": "net 99, rounded down 0; 1 month(s) from 1 Aug 2026; x 1% = 0"
+  },
+  {
+   "inputs": {
+    "tax": 250000,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "filed_on": "2026-12-31"
+   },
+   "expected": 12500,
+   "why": "net 250000, rounded down 250000; 5 month(s) from 1 Aug 2026; x 1% = 12500"
+  }
+ ],
+ "notes": [
+  "Section 288B rounds an 'amount payable' to the nearest ten rupees. I took it to act on the total payable, not on each interest figure, so expected results are not rounded to ten.",
+  "The folder has no order extending the 31 July 2026 due date. If the Board extended it, results change.",
+  "The Act does not define 'month'. The period starts on 1 August, so calendar months and months counted from the start date agree.",
+  "The portal validation rules only add up the interest figures; they do not compute section 234A."
+ ]
+}

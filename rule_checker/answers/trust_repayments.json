@@ -1,0 +1,132 @@
+{
+ "id": "trust_repayments",
+ "status": "clear",
+ "rule": "Section 56(2)(xii): the specified sum is A - B - C, taken as zero if B + C is more than A. A = all sums the trust distributed on the units, this year and earlier (also to earlier holders), that are not interest, dividend or rent under s.10(23FC)/(23FCA) and not taxed under s.115UA(2). B = the price at which the trust issued the units. C = what was charged under this clause in earlier years. So nothing is taxed until all repayments pass the issue price, and then only the part not yet taxed.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(xii) any specified sum received by a unit holder from a business trust during the previous year, with respect to a unit held by him at any time during the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Specified sum = A-B-C (which shall be deemed to be zero if sum of B and C is greater than A), where—"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "A = aggregate of sum distributed by the business trust with respect to such unit, during the previous year or during any earlier previous year or years,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "B = amount at which such unit was issued by the business trust; and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "C = amount charged to tax under this clause in any earlier previous year;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "repaid_in_all": 0,
+    "issue_price": 300000,
+    "taxed_earlier": 0
+   },
+   "expected": 0,
+   "why": "Nothing repaid."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 50000,
+    "issue_price": 300000,
+    "taxed_earlier": 0
+   },
+   "expected": 0,
+   "why": "Below the issue price: nothing is income yet."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 299999,
+    "issue_price": 300000,
+    "taxed_earlier": 0
+   },
+   "expected": 0,
+   "why": "One rupee under the issue price; formula is negative, so zero."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 300000,
+    "issue_price": 300000,
+    "taxed_earlier": 0
+   },
+   "expected": 0,
+   "why": "Equal to the issue price; nil."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 300001,
+    "issue_price": 300000,
+    "taxed_earlier": 0
+   },
+   "expected": 1,
+   "why": "One rupee over the issue price."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 380000,
+    "issue_price": 300000,
+    "taxed_earlier": 0
+   },
+   "expected": 80000,
+   "why": "380,000 - 300,000 - 0."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 380000,
+    "issue_price": 300000,
+    "taxed_earlier": 50000
+   },
+   "expected": 30000,
+   "why": "80,000 over the price, 50,000 already taxed."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 380000,
+    "issue_price": 300000,
+    "taxed_earlier": 79999
+   },
+   "expected": 1,
+   "why": "80,000 less 79,999."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 380000,
+    "issue_price": 300000,
+    "taxed_earlier": 80000
+   },
+   "expected": 0,
+   "why": "All of the excess was taxed earlier."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 380000,
+    "issue_price": 300000,
+    "taxed_earlier": 80001
+   },
+   "expected": 0,
+   "why": "B + C is greater than A; deemed zero, not negative."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 1000000,
+    "issue_price": 600000,
+    "taxed_earlier": 150000
+   },
+   "expected": 250000,
+   "why": "1,000,000 - 600,000 - 150,000."
+  }
+ ],
+ "notes": [
+  "B is the price at which the trust issued the units, not what a later buyer paid. Here they are the same, as the units were bought from the trust.",
+  "Sums not taxed under this clause reduce the cost of the units for capital gains (Explanation 1 to s.48 clause (ii)); the question does not ask for that."
+ ]
+}

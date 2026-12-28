@@ -1,0 +1,175 @@
+{
+ "id": "holding_period",
+ "status": "clear",
+ "rule": "Short-term if held for not more than 24 months immediately before the date of transfer (so exactly 24 months is short). For a security listed on a recognised stock exchange (listed shares, listed bonds) the limit is 12 months. Section 50AA: units of a specified mutual fund (over 65% in debt) acquired on or after 1 April 2023, and unlisted bonds transferred on or after 23 July 2024, are always short-term. Section 50B: an undertaking sold by slump sale is short-term if owned and held for not more than 36 months. For an asset received as a gift, the giver's holding period is added (section 2(42A) Explanation 1(i)(b) with section 49(1)(ii)). The day of transfer is not counted, as the months are those immediately preceding it.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "\"short-term capital asset\" means a capital asset held by an assessee for not more than [twenty-four] months immediately preceding the date of its"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "listed in a recognized stock exchange in India or a unit of the Unit Trust of India established under the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "as\n      if for the words \"8[twenty-four] months\", the words \"twelve months\" had been substituted:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "in the case of a capital asset which becomes the property of the assessee in the circumstances mentioned in sub-section (1) of section 49, there"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "shall be included the period for which the asset was held by the previous owner referred to in the said section ;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) under a gift or will;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "is a unit of a Specified Mutual Fund acquired on or after the 1st day of April, 2023 or a Market Linked Debenture; or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "is an unlisted bond or an unlisted debenture which is transferred or redeemed or matures on or after the 23rd day of July, 2024,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "which invests more than sixty-five per cent of its total proceeds in debt and money market"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "assessee for not more than thirty-six months immediately preceding the date of its transfer shall be deemed to be the capital gains arising from the transfer"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "asset": "listed_shares",
+    "bought_on": "2024-08-01",
+    "sold_on": "2025-08-01",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "Exactly 12 months (1 Aug 2024 to 31 Jul 2025): not more than 12"
+  },
+  {
+   "inputs": {
+    "asset": "listed_shares",
+    "bought_on": "2024-08-01",
+    "sold_on": "2025-08-02",
+    "donor_bought_on": null
+   },
+   "expected": "long",
+   "why": "12 months and 1 day before the date of sale"
+  },
+  {
+   "inputs": {
+    "asset": "listed_bonds",
+    "bought_on": "2024-05-10",
+    "sold_on": "2025-06-10",
+    "donor_bought_on": null
+   },
+   "expected": "long",
+   "why": "Listed security: limit 12 months, held 13"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "bought_on": "2023-08-01",
+    "sold_on": "2025-08-01",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "Exactly 24 months: not more than 24"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "bought_on": "2023-07-31",
+    "sold_on": "2025-08-01",
+    "donor_bought_on": null
+   },
+   "expected": "long",
+   "why": "24 months and 1 day"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_shares",
+    "bought_on": "2023-10-01",
+    "sold_on": "2025-09-15",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "Under 24 months; the 12-month limit is only for listed securities"
+  },
+  {
+   "inputs": {
+    "asset": "gold",
+    "bought_on": "2023-01-10",
+    "sold_on": "2025-06-10",
+    "donor_bought_on": null
+   },
+   "expected": "long",
+   "why": "29 months: over 24; the former 36-month limit no longer applies"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_bonds",
+    "bought_on": "2015-04-01",
+    "sold_on": "2025-08-01",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "Section 50AA(b): always short-term when transferred on or after 23 July 2024"
+  },
+  {
+   "inputs": {
+    "asset": "debt_fund",
+    "bought_on": "2023-04-01",
+    "sold_on": "2025-12-01",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "Section 50AA(a): acquired on or after 1 April 2023, always short-term although held 32 months"
+  },
+  {
+   "inputs": {
+    "asset": "business_undertaking",
+    "bought_on": "2022-08-01",
+    "sold_on": "2025-08-01",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "Section 50B: exactly 36 months, not more than 36"
+  },
+  {
+   "inputs": {
+    "asset": "business_undertaking",
+    "bought_on": "2022-07-31",
+    "sold_on": "2025-08-01",
+    "donor_bought_on": null
+   },
+   "expected": "long",
+   "why": "Section 50B: 36 months and 1 day"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "bought_on": "2025-05-01",
+    "sold_on": "2025-08-01",
+    "donor_bought_on": "2020-01-01"
+   },
+   "expected": "long",
+   "why": "Gift: giver's period since 2020 is added, over 24 months"
+  }
+ ],
+ "notes": [
+  "Counting of days: I count the day of purchase and leave out the day of sale ('immediately preceding the date of its transfer'). The Act in the folder has no express rule for this; leaving out the day of purchase as well would move the limit by one day and turn the 'one day more' cases to short.",
+  "A debt fund gifted after 1 April 2023 but bought by the giver before that date is not tested: section 50AA does not say whether 'acquired' means the gift or the giver's purchase.",
+  "A gifted business undertaking is not tested: section 50B speaks of 'owned and held by an assessee' and does not itself add the giver's period.",
+  "The definition of Specified Mutual Fund was replaced with effect from 1-4-2026 (AY 2026-27); a fund with over 90% in bonds is inside it."
+ ]
+}

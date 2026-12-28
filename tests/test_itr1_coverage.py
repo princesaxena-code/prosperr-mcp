@@ -145,10 +145,16 @@ def dividend(periods, **kw):
 
 def test_234c_leaves_out_dividend_not_yet_received():
     assert dividend(None)["interest_234C"] == 2626 and dividend(None)["warnings"]
-    assert dividend([0, 0, 0, 200000, 0])["interest_234C"] == 520
     paid = [{"paid_on": "2026-03-25", "amount": 52000}]
+    assert dividend([0, 0, 0, 200000, 0], advance_tax=paid)["interest_234C"] == 520
     assert dividend([0, 0, 0, 0, 200000], advance_tax=paid)["interest_234C"] == 0
-    assert dividend([0, 0, 0, 0, 200000])["interest_234C"] == 520
+
+
+def test_234c_counts_the_dividend_from_june_if_its_tax_was_not_paid():
+    # 78 x 3 + 234 x 3 + 390 x 3 + 520, as if it had come in April: the first proviso needs the tax to be paid by 31 March.
+    assert dividend([0, 0, 0, 200000, 0])["interest_234C"] == dividend([0, 0, 0, 0, 200000])["interest_234C"] == 2626
+    almost = [{"paid_on": "2026-03-25", "amount": 51000}]
+    assert dividend([0, 0, 0, 0, 200000], advance_tax=almost)["interest_234C"] == 2626
 
 
 def test_inconsistent_input_is_rejected():

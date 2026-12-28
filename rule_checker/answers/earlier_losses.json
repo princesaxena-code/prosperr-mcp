@@ -1,0 +1,206 @@
+{
+ "id": "earlier_losses",
+ "status": "clear",
+ "rule": "House loss: only against house property income, for 8 assessment years after the loss year; section 80 does not name 71B, so a late return does not lose it. Arrears of rent are house property income after a 30% deduction (25A). Short-term capital loss: against any capital gain; long-term capital loss: only against long-term gains; both 8 years. Race horse loss: only against race horse income, 4 years. Capital and race horse losses need the return of the loss year filed by its due date (section 80). So for AY 2026-27 the oldest usable year is 2018-19, or 2022-23 for race horses. The amount is the lower of the loss and the income. The Rs 1,25,000 in 112A does not reduce the gain before set-off.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) be set off against the income from house property assessable for that assessment year; and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "shall be carried forward to the following assessment year, not being more than eight assessment years immediately succeeding the assessment year for which"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) No loss shall be carried forward under this section for more than eight assessment years immediately succeeding the assessment year for which the loss"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) in so far as such loss relates to a long-term capital asset, it shall be set off against income, if any, under the head \"Capital gains\" assessable for that"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) in so far as such loss relates to a short-term capital asset, it shall be set off against income, if any, under the head \"Capital gains\" assessable for that"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "assessment year in respect of any other capital asset not being a short-term capital asset;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "however, that no portion of the loss shall be carried forward for more than four assessment years immediately succeeding the assessment year for"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "provisions of sub-section (3) of section 139, shall be carried forward and set off under sub-section (1) of section 72 or sub-section (2) of section 73 or sub-"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "section (2) of section 73A or sub-section (1) or sub-section (3) of section 74 or sub-section (3) of section 74A."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) A sum equal to thirty per cent of the arrears of rent or the unrealised rent referred to in sub-section (1) shall be allowed as deduction."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "share in a company or a unit of an equity oriented fund or a unit of a business trust, made on or after the 1st day of April, 2018."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(i) the amount of income-tax calculated on such long-term capital gains exceeding one lakh twenty-five thousand rupees"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "loss_from": "house_property",
+    "assessment_year": "2018-19",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "house",
+    "income": 300000
+   },
+   "expected": 200000,
+   "why": "Year 8 of 8. Income 300000 less 30% = 210000. Lower of loss 200000 and income 210000 = 200000."
+  },
+  {
+   "inputs": {
+    "loss_from": "house_property",
+    "assessment_year": "2024-25",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "house",
+    "income": 200000
+   },
+   "expected": 140000,
+   "why": "Year 2 of 8. Income 200000 less 30% = 140000. Lower of loss 200000 and income 140000 = 140000."
+  },
+  {
+   "inputs": {
+    "loss_from": "house_property",
+    "assessment_year": "2023-24",
+    "that_return_on_time": false,
+    "loss": 150000,
+    "income_from": "house",
+    "income": 300000
+   },
+   "expected": 150000,
+   "why": "Year 3 of 8. Income 300000 less 30% = 210000. Late return does not matter: section 80 does not name 71B. Lower of loss 150000 and income 210000 = 150000."
+  },
+  {
+   "inputs": {
+    "loss_from": "house_property",
+    "assessment_year": "2025-26",
+    "that_return_on_time": true,
+    "loss": 150000,
+    "income_from": "salary",
+    "income": 1200000
+   },
+   "expected": 0,
+   "why": "A brought forward house_property loss cannot go against salary income: 0."
+  },
+  {
+   "inputs": {
+    "loss_from": "short_term",
+    "assessment_year": "2018-19",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "long_term_shares",
+    "income": 100000
+   },
+   "expected": 100000,
+   "why": "Year 8 of 8. Lower of loss 200000 and income 100000 = 100000."
+  },
+  {
+   "inputs": {
+    "loss_from": "short_term",
+    "assessment_year": "2023-24",
+    "that_return_on_time": false,
+    "loss": 80000,
+    "income_from": "short_term_shares",
+    "income": 200000
+   },
+   "expected": 0,
+   "why": "The return of the loss year was late, so section 80 bars set-off: 0."
+  },
+  {
+   "inputs": {
+    "loss_from": "short_term",
+    "assessment_year": "2025-26",
+    "that_return_on_time": true,
+    "loss": 80000,
+    "income_from": "short_term_shares",
+    "income": 200000
+   },
+   "expected": 80000,
+   "why": "Year 1 of 8. Lower of loss 80000 and income 200000 = 80000."
+  },
+  {
+   "inputs": {
+    "loss_from": "long_term",
+    "assessment_year": "2019-20",
+    "that_return_on_time": true,
+    "loss": 150000,
+    "income_from": "long_term_shares",
+    "income": 400000
+   },
+   "expected": 150000,
+   "why": "Year 7 of 8. Lower of loss 150000 and income 400000 = 150000."
+  },
+  {
+   "inputs": {
+    "loss_from": "long_term",
+    "assessment_year": "2024-25",
+    "that_return_on_time": true,
+    "loss": 150000,
+    "income_from": "short_term_shares",
+    "income": 400000
+   },
+   "expected": 0,
+   "why": "A brought forward long_term loss cannot go against short_term_shares income: 0."
+  },
+  {
+   "inputs": {
+    "loss_from": "race_horses",
+    "assessment_year": "2022-23",
+    "that_return_on_time": true,
+    "loss": 100000,
+    "income_from": "race_horses",
+    "income": 250000
+   },
+   "expected": 100000,
+   "why": "Year 4 of 4. Lower of loss 100000 and income 250000 = 100000."
+  },
+  {
+   "inputs": {
+    "loss_from": "race_horses",
+    "assessment_year": "2021-22",
+    "that_return_on_time": true,
+    "loss": 100000,
+    "income_from": "race_horses",
+    "income": 250000
+   },
+   "expected": 0,
+   "why": "AY 2026-27 is year 5 after the loss year; the limit is 4: expired, 0."
+  },
+  {
+   "inputs": {
+    "loss_from": "race_horses",
+    "assessment_year": "2024-25",
+    "that_return_on_time": false,
+    "loss": 100000,
+    "income_from": "race_horses",
+    "income": 250000
+   },
+   "expected": 0,
+   "why": "The return of the loss year was late, so section 80 bars set-off: 0."
+  }
+ ],
+ "notes": [
+  "No case is given for a long-term loss of AY 2018-19: a long-term gain on listed shares with STT paid was exempt under section 10(38) for transfers before 1 April 2018, so whether such a loss could be carried forward at all is doubtful. The inputs do not say whether STT was paid. The engine should not silently allow it.",
+  "House loss cases assume the loss was validly carried forward. If the loss year was itself taxed in the new regime, section 115BAC(3) treats the house loss as used up; the inputs do not ask for that year's regime.",
+  "Race horses: the owner must still carry on the activity this year (proviso to 74A(3)(a)); a profit from it shows that."
+ ]
+}

@@ -1,0 +1,246 @@
+{
+ "id": "regime_deductions",
+ "status": "clear",
+ "rule": "Under section 115BAC(1A) total income is computed without any Chapter VI-A deduction except sections 80CCD(2), 80CCH(2) and 80JJAA. Of the sections asked about, only 80CCD(2), the employer's contribution, survives. A person who has opted out under section 115BAC(6) is outside that bar, so each section is allowed when its own conditions are met. Section 80CCD(2) also covers an employer that is not a Government (14% of salary in the new regime, 10% in the old).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "section 35AD or section 35CCC or under any of the provisions of Chapter VI-A other than the provisions of sub-section (2) of section 80CCD or\n         sub-section (2) of section 80CCH or section 80JJAA;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) For the purposes of sub-section (1A), the total income of the person referred to therein, shall be computed—"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(6) Nothing contained in sub-section (1A) shall apply to a person where an option is exercised by such person, in the manner as may be prescribed, for any\nassessment year"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) ten per cent, where such contribution is made by any other employer,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "have effect as if for the words \"ten per cent\" referred to in clause (b), the words \"fourteen per cent\" had been substituted."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "of this Chapter, the deductions specified in sections 80C to 80U."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80C"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80C"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80CCD(1B)"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80CCD(1B)"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80CCD(2)"
+   },
+   "expected": true,
+   "why": "Section 115BAC(2)(i) keeps section 80CCD(2)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80CCD(2)"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80D"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80D"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80DD"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80DD"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80DDB"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80DDB"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80E"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80E"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80G"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80G"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80GG"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80GG"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80GGA"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80GGA"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80GGC"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80GGC"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80TTA"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80TTA"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80U"
+   },
+   "expected": false,
+   "why": "Chapter VI-A deduction that section 115BAC(2)(i) does not keep."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80U"
+   },
+   "expected": true,
+   "why": "Section 115BAC(1A) does not apply after opting out, so its bar does not either; the conditions of the section are met."
+  }
+ ],
+ "notes": [
+  "Portal rule 342 (itr2.txt) bars the same twelve sections in the new regime.",
+  "80GGA is closed to anyone with business or professional income (sub-section (3)); this person has a salary and the question says every condition is met.",
+  "26 cases, as the question asks for each section in each regime."
+ ]
+}

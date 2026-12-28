@@ -1,0 +1,113 @@
+{
+ "id": "nps_no_job",
+ "status": "clear",
+ "rule": "A person who is not an employee may deduct own NPS contributions under 80CCD(1) up to 20% of gross total income, and the 80CCE ceiling of 1,50,000 applies to 80CCD(1) even when it is the only deduction. Deduction = lowest of contribution, 20% of gross total income and 1,50,000.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) in any other case, twenty per cent of his gross total income in the previous year."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "employed by any other employer, or any other assessee, being an individual] has in the previous year paid or deposited any amount in his account under a"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80CCE. The aggregate amount of deductions under section 80C, section 80CCC and sub-section (1) of section 80CCD shall not, in any case, exceed one\nhundred and fifty thousand rupees."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gross_total_income": 600000,
+    "own_nps": 119999
+   },
+   "expected": 119999,
+   "why": "20% = 1,20,000; contribution is lower"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 600000,
+    "own_nps": 120000
+   },
+   "expected": 120000,
+   "why": "exactly 20%"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 600000,
+    "own_nps": 120001
+   },
+   "expected": 120000,
+   "why": "cut to 20% = 1,20,000"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 400000,
+    "own_nps": 60000
+   },
+   "expected": 60000,
+   "why": "20% = 80,000, so in full; the 10% employee limit does not apply"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 749995,
+    "own_nps": 200000
+   },
+   "expected": 149999,
+   "why": "20% = 1,49,999, just under 1,50,000"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 750000,
+    "own_nps": 200000
+   },
+   "expected": 150000,
+   "why": "20% = 1,50,000, equal to the 80CCE ceiling"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 750005,
+    "own_nps": 200000
+   },
+   "expected": 150000,
+   "why": "20% = 1,50,001, cut to 1,50,000 by 80CCE"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "own_nps": 149999
+   },
+   "expected": 149999,
+   "why": "20% = 2,00,000; contribution under both limits"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "own_nps": 150001
+   },
+   "expected": 150000,
+   "why": "20% = 2,00,000; 80CCE allows 1,50,000"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 2000000,
+    "own_nps": 500000
+   },
+   "expected": 150000,
+   "why": "20% = 4,00,000; 80CCE allows 1,50,000"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 300000,
+    "own_nps": 0
+   },
+   "expected": 0,
+   "why": "nothing paid"
+  }
+ ],
+ "notes": [
+  "Portal rules agree (ITR-1 rules 1 and 2).",
+  "As asked, (1B) is left out, though an amount not allowed under (1) could be claimed there up to 50,000."
+ ]
+}

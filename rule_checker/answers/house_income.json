@@ -1,0 +1,202 @@
+{
+ "id": "house_income",
+ "status": "unclear",
+ "rule": "Let out, both regimes: annual rent, less rent that cannot be realised, less municipal taxes actually paid by the owner = annual value; deduct 30% of it and all the loan interest (no ceiling); the result may be a loss. Self-occupied: annual value nil, no 30%. Interest in the old regime is deductible up to Rs 2,00,000 (loan after 1 April 1999, bought within five years); in the new regime none, by section 115BAC(2)(i). In every case arrears of rent received in the year are added, less 30%. Section 115BAC(2)(ii)(b) only stops set-off against other heads, so the loss under this head is still computed.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "cannot actually occupy it due to any reason.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) a sum equal to thirty per cent of the annual value;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "amount of deduction or, as the case may be, the aggregate of the amounts of deduction under this clause shall not exceed two lakh rupees."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "include, subject to such rules as may be made in this behalf, the amount of rent which the owner cannot realise."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that the taxes levied by any local authority in respect of the property shall be deducted (irrespective of the previous year in which the liability to"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) A sum equal to thirty per cent of the arrears of rent or the unrealised rent referred to in sub-section (1) shall be allowed as deduction."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "prescribed for this purpose) or clause (17) or clause (32), of section 10 or section 10AA or clause (ii) or clause (iii) of section 16 or clause (b) of"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "section 24 in respect of the property referred to in sub-section (2) of section 23 or clause (iia) of sub-section (1) of section 32 or section 32AD or"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "use": "let_out",
+    "annual_rent": 300000,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 20000,
+    "loan_interest": 150000,
+    "old_rent_received": 0
+   },
+   "expected": 46000,
+   "why": "300000-20000=280000; less 30% 84000; less interest 150000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "use": "let_out",
+    "annual_rent": 300000,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 20000,
+    "loan_interest": 500000,
+    "old_rent_received": 0
+   },
+   "expected": -304000,
+   "why": "196000 - 500000: interest on a let house is allowed in full in the new regime."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "let_out",
+    "annual_rent": 300000,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 20000,
+    "loan_interest": 500000,
+    "old_rent_received": 0
+   },
+   "expected": -304000,
+   "why": "196000 - 500000: the 2 lakh ceiling is only for self-occupied houses."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "use": "let_out",
+    "annual_rent": 360000,
+    "rent_not_recovered": 60000,
+    "municipal_taxes_paid": 20000,
+    "loan_interest": 0,
+    "old_rent_received": 0
+   },
+   "expected": 196000,
+   "why": "360000-60000-20000=280000; less 30%. Assumes the reasonable rent is not above 300000 (see notes)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "let_out",
+    "annual_rent": 360000,
+    "rent_not_recovered": 60000,
+    "municipal_taxes_paid": 20000,
+    "loan_interest": 100000,
+    "old_rent_received": 50000
+   },
+   "expected": 131000,
+   "why": "196000 - 100000 + 70% of 50000 (35000). Same assumption on reasonable rent (see notes)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 199999,
+    "old_rent_received": 0
+   },
+   "expected": -199999,
+   "why": "Below the ceiling."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 200000,
+    "old_rent_received": 0
+   },
+   "expected": -200000,
+   "why": "Exactly the ceiling."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 200001,
+    "old_rent_received": 0
+   },
+   "expected": -200000,
+   "why": "Limited to 200000, not 30000: bought in time with a loan after 1 April 1999."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 200000,
+    "old_rent_received": 0
+   },
+   "expected": 0,
+   "why": "No interest deduction for a self-occupied house in the new regime."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 200000,
+    "old_rent_received": 100000
+   },
+   "expected": 70000,
+   "why": "Interest barred; arrears 100000 less 30% are still taxed."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 250000,
+    "old_rent_received": 100000
+   },
+   "expected": -130000,
+   "why": "-200000 + 70000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "let_out",
+    "annual_rent": 300000,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 0,
+    "old_rent_received": 100000
+   },
+   "expected": 280000,
+   "why": "210000 + 70000: the 30% applies to both."
+  }
+ ],
+ "notes": [
+  "Why unclear: a fact is missing when rent_not_recovered is above 0. Rent that cannot be realised is taken out of the 'actual rent' in section 23(1)(b), not out of the reasonable rent in clause (a). If what is left is below the reasonable rent, clause (a) sets the annual value and the unrecovered rent gives less relief or none. The question says only that annual_rent is not below the reasonable rent. Cases 4 and 5 assume the reasonable rent does not exceed annual_rent less rent_not_recovered. The other cases are not affected.",
+  "ITR-2 portal rules 75-76 compute annual value by simply subtracting the unrecovered rent and taxes from the rent, without that comparison.",
+  "The Rs 2 lakh ceiling needs the lender's certificate under the third proviso to section 24; the cases assume the owner has it. Without it the limit is Rs 30,000."
+ ]
+}

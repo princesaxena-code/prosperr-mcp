@@ -45,20 +45,25 @@ Where the department's tools and the Act differ, the engine follows the Act:
 - NPS limits (s.80CCD): on basic pay and DA. The utility uses the whole salary, so it can allow more.
 - ITR-1's limit of Rs 50 lakh (Rule 12): on total income with tax-free gains u/s 112A. The utility leaves them out, and then charges no surcharge.
 - s.234C: no interest for June or September once 12% or 36% is paid. The website calculator charges it.
+- s.234C on a gain or dividend that came later: left out of the earlier instalments only if its tax was then paid in full by 31 March.
+
+Some figures the department's utility works out by itself, so another figure in the return would not match its own. There the engine keeps the
+utility's figure and warns with what the Act gives (`prosperr/act_differences.py`): the Rs 12 lakh rebate limit with gains or other income at
+special rates, earlier minimum tax credit, and family pension in the new regime.
 
 Not supported: document reading, filing JSON, interest u/s 234D on excess refunds.
 
 ## A second opinion on the rules
 
-`rule_checker/` has an agent read only the law, work out what a rule should give, and compares that with the engine. So far it covers 10 rules;
-the result is in `rule_checker/REPORT.md`. No client data is used.
+`rule_checker/` has an agent read only the law, work out what a rule should give, and compares that with the engine. It covers 75 rules;
+the result is in `rule_checker/REPORT.md`, and what we make of each difference in `rule_checker/FINDINGS.md`. No client data is used.
 
 1. `.venv/bin/python -m rule_checker prepare FOLDER`: a new folder outside the project, with the law and the questions, and nothing of ours.
 2. In Claude Code, ask the `rule-checker` agent to answer the questions in that folder. It is told to stay in it, but nothing forces it to: look at the files it opened.
 3. Copy the folder's `answers/` to `rule_checker/answers/` and run `.venv/bin/python -m rule_checker check`. It also plants known mistakes in the
    engine for a moment, to see whether the agent's cases notice them.
 
-To add a rule, put its question in `rule_checker/rules.py`, without giving away our reading, and at least one mistake in `mistakes.py`. When a rule
+To add a rule, put its question in the right file of `rule_checker/rules/`, without giving away our reading, and at least one mistake in `planted.py`. When a rule
 changes, ask the agent again. The agent is an AI too: a match is not a sign-off by a chartered accountant.
 
 ## Drafts, questions and doubts

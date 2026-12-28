@@ -1,0 +1,161 @@
+{
+ "id": "share_losses",
+ "status": "clear",
+ "rule": "A short-term loss is first set off against long-term gains of the year (70(2)); a long-term loss only against long-term gains (70(3)), never short-term gains. Neither is set off against interest (71(3)). The Rs 1,25,000 in section 112A is only a tax threshold on the long-term gain that is left, so the short-term loss is absorbed by the full gain. What is left is carried forward (74) only if the return is filed by the due date under 139(1) (sections 80, 139(3)): 31 July 2026 for a person with no business income. The new regime does not restrict capital losses.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "shall be entitled to have the amount of such loss set off against the income, if any, as arrived at under a similar computation made for the assessment year in"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "for the assessment year in respect of any other capital asset not being a short-term capital asset."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "under any other head of income, the assessee shall not be entitled to have such loss set off against income under the other head."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80. Notwithstanding anything contained in this Chapter, no loss which has not been determined in pursuance of a return filed in accordance with the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "section 73A or sub-section (1) or sub-section (3) of section 74, or sub- section (3) of section 74A, he may furnish, within the time allowed under sub- section"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "4.           Any other assessee.                                      31st July."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(i) the amount of income-tax calculated on such long-term capital gains exceeding one lakh twenty-five thousand rupees"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -150000,
+    "long_term": 50000,
+    "filed_on": "2026-07-31"
+   },
+   "expected": 100000,
+   "why": "After set-off within capital gains: short-term loss left 100000, long-term loss left 0. Filed in time: 100000."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -150000,
+    "long_term": 50000,
+    "filed_on": "2026-08-01"
+   },
+   "expected": 0,
+   "why": "After set-off within capital gains: short-term loss left 100000, long-term loss left 0. Filed after 31 July 2026, so section 80 bars carry forward: 0."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -150000,
+    "long_term": 50000,
+    "filed_on": "2026-07-30"
+   },
+   "expected": 100000,
+   "why": "After set-off within capital gains: short-term loss left 100000, long-term loss left 0. Filed in time: 100000."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -150000,
+    "long_term": 100000,
+    "filed_on": "2026-07-20"
+   },
+   "expected": 50000,
+   "why": "After set-off within capital gains: short-term loss left 50000, long-term loss left 0. Filed in time: 50000."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -100000,
+    "long_term": 100000,
+    "filed_on": "2026-07-20"
+   },
+   "expected": 0,
+   "why": "After set-off within capital gains: short-term loss left 0, long-term loss left 0. Filed in time: 0."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -100001,
+    "long_term": 100000,
+    "filed_on": "2026-07-20"
+   },
+   "expected": 1,
+   "why": "After set-off within capital gains: short-term loss left 1, long-term loss left 0. Filed in time: 1."
+  },
+  {
+   "inputs": {
+    "asked": "long_term",
+    "short_term": 300000,
+    "long_term": -100000,
+    "filed_on": "2026-07-31"
+   },
+   "expected": 100000,
+   "why": "After set-off within capital gains: short-term loss left 0, long-term loss left 100000. Filed in time: 100000."
+  },
+  {
+   "inputs": {
+    "asked": "long_term",
+    "short_term": 300000,
+    "long_term": -100000,
+    "filed_on": "2026-08-31"
+   },
+   "expected": 0,
+   "why": "After set-off within capital gains: short-term loss left 0, long-term loss left 100000. Filed after 31 July 2026, so section 80 bars carry forward: 0."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -70000,
+    "long_term": -40000,
+    "filed_on": "2026-07-15"
+   },
+   "expected": 70000,
+   "why": "After set-off within capital gains: short-term loss left 70000, long-term loss left 40000. Filed in time: 70000."
+  },
+  {
+   "inputs": {
+    "asked": "long_term",
+    "short_term": -70000,
+    "long_term": -40000,
+    "filed_on": "2026-07-15"
+   },
+   "expected": 40000,
+   "why": "After set-off within capital gains: short-term loss left 70000, long-term loss left 40000. Filed in time: 40000."
+  },
+  {
+   "inputs": {
+    "asked": "long_term",
+    "short_term": -150000,
+    "long_term": 50000,
+    "filed_on": "2026-07-15"
+   },
+   "expected": 0,
+   "why": "After set-off within capital gains: short-term loss left 100000, long-term loss left 0. Filed in time: 0."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": 300000,
+    "long_term": -100000,
+    "filed_on": "2026-07-15"
+   },
+   "expected": 0,
+   "why": "After set-off within capital gains: short-term loss left 0, long-term loss left 100000. Filed in time: 0."
+  }
+ ],
+ "notes": [
+  "The due date is 31 July 2026 by the table in Explanation 2 to section 139(1), substituted by the Finance Act 2026 from 1 March 2026. No order extending the date for this year is in the folder; if one exists, the late cases change.",
+  "The 31 August date in the new table is only for people with business income whose accounts are not audited (and partners); it does not apply here."
+ ]
+}

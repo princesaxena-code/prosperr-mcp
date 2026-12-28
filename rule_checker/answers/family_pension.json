@@ -1,0 +1,121 @@
+{
+ "id": "family_pension",
+ "status": "clear",
+ "rule": "The deduction is the lower of one-third of the family pension and Rs 15,000, in both regimes for this year. The Rs 25,000 limit in the proviso to section 57(iia) applies only where tax is computed under clause (ii) of section 115BAC(1A). From 1 April 2026 clause (ii) covers only the assessment year beginning 1 April 2025; assessment year 2026-27 is computed under the new clause (iii), which the proviso does not name.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(iia) in the case of income in the nature of family pension, a deduction of a sum equal to thirty-three and one-third per cent of such income or fifteen"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[Provided that in a case where income-tax is computed under clause (ii) of sub-section (1A) of section 115BAC, the provisions of this clause"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "shall have effect as if for the words \"fifteen thousand rupees\", the words \"twenty-five thousand rupees\" had been substituted.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) for any previous year relevant to the assessment year beginning on 33[***] the 1st day of April, 2025, shall be computed at the rate of tax given in"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "33. Words \"or after\" omtt. by Act No. 7 of 2025, w.e.f. 1-4-2026."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(iii) for any previous year relevant to the assessment year beginning on or after the 1st April, 2026, shall be computed at the rate of tax given in the"
+  },
+  {
+   "file": "law/finance_act_2025.txt",
+   "text": "“or clause (iii)” shall be inserted and shall be deemed to have been inserted with"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "family_pension": 30000
+   },
+   "expected": 10000,
+   "why": "One-third, 10000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "family_pension": 44997
+   },
+   "expected": 14999,
+   "why": "One-third, just below 15000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "family_pension": 45000
+   },
+   "expected": 15000,
+   "why": "One-third equals 15000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "family_pension": 45003
+   },
+   "expected": 15000,
+   "why": "One-third is 15001; limited to 15000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "family_pension": 300000
+   },
+   "expected": 15000,
+   "why": "Limited to 15000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "family_pension": 30000
+   },
+   "expected": 10000,
+   "why": "One-third, 10000, under any reading."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "family_pension": 45000
+   },
+   "expected": 15000,
+   "why": "One-third equals 15000, under any reading."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "family_pension": 60000
+   },
+   "expected": 15000,
+   "why": "One-third is 20000; limited to 15000, as the 25000 proviso names only clause (ii)."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "family_pension": 75000
+   },
+   "expected": 15000,
+   "why": "One-third is 25000; limited to 15000 by the words of the Act (portal: 25000)."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "family_pension": 300000
+   },
+   "expected": 15000,
+   "why": "Limited to 15000 by the words of the Act (portal: 25000)."
+  }
+ ],
+ "notes": [
+  "A PERSON MUST LOOK AT THIS: ITR-1 portal rule 214 allows up to Rs 25,000 in the new regime. The words of the Act do not support that for assessment year 2026-27. The same gap in section 16(ia) was closed by the amending Act 29 of 2025, which added 'or clause (iii)'; nothing in the folder does so for section 57(iia). It may be a drafting slip, and the portal evidently treats the higher limit as continuing. The Act's words are followed, as instructed. This changes the result for a new-regime pension above Rs 45,000.",
+  "ITR-1 portal rule 53 says the deduction is allowed only outside the new regime, which contradicts portal rule 214 and has no basis in section 115BAC(2)."
+ ]
+}

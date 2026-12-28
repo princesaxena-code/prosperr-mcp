@@ -1,0 +1,198 @@
+{
+ "id": "foreign_tax_credit",
+ "status": "clear",
+ "rule": "The foreign interest is taxed in India in full. Relief (section 90 with a treaty, section 91 without) is worked out by rule 128: the lower of the foreign tax paid and the Indian tax payable on that same income. Indian tax on that income = foreign income x average Indian rate, i.e. (slab tax - section 87A rebate or marginal relief + 4% cess) / total income. Section 91 gives the same result: lower of the Indian rate and the foreign rate on the doubly taxed income. No relief if Indian tax is nil; excess foreign tax is lost.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "[(iii) for any previous year relevant to the assessment year beginning on or after the 1st April, 2026, shall be computed at the rate of tax given in the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "1.          Upto Rs. 4,00,000                                                                                Nil"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "2.          From Rs. 4,00,001 to Rs. 8,00,000                                                                    5 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "3.          From Rs. 8,00,001 to Rs. 12,00,000                                                                   10 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "4.          From Rs. 12,00,001 to Rs. 16,00,000                                                                  15 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "5.          From Rs. 16,00,001 to Rs. 20,00,000                                                                  20 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "6.          From Rs. 20,00,001 to Rs. 24,00,000                                                                  25 per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "7.          Above Rs. 24,00,000                                                                                  30 per cent.                        ]"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(i) the credit shall be the lower of the tax payable under the Act on such income and the foreign tax paid on such income:"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(3) The credit under sub-rule (1) shall be available against the amount of tax, surcharge and cess payable under the Act"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "from the Indian income-tax payable by him of a sum calculated on such doubly taxed income at the Indian rate of tax or the rate of tax of the said country,\nwhichever is the lower"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) the expression \"Indian rate of tax\" means the rate determined by dividing the amount of Indian income-tax after deduction of any relief due under\n        the provisions of this Act but before deduction of any relief due under this Chapter, by the total income;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) does not exceed 2[twelve] hundred thousand rupees, the assessee shall be entitled to a deduction from the amount of income-tax"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "hundred per cent of such income-tax or an amount of 3[sixty] thousand rupees, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "income is in excess of the amount by which the total income exceeds 4[twelve] hundred thousand rupees:"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "increased by the applicable surcharge, for the purposes of the Union, calculated in\n the manner provided therein, shall be further increased by an additional surcharge,\n for the purposes of the Union, to be called the “Health and Education Cess on\n income-tax”, calculated at the rate of four per cent. of such income-tax and\n surcharge so as to fulfil the commitment of the Government to p"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "indian_income": 1200000,
+    "foreign_income": 400000,
+    "foreign_tax": 31199,
+    "treaty": false
+   },
+   "expected": 31199,
+   "why": "total 1600000: slab 120000 - 87A 0 = 120000, with 4% cess 124800; share on foreign income x 400000/1600000 = 31200; foreign tax 31199; lower = 31199. Foreign tax just below."
+  },
+  {
+   "inputs": {
+    "indian_income": 1200000,
+    "foreign_income": 400000,
+    "foreign_tax": 31200,
+    "treaty": true
+   },
+   "expected": 31200,
+   "why": "total 1600000: slab 120000 - 87A 0 = 120000, with 4% cess 124800; share on foreign income x 400000/1600000 = 31200; foreign tax 31200; lower = 31200. Equal."
+  },
+  {
+   "inputs": {
+    "indian_income": 1200000,
+    "foreign_income": 400000,
+    "foreign_tax": 31201,
+    "treaty": false
+   },
+   "expected": 31200,
+   "why": "total 1600000: slab 120000 - 87A 0 = 120000, with 4% cess 124800; share on foreign income x 400000/1600000 = 31200; foreign tax 31201; lower = 31200. Foreign tax just above."
+  },
+  {
+   "inputs": {
+    "indian_income": 1200000,
+    "foreign_income": 400000,
+    "foreign_tax": 50000,
+    "treaty": true
+   },
+   "expected": 31200,
+   "why": "total 1600000: slab 120000 - 87A 0 = 120000, with 4% cess 124800; share on foreign income x 400000/1600000 = 31200; foreign tax 50000; lower = 31200. The top-slab method would wrongly give 50000."
+  },
+  {
+   "inputs": {
+    "indian_income": 800000,
+    "foreign_income": 400000,
+    "foreign_tax": 40000,
+    "treaty": true
+   },
+   "expected": 0,
+   "why": "total 1200000: slab 60000 - 87A 60000 = 0, with 4% cess 0; share on foreign income x 400000/1200000 = 0; foreign tax 40000; lower = 0. Rebate leaves no Indian tax."
+  },
+  {
+   "inputs": {
+    "indian_income": 1000000,
+    "foreign_income": 250000,
+    "foreign_tax": 30000,
+    "treaty": false
+   },
+   "expected": 10400,
+   "why": "total 1250000: slab 67500 - 87A 17500 = 50000, with 4% cess 52000; share on foreign income x 250000/1250000 = 10400; foreign tax 30000; lower = 10400. Marginal relief counts; ignoring it gives 14040."
+  },
+  {
+   "inputs": {
+    "indian_income": 1800000,
+    "foreign_income": 600000,
+    "foreign_tax": 77000,
+    "treaty": true
+   },
+   "expected": 77000,
+   "why": "total 2400000: slab 300000 - 87A 0 = 300000, with 4% cess 312000; share on foreign income x 600000/2400000 = 78000; foreign tax 77000; lower = 77000. Without cess the cap would be 75000."
+  },
+  {
+   "inputs": {
+    "indian_income": 1800000,
+    "foreign_income": 600000,
+    "foreign_tax": 90000,
+    "treaty": false
+   },
+   "expected": 78000,
+   "why": "total 2400000: slab 300000 - 87A 0 = 300000, with 4% cess 312000; share on foreign income x 600000/2400000 = 78000; foreign tax 90000; lower = 78000."
+  },
+  {
+   "inputs": {
+    "indian_income": 0,
+    "foreign_income": 2000000,
+    "foreign_tax": 500000,
+    "treaty": true
+   },
+   "expected": 208000,
+   "why": "total 2000000: slab 200000 - 87A 0 = 200000, with 4% cess 208000; share on foreign income x 2000000/2000000 = 208000; foreign tax 500000; lower = 208000. All income foreign."
+  },
+  {
+   "inputs": {
+    "indian_income": 4000000,
+    "foreign_income": 1000000,
+    "foreign_tax": 300000,
+    "treaty": false
+   },
+   "expected": 224640,
+   "why": "total 5000000: slab 1080000 - 87A 0 = 1080000, with 4% cess 1123200; share on foreign income x 1000000/5000000 = 224640; foreign tax 300000; lower = 224640."
+  },
+  {
+   "inputs": {
+    "indian_income": 1200000,
+    "foreign_income": 400000,
+    "foreign_tax": 0,
+    "treaty": true
+   },
+   "expected": 0,
+   "why": "total 1600000: slab 120000 - 87A 0 = 120000, with 4% cess 124800; share on foreign income x 400000/1600000 = 31200; foreign tax 0; lower = 0. No foreign tax."
+  },
+  {
+   "inputs": {
+    "indian_income": 200000,
+    "foreign_income": 100000,
+    "foreign_tax": 10000,
+    "treaty": false
+   },
+   "expected": 0,
+   "why": "total 300000: slab 0 - 87A 0 = 0, with 4% cess 0; share on foreign income x 100000/300000 = 0; foreign tax 10000; lower = 0. Below the nil slab limit."
+  }
+ ],
+ "notes": [
+  "Section 91 itself defines the average rate for a country without a treaty. For a treaty country rule 128(5) says only 'tax payable under the Act on such income'. I read that as the same average rate, the only method the Act gives; a treaty's own wording is not in the folder. This matters for the case with foreign tax 50000 under a treaty.",
+  "Cess is included in the Indian tax because rule 128(3) allows the credit against tax, surcharge and cess and the Finance Act adds cess to the income-tax.",
+  "Relief is given before any rounding of tax payable under section 288B; the cases come out to whole rupees."
+ ]
+}
