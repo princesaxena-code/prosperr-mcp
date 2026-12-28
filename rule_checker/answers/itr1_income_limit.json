@@ -1,0 +1,21 @@
+{"id":"itr1_income_limit","status":"clear",
+"rule":"Rule 12(1)(a) puts a resident individual in ITR-1, but its proviso (IV) shuts out a person whose total income exceeds fifty lakh rupees. Total income is all income computed under the Act. A gain within section 112A is part of it: section 112A(2) only leaves the first 1,25,000 of the gain untaxed and does not take it out of total income. So ITR-1 is allowed on the income limit if interest plus the gain is not more than 50,00,000. Exactly 50,00,000 is allowed.",
+"quotes":[
+{"file":"law/income_tax_rules_1962.txt","text":"[(IV) has total income, exceeding fifty lakh rupees;"},
+{"file":"law/income_tax_rules_1962.txt","text":"Provided that the provisions of this clause shall not apply to a person who,—"},
+{"file":"law/income_tax_act_1961.txt","text":"(45) \"total income\" means the total amount of income referred to in section 5, computed in the manner laid down in this Act ;"},
+{"file":"law/income_tax_act_1961.txt","text":"(i) the total income includes any income chargeable under the head \"Capital gains\";"},
+{"file":"law/income_tax_act_1961.txt","text":"[(i) the amount of income-tax calculated on such long-term capital gains exceeding one lakh twenty-five thousand rupees––"},
+{"file":"law/income_tax_act_1961.txt","text":"(ii) the amount of income-tax payable on the total income as reduced by the amount of long-term capital gains referred to in sub-section (1) as if the"}],
+"cases":[
+{"inputs":{"other_income":4999990,"gain_112a":0},"expected":true,"why":"Total 49,99,990, below 50,00,000."},
+{"inputs":{"other_income":5000000,"gain_112a":0},"expected":true,"why":"Total exactly 50,00,000, which does not exceed the limit."},
+{"inputs":{"other_income":5000010,"gain_112a":0},"expected":false,"why":"Total 50,00,010 exceeds 50,00,000."},
+{"inputs":{"other_income":4874990,"gain_112a":125000},"expected":true,"why":"Total 49,99,990."},
+{"inputs":{"other_income":4875000,"gain_112a":125000},"expected":true,"why":"Total exactly 50,00,000."},
+{"inputs":{"other_income":4875010,"gain_112a":125000},"expected":false,"why":"Total 50,00,010 with the gain, though interest alone is below 50,00,000."},
+{"inputs":{"other_income":5000000,"gain_112a":10},"expected":false,"why":"Total 50,00,010. Leaving the gain out would wrongly allow ITR-1."},
+{"inputs":{"other_income":4950000,"gain_112a":100000},"expected":false,"why":"Total 50,50,000."},
+{"inputs":{"other_income":1000000,"gain_112a":125000},"expected":true,"why":"Total 11,25,000."}],
+"notes":["The CBDT's ITR-1 validation rule 117 differs: 'Total income excluding LTCG C3 (a)(iii) should not be greater than Rs 50 lakhs.' It leaves the section 112A gain out, so the portal's check would pass the three cases where only the gain takes the total above 50,00,000. The cases follow the Rules, as instructed.",
+"Rule 12(1)(a) as given in the folder lists salaries or family pension, house property and other sources. It does not mention a section 112A gain at all, though the validation rules provide for one in ITR-1. The question says nothing else rules out ITR-1, so I tested only the income limit. The notified ITR-1 form is not in the folder, so I could not check its heading."]}

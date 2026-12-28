@@ -1,0 +1,35 @@
+{
+ "id": "share_gains",
+ "status": "clear",
+ "rule": "Section 112A applies: long-term gain on listed equity shares with securities transaction tax paid. For a transfer on or after 23 July 2024 the tax is 12.5% of the gain above Rs 1,25,000. A resident individual whose other total income is below the maximum amount not chargeable to tax first reduces the gain by that shortfall, and the Rs 1,25,000 limit is then applied to what is left. For AY 2026-27 under section 115BAC(1A) the amount not chargeable is Rs 4,00,000. So tax = 12.5% x max(0, gain - max(0, 4,00,000 - other income) - 1,25,000). The section 87A rebate never reduces this tax: section 112A(6) gives the rebate only from the tax on the total income as reduced by the tax on these gains.",
+ "quotes": [
+  {"file": "law/income_tax_act_1961.txt", "text": "[(i) the amount of income-tax calculated on such long-term capital gains exceeding one lakh twenty-five thousand rupees––"},
+  {"file": "law/income_tax_act_1961.txt", "text": "(b) on long-term capital gains, at the rate of twelve and one-half per cent for any transfer which takes place on or after the 23rd day of July,"},
+  {"file": "law/income_tax_act_1961.txt", "text": "Provided that in the case of an individual or a Hindu undivided family, being a resident, where the total income as reduced by such long-term capital gains"},
+  {"file": "law/income_tax_act_1961.txt", "text": "is below the maximum amount which is not chargeable to income-tax, then, the long-term capital gains, for the purposes of clause (i), shall be reduced by"},
+  {"file": "law/income_tax_act_1961.txt", "text": "the amount by which the total income as so reduced falls short of the maximum amount which is not chargeable to income-tax."},
+  {"file": "law/income_tax_act_1961.txt", "text": "[(iii) for any previous year relevant to the assessment year beginning on or after the 1st April, 2026, shall be computed at the rate of tax given in the"},
+  {"file": "law/finance_act_2026.txt", "text": "4.        Assessee whose income is chargeable to tax           Rs. 4,00,000."},
+  {"file": "law/income_tax_act_1961.txt", "text": "(6) Where the total income of an assessee includes any long-term capital gains referred to in sub-section (1), the rebate under section 87A shall be allowed"},
+  {"file": "law/income_tax_act_1961.txt", "text": "from the income-tax on the total income as reduced by tax payable on such capital gains."}
+ ],
+ "cases": [
+  {"inputs": {"other_income": 1000000, "gain": 124920}, "expected": 0, "why": "No shortfall. The gain is just below 1,25,000."},
+  {"inputs": {"other_income": 1000000, "gain": 125000}, "expected": 0, "why": "The gain is exactly 1,25,000, so nothing exceeds the limit."},
+  {"inputs": {"other_income": 1000000, "gain": 125080}, "expected": 10, "why": "80 above the limit x 12.5% = 10. No rebate against it, though total income is under 12 lakh."},
+  {"inputs": {"other_income": 400000, "gain": 525000}, "expected": 50000, "why": "Shortfall 0. 5,25,000 - 1,25,000 = 4,00,000 x 12.5% = 50,000."},
+  {"inputs": {"other_income": 399920, "gain": 525000}, "expected": 49990, "why": "Shortfall 80. 5,24,920 - 1,25,000 = 3,99,920 x 12.5% = 49,990."},
+  {"inputs": {"other_income": 400080, "gain": 525000}, "expected": 50000, "why": "Other income is just above 4 lakh, so no shortfall. 4,00,000 x 12.5% = 50,000."},
+  {"inputs": {"other_income": 0, "gain": 525000}, "expected": 0, "why": "Shortfall 4,00,000 leaves 1,25,000, which does not exceed the limit."},
+  {"inputs": {"other_income": 0, "gain": 525080}, "expected": 10, "why": "Shortfall 4,00,000 leaves 1,25,080. 80 x 12.5% = 10."},
+  {"inputs": {"other_income": 300000, "gain": 600000}, "expected": 46875, "why": "Shortfall 1,00,000 (last year's 3 lakh limit would give none). 5,00,000 - 1,25,000 = 3,75,000 x 12.5% = 46,875."},
+  {"inputs": {"other_income": 500000, "gain": 325000}, "expected": 25000, "why": "2,00,000 x 12.5% = 25,000. Total income 8,25,000 is below 12 lakh, but the 87A rebate does not reach this tax."},
+  {"inputs": {"other_income": 1200000, "gain": 1125000}, "expected": 125000, "why": "10,00,000 x 12.5% = 1,25,000. The slab position of other income does not matter."},
+  {"inputs": {"other_income": 4000000, "gain": 2125000}, "expected": 250000, "why": "20,00,000 x 12.5% = 2,50,000, before surcharge."}
+ ],
+ "notes": [
+  "Section 112A also needs securities transaction tax on the purchase of shares, except for notified kinds of acquisition. The question says only that it was paid on the sale; I took this condition as met.",
+  "Total income is rounded to the nearest Rs 10 under section 288A, so a gain that is not a multiple of 10 could shift the result by about a rupee. The cases avoid this.",
+  "The two passages from section 112A(2) on the 1,25,000 limit carry footnote 21: they apply from 23 July 2024. The 4 lakh slab applies from 1 April 2026, that is AY 2026-27."
+ ]
+}

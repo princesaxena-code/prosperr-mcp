@@ -48,6 +48,19 @@ Where the department's tools and the Act differ, the engine follows the Act:
 
 Not supported: document reading, filing JSON, interest u/s 234D on excess refunds.
 
+## A second opinion on the rules
+
+`rule_checker/` has an agent read only the law, work out what a rule should give, and compares that with the engine. So far it covers 10 rules;
+the result is in `rule_checker/REPORT.md`. No client data is used.
+
+1. `.venv/bin/python -m rule_checker prepare FOLDER`: a new folder outside the project, with the law and the questions, and nothing of ours.
+2. In Claude Code, ask the `rule-checker` agent to answer the questions in that folder. It is told to stay in it, but nothing forces it to: look at the files it opened.
+3. Copy the folder's `answers/` to `rule_checker/answers/` and run `.venv/bin/python -m rule_checker check`. It also plants known mistakes in the
+   engine for a moment, to see whether the agent's cases notice them.
+
+To add a rule, put its question in `rule_checker/rules.py`, without giving away our reading, and at least one mistake in `mistakes.py`. When a rule
+changes, ask the agent again. The agent is an AI too: a match is not a sign-off by a chartered accountant.
+
 ## Drafts, questions and doubts
 
 Every result starts with these lines:

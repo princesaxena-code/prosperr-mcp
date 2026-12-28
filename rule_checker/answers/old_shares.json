@@ -1,0 +1,33 @@
+{
+ "id": "old_shares",
+ "status": "clear",
+ "rule": "The gain is the sale price less the cost of acquisition (section 48). If the shares were acquired before 1 February 2018, the cost is the higher of (i) the actual cost and (ii) the lower of the fair market value on 31 January 2018 and the sale price (section 55(2)(ac)). If they were acquired on or after 1 February 2018, the cost is the price paid and the 31 January 2018 value is ignored. There is no indexation. The substituted cost can bring a gain down to nil but cannot itself create a loss: a loss arises only when the actual cost is above the sale price.",
+ "quotes": [
+  {"file": "law/income_tax_act_1961.txt", "text": "of an equity oriented fund or a unit of a business trust referred to in section 112A, acquired before the 1st day of February, 2018, shall be higher of"},
+  {"file": "law/income_tax_act_1961.txt", "text": "(i) the cost of acquisition of such asset; and"},
+  {"file": "law/income_tax_act_1961.txt", "text": "(A) the fair market value of such asset; and"},
+  {"file": "law/income_tax_act_1961.txt", "text": "(B) the full value of consideration received or accruing as a result of the transfer of the capital asset."},
+  {"file": "law/income_tax_act_1961.txt", "text": "(i) in a case where the capital asset is listed on any recognised stock exchange as on the 31st day of January, 2018, the highest price of the"},
+  {"file": "law/income_tax_act_1961.txt", "text": "Provided also that nothing contained in the first and second provisos shall apply to the capital gains arising from the transfer of a long-term capital asset being"},
+  {"file": "law/income_tax_act_1961.txt", "text": "48. The income chargeable under the head \"Capital gains\" shall be computed, by deducting from the full value of the consideration received or accruing as a"}
+ ],
+ "cases": [
+  {"inputs": {"bought_on": "2010-05-10", "sale_price": 500000, "cost": 100000, "value_31_jan_2018": 300000}, "expected": 200000, "why": "Lower of 3,00,000 and 5,00,000 = 3,00,000; higher than cost. 5,00,000 - 3,00,000."},
+  {"inputs": {"bought_on": "2010-05-10", "sale_price": 250000, "cost": 100000, "value_31_jan_2018": 300000}, "expected": 0, "why": "Lower of 3,00,000 and 2,50,000 = 2,50,000, higher than cost. Gain nil, not a loss of 50,000."},
+  {"inputs": {"bought_on": "2010-05-10", "sale_price": 80000, "cost": 100000, "value_31_jan_2018": 300000}, "expected": -20000, "why": "Lower of 3,00,000 and 80,000 = 80,000; actual cost 1,00,000 is higher. 80,000 - 1,00,000."},
+  {"inputs": {"bought_on": "2014-08-20", "sale_price": 500000, "cost": 350000, "value_31_jan_2018": 300000}, "expected": 150000, "why": "Actual cost 3,50,000 is higher than the January 2018 value 3,00,000. 5,00,000 - 3,50,000."},
+  {"inputs": {"bought_on": "2018-01-31", "sale_price": 500000, "cost": 200000, "value_31_jan_2018": 300000}, "expected": 200000, "why": "Last day that is before 1 February 2018. Cost becomes 3,00,000."},
+  {"inputs": {"bought_on": "2018-02-01", "sale_price": 500000, "cost": 200000, "value_31_jan_2018": 300000}, "expected": 300000, "why": "Not acquired before 1 February 2018, so actual cost. 5,00,000 - 2,00,000."},
+  {"inputs": {"bought_on": "2016-03-15", "sale_price": 300000, "cost": 100000, "value_31_jan_2018": 300000}, "expected": 0, "why": "Sale price equals the January 2018 value, so cost is 3,00,000."},
+  {"inputs": {"bought_on": "2016-03-15", "sale_price": 301000, "cost": 100000, "value_31_jan_2018": 300000}, "expected": 1000, "why": "Sale price just above the January 2018 value: 3,01,000 - 3,00,000."},
+  {"inputs": {"bought_on": "2012-11-05", "sale_price": 250000, "cost": 280000, "value_31_jan_2018": 300000}, "expected": -30000, "why": "Lower of 3,00,000 and 2,50,000 = 2,50,000; actual cost 2,80,000 is higher. The loss is 30,000, not 50,000."},
+  {"inputs": {"bought_on": "2005-06-01", "sale_price": 1000000, "cost": 50000, "value_31_jan_2018": 400000}, "expected": 600000, "why": "Cost becomes 4,00,000, with no indexation. 10,00,000 - 4,00,000."},
+  {"inputs": {"bought_on": "2018-02-01", "sale_price": 250000, "cost": 260000, "value_31_jan_2018": 300000}, "expected": -10000, "why": "Bought on 1 February 2018, so actual cost: 2,50,000 - 2,60,000."},
+  {"inputs": {"bought_on": "2020-07-01", "sale_price": 150000, "cost": 200000, "value_31_jan_2018": 100000}, "expected": -50000, "why": "Bought after January 2018, so actual cost: 1,50,000 - 2,00,000."}
+ ],
+ "notes": [
+  "The fair market value is the highest price quoted on the exchange on 31 January 2018 (or the last earlier trading day), not the closing price. The input is taken to be that figure.",
+  "The inputs have no selling expenses, bonus or rights shares, gifts or inheritance; each would change the cost or the date of acquisition.",
+  "The result is the gain before the Rs 1,25,000 limit of section 112A, which affects the tax and not the gain."
+ ]
+}

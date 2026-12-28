@@ -1,0 +1,35 @@
+{
+ "id": "bonds",
+ "status": "unclear",
+ "rule": "Section 54EC: if the gain on land or building held long term is put into the specified bonds within six months after the date of transfer, the gain is exempt up to the amount invested, and never more than the gain. The investment counts only up to Rs 50 lakh, both in one financial year and in the year of sale and the next year taken together. So exempt gain = lower of the gain, the amount invested and Rs 50,00,000 if the bonds were bought after the sale and not later than the same date six months later; otherwise nil. The six months may run into the next financial year.",
+ "quotes": [
+  {"file": "law/income_tax_act_1961.txt", "text": "hereafter in this section referred to as the original asset) and the assessee has, at any time within a period of six months after the date of such transfer,"},
+  {"file": "law/income_tax_act_1961.txt", "text": "(a) if the cost of the long-term specified asset is not less than the capital gain arising from the transfer of the original asset, the whole of such capital"},
+  {"file": "law/income_tax_act_1961.txt", "text": "(b) if the cost of the long-term specified asset is less than the capital gain arising from the transfer of the original asset, so much of the capital gain as"},
+  {"file": "law/income_tax_act_1961.txt", "text": "Provided that the investment made on or after the 1st day of April, 2007 in the long-term specified asset by an assessee during any financial year does not"},
+  {"file": "law/income_tax_act_1961.txt", "text": "exceed fifty lakh rupees :"},
+  {"file": "law/income_tax_act_1961.txt", "text": "assets, during the financial year in which the original asset or assets are transferred and in the subsequent financial year does not exceed fifty lakh rupees."}
+ ],
+ "cases": [
+  {"inputs": {"gain": 3000000, "sold_on": "2025-06-15", "bonds_on": "2025-09-01", "invested": 3000000}, "expected": 3000000, "why": "Invested in time and equal to the gain, so all of it is exempt."},
+  {"inputs": {"gain": 3000000, "sold_on": "2025-06-15", "bonds_on": "2025-09-01", "invested": 2990000}, "expected": 2990000, "why": "Invested a little less than the gain, so only the amount invested is exempt."},
+  {"inputs": {"gain": 3000000, "sold_on": "2025-06-15", "bonds_on": "2025-09-01", "invested": 3500000}, "expected": 3000000, "why": "Invested more than the gain; the exemption stops at the gain."},
+  {"inputs": {"gain": 8000000, "sold_on": "2025-06-15", "bonds_on": "2025-09-01", "invested": 4990000}, "expected": 4990000, "why": "Just under the 50 lakh limit: the amount invested."},
+  {"inputs": {"gain": 8000000, "sold_on": "2025-06-15", "bonds_on": "2025-09-01", "invested": 5000000}, "expected": 5000000, "why": "Exactly 50 lakh: the amount invested."},
+  {"inputs": {"gain": 8000000, "sold_on": "2025-06-15", "bonds_on": "2025-09-01", "invested": 6000000}, "expected": 5000000, "why": "Above 50 lakh: only 50 lakh counts (see notes)."},
+  {"inputs": {"gain": 2000000, "sold_on": "2025-06-15", "bonds_on": "2025-12-14", "invested": 2000000}, "expected": 2000000, "why": "One day before six months end."},
+  {"inputs": {"gain": 2000000, "sold_on": "2025-06-15", "bonds_on": "2025-12-15", "invested": 2000000}, "expected": 2000000, "why": "Six months after 15 June 2025 end on 15 December 2025, so still in time."},
+  {"inputs": {"gain": 2000000, "sold_on": "2025-06-15", "bonds_on": "2025-12-16", "invested": 2000000}, "expected": 0, "why": "One day after six months ended."},
+  {"inputs": {"gain": 12000000, "sold_on": "2025-12-10", "bonds_on": "2026-06-10", "invested": 5000000}, "expected": 5000000, "why": "Last day, in the next financial year. In time; 50 lakh is the limit across both years."},
+  {"inputs": {"gain": 4000000, "sold_on": "2026-03-10", "bonds_on": "2026-09-11", "invested": 4000000}, "expected": 0, "why": "Six months ended on 10 September 2026, one day earlier."},
+  {"inputs": {"gain": 2000000, "sold_on": "2025-08-20", "bonds_on": "2025-08-10", "invested": 2000000}, "expected": 0, "why": "Bought before the sale, so not within six months after the date of transfer."}
+ ],
+ "notes": [
+  "Unclear only at the edges. (1) The Act in the folder does not define 'month'. For a sale at the end of a month (for example 28 February 2026) six months could end on the same date (28 August) or at the month end (31 August). No case tests this.",
+  "(2) The text says 'after the date of such transfer', which does not say plainly whether bonds bought on the day of sale count. No case tests this. Bonds bought before the sale fail on the words of the section; whether money received in advance changes that is not covered in the folder.",
+  "(3) The 50 lakh limit is worded as a condition ('Provided that the investment ... does not exceed fifty lakh rupees'). I read it as a cap, so an investment of 60 lakh still gives 50 lakh. A strict reader could say the condition fails. One case (60 lakh) rests on the cap reading.",
+  "ITR-2 validation rule 591 says the amount invested under section 54EC should not be more than 50L, so the portal expects at most 50 lakh to be entered. This fits the cap.",
+  "The exemption is withdrawn later if the bonds are sold, or a loan is taken against them, within five years. The inputs do not cover this.",
+  "The Finance Acts of 2025 and 2026 in the folder do not mention section 54EC."
+ ]
+}
