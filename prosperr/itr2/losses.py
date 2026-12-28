@@ -110,11 +110,12 @@ def _use_earlier(losses: list[EarlierLoss], kind: str, regime: str, against, war
 
 
 def set_off_losses(house: int, other: int, other_loss: int, race_horses: int, gains: dict[str, int], earlier: list[EarlierLoss], regime: str,
-                   plan: Plan, warnings: list, filed_late: bool, turns: Turns = "usual") -> Result:
-    """`house`, `race_horses` and `gains` can be losses. `other` is income of the remaining heads at slab rates, and
+                   plan: Plan, warnings: list, filed_late: bool, turns: Turns = "usual",
+                   winnings: dict[str, int] | None = None) -> Result:
+    """`house`, `race_horses` and `gains` can be losses. `winnings` can take the losses of s.71 only. `other` is income of the remaining heads at slab rates, and
     `other_loss` a loss under other sources. s.70 and 74 do not say whether short-term or long-term losses go first."""
     horse_profit = max(0, race_horses)
-    pools = {**gains, "other_heads": max(0, house) + other + horse_profit}
+    pools = {**gains, **(winnings or {}), "other_heads": max(0, house) + other + horse_profit}
     state = _SetOff(pools, plan)
     used, carried, by_year = {}, {}, {}
 

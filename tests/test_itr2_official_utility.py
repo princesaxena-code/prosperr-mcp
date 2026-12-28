@@ -16,7 +16,7 @@ from tests.official_utility.itr2 import differences
 from tests.official_utility.itr2_sales import listed_share_gain, long_term_land_gain, short_term_land_gain
 
 FILE = Path(__file__).parent.parent / "reference/cbdt/utilities/ITR2_AY_26-27_V1.5.zip"
-pytestmark = pytest.mark.skipif(not FILE.exists(), reason="the official utility is not in reference/")
+pytestmark = [pytest.mark.skipif(not FILE.exists(), reason="the official utility is not in reference/"), pytest.mark.usefixtures("portal")]
 
 
 def long_term_gain(amount):

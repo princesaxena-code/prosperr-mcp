@@ -162,7 +162,7 @@ def test_old_regime_rebate_uses_the_rounded_total_income():
     assert (r["total_income"], r["net_tax"]) == (500000, 0)
 
 
-@pytest.mark.parametrize("pension,deduction", [(59506, 19835), (59507, 19836)])
+@pytest.mark.parametrize("pension,deduction", [(44506, 14835), (44507, 14836)])
 def test_one_third_of_family_pension_is_to_the_nearest_rupee(pension, deduction):
     r = new(tp(other_sources={"family_pension": pension}, salaries=[]))
     assert r["other_sources"]["family_pension_deduction"] == deduction

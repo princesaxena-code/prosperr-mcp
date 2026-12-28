@@ -1,53 +1,56 @@
-"""Warnings where the Act, read word by word, gives another figure than the department's utility or portal.
-
-The portal works these figures out itself, so the result keeps its figure and the user is told what the Act could give.
+"""One warning where the department's portal works out another total than the Act gives. The result keeps the Act's figures.
 rule_checker/FINDINGS.md has the passages."""
 from .common import RULES, to_date
 from .models import CommonFacts
 
-
-def warn_rebate(ours: int, by_the_act: int, warnings: list) -> None:
-    """Both figures are tax with surcharge and cess. s.87A counts total income for the Rs 12 lakh limit; the utilities leave out income at special rates."""
-    if by_the_act > ours:
-        warnings.append(f"Rebate u/s 87A, new regime: tax with cess is Rs {ours} as the department's utility works it out, which looks only at income taxed at slab rates for the "
-                        f"Rs 12 lakh limit. By the words of the Act, which count total income, it could be Rs {by_the_act}. The department could ask for "
-                        f"the difference of Rs {by_the_act - ours} later: check with a tax professional")
+ROUNDING = 10  # rupees
 
 
-def warn_minimum_tax_credit(used: int, by_the_act: int, warnings: list) -> None:
-    """s.115JD(5), 115JEE(3) and 115JF(b)."""
-    if by_the_act < used:
-        warnings.append(f"Minimum tax credit, old regime: Rs {used} is used, as in the department's utility. The Act allows it only up to normal tax less minimum tax (s.115JD(5)), "
-                        f"even if no royalty deduction is claimed this year: that is Rs {by_the_act}. The department could ask for the difference "
-                        f"of Rs {used - by_the_act} later: check with a tax professional before using more")
-
-
-def warn_family_pension(regime: str, deducted: int, warnings: list) -> None:
-    limit = RULES["old"]["family_pension_cap"]
-    if regime == "new" and deducted > limit:
-        warnings.append(f"Family pension, new regime: Rs {deducted} is deducted, as the portal allows up to Rs {RULES['new']['family_pension_cap']}. By the words of s.57(iia) the limit is "
-                        f"Rs {limit} this year, probably a drafting slip in the Act")
-
-
-def warn_interest(t: CommonFacts, ours: dict, by_the_act: dict, warnings: list) -> None:
-    """Interest lines as on the portal, and by the words of s.234A(1) and 234C(1)."""
-    lines = [k for k in ours if k.startswith("interest_")]
-    we, act = sum(ours[k] for k in lines), sum(by_the_act[k] for k in lines)
-    if act - we <= 10:  # rounding
+def warn_portal_total(t: CommonFacts, ours: dict, portal: dict) -> None:
+    """Both are one regime of the same return: `portal` was worked out inside basis.as_on_portal()."""
+    total = "total_payable" if "total_payable" in ours else "total_liability"
+    if total not in ours or total not in portal or abs(ours[total] - portal[total]) <= ROUNDING:
         return
+    act, there = ours[total], portal[total]
+    advice = (f"Paying only the portal's figure could bring a demand for the difference of Rs {act - there} later" if act > there else
+              f"The portal may ask for the difference of Rs {there - act}")
+    ours["warnings"].append(f"Portal: tax, interest and fees are Rs {act} by the Act, and Rs {there} as the department's portal works them out. "
+                            f"{'; '.join(_reasons(t, ours, portal))}. {advice}: check with a tax professional before filing")
+
+
+def _reasons(t: CommonFacts, ours: dict, portal: dict) -> list[str]:
+    pension, limits = "family_pension_deduction", RULES["new"]
+    checks = [
+        (ours["other_sources"][pension] < portal["other_sources"][pension],
+         f"Family pension: the portal deducts up to Rs {limits['family_pension_cap_on_portal']}, but s.57(iia) gives only Rs {limits['family_pension_cap']} "
+         "this year, probably a drafting slip in the Act"),
+        (ours["regime"] == "new" and ours["rebate_87A"] != portal["rebate_87A"] and _has_gains_or_flat_rates(ours),
+         "Rebate u/s 87A: the portal looks only at income taxed at slab rates for the Rs 12 lakh limit, but the Act counts total income"),
+        (ours.get("minimum_tax_credit_used", 0) != portal.get("minimum_tax_credit_used", 0),
+         f"Minimum tax credit: the portal uses Rs {portal.get('minimum_tax_credit_used')}, but the Act allows it only up to normal tax less minimum tax, "
+         f"Rs {ours.get('minimum_tax_credit_used')} (s.115JD(5), 115JEE(3))"),
+        (any(pool.startswith("lottery") for taken in ours.get("losses_set_off_against", {}).values() for pool in taken),
+         "Losses: a house or other-source loss was set against winnings. s.70 and 71 allow it, but the portal has no place for it and some read s.58(4) "
+         "and 115BB against it"),
+        *_interest_reasons(t, ours, portal)]
+    return [text for applies, text in checks if applies]
+
+
+def _has_gains_or_flat_rates(r: dict) -> bool:
+    return bool(r.get("ltcg_112a_tax_free") or r.get("tax_at_special_rates"))
+
+
+def _interest_reasons(t: CommonFacts, ours: dict, portal: dict) -> list[tuple[bool, str]]:
     september = next(q for q in RULES["advance_tax"]["instalments"] if "portal_counts_until" in q)
     first, last = to_date(september["pay_by"]), to_date(september["portal_counts_until"])
-    reasons = []
-    if by_the_act["interest_234C"] > ours["interest_234C"]:
-        paid_late = any(first < p.paid_on <= last for p in t.advance_tax)
-        reasons += ["the September instalment is due by 15 Sep 2025, not 20 Sep 2025"] * paid_late
-        reasons += ["a gain, dividend or winnings late in the year counts from June unless all the tax on it was paid by 31 Mar 2026 (s.234C)"] * _has_dated_income(t)
-    if by_the_act.get("interest_234A", 0) > ours.get("interest_234A", 0) and any(p.paid_on > to_date(RULES["due_date"]) for p in t.self_assessment_tax):
-        reasons.append("tax paid after 31 Jul 2026 does not reduce the interest for filing late (s.234A)")
-    why = f", because {'; and '.join(reasons)}" if reasons else ""
-    warnings.append(f"Interest: Rs {we} is as the department's utility works it out. By the words of the Act it could be Rs {act}{why}. The department could "
-                    f"ask for the difference of Rs {act - we} later: check with a tax professional")
-
-
-def _has_dated_income(t: CommonFacts) -> bool:
-    return bool(t.other_sources.dividend_by_period or getattr(t, "sales", None) or getattr(t.other_sources, "flat_rate_income", None))
+    more_234c, less_234c = (a > b for a, b in ((ours["interest_234C"], portal["interest_234C"]), (portal["interest_234C"], ours["interest_234C"])))
+    dated = t.other_sources.dividend_by_period or getattr(t, "sales", None) or getattr(t.other_sources, "flat_rate_income", None)
+    return [
+        (more_234c and any(first < p.paid_on <= last for p in t.advance_tax),
+         "Interest u/s 234C: the September instalment was due by 15 Sep 2025, but the portal counts it until 20 Sep 2025"),
+        (more_234c and bool(dated),
+         "Interest u/s 234C: a gain, dividend or winnings late in the year counts from June unless all the tax on it was paid by 31 Mar 2026"),
+        (less_234c and bool(dated) and bool(ours.get("surcharge")),
+         "Interest u/s 234C: on income that came before an instalment, the portal takes the surcharge rate of the whole year"),
+        (ours["interest_234A"] > portal["interest_234A"] and any(p.paid_on > to_date(RULES["due_date"]) for p in t.self_assessment_tax),
+         "Interest u/s 234A: tax paid after 31 Jul 2026 does not reduce it")]

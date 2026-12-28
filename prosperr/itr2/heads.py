@@ -2,6 +2,7 @@
 from fractions import Fraction
 from typing import NamedTuple
 
+from ..basis import on_portal
 from ..common import RULES
 from ..income import house_property_income, salary_income
 from ..models import CommonFacts
@@ -32,7 +33,13 @@ class Heads(NamedTuple):
     treaty_rates: dict[str, Fraction]
     tax_to_ignore: int
     gain_lines: list[dict]
-    flat: list[tuple[Special, Periods]]  # income at a flat rate, against which no loss can be set
+    flat: list[tuple[Special, Periods]]  # income at a flat rate
+
+    def winnings(self) -> dict[str, Special]:
+        """Income at a flat rate that a house or other-source loss can be set against. s.70 and 71 allow it and s.58(4) bars only expenditure and
+        allowances from winnings u/s 115BB. s.115BBE and 115BBH bar it, and s.115BBJ taxes net online winnings whatever the rest of the
+        Act says. The portal has no place for it."""
+        return {} if on_portal() else {line.name: line for line, _ in self.flat if line.name.startswith("lottery")}
 
 
 class _Totals:
@@ -65,7 +72,10 @@ class _Totals:
         self.flat = [(name, _half(amount), half(p), rate) for name, amount, p, rate in self.flat]
 
 
-def _half(amount: int) -> int:
+def _half(amount: int) -> int | Fraction:
+    """Half a rupee is dropped only at total income (s.288A). The portal takes whole rupees, so there it is rounded up."""
+    if amount % 2 and not on_portal():
+        return Fraction(amount, 2)
     return (abs(amount) + 1) // 2 * (1 if amount >= 0 else -1)
 
 

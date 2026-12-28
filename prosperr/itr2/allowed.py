@@ -29,7 +29,7 @@ def deductions(t: Itr2Taxpayer, regime: str, age: int, income: int, warnings: li
     if regime == "new" or not any(royalty.values()):
         return out, 0
     if t.filing_date > to_date(RULES["due_date"]):
-        warnings.append("80QQB and 80RRB not allowed: the return is after 31 Jul 2026 (s.80AC)")
+        warnings.append("80QQB and 80RRB not allowed: the return is after 31 Jul 2026 (s.80AC). Only royalty that is income of a profession has until 31 Aug 2026, and that needs ITR-3")
         return out, 0
     if sum(royalty.values()) > t.other_sources.other:  # VR 337
         warnings.append("80QQB and 80RRB are limited to the royalty in `other` income: include it there")

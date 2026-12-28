@@ -1,7 +1,8 @@
 """The full computation of an original or revised return: one regime, or both side by side."""
 from datetime import date
 
-from .act_differences import warn_family_pension, warn_interest
+from .act_differences import warn_portal_total
+from .basis import as_on_portal, on_portal, shown
 from .common import RULES, round10, to_date
 from .forms import form_of
 from .interest import TaxPosition, interest_and_fee, warn_dividend
@@ -9,28 +10,37 @@ from .models import CommonFacts
 
 
 def income_and_tax(t: CommonFacts, regime: str) -> tuple[dict, TaxPosition | None]:
-    """One regime of the taxpayer's form, from income to net tax, and whether that regime can still be chosen."""
+    """One regime of the taxpayer's form, from income to net tax, and whether that regime can still be chosen. The lines are in whole
+    rupees; the tax in the second part keeps its paise."""
     result, position = form_of(t).income_and_tax(t, regime)
-    warn_family_pension(regime, result["other_sources"]["family_pension_deduction"], result["warnings"])
     if regime == "old" and t.filing_date > to_date(RULES["due_date"]):
         result["issues"].insert(0, "Old regime is not available in a belated return (it must be opted for by 31 Jul 2026)")
         result["usable"] = False
-    return result, position
+    return shown(result), position
 
 
 def compute_regime(t: CommonFacts, regime: str, refiled_on: date | None = None, revised: bool = False) -> dict:
+    """By the Act, with a warning if the portal's total is another."""
+    result = _compute_regime(t, regime, refiled_on, revised)
+    if on_portal():
+        return result
+    with as_on_portal():
+        warn_portal_total(t, result, _compute_regime(t, regime, refiled_on, revised))
+    return result
+
+
+def _compute_regime(t: CommonFacts, regime: str, refiled_on: date | None, revised: bool) -> dict:
     result, position = income_and_tax(t, regime)
     if position is None:
         return result
     charges = interest_and_fee(t, position, refiled_on, revised)
     warn_dividend(t, charges["interest_234C"], result["warnings"])
-    warn_interest(t, charges, interest_and_fee(t, position, refiled_on, revised, by_the_act=True), result["warnings"])
     liability = position.tax + sum(charges.values())
     advance = sum(p.amount for p in t.advance_tax)
     self_assessment = sum(p.amount for p in t.self_assessment_tax)
     balance = round10(liability - t.tds_tcs - advance - self_assessment)
     result.update({
-        **charges, "total_liability": liability,
+        **charges, "total_liability": shown(liability),
         "tds_tcs": t.tds_tcs, "advance_tax": advance, "self_assessment_tax": self_assessment,
         "tax_payable": max(0, balance), "refund": max(0, -balance),
     })

@@ -115,10 +115,30 @@ def test_house_loss_limit_with_gains(regime, set_off):
     assert r["house_property_loss_set_off"] == set_off
 
 
-def test_no_loss_against_winnings_or_crypto():
+def test_house_loss_against_winnings_but_not_crypto():
+    """s.58(4) bars only expenditure and allowances from winnings; s.115BBH(2) bars every loss."""
     r = old2(tp2(0, salaries=[], crypto_sales=[dict(sale_price=100000)], other_sources=dict(flat_rate_income=[dict(kind="lottery", amount=100000)]),
                  house_properties=[dict(kind="self_occupied", loan_interest=200000)]))
-    assert r["total_income"] == 200000 and r["losses_carried_forward"]["house_property"] == 200000
+    assert r["total_income"] == 100000 and r["losses_carried_forward"]["house_property"] == 100000
+    assert r["losses_set_off_against"] == {"house_property_loss": {"lottery": 100000}} and list(r["tax_at_special_rates"]) == ["crypto"]
+
+
+@pytest.mark.parametrize("kind, used", [("lottery", True), ("online_games", False), ("unexplained", False)])
+def test_loss_from_other_sources_against_income_at_a_flat_rate(kind, used):
+    # Machinery let at a loss of 60,000, and no other income. Tax of 30% on 40,000 of the winnings.
+    r = new2(tp2(0, salaries=[], other_sources=dict(machinery_rent=40000, machinery_rent_expenses=100000, flat_rate_income=[dict(kind=kind, amount=100000)])))
+    assert r["tax_at_special_rates"][kind]["income"] == (40000 if used else 100000)
+    assert not used or r["net_tax"] == 12480
+
+
+def test_losses_go_against_the_winnings_first_and_the_instalments_know_it():
+    # Salary of 10 lakh is taxed at 20% at most, winnings at 30%.
+    winnings = dict(flat_rate_income=[dict(kind="lottery", amount=300000, received_on="2025-08-01")])
+    t = tp2(1050000, other_sources=winnings, house_properties=[dict(kind="self_occupied", loan_interest=200000)])
+    r = old2(t)
+    assert r["losses_set_off_against"] == {"house_property_loss": {"lottery": 200000}} and r["net_tax"] == 148200  # 1,12,500 + 30,000, and cess
+    assert "lottery" not in r["capital_gains"]["after_losses"]
+    assert any(w.startswith("Portal") and "s.58(4)" in w for w in r["warnings"])
 
 
 def test_no_random_order_of_set_off_beats_the_one_chosen():

@@ -24,12 +24,11 @@ def test_gain_counts_only_from_the_next_instalment():
     assert interest_on("2026-01-01", PAID) == 1040
 
 
-def test_gain_whose_tax_is_not_paid_counts_from_the_next_instalment_too():
-    """The utility gives the relief whether or not the tax was paid. s.234C(1), first proviso, needs it to be paid: see the warnings."""
+def test_gain_whose_tax_is_not_paid_counts_from_june():
+    """s.234C(1), first proviso: the relief needs the whole tax on the gain to be paid. The utility gives it anyway."""
     assert interest_on("2026-03-20", PAID) == 0
-    assert interest_on("2026-03-20") == interest_on("2026-01-01") == 1040
-    assert interest_on("2025-06-16") == 468 * 3 + 780 * 3 + 1040
-    assert interest_on("2026-01-01", [("2026-03-10", 103000)]) == 10
+    assert interest_on("2026-03-20") == interest_on("2026-01-01") == interest_on("2025-06-16") == 156 * 3 + 468 * 3 + 780 * 3 + 1040
+    assert interest_on("2026-01-01", [("2026-03-10", 103000)]) == 156 * 3 + 468 * 3 + 780 * 3 + 10
 
 
 def test_gain_with_only_the_tax_on_other_income_paid():
@@ -37,24 +36,24 @@ def test_gain_with_only_the_tax_on_other_income_paid():
     paid = [dict(paid_on=d, amount=a) for d, a in (("2025-06-10", 46800), ("2025-09-10", 93600), ("2025-12-10", 93600), ("2026-03-10", 78000))]
     sales = [dict(kind="listed_equity", bought_on="2025-04-10", sold_on="2025-12-20", sale_price=1000000, cost=0)]
     r = new2(tp2(0, salaries=[], other_sources=dict(other=2400000), sales=sales, advance_tax=paid))
-    assert r["interest_234C"] == 2080
-    # By the Act: 312 x 3 + 936 x 3 + 1,560 x 3 + 2,080 = 10,504 for 234C, and 2,080 x 4 for 234B in both.
-    assert any("Rs 10400 is as" in w and "it could be Rs 18824" in w for w in r["warnings"])
+    assert r["interest_234C"] == 312 * 3 + 936 * 3 + 1560 * 3 + 2080 == 10504
+    # The portal charges 2,080. Tax is 5,20,000, and 234B 2,080 x 4 in both.
+    assert any("Rs 538824 by the Act, and Rs 530400" in w for w in r["warnings"])
 
 
-def test_september_instalment_is_taken_until_the_20th():
-    """The utility counts payments until 20 September 2025. By the Act the last day is the 15th: 468 x 3 more."""
+def test_september_instalment_is_due_on_the_15th():
+    """The utility counts payments until 20 September 2025."""
     paid = [("2025-06-10", 15600), ("2025-12-10", 31200), ("2026-03-10", 26000)]
-    assert interest_on("2025-04-20", [*paid, ("2025-09-20", 31200)]) == 0
-    assert interest_on("2025-04-20", [*paid, ("2025-09-21", 31200)]) == 312 * 3
+    assert interest_on("2025-04-20", [*paid, ("2025-09-15", 31200)]) == 0
+    assert interest_on("2025-04-20", [*paid, ("2025-09-16", 31200)]) == 312 * 3
 
 
 def test_late_return_with_tax_paid_after_the_due_date():
-    # Tax of 2,08,000 and nothing paid until 15 August. 234C 10,504, 234B 2,080 x 5, 234A 2,080 and the fee of 5,000 come off the payment first.
+    # Tax of 2,08,000 and nothing paid until 15 August. By s.234A(1) only advance tax and TDS reduce the
+    # tax: 2,080 x 5 for August to December. 234C 10,504, 234B 2,080 x 5, one month of 234A and the fee of 5,000 come off the payment first.
     r = new2(tp2(2075000, filing_date="2026-12-28", self_assessment_tax=[dict(paid_on="2026-08-15", amount=235984)]))
-    assert (r["interest_234A"], r["interest_234B"], r["interest_234C"], r["tax_payable"]) == (2080, 10400, 10504, 0)
-    # By s.234A(1) only advance tax and TDS come off: 2,080 x 5 for August to December.
-    assert any("it could be Rs 31304" in w and "s.234A" in w for w in r["warnings"])
+    assert (r["interest_234A"], r["interest_234B"], r["interest_234C"], r["tax_payable"]) == (10400, 10400, 10504, 8320)
+    assert any("difference of Rs 8320" in w and "234A" in w for w in r["warnings"])
 
 
 def test_tax_paid_before_the_gain_arose_counts_too():

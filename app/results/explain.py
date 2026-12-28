@@ -19,6 +19,7 @@ RULE = {
     "interest_234C": "s.234C, Rule 119A", "fee_234F": "s.234F", "total_liability": "s.140A", "tds_tcs": "s.199, 206C(4)", "advance_tax": "s.208 to 211",
     "self_assessment_tax": "s.140A", "tax_payable": "s.140A, rounded to ₹10 by s.288B", "refund": "s.237, rounded to ₹10 by s.288B",
 }
+WITH_PAISE = {"tax_at_slab_rates", "tax_at_special_rates", "surcharge", "cess", "foreign_tax_relief", "net_tax"}
 POOLS = {"short_term_slab": "Short-term, at slab rates", "short_term_111A": "Short-term on listed shares", "long_term_112": "Long-term, 12.5%",
          "long_term_112A": "Long-term on listed shares", "crypto": "Crypto", "lottery": "Winnings", "other_heads": "Other income"}
 
@@ -48,7 +49,9 @@ class _Explain:
         steps, text = getattr(self, f"_{name}", lambda: ([], ""))()
         steps = [{"text": what, "amount": amount} for what, amount in steps if amount or len(steps) == 1]
         total = sum(s["amount"] for s in steps)
-        close = 5 if name in ("total_income", "tax_payable", "refund") else 0  # rounded to Rs 10 by law
+        half = self.itr2 and self.t.spouse_income_5a is not None  # shared income can have half a rupee in every line
+        # The first are rounded to Rs 10 by law. Tax keeps its paise until then (s.288B), but each line is shown in whole rupees.
+        close = 5 if name in ("total_income", "tax_payable", "refund") else 3 if name in WITH_PAISE or half else 0
         rule = f"s.115BAC(1A)" if name == "tax_at_slab_rates" and self.regime == "new" else "FA 2026, First Schedule" if name == "tax_at_slab_rates" else RULE.get(name, "")
         return {"line": name, "label": LABELS[name], "value": value, "steps": steps, "text": text, "rule": rule,
                 "adds_up": abs(total - value) <= close if steps else None}
@@ -175,7 +178,8 @@ class _Explain:
     def _rebate_87A(self):
         limit = RULES[self.regime]["rebate_income_limit"]
         most = RULES[self.regime]["rebate_max"]
-        text = f"For income up to {money(limit)}, up to {money(most)}." + (" Just above it, tax cannot be more than the income above the limit" if self.regime == "new" else "")
+        text = f"For income up to {money(limit)}, up to {money(most)}." + (" Gains and winnings count for the limit, but the tax on them is not rebated. Just above it, tax cannot be more than the income above the limit"
+                                                                                 if self.regime == "new" else "")
         return [("Rebate", self.all["rebate_87A"])], text
 
     def _surcharge(self):
@@ -216,7 +220,7 @@ class _Explain:
             return [("Filed by the due date, or no tax left to pay", 0)], ""
         months = month_number(self.t.filing_date) - month_number(to_date(RULES["due_date"]))
         steps = [(f"1% of {money(self._short // 100 * 100)} × {months} months", one_percent(self._short) * months)]
-        return self._if_right(steps, "interest_234A", "1% for each month after 31 Jul 2026, on tax unpaid. Part payments reduce it month by month")
+        return self._if_right(steps, "interest_234A", "1% for each month after 31 Jul 2026, on tax unpaid. Tax paid after that date does not reduce it")
 
     @property
     def _short(self) -> int:
@@ -234,12 +238,11 @@ class _Explain:
             return [("Instalments were paid in time, or none were needed", 0)], ""
         steps = []
         for q in RULES["advance_tax"]["instalments"]:
-            by = to_date(q.get("portal_counts_until", q["pay_by"]))
-            paid = sum(p.amount for p in self.t.advance_tax if p.paid_on <= by)
+            paid = sum(p.amount for p in self.t.advance_tax if p.paid_on <= to_date(q["pay_by"]))
             if paid * 100 < self.assessed * q["safe_percent"]:
                 short = self.assessed * q["required_percent"] // 100 - paid
                 steps.append((f"By {date.fromisoformat(q['pay_by']):%d %b %Y}: {money(short)} short of {q['required_percent']}%, 1% × {q['months']}", one_percent(short) * q["months"]))
-        return self._if_right(steps, "interest_234C", "1% a month on each advance tax instalment that fell short. Gains and dividends count only after they arose")
+        return self._if_right(steps, "interest_234C", "1% a month on each advance tax instalment that fell short. Gains and dividends count only after they arose, if all the tax on them was paid by 31 Mar 2026")
 
     def _if_right(self, steps, name: str, text: str):
         """Part payments and dated income need the engine's month-by-month working, so simple steps are shown only if they give its figure."""

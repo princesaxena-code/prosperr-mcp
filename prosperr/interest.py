@@ -2,6 +2,7 @@
 from datetime import date
 from typing import NamedTuple
 
+from .basis import on_portal
 from .common import RULES, month_number, one_percent, tiered_fee, to_date
 from .instalments import TaxByInstalment, interest_by_the_act, interest_on_portal
 from .models import CommonFacts
@@ -10,14 +11,13 @@ from .models import CommonFacts
 class TaxPosition(NamedTuple):
     """What interest and fees depend on, once net tax is known."""
     tax: int
-    tax_by_instalment: TaxByInstalment  # with rebate and surcharge worked out again for that income
+    tax_by_instalment: TaxByInstalment
     age: int
     total_income: int
     gti: int
     exemption: int
     must_file: bool = False  # for a reason other than the income
     need_not_file: bool = False  # whatever the income: s.115A(5) and 115G
-    tax_by_instalment_on_portal: TaxByInstalment | None = None  # with the year's rebate and surcharge, if they can differ
 
 
 def _must_file(t: CommonFacts, position: TaxPosition) -> bool:
@@ -39,23 +39,22 @@ def must_pay_advance_tax(position: TaxPosition, assessed: int) -> bool:
     return position.age < 60 and assessed >= RULES["advance_tax"]["threshold"]
 
 
-def instalment_interest(t: CommonFacts, position: TaxPosition, by_the_act: bool = False) -> int:
-    """s.234C, as on the portal or by the words of the Act."""
+def instalment_interest(t: CommonFacts, position: TaxPosition) -> int:
+    """s.234C"""
     assessed = max(0, position.tax - t.tds_tcs)
     if not must_pay_advance_tax(position, assessed):
         return 0
-    if by_the_act:
-        return interest_by_the_act(t, assessed, position.tax_by_instalment)
-    return interest_on_portal(t, position.tax_by_instalment_on_portal or position.tax_by_instalment)
+    if on_portal():
+        return interest_on_portal(t, position.tax_by_instalment)
+    return interest_by_the_act(t, assessed, position.tax_by_instalment)
 
 
-def interest_and_fee(t: CommonFacts, position: TaxPosition, refiled_on: date | None = None, revised: bool = False, by_the_act: bool = False) -> dict:
+def interest_and_fee(t: CommonFacts, position: TaxPosition, refiled_on: date | None = None, revised: bool = False) -> dict:
     """Interest u/s 234A/B/C (1% simple, Rule 119A rounding), the 234F fee and, on a `revised`
     return, the 234-I fee. 234A and 234F go by the date of the first return; 234B runs up to
     the return being computed, which is `refiled_on` if it is not the first.
 
-    The figures are those of the department's utility. `by_the_act` gives the stricter ones for a warning: 234C with its
-    proviso, and 234A without credit for tax paid after the due date, as s.234A(1) names only advance tax and TDS."""
+    Tax paid after the due date does not reduce 234A, as s.234A(1) names only advance tax and TDS. On the portal it does."""
     due, filed_on = to_date(RULES["due_date"]), refiled_on or t.filing_date
     fee, fee_i, fee_i_after = _late_filing_fee(t, position), 0, to_date(RULES["revised_return"]["free_until"])
     if revised and filed_on > fee_i_after:
@@ -66,7 +65,7 @@ def interest_and_fee(t: CommonFacts, position: TaxPosition, refiled_on: date | N
     liable = must_pay_advance_tax(position, assessed)
     charge_b = liable and advance * 100 < assessed * 90
     shortfall = max(0, assessed - advance)
-    i234c = instalment_interest(t, position, by_the_act)
+    i234c = instalment_interest(t, position)
 
     # Walk month by month from April 2026. A self-assessment payment first clears the
     # fee and interest due so far, then reduces the tax on which later interest runs.
@@ -76,7 +75,7 @@ def interest_and_fee(t: CommonFacts, position: TaxPosition, refiled_on: date | N
         if charge_b:
             i234b += one_percent(shortfall - to_principal)
         if month_number(due) < month <= month_number(t.filing_date):
-            i234a += one_percent(shortfall - (principal_by_due if by_the_act else to_principal))
+            i234a += one_percent(shortfall - (to_principal if on_portal() else principal_by_due))
         for p in (p for p in payments if month_number(p.paid_on) == month):
             fee_due = (fee if p.paid_on > due else 0) + (fee_i if p.paid_on > fee_i_after else 0)
             charges = max(0, fee_due + i234a + i234b + i234c - applied)

@@ -1,12 +1,12 @@
 """ITR-1: who can use it, and one regime from income to net tax."""
-from .act_differences import warn_rebate
-from .common import RULES, pct, round10
+from .basis import on_portal
+from .common import RULES, round10
 from .deductions import chapter_via_deductions
 from .income import house_property_income, other_sources_income, salary_income
 from .instalments import tax_at_years_rates
 from .interest import TaxPosition
 from .models import Taxpayer
-from .tax import age_during_year, rebate_by_the_act, slab_tax, slabs_for, tax_on_income
+from .tax import age_during_year, slab_tax, slabs_for, tax_on_income
 
 
 def itr1_issues(t: Taxpayer) -> list[str]:
@@ -61,6 +61,10 @@ def income_and_tax(t: Taxpayer, regime: str) -> tuple[dict, TaxPosition | None]:
         with_gain = ", counting LTCG u/s 112A" if taxable <= RULES["itr1_income_limit"] else ""
         issues.append(f"Total income is above Rs 50 lakh{with_gain}: use ITR-2 (surcharge is not computed here)")
 
+    if ltcg:
+        warnings.append("Form: ITR-1 has a place for this gain on listed shares, but Rule 12(1)(a) names only salary, house property and other sources. "
+                        "ITR-2 is right by both. The tax is the same")
+
     result = {
         "regime": regime, "usable": not issues, "issues": issues, "warnings": warnings,
         "salary": salary, "income_from_house_property": house,
@@ -74,9 +78,6 @@ def income_and_tax(t: Taxpayer, regime: str) -> tuple[dict, TaxPosition | None]:
 
     slab, rebate, cess = tax_on_income(taxable, total_income, regime, age)
     after_rebate = slab - rebate
-    if regime == "new":
-        by_the_act = slab - rebate_by_the_act(slab, 0, total_income)
-        warn_rebate(after_rebate + cess, by_the_act + pct(by_the_act, RULES["cess_percent"]), warnings)
     relief = min(t.relief_section_89, after_rebate + cess)
     if relief and not (salary["gross_salary"] or o.family_pension):
         warnings.append("Section 89 relief not allowed: there is no salary or family pension")
@@ -85,15 +86,13 @@ def income_and_tax(t: Taxpayer, regime: str) -> tuple[dict, TaxPosition | None]:
 
     def tax_by_instalment(i: int) -> int:
         later = sum((o.dividend_by_period or [])[i + 1:])
+        if on_portal():
+            before_rebate = slab_tax(max(0, taxable - later), slabs_for(regime, age))
+            return max(0, tax_at_years_rates(before_rebate, result) - relief)
         s, rb, c = tax_on_income(max(0, taxable - later), max(0, total_income - later), regime, age)
         return max(0, s - rb + c - relief)
-
-    def tax_on_portal(i: int) -> int:
-        later = sum((o.dividend_by_period or [])[i + 1:])
-        before_rebate = slab_tax(max(0, taxable - later), slabs_for(regime, age))
-        return max(0, tax_at_years_rates(before_rebate, result) - relief)
 
     result.update({"tax_at_slab_rates": slab, "rebate_87A": rebate, "tax_after_rebate": after_rebate, "cess": cess,
                    "relief_89": relief, "net_tax": tax})
     return result, TaxPosition(tax=tax, tax_by_instalment=tax_by_instalment, age=age, total_income=total_income,
-                               gti=normal_gti + ltcg, exemption=slabs_for(regime, age)[0][0], tax_by_instalment_on_portal=tax_on_portal)
+                               gti=normal_gti + ltcg, exemption=slabs_for(regime, age)[0][0])

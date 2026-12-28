@@ -6,7 +6,7 @@ NEW_BANDS = [(400000, 800000, 5), (800000, 1200000, 10), (1200000, 1600000, 15),
 DUE, YEAR_END = date(2026, 7, 31), date(2026, 3, 31)
 GOVERNMENT = ("central_government", "state_government")
 FLAT = {"none": 0, "disability": 75000, "severe": 125000}
-INSTALMENTS = [(date(2025, 6, 16), 15, 12, 3), (date(2025, 9, 20), 45, 36, 3), (date(2025, 12, 15), 75, 75, 3), (date(2026, 3, 16), 100, 100, 1)]
+INSTALMENTS = [(date(2025, 6, 16), 15, 12, 3), (date(2025, 9, 15), 45, 36, 3), (date(2025, 12, 15), 75, 75, 3), (date(2026, 3, 16), 100, 100, 1)]
 
 
 def rupee(x) -> int:
@@ -23,19 +23,19 @@ def has_turned(born: date, age: int) -> bool:
     return birthday - timedelta(days=(born.month, born.day) == (4, 1)) <= YEAR_END
 
 
-def slab_tax(income: int, regime: str, exemption: int) -> int:
+def slab_tax(income: int, regime: str, exemption: int) -> F:
     bands = NEW_BANDS if regime == "new" else [(exemption, 500000, 5), (500000, 1000000, 20), (1000000, None, 30)]
-    return rupee(sum(F(max(0, min(income, top or income) - low) * rate, 100) for low, top, rate in bands))
+    return sum(F(max(0, min(income, top or income) - low) * rate, 100) for low, top, rate in bands)
 
 
-def tax_on(slab_income: int, total: int, regime: str, exemption: int) -> tuple[int, int]:
-    """(tax after rebate, cess)"""
+def tax_on(slab_income: int, total: int, regime: str, exemption: int) -> tuple[F, F]:
+    """(tax after rebate, cess), with paise: s.288B rounds only the final amount"""
     tax = slab_tax(slab_income, regime, exemption)
     if regime == "new":
-        tax = 0 if slab_income <= 1200000 else min(tax, slab_income - 1200000)
+        tax = max(0, tax - 60000) if total <= 1200000 else min(tax, total - 1200000)
     elif total <= 500000:
         tax = max(0, tax - 12500)
-    return tax, rupee(F(tax * 4, 100))
+    return F(tax), F(tax * 4) / 100
 
 
 def salary(p: dict, old: bool) -> int:
@@ -111,36 +111,35 @@ def deductions(p: dict, old: bool, age: int, gti: int) -> F:
     return min(total, F(gti))
 
 
-def interest_and_fee(p: dict, regime: str, age: int, exemption: int, tax: int, relief: int, gti: int, taxable: int, total: int) -> dict:
+def interest_and_fee(p: dict, regime: str, age: int, exemption: int, tax: F, relief: int, gti: int, taxable: int, total: int) -> dict:
     filed, tds, paid = p["filing_date"], p["tds_tcs"], sum(x["amount"] for x in p["advance_tax"])
     must_file = gti > exemption or tds >= (50000 if age >= 60 else 25000) or p["meets_other_filing_condition"]
     fee = (1000 if total <= 500000 else 5000) if filed > DUE and must_file else 0
     due, late_instalments = max(0, tax - tds), 0
     liable = age < 60 and due >= 10000
-    # As the department's utility does it: dividend counts from the instalment after it came, less the rebate of the whole year.
-    # The September instalment is taken until the 20th. What came after 15 March bears one month if unpaid by 31 March.
-    def came_by(i: int) -> int:
-        income = max(0, taxable - sum((p["other_sources"]["dividend_by_period"] or [])[i + 1:]))
-        return max(0, rupee(F(max(0, slab_tax(income, regime, exemption) - rebate) * 104, 100)) - relief - tds)
-    rebate = slab_tax(taxable, regime, exemption) - tax_on(taxable, total, regime, exemption)[0]
-    for i, (day, percent, enough, months) in enumerate(INSTALMENTS if liable else []):
-        so_far, base = sum(x["amount"] for x in p["advance_tax"] if x["paid_on"] <= day), came_by(i)
-        if so_far < rupee(F(base * enough, 100)):
-            late_instalments += max(0, rupee(F(base * percent, 100)) - so_far) // 100 * months
-    if liable:
-        by_march = sum(x["amount"] for x in p["advance_tax"] if x["paid_on"] <= INSTALMENTS[3][0])
-        extra = max(0, by_march - came_by(3))
-        late_instalments += max(0, came_by(4) - came_by(3) - extra - (paid - by_march)) // 100
-    # A month at a time. Each challan pays the fee and interest due so far, and only then tax.
-    unpaid, a, b, used, to_tax = max(0, due - paid), 0, 0, 0, 0
+    # s.234C: dividend that came later is left out of an instalment only if all the tax on it was paid in the instalments after that, or by
+    # 31 March. Less than Rs 100 unpaid bears no interest anyway.
+    def came_by(i: int) -> F:
+        later = sum((p["other_sources"]["dividend_by_period"] or [])[i + 1:])
+        return max(F(0), sum(tax_on(max(0, taxable - later), max(0, total - later), regime, exemption)) - relief - tds)
+    by = [sum(x["amount"] for x in p["advance_tax"] if x["paid_on"] <= day) for day, *_ in INSTALMENTS]
+    unpaid_later = [due - came_by(i) - (paid - by[i]) - max(0, by[i] - came_by(i)) for i in range(4)]
+    for i, (_, percent, enough, months) in enumerate(INSTALMENTS if liable else []):
+        base = came_by(i) if max(unpaid_later[i:]) < 100 else due
+        if by[i] < base * enough / 100:
+            late_instalments += max(0, base * percent / 100 - by[i]) // 100 * months
+    # A month at a time. Each challan pays the fee and interest due so far, and only then tax. Tax paid after the
+    # due date does not reduce s.234A, which names only advance tax and TDS.
+    unpaid, a, b, used, to_tax, in_time = max(0, due - paid), 0, 0, 0, 0, 0
     for year, month in [(2026, m) for m in range(4, filed.month + 1)]:
         b += max(0, unpaid - to_tax) // 100 if liable and paid * 10 < due * 9 else 0
-        a += max(0, unpaid - to_tax) // 100 if month > 7 else 0
+        a += max(0, unpaid - in_time) // 100 if month > 7 else 0
         for x in sorted(p["self_assessment_tax"], key=lambda x: x["paid_on"]):
             if (x["paid_on"].year, x["paid_on"].month) == (year, month):
                 charges = min(x["amount"], max(0, (fee if x["paid_on"] > DUE else 0) + a + b + late_instalments - used))
                 used, to_tax = used + charges, to_tax + x["amount"] - charges
-    return {"interest_234A": a, "interest_234B": b, "interest_234C": late_instalments, "fee_234F": fee}
+                in_time = to_tax if x["paid_on"] <= DUE else in_time
+    return {"interest_234A": a, "interest_234B": b, "interest_234C": int(late_instalments), "fee_234F": fee}
 
 
 def compute(p: dict, regime: str) -> dict:
@@ -148,7 +147,7 @@ def compute(p: dict, regime: str) -> dict:
     old, o = regime == "old", p["other_sources"]
     age = next((a for a in (80, 60) if has_turned(p["date_of_birth"], a)), 0)
     exemption = {0: 250000, 60: 300000, 80: 500000}[age] if old else 400000
-    pension = o["family_pension"] - min(rupee(F(o["family_pension"], 3)), 15000 if old else 25000)
+    pension = o["family_pension"] - min(rupee(F(o["family_pension"], 3)), 15000)
     pay, other = salary(p, old), o["savings_interest"] + o["deposit_interest"] + o["dividend"] + o["other"] + pension
     home = house(p, old)
     set_off = max(home, -200000, -(pay + other)) if old else max(home, 0)
@@ -164,4 +163,4 @@ def compute(p: dict, regime: str) -> dict:
     tax = after_rebate + cess - relief
     charges = interest_and_fee(p, regime, age, exemption, tax, relief, income + p["ltcg_112a"], taxable, total)
     paid = p["tds_tcs"] + sum(x["amount"] for x in (*p["advance_tax"], *p["self_assessment_tax"]))
-    return {**out, "tax_after_rebate": after_rebate, "cess": cess, "net_tax": tax, **charges, "balance": ten(tax + sum(charges.values()) - paid)}
+    return {**out, "tax_after_rebate": rupee(after_rebate), "cess": rupee(cess), "net_tax": rupee(tax), **charges, "balance": ten(tax + sum(charges.values()) - paid)}

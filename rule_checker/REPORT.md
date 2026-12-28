@@ -2,10 +2,10 @@
 
 An agent read only the law and worked out what each rule should give. A script then ran the same cases through our engine. The agent is an AI too: a match is a second opinion, not a sign-off by a chartered accountant.
 
-- **Rules:** 53 matches, 10 unclear, 12 does not match
-- **Cases:** 953 of 987 give the same result
+- **Rules:** 58 matches, 15 unclear, 2 does not match
+- **Cases:** 983 of 987 give the same result
 - **Quotes:** 748 of 748 are really in the law's text
-- **Planted mistakes:** 106 of 109 caught
+- **Planted mistakes:** 107 of 109 caught
 
 | Rule | Form | Result | Cases | Same |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ An agent read only the law and worked out what each rule should give. A script t
 | Limits on tax-free retirement payments | Both | matches | 12 | 12 |
 | Income from a house | Both | unclear | 12 | 12 |
 | Number of houses with a nil value | Both | matches | 5 | 5 |
-| Deduction from family pension | Both | does not match | 10 | 7 |
+| Deduction from family pension | Both | matches | 10 | 10 |
 | Costs set against dividends | ITR-2 | matches | 10 | 10 |
 | Gifts and cheap purchases | ITR-2 | matches | 12 | 12 |
 | Interest on compensation for land | ITR-2 | matches | 10 | 10 |
@@ -44,17 +44,17 @@ An agent read only the law and worked out what each rule should give. A script t
 | Which deductions each regime allows | Both | matches | 26 | 26 |
 | Royalty on books and patents | ITR-2 | does not match | 10 | 8 |
 | Slab rates | Both | matches | 53 | 53 |
-| Cess, rounding and refund | Both | does not match | 12 | 10 |
-| Rebate when there are gains at special rates | ITR-2 | does not match | 14 | 10 |
+| Cess, rounding and refund | Both | unclear | 12 | 11 |
+| Rebate when there are gains at special rates | ITR-2 | unclear | 14 | 14 |
 | Unused basic exemption set against gains | ITR-2 | matches | 15 | 15 |
 | Farm income and the rate of tax | ITR-2 | matches | 17 | 17 |
 | Surcharge on high incomes, old regime | ITR-2 | matches | 14 | 14 |
 | Surcharge with dividends and gains | ITR-2 | unclear | 13 | 13 |
-| Lottery and online games | ITR-2 | does not match | 12 | 8 |
-| Unexplained money | ITR-2 | does not match | 12 | 9 |
+| Lottery and online games | ITR-2 | matches | 12 | 12 |
+| Unexplained money | ITR-2 | matches | 12 | 12 |
 | Special rates of tax | ITR-2 | matches | 21 | 21 |
 | Alternate minimum tax | ITR-2 | matches | 13 | 13 |
-| Credit for minimum tax of earlier years | ITR-2 | does not match | 12 | 4 |
+| Credit for minimum tax of earlier years | ITR-2 | unclear | 12 | 12 |
 | Short-term or long-term | ITR-2 | matches | 12 | 12 |
 | Tax on land bought long ago | ITR-2 | matches | 12 | 12 |
 | Price replaced by the official value | ITR-2 | matches | 11 | 11 |
@@ -64,11 +64,11 @@ An agent read only the law and worked out what each rule should give. A script t
 | Crypto | ITR-2 | matches | 10 | 10 |
 | Loss from a house set against salary | Both | matches | 12 | 12 |
 | Losses on shares carried forward | ITR-2 | matches | 12 | 12 |
-| Which income a loss can be set against | ITR-2 | does not match | 29 | 27 |
+| Which income a loss can be set against | ITR-2 | unclear | 29 | 29 |
 | Losses of earlier years | ITR-2 | matches | 12 | 12 |
 | What non-residents and families can claim | ITR-2 | matches | 33 | 33 |
 | Income of minor children | ITR-2 | matches | 10 | 10 |
-| Income shared by a couple in Goa | ITR-2 | does not match | 11 | 10 |
+| Income shared by a couple in Goa | ITR-2 | matches | 11 | 11 |
 | Tax treaty rate on bank interest | ITR-2 | matches | 12 | 12 |
 | Relief for tax paid abroad | ITR-2 | matches | 12 | 12 |
 | Dividend of a non-resident | ITR-2 | matches | 11 | 11 |
@@ -77,13 +77,13 @@ An agent read only the law and worked out what each rule should give. A script t
 | Interest for too little advance tax | Both | matches | 12 | 12 |
 | Interest after a payment before filing | Both | unclear | 12 | 12 |
 | Interest for late instalments | Both | matches | 12 | 12 |
-| Late instalments when a gain comes in the year | ITR-2 | does not match | 12 | 10 |
+| Late instalments when a gain comes in the year | ITR-2 | unclear | 12 | 12 |
 | Who pays the late fee | Both | matches | 12 | 12 |
 | Who can use ITR-1 | ITR-1 | does not match | 18 | 17 |
 | When the old regime can still be chosen | Both | unclear | 11 | 11 |
 | Fee for revising a return | Both | unclear | 10 | 10 |
 | Additional tax on an updated return | Both | unclear | 12 | 12 |
-| Who can file an updated return | Both | does not match | 11 | 9 |
+| Who can file an updated return | Both | matches | 11 | 11 |
 
 ## Would it notice a mistake?
 
@@ -119,7 +119,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | Income from a house | No 30% deduction | yes |
 | Income from a house | Interest on an own home in the new regime | yes |
 | Number of houses with a nil value | Only one house, from before 2019 | yes |
-| Deduction from family pension | Rs 15,000 in the new regime, from before 2024 | **NO** |
+| Deduction from family pension | Rs 25,000 in the new regime, as on the portal | yes |
 | Costs set against dividends | All the interest deducted | yes |
 | Gifts and cheap purchases | Only the part above the limit | yes |
 | Gifts and cheap purchases | No margin for land | yes |
@@ -765,7 +765,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 - Assumes no house gives the owner another benefit (section 23(3)(b)) or is stock-in-trade (section 23(5)).
 - ITR-2 portal rule 80 agrees: no more than two self-occupied houses.
 
-## Deduction from family pension (Both): does not match
+## Deduction from family pension (Both): matches
 
 **What the agent read in the law:** The deduction is the lower of one-third of the family pension and Rs 15,000, in both regimes for this year. The Rs 25,000 limit in the proviso to section 57(iia) applies only where tax is computed under clause (ii) of section 115BAC(1A). From 1 April 2026 clause (ii) covers only the assessment year beginning 1 April 2025; assessment year 2026-27 is computed under the new clause (iii), which the proviso does not name.
 
@@ -790,9 +790,9 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | old | 300,000 | 15,000 | 15,000 | yes | Limited to 15000. |
 | new | 30,000 | 10,000 | 10,000 | yes | One-third, 10000, under any reading. |
 | new | 45,000 | 15,000 | 15,000 | yes | One-third equals 15000, under any reading. |
-| new | 60,000 | 15,000 | 20,000 | **NO** | One-third is 20000; limited to 15000, as the 25000 proviso names only clause (ii). |
-| new | 75,000 | 15,000 | 25,000 | **NO** | One-third is 25000; limited to 15000 by the words of the Act (portal: 25000). |
-| new | 300,000 | 15,000 | 25,000 | **NO** | Limited to 15000 by the words of the Act (portal: 25000). |
+| new | 60,000 | 15,000 | 15,000 | yes | One-third is 20000; limited to 15000, as the 25000 proviso names only clause (ii). |
+| new | 75,000 | 15,000 | 15,000 | yes | One-third is 25000; limited to 15000 by the words of the Act (portal: 25000). |
+| new | 300,000 | 15,000 | 15,000 | yes | Limited to 15000 by the words of the Act (portal: 25000). |
 
 **Notes from the agent**
 
@@ -1549,7 +1549,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 - More than 12 cases, because the question asks for every slab limit and age group. Steps of Rs 20 around the limits keep the 5% slices in whole rupees.
 - The law asks for the age 'at any time during the previous year'. That equals the age at the end of the year. A 60th or 80th birthday on 1 April 2026 is a doubtful edge the input cannot show.
 
-## Cess, rounding and refund (Both): does not match
+## Cess, rounding and refund (Both): unclear
 
 **What the agent read in the law:** Round total income to the nearest 10 (drop paise first; 5 or more goes up). No deduction under Chapter VI-A such as 80TTB in the new regime. Tax at the s. 115BAC(1A)(iii) slabs. Rebate: all the tax up to 60,000 if total income is at most 12 lakh; above that, the tax in excess of (total income - 12 lakh). Add 4% cess, subtract tax deducted, then round the amount payable or the refund to the nearest 10 in the same way. A person of 60 or more without business income pays no advance tax, and the return is before the due date, so no interest or fee.
 
@@ -1583,7 +1583,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 |---|---|---|---|---|---|
 | 1200004.99 | 0 | 0 | not run | not run: ValidationError: 1 validation error for Itr2Taxpayer other_sources.other Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1200004.99, input_type=float] For further information visit https://errors.pydantic.dev/2.14/v/int_from_float | Total income 1200000; tax 60000, rebate 60000, left 0; with 4% cess 0.0; less 0 = 0.0, rounded to 0. Paise dropped, last figure 4, so income is exactly 12 lakh. |
 | 1,200,005 | 0 | 10 | 10 | yes | Total income 1200010; tax 60001.5, rebate 59991.5, left 10; with 4% cess 10.4; less 0 = 10.4, rounded to 10. Last figure 5 goes up, so income passes 12 lakh; tax left is limited to the excess of 10. |
-| 1,200,120 | 0 | 120 | 130 | **NO** | Total income 1200120; tax 60018, rebate 59898, left 120; with 4% cess 124.8; less 0 = 124.8, rounded to 120. 124.80: paise are dropped first, so 124 becomes 120, not 130. |
+| 1,200,120 | 0 | 120 | 120 | yes | Total income 1200120; tax 60018, rebate 59898, left 120; with 4% cess 124.8; less 0 = 124.8, rounded to 120. 124.80: paise are dropped first, so 124 becomes 120, not 130. |
 | 1,200,130 | 0 | 140 | 140 | yes | Total income 1200130; tax 60019.5, rebate 59889.5, left 130; with 4% cess 135.2; less 0 = 135.2, rounded to 140. 135.20 becomes 135, then 140. |
 | 1,200,000 | 60,004 | -60,000 | -60,000 | yes | Total income 1200000; tax 60000, rebate 60000, left 0; with 4% cess 0.0; less 60004 = -60004.0, rounded to -60000. Refund, last figure 4 goes down. |
 | 1,200,000 | 60,005 | -60,010 | -60,010 | yes | Total income 1200000; tax 60000, rebate 60000, left 0; with 4% cess 0.0; less 60005 = -60005.0, rounded to -60010. Refund, last figure 5 goes up. |
@@ -1600,7 +1600,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 - The rounding rule is applied to the size of the refund, so -59,875.20 gives -59,880.
 - Neither the Act nor these cases need surcharge: income is at most 50 lakh.
 
-## Rebate when there are gains at special rates (ITR-2): does not match
+## Rebate when there are gains at special rates (ITR-2): unclear
 
 **What the agent read in the law:** The income limit counts total income, which includes the gain, even the first 1,25,000 of a s. 112A gain. New regime: at most 12 lakh, the rebate is all the tax up to 60,000; above 12 lakh, it is the tax on total income in excess of (total income - 12 lakh); in both cases not more than the tax at the s. 115BAC(1A) slab rates, so tax at special rates on a gain is never rebated. Old regime: total income at most 5 lakh, rebate up to 12,500 of the tax, including tax under s. 111A and s. 112, but not tax under s. 112A (s. 112A(6)). Tax on the gain is worked out after the unused exemption.
 
@@ -1645,11 +1645,11 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | new | 1,000,000 | short_term_shares | 200,000 | 40,000 | 40,000 | yes | Total income 1200000; slab tax 40000, tax on gain 40000, rebate 40000. Exactly 12 lakh. |
 | new | 1,000,000 | short_term_shares | 200,010 | 40,002 | 40,002 | yes | Total income 1200010; slab tax 40000, tax on gain 40002, rebate 40000. 10 over: rebate limited to the slab tax of 40,000. |
 | new | 300,000 | short_term_shares | 500,000 | 80,000 | 80,000 | yes | Total income 800000; slab tax 0, tax on gain 80000, rebate 0. Slab tax is nil, so nothing to rebate. |
-| new | 1,190,000 | long_term_gold | 40,000 | 30,000 | 5,000 | **NO** | Total income 1230000; slab tax 59000, tax on gain 5000, rebate 34000. Excess over 12 lakh is 30,000; rebate 64,000 - 30,000 = 34,000, below the slab tax. |
-| new | 1,200,000 | long_term_gold | 100,000 | 72,500 | 12,500 | **NO** | Total income 1300000; slab tax 60000, tax on gain 12500, rebate 0. Gain counts towards the limit; tax 72,500 is below the excess of 1,00,000, so no rebate. |
-| new | 1,150,000 | long_term_shares | 100,000 | 50,000 | 0 | **NO** | Total income 1250000; slab tax 55000, tax on gain 0, rebate 5000. The gain is under 1,25,000 and bears no tax, but still counts in total income; excess 50,000. |
+| new | 1,190,000 | long_term_gold | 40,000 | 30,000 | 30,000 | yes | Total income 1230000; slab tax 59000, tax on gain 5000, rebate 34000. Excess over 12 lakh is 30,000; rebate 64,000 - 30,000 = 34,000, below the slab tax. |
+| new | 1,200,000 | long_term_gold | 100,000 | 72,500 | 72,500 | yes | Total income 1300000; slab tax 60000, tax on gain 12500, rebate 0. Gain counts towards the limit; tax 72,500 is below the excess of 1,00,000, so no rebate. |
+| new | 1,150,000 | long_term_shares | 100,000 | 50,000 | 50,000 | yes | Total income 1250000; slab tax 55000, tax on gain 0, rebate 5000. The gain is under 1,25,000 and bears no tax, but still counts in total income; excess 50,000. |
 | new | 900,000 | long_term_shares | 300,000 | 21,875 | 21,875 | yes | Total income 1200000; slab tax 30000, tax on gain 21875, rebate 30000. Exactly 12 lakh. |
-| new | 1,100,000 | long_term_shares | 135,000 | 35,000 | 1,250 | **NO** | Total income 1235000; slab tax 50000, tax on gain 1250, rebate 16250. DISPUTED, see notes: tax 51,250 less excess 35,000 = 16,250 rebate. On the other reading 36,250 is left. |
+| new | 1,100,000 | long_term_shares | 135,000 | 35,000 | 35,000 | yes | Total income 1235000; slab tax 50000, tax on gain 1250, rebate 16250. DISPUTED, see notes: tax 51,250 less excess 35,000 = 16,250 rebate. On the other reading 36,250 is left. |
 | old | 400,000 | long_term_gold | 99,920 | 7,490 | 7,490 | yes | Total income 499920; slab tax 7500, tax on gain 12490, rebate 12500. Old limit 5 lakh, just below; the 12,500 may cover tax under s. 112. |
 | old | 400,000 | long_term_gold | 100,000 | 7,500 | 7,500 | yes | Total income 500000; slab tax 7500, tax on gain 12500, rebate 12500. Exactly 5 lakh. |
 | old | 400,000 | long_term_gold | 100,080 | 20,010 | 20,010 | yes | Total income 500080; slab tax 7500, tax on gain 12510, rebate 0. Just above 5 lakh: no rebate. |
@@ -1869,7 +1869,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 - Transfers in the year are after 23 July 2024, so the later rates apply. No expense against dividend is assumed.
 - The capital-gains share of the 15% cap includes all section 112 gains, such as gold.
 
-## Lottery and online games (ITR-2): does not match
+## Lottery and online games (ITR-2): matches
 
 **What the agent read in the law:** Winnings are taxed at a flat 30% (lottery s. 115BB, online games s. 115BBJ on net winnings under rule 133), with no exemption limit and, for a lottery, no deduction for losing tickets (s. 58(4)). Interest is taxed at the new-regime slabs as if it were the whole income. Winnings count in total income for the 12 lakh limit of s. 87A. Up to 12 lakh the rebate is the tax up to 60,000; above it, the tax on total income in excess of (total income - 12 lakh); never more than the slab tax, so the 30% tax is not rebated.
 
@@ -1907,18 +1907,18 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | lottery | 200,000 | 50,000 | 1,000,000 | 60,000 | 60,000 | yes | Total income 1200000; 30% of 200000 = 60000; slab tax on interest 40000; rebate 40000. Exactly 12 lakh, counted on gross winnings. |
 | lottery | 200,020 | 0 | 1,000,000 | 60,006 | 60,006 | yes | Total income 1200020; 30% of 200020 = 60006; slab tax on interest 40000; rebate 40000. 20 over 12 lakh; rebate capped at the slab tax. |
 | online_games | 200,000 | 0 | 1,000,000 | 60,000 | 60,000 | yes | Total income 1200000; 30% of 200000 = 60000; slab tax on interest 40000; rebate 40000. Same for online games. |
-| online_games | 20,000 | 0 | 1,190,000 | 10,000 | 6,000 | **NO** | Total income 1210000; 30% of 20000 = 6000; slab tax on interest 59000; rebate 55000. Excess 10,000; rebate 65,000 - 10,000 = 55,000, below the slab tax. |
-| lottery | 300,000 | 0 | 1,000,000 | 100,000 | 90,000 | **NO** | Total income 1300000; 30% of 300000 = 90000; slab tax on interest 40000; rebate 30000. Excess 1,00,000; rebate 1,30,000 - 1,00,000 = 30,000. |
-| lottery | 100,000 | 0 | 1,200,000 | 90,000 | 30,000 | **NO** | Total income 1300000; 30% of 100000 = 30000; slab tax on interest 60000; rebate 0. Tax 90,000 is below the excess of 1,00,000: no rebate. |
+| online_games | 20,000 | 0 | 1,190,000 | 10,000 | 10,000 | yes | Total income 1210000; 30% of 20000 = 6000; slab tax on interest 59000; rebate 55000. Excess 10,000; rebate 65,000 - 10,000 = 55,000, below the slab tax. |
+| lottery | 300,000 | 0 | 1,000,000 | 100,000 | 100,000 | yes | Total income 1300000; 30% of 300000 = 90000; slab tax on interest 40000; rebate 30000. Excess 1,00,000; rebate 1,30,000 - 1,00,000 = 30,000. |
+| lottery | 100,000 | 0 | 1,200,000 | 90,000 | 90,000 | yes | Total income 1300000; 30% of 100000 = 30000; slab tax on interest 60000; rebate 0. Tax 90,000 is below the excess of 1,00,000: no rebate. |
 | lottery | 1,000,000 | 0 | 2,000,000 | 500,000 | 500,000 | yes | Total income 3000000; 30% of 1000000 = 300000; slab tax on interest 200000; rebate 0. No rebate. |
-| online_games | 4,000,000 | 0 | 1,000,000 | 1,240,000 | 1,200,000 | **NO** | Total income 5000000; 30% of 4000000 = 1200000; slab tax on interest 40000; rebate 0. Total income 50 lakh. |
+| online_games | 4,000,000 | 0 | 1,000,000 | 1,240,000 | 1,240,000 | yes | Total income 5000000; 30% of 4000000 = 1200000; slab tax on interest 40000; rebate 0. Total income 50 lakh. |
 
 **Notes from the agent**
 
 - Above 12 lakh, s. 87A(b) measures the relief from 'the income-tax payable on such total income', which includes the 30% tax on winnings; the second proviso then only caps the rebate at the slab tax. So relief can remain well above 12,70,588 of total income (interest 10,00,000 and lottery 3,00,000: 1,00,000 left, not 1,30,000). Someone who leaves the 30% tax out of the measure gets a higher tax in two cases (interest 11,90,000 with winnings 20,000, and interest 10,00,000 with winnings 3,00,000) and Rs 20 more where winnings are 2,00,020. The text supports the reading used; no portal check settles it.
 - The winnings of a lottery are the gross prize: cost_of_playing is never subtracted.
 
-## Unexplained money (ITR-2): does not match
+## Unexplained money (ITR-2): matches
 
 **What the agent read in the law:** Tax is 60% of the unexplained money, with no deduction and no use of the basic exemption, plus slab tax on the rest as if it were the total income. The 60% tax always bears 25% surcharge; slab tax bears none as total income is not above 50 lakh. Section 87A looks at total income including the unexplained money. Up to 12 lakh the rebate is the tax, at most 60,000. Above 12 lakh, if the whole income-tax exceeds the income over 12 lakh, the excess is rebated. In both cases the rebate cannot exceed the tax at the slab rates of 115BAC(1A), so it never reduces the 60% tax.
 
@@ -1945,9 +1945,9 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | 100,000 | 1,100,000 | 75,000 | 75,000 | yes | 60% = 60000, plus 25% surcharge = 75000; slab tax on interest 50000; total 1200000 is within 12 lakh: rebate is limited to slab tax, 50000. Total 75000. |
 | 100,000 | 1,100,010 | 75,000 | 75,000 | yes | 60% = 60000, plus 25% surcharge = 75000; slab tax on interest 50001; total 1200010: whole tax 110001 is above the 10 over 12 lakh, relief 109991 limited to slab tax, 50001. Total 75000. |
 | 600,000 | 900,000 | 450,000 | 450,000 | yes | 60% = 360000, plus 25% surcharge = 450000; slab tax on interest 30000; total 1500000: whole tax 390000 is above the 300000 over 12 lakh, relief 90000 limited to slab tax, 30000. Total 450000. |
-| 600,000 | 970,000 | 460,000 | 450,000 | **NO** | 60% = 360000, plus 25% surcharge = 450000; slab tax on interest 37000; total 1570000: whole tax 397000 is above the 370000 over 12 lakh, relief 27000 limited to slab tax, 27000. Total 460000. |
-| 600,000 | 1,000,000 | 490,000 | 450,000 | **NO** | 60% = 360000, plus 25% surcharge = 450000; slab tax on interest 40000; total 1600000: whole tax 400000 is not above the 400000 over 12 lakh, no rebate. Total 490000. |
-| 600,000 | 1,010,000 | 491,000 | 450,000 | **NO** | 60% = 360000, plus 25% surcharge = 450000; slab tax on interest 41000; total 1610000: whole tax 401000 is not above the 410000 over 12 lakh, no rebate. Total 491000. |
+| 600,000 | 970,000 | 460,000 | 460,000 | yes | 60% = 360000, plus 25% surcharge = 450000; slab tax on interest 37000; total 1570000: whole tax 397000 is above the 370000 over 12 lakh, relief 27000 limited to slab tax, 27000. Total 460000. |
+| 600,000 | 1,000,000 | 490,000 | 490,000 | yes | 60% = 360000, plus 25% surcharge = 450000; slab tax on interest 40000; total 1600000: whole tax 400000 is not above the 400000 over 12 lakh, no rebate. Total 490000. |
+| 600,000 | 1,010,000 | 491,000 | 491,000 | yes | 60% = 360000, plus 25% surcharge = 450000; slab tax on interest 41000; total 1610000: whole tax 401000 is not above the 410000 over 12 lakh, no rebate. Total 491000. |
 | 0 | 1,200,000 | 0 | 0 | yes | 60% = 0, plus 25% surcharge = 0; slab tax on interest 60000; total 1200000 is within 12 lakh: rebate is limited to slab tax, 60000. Total 0. |
 | 0 | 1,250,000 | 50,000 | 50,000 | yes | 60% = 0, plus 25% surcharge = 0; slab tax on interest 67500; total 1250000: whole tax 67500 is above the 50000 over 12 lakh, relief 17500 limited to slab tax, 17500. Total 50000. |
 | 10,000 | 2,400,000 | 307,500 | 307,500 | yes | 60% = 6000, plus 25% surcharge = 7500; slab tax on interest 300000; total 2410000: whole tax 306000 is not above the 1210000 over 12 lakh, no rebate. Total 307500. |
@@ -2065,7 +2065,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 - 'Qualifies in full' may mean the whole royalty is eligible; the deduction is still at most 3 lakh. The adjusted total income is interest plus royalty either way.
 - The portal rule for Schedule AMT (rules 420, 421 and 428) gives the same base and 18.5% above 20 lakh.
 
-## Credit for minimum tax of earlier years (ITR-2): does not match
+## Credit for minimum tax of earlier years (ITR-2): unclear
 
 **What the agent read in the law:** Under 115BAC(1A) no credit is allowed. In the old regime the credit may be used although no deduction is claimed and whatever the income (115JEE(3)), but only up to the excess of regular income-tax over alternate minimum tax (18.5% of adjusted total income, here total income). It lapses after the fifteenth assessment year after the year it arose, so credits from 2012-13 onwards are all still alive in 2026-27. Both taxes are compared with 4% cess; no surcharge arises up to 50 lakh. Used = lower of the credit and that excess.
 
@@ -2089,17 +2089,17 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | regime | credit from | credit | interest income | Law, by the agent | Our engine | Same? | How the agent worked it out |
 |---|---|---|---|---|---|---|---|
 | old | 2015-16 | 50,000 | 3,000,000 | 50,000 | 50,000 | yes | Regular tax 712500, minimum tax 18.5% = 555000; excess with 4% cess 163800; credit 50000; the lower is 50000. |
-| old | 2015-16 | 500,000 | 3,000,000 | 163,800 | 500,000 | **NO** | Regular tax 712500, minimum tax 18.5% = 555000; excess with 4% cess 163800; credit 500000; the lower is 163800. |
+| old | 2015-16 | 500,000 | 3,000,000 | 163,800 | 163,800 | yes | Regular tax 712500, minimum tax 18.5% = 555000; excess with 4% cess 163800; credit 500000; the lower is 163800. |
 | new | 2015-16 | 50,000 | 3,000,000 | 0 | 0 | yes | Section 115JD(7)(ii): no credit when tax is computed under 115BAC(1A). |
 | old | 2012-13 | 50,000 | 4,000,000 | 50,000 | 50,000 | yes | Regular tax 1012500, minimum tax 18.5% = 740000; excess with 4% cess 283400; credit 50000; the lower is 50000. |
 | old | 2025-26 | 163,800 | 3,000,000 | 163,800 | 163,800 | yes | Regular tax 712500, minimum tax 18.5% = 555000; excess with 4% cess 163800; credit 163800; the lower is 163800. |
-| old | 2024-25 | 163,810 | 3,000,000 | 163,800 | 163,810 | **NO** | Regular tax 712500, minimum tax 18.5% = 555000; excess with 4% cess 163800; credit 163810; the lower is 163800. |
-| old | 2018-19 | 100,000 | 2,100,000 | 56,160 | 100,000 | **NO** | Regular tax 442500, minimum tax 18.5% = 388500; excess with 4% cess 56160; credit 100000; the lower is 56160. |
-| old | 2018-19 | 10,000 | 1,700,000 | 8,320 | 10,000 | **NO** | Regular tax 322500, minimum tax 18.5% = 314500; excess with 4% cess 8320; credit 10000; the lower is 8320. |
-| old | 2020-21 | 50,000 | 1,000,000 | 0 | 50,000 | **NO** | Regular tax 112500, minimum tax 18.5% = 185000; excess with 4% cess 0; credit 50000; the lower is 0. |
-| old | 2020-21 | 50,000 | 1,600,000 | 0 | 50,000 | **NO** | Regular tax 292500, minimum tax 18.5% = 296000; excess with 4% cess 0; credit 50000; the lower is 0. |
-| old | 2019-20 | 100,000 | 2,000,000 | 44,200 | 100,000 | **NO** | Regular tax 412500, minimum tax 18.5% = 370000; excess with 4% cess 44200; credit 100000; the lower is 44200. |
-| old | 2016-17 | 500,000 | 5,000,000 | 403,000 | 500,000 | **NO** | Regular tax 1312500, minimum tax 18.5% = 925000; excess with 4% cess 403000; credit 500000; the lower is 403000. |
+| old | 2024-25 | 163,810 | 3,000,000 | 163,800 | 163,800 | yes | Regular tax 712500, minimum tax 18.5% = 555000; excess with 4% cess 163800; credit 163810; the lower is 163800. |
+| old | 2018-19 | 100,000 | 2,100,000 | 56,160 | 56,160 | yes | Regular tax 442500, minimum tax 18.5% = 388500; excess with 4% cess 56160; credit 100000; the lower is 56160. |
+| old | 2018-19 | 10,000 | 1,700,000 | 8,320 | 8,320 | yes | Regular tax 322500, minimum tax 18.5% = 314500; excess with 4% cess 8320; credit 10000; the lower is 8320. |
+| old | 2020-21 | 50,000 | 1,000,000 | 0 | 0 | yes | Regular tax 112500, minimum tax 18.5% = 185000; excess with 4% cess 0; credit 50000; the lower is 0. |
+| old | 2020-21 | 50,000 | 1,600,000 | 0 | 0 | yes | Regular tax 292500, minimum tax 18.5% = 296000; excess with 4% cess 0; credit 50000; the lower is 0. |
+| old | 2019-20 | 100,000 | 2,000,000 | 44,200 | 44,200 | yes | Regular tax 412500, minimum tax 18.5% = 370000; excess with 4% cess 44200; credit 100000; the lower is 44200. |
+| old | 2016-17 | 500,000 | 5,000,000 | 403,000 | 403,000 | yes | Regular tax 1312500, minimum tax 18.5% = 925000; excess with 4% cess 403000; credit 500000; the lower is 403000. |
 
 **Notes from the agent**
 
@@ -2440,7 +2440,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 - The due date is 31 July 2026 by the table in Explanation 2 to section 139(1), substituted by the Finance Act 2026 from 1 March 2026. No order extending the date for this year is in the folder; if one exists, the late cases change.
 - The 31 August date in the new table is only for people with business income whose accounts are not audited (and partners); it does not apply here.
 
-## Which income a loss can be set against (ITR-2): does not match
+## Which income a loss can be set against (ITR-2): unclear
 
 **What the agent read in the law:** House loss: against any other head up to Rs 2,00,000 in the old regime (71(1), (2), (3A)); against no other head in the new regime. Short-term capital loss: against any capital gain. Long-term capital loss: only against long-term gains. Capital losses never go against another head. Machinery letting is 'other sources' (56(2)(ii)); its loss goes against another source or head, in both regimes. Race horse loss: only against race horse income. No loss of any kind goes against crypto income. Lottery: on the plain words a house or other-sources loss can be set off, because 58(4) denies only expenditure and allowances connected with the winnings and, unlike 115BBE(2) and 115BBH(2), neither it nor 115BB denies set-off of losses; but this is disputed.
 
@@ -2466,7 +2466,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | old | house | salary | yes | yes | yes | House loss of 1,00,000 is within 2,00,000; allowed by 71(1)/(2). |
 | old | house | short_term_gold | yes | yes | yes | House loss of 1,00,000 is within 2,00,000; allowed by 71(1)/(2). |
 | old | house | long_term_gold | yes | yes | yes | House loss of 1,00,000 is within 2,00,000; allowed by 71(1)/(2). |
-| old | house | lottery | yes | no | **NO** | Plain words of 71(1): no provision bars set-off against winnings; 58(4) bars only expenditure and allowances. DISPUTED, see notes. |
+| old | house | lottery | yes | yes | yes | Plain words of 71(1): no provision bars set-off against winnings; 58(4) bars only expenditure and allowances. DISPUTED, see notes. |
 | old | house | crypto | no | no | yes | No loss may be set off against income from a virtual digital asset: 115BBH(2)(a). |
 | old | short_term_shares | salary | no | no | yes | Capital loss cannot go against another head: 71(3). |
 | old | short_term_shares | short_term_gold | yes | yes | yes | Short-term loss goes against gain on any other capital asset: 70(2). |
@@ -2481,7 +2481,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | old | other_sources | salary | yes | yes | yes | Other sources loss goes against another head: 71(1)/(2). |
 | old | other_sources | short_term_gold | yes | yes | yes | Other sources loss goes against another head: 71(1)/(2). |
 | old | other_sources | long_term_gold | yes | yes | yes | Other sources loss goes against another head: 71(1)/(2). |
-| old | other_sources | lottery | yes | no | **NO** | Plain words of 70(1): no provision bars set-off against winnings; 58(4) bars only expenditure and allowances. DISPUTED, see notes. |
+| old | other_sources | lottery | yes | yes | yes | Plain words of 70(1): no provision bars set-off against winnings; 58(4) bars only expenditure and allowances. DISPUTED, see notes. |
 | old | other_sources | crypto | no | no | yes | No loss may be set off against income from a virtual digital asset: 115BBH(2)(a). |
 | old | race_horses | salary | no | no | yes | Race horse loss goes only against race horse income: 74A(3). |
 | old | race_horses | short_term_gold | no | no | yes | Race horse loss goes only against race horse income: 74A(3). |
@@ -2638,7 +2638,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 
 - Assumes neither child has a disability specified in section 80U, the parents' marriage subsists, and the interest is not from the child's own work or skill.
 
-## Income shared by a couple in Goa (ITR-2): does not match
+## Income shared by a couple in Goa (ITR-2): matches
 
 **What the agent read in the law:** Under section 5A salary stays with the spouse who earned it; income under each other head of both spouses is pooled and split equally. So this spouse's total income = own salary less the new-regime standard deduction of Rs 75,000, plus half of both spouses' interest, plus half of both houses' income (rent less 30%). The total is rounded under 288A: drop paise, then to the nearest ten, with five or more going up.
 
@@ -2666,7 +2666,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | 100,000 | 20,000 | 0 | 0 | 600,000 | 245,000 | 245,000 | yes | Salary 100000-75000=25000; half of interest 20000 = 10000.00; half of rent 600000 less 30% = 210000.00; sum 245000.00, drop paise, nearest ten = 245000. |
 | 1,000,000 | 8 | 0 | 0 | 0 | 925,000 | 925,000 | yes | Salary 1000000-75000=925000; half of interest 8 = 4.00; half of rent 0 less 30% = 0.00; sum 925004.00, drop paise, nearest ten = 925000. |
 | 1,000,000 | 10 | 0 | 0 | 0 | 925,010 | 925,010 | yes | Salary 1000000-75000=925000; half of interest 10 = 5.00; half of rent 0 less 30% = 0.00; sum 925005.00, drop paise, nearest ten = 925010. |
-| 1,000,000 | 9 | 0 | 0 | 0 | 925,000 | 925,010 | **NO** | Salary 1000000-75000=925000; half of interest 9 = 4.50; half of rent 0 less 30% = 0.00; sum 925004.50, drop paise, nearest ten = 925000. |
+| 1,000,000 | 9 | 0 | 0 | 0 | 925,000 | 925,000 | yes | Salary 1000000-75000=925000; half of interest 9 = 4.50; half of rent 0 less 30% = 0.00; sum 925004.50, drop paise, nearest ten = 925000. |
 | 1,500,000 | 50,001 | 0 | 30,000 | 360,000 | 1,591,000 | 1,591,000 | yes | Salary 1500000-75000=1425000; half of interest 80001 = 40000.50; half of rent 360000 less 30% = 126000.00; sum 1591000.50, drop paise, nearest ten = 1591000. |
 
 **Notes from the agent**
@@ -2980,7 +2980,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 - If section 288B were applied to the section 208 test, 9,995 to 9,999 would round to 10,000. My cases avoid that band.
 - The portal validation rules do not compute section 234C.
 
-## Late instalments when a gain comes in the year (ITR-2): does not match
+## Late instalments when a gain comes in the year (ITR-2): unclear
 
 **What the agent read in the law:** Total tax is Rs 3,12,000 on interest of Rs 24,00,000 (slabs give 3,00,000, plus 4% cess) plus 20.8% of the section 111A gain (20% plus cess). No rebate (income above Rs 12 lakh) and no surcharge (income at most Rs 44 lakh). Section 234C compares payments with 15/45/75/100% of that total. A shortfall caused by failing to foresee the gain is excused only if the whole tax on the gain was paid in the instalments that remained when it arose, or by 31 March if none remained. An instalment due on or after the date of the gain is a remaining one and is not excused. If the tax on the gain was not fully paid in that way, the proviso fails and all dates are charged on the full tax. The shortfall on the interest income is never excused. The 12% and 36% reliefs and rounding down to 100 apply.
 
@@ -3018,8 +3018,8 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | 1,000,000 | 2025-09-16 | 46,800 | 93,600 | 249,600 | 130,000 | 0 | 0 | yes | tax 312000 + 208000 on the gain = 520000. Gain after the September date: June and September excused. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 520000 less 390000: 0 x 3% = 0; 100% of 520000 less 520000: 0 x 1% = 0 |
 | 1,000,000 | 2025-12-20 | 46,800 | 93,600 | 93,600 | 286,000 | 0 | 0 | yes | tax 312000 + 208000 on the gain = 520000. Whole tax on the gain paid in March: first three excused. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 312000 less 234000: 0 x 3% = 0; 100% of 520000 less 520000: 0 x 1% = 0 |
 | 1,000,000 | 2025-12-20 | 0 | 140,400 | 93,600 | 286,000 | 1,404 | 1,404 | yes | tax 312000 + 208000 on the gain = 520000. Gain part excused; June shortfall on the interest income is not. 15% of 312000 less 0: 46800 x 3% = 1404; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 312000 less 234000: 0 x 3% = 0; 100% of 520000 less 520000: 0 x 1% = 0 |
-| 1,000,000 | 2025-12-20 | 46,800 | 93,600 | 93,600 | 78,000 | 10,504 | 2,080 | **NO** | tax 312000 + 208000 on the gain = 520000. Tax on the gain never paid by 31 March: the proviso condition fails, so no date is excused. 15% of 520000 less 46800: 31200 x 3% = 936; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 312000: 208000 x 1% = 2080 |
-| 1,000,000 | 2026-03-20 | 46,800 | 93,600 | 93,600 | 78,000 | 10,504 | 2,080 | **NO** | tax 312000 + 208000 on the gain = 520000. Tax on the gain not paid by 31 March: condition fails. 15% of 520000 less 46800: 31200 x 3% = 936; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 312000: 208000 x 1% = 2080 |
+| 1,000,000 | 2025-12-20 | 46,800 | 93,600 | 93,600 | 78,000 | 10,504 | 10,504 | yes | tax 312000 + 208000 on the gain = 520000. Tax on the gain never paid by 31 March: the proviso condition fails, so no date is excused. 15% of 520000 less 46800: 31200 x 3% = 936; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 312000: 208000 x 1% = 2080 |
+| 1,000,000 | 2026-03-20 | 46,800 | 93,600 | 93,600 | 78,000 | 10,504 | 10,504 | yes | tax 312000 + 208000 on the gain = 520000. Tax on the gain not paid by 31 March: condition fails. 15% of 520000 less 46800: 31200 x 3% = 936; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 312000: 208000 x 1% = 2080 |
 | 1,000,000 | 2026-03-20 | 46,800 | 93,600 | 93,600 | 286,000 | 0 | 0 | yes | tax 312000 + 208000 on the gain = 520000. Whole tax already paid by 31 March: all excused. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 312000 less 234000: 0 x 3% = 0; 100% of 312000 less 520000: 0 x 1% = 0 |
 | 1,000,000 | 2025-08-01 | 46,800 | 93,600 | 93,600 | 286,000 | 7,488 | 7,488 | yes | tax 312000 + 208000 on the gain = 520000. June excused; September and December fell due after the gain and are not. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 520000: 0 x 1% = 0 |
 
@@ -3245,7 +3245,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 - The 10% is in section 140B(3A), not (3). It is included because it increases the amount payable under sub-section (3). It is 10 points of tax and interest, not 10% of the additional tax.
 - The list of forms in the Rules still describes ITR-U as for twenty-four months. The Act says forty-eight months from 1 April 2025 and is followed.
 
-## Who can file an updated return (Both): does not match
+## Who can file an updated return (Both): matches
 
 **What the agent read in the law:** 10 June 2027 is within 48 months from 31 March 2027, so an updated return is possible even though a return was filed in time. It is not allowed if it is a loss return, lowers the total tax liability of the earlier return, or results in or increases a refund. It is also barred by a survey under section 133A (other than (2A)) in the year or later, an updated return already filed for the year, a pending or completed assessment or reassessment (except a return in reply to a section 148 notice), treaty information already communicated to the person, or prosecution under Chapter XXII already started for the year. The test is on tax, not income. Tax is at section 115BAC(1A)(iii) rates less the section 87A rebate (nil up to Rs 12,00,000, marginal relief above), plus 4% cess.
 
@@ -3283,8 +3283,8 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | 1,500,000 | 1,800,000 | treaty_information_told | no | no | yes | More tax is due, but: Section 90 information already communicated: third proviso (d). |
 | 1,200,000 | 1,210,000 | none | yes | yes | yes | Tax rises from nil to 10,000 after marginal relief (61,500 less 51,500), 10,400 with cess. |
 | 1,250,000 | 1,200,000 | none | no | no | yes | Tax falls from 50,000 after marginal relief (67,500 less 17,500), 52,000 with cess, to nil. |
-| 800,000 | 1,100,000 | none | yes | no | **NO** | Tax is nil in both (rebate): liability not lowered, no refund, no bar in section 139(8A). |
-| 1,200,000 | 1,100,000 | none | yes | no | **NO** | Income falls but tax is nil in both: tax liability not lowered, no refund, so no bar. |
+| 800,000 | 1,100,000 | none | yes | yes | yes | Tax is nil in both (rebate): liability not lowered, no refund, no bar in section 139(8A). |
+| 1,200,000 | 1,100,000 | none | yes | yes | yes | Income falls but tax is nil in both: tax liability not lowered, no refund, so no bar. |
 
 **Notes from the agent**
 

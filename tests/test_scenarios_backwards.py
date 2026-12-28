@@ -69,7 +69,7 @@ def test_old_shares_without_the_2018_price():
     first = tp2(1500000, SALARY, **ITR2 | dict(sales=[{k: v for k, v in OLD_SHARE.items() if k != "fair_value_2018"}], tds_tcs=400000))
     complete = tp2(1500000, SALARY, **ITR2 | dict(sales=[OLD_SHARE], tds_tcs=400000))
     draft, r = ask_then_answer(compute_itr2, first, complete, {"price_2018:1"})
-    assert (draft["new_regime"]["net_tax"], r["new_regime"]["net_tax"]) == (761476, 406250)
+    assert (draft["new_regime"]["net_tax"], r["new_regime"]["net_tax"]) == (761475, 406250)
     gain_tax = F(5000000 - 2500000 - 125000) * 125 / 1000  # 12.5% above Rs 1.25 lakh
     assert close(backwards(406250, NEW, gain_tax), 1500000 - 75000)
 

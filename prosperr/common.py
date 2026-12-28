@@ -2,6 +2,7 @@
 import json
 from datetime import date
 from fractions import Fraction
+from math import floor
 from pathlib import Path
 
 RULES = json.loads((Path(__file__).parent / "rules" / "ay_2026_27.json").read_text())
@@ -14,7 +15,7 @@ def pct(amount: int, percent: int) -> int:
 
 def nearest(x: Fraction) -> int:
     """To the nearest rupee, half up."""
-    return int(x + Fraction(1, 2))
+    return floor(x + Fraction(1, 2))
 
 
 def round10(amount: int) -> int:

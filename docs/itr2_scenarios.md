@@ -97,7 +97,6 @@ with the Excel utility only.
 
 The Act leaves these open, so the engine follows the utility:
 
-- **Rebate in the new regime:** the Rs 12 lakh limit looks at income taxed at slab rates only. Gains taxed at special rates are left out.
 - **Dividend in the 15% surcharge limit:** its tax is its share of the slab tax, before agricultural income is added and after the rebate.
 - **Marginal relief with special-rate income:** the tax on Rs 50 lakh, 1 crore, 2 crore or 5 crore is worked out by filling that amount with the lowest-taxed income first.
 - **Unused basic exemption:** used first against 20% gains (s.111A), then 12.5% gains (s.112), then s.112A gains.
@@ -147,6 +146,8 @@ Last, the user approves the list of facts. The code is in `prosperr/review/`.
 
 ## Where the engine follows the Act and not the utility
 
+`rule_checker/FINDINGS.md` lists the differences that come with a warning, such as the rebate limit and interest. These are the others.
+
 The tests have an example of each, and will show when a new version of the utility fixes them. "Excel" is the ITR-2 utility V1.5,
 "offline" the common offline utility v1.2.5.
 
@@ -155,7 +156,7 @@ The tests have an example of each, and will show when a new version of the utili
 | Agricultural income, age 60 to 79, old regime, other income from Rs 3 lakh to 4 lakh | Uses an exemption of Rs 4 lakh. FA 2026 s.2(2) says Rs 3 lakh | Charges no tax | Excel |
 | Agricultural income, new regime, income just above Rs 50 lakh, 1 crore or 2 crore | Works out marginal relief with old-regime slabs | Tax too high | Excel |
 | Agricultural income, total income just above Rs 1 crore, 2 crore or 5 crore | Leaves the extra tax out of the surcharge at that limit | Tax slightly too low | Excel |
-| New regime, slab income up to about Rs 13 lakh with large gains, total just above a surcharge limit | Works out marginal relief without the rebate | Tax too high | Both |
+| New regime, slab income up to about Rs 13 lakh with large gains, total just above a surcharge limit | Gives a rebate that s.87A does not (total income is above Rs 12 lakh), and works out marginal relief without it | Tax too high | Both |
 | New regime, total above Rs 5 crore, with income other than dividend and gains just above Rs 2 crore | Gives marginal relief at Rs 5 crore. The table in FA 2026 s.2(5), row 6, stops at Rs 2 crore | Tax too low, by up to several lakh | Both |
 | New regime, non-resident with a large dividend | Charges 25% surcharge. FA 2026 s.2(4) limits it to 15% for any dividend | Tax too high | Both |
 | Non-resident with a dividend from a business trust | The 10% rate is missing | Charges no tax on it | Excel |

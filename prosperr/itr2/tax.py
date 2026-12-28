@@ -2,8 +2,9 @@
 from fractions import Fraction
 from typing import NamedTuple
 
-from ..common import RULES, nearest, pct
-from ..tax import rebate_87a, rebate_by_the_act, slab_tax, slabs_for
+from ..basis import percent_of, rupees
+from ..common import RULES
+from ..tax import rebate_87a, slab_tax, slabs_for
 
 
 class Special(NamedTuple):
@@ -21,7 +22,7 @@ class Special(NamedTuple):
     def tax_on(self, taxable: int, ignore: int) -> int:
         if self.tax is not None:
             return self.tax
-        return nearest(max(Fraction(0), max(0, taxable - self.free) * self.rate / 100 - ignore))
+        return rupees(max(Fraction(0), max(0, taxable - self.free) * self.rate / 100 - ignore))
 
 
 class Person(NamedTuple):
@@ -40,7 +41,6 @@ class Income(NamedTuple):
     agricultural: int = 0  # net agricultural income, on top of total income
     special: tuple[Special, ...] = ()
     tax_to_ignore: int = 0  # land and buildings bought before 23 Jul 2024: s.112(1)(a) second proviso
-    rebate_by_the_act: bool = False  # new regime: only to work out a warning, see act_differences.py
 
     @property
     def at_slab_rates(self) -> int:
@@ -85,11 +85,8 @@ def _tax(at_slab_rates: int, special: list[tuple[Special, int]], income: Income,
     rebate = 0
     if person.resident and not person.huf:
         # Old regime: rebate also covers tax at special rates, but not on gains u/s 112A (s.112A(6)).
-        covered = sum(tax for line, _, tax in lines if line.name != "long_term_112A") if regime == "old" else 0
-        if income.rebate_by_the_act and regime == "new":
-            rebate = rebate_by_the_act(max(0, slab - relief), sum(tax for _, _, tax in lines), total)
-        else:
-            rebate = rebate_87a(max(0, slab - relief) + covered, at_slab_rates, total, regime)
+        counted = sum(tax for line, _, tax in lines if regime == "new" or line.name != "long_term_112A")
+        rebate = rebate_87a(max(0, slab - relief), counted, at_slab_rates, total, regime)
     # The Act does not say how to split the slab tax: the utility gives dividends their share of the tax without agricultural
     # income. The rebate is taken off that share too.
     on_dividend = Fraction(max(0, plain - rebate) * min(income.dividend, at_slab_rates), at_slab_rates or 1)
@@ -112,7 +109,7 @@ def _surcharge(total: int, capped_income: int, tax: Tax, regime: str) -> Fractio
 
 
 def _fixed_surcharge(tax: Tax) -> int:
-    return sum(pct(amount, line.fixed_surcharge) for line, _, amount in tax.special)
+    return sum(percent_of(amount, line.fixed_surcharge) for line, _, amount in tax.special)
 
 
 def _at_floor(floor: int, income: Income, tax: Tax, regime: str, person: Person) -> tuple[Tax, int]:
@@ -148,13 +145,13 @@ def surcharge_with_relief(income: Income, tax: Tax, regime: str, person: Person)
     """(surcharge, marginal relief). FA 2026 s.2(5) and Paragraph F: tax and surcharge cannot exceed those on Rs 50 lakh (or
     1, 2 or 5 crore) by more than the income above that amount."""
     capped = income.dividend + sum(s.amount for s in income.special if s.capped)
-    fixed, normal = _fixed_surcharge(tax), nearest(_surcharge(income.total, capped, tax, regime))
+    fixed, normal = _fixed_surcharge(tax), rupees(_surcharge(income.total, capped, tax, regime))
     floor = max((f for f, _ in RULES[regime]["surcharge"] if income.total > f), default=None)
     if floor is None:
         return fixed, 0
     lower, capped_lower = _at_floor(floor, income, tax, regime, person)
     most = (lower.after_rebate + _fixed_surcharge(lower) + _surcharge(floor, capped_lower, lower, regime) + income.total - floor)
-    after = nearest(min(Fraction(normal), max(Fraction(0), most - tax.after_rebate - fixed)))
+    after = rupees(min(Fraction(normal), max(Fraction(0), most - tax.after_rebate - fixed)))
     return fixed + after, normal - after
 
 
@@ -162,7 +159,7 @@ def tax_lines(income: Income, regime: str, person: Person) -> dict:
     """Every line from slab tax to tax with cess."""
     tax = tax_before_surcharge(income, regime, person)
     surcharge, relief = surcharge_with_relief(income, tax, regime, person)
-    cess = pct(tax.after_rebate + surcharge, RULES["cess_percent"])
+    cess = percent_of(tax.after_rebate + surcharge, RULES["cess_percent"])
     return {"tax_at_slab_rates": tax.slab, "relief_on_agricultural_income": tax.agricultural_relief,
             "tax_at_special_rates": {line.name: {"income": line.amount, "taxable": taxable, "tax": amount}
                                      for line, taxable, amount in tax.special},

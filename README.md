@@ -12,7 +12,7 @@ Computes ITR-1 and ITR-2 for AY 2026-27 (FY 2025-26) under both regimes: origina
     `exemptions.py` do capital gains, `losses.py` and `set_off_order.py` losses, `tax.py` and `minimum_tax.py` tax,
     `treaties.py` treaty rates, and `residence.py` residential status
   - `eligibility.py`, `income.py`, `deductions.py`, `tax.py`, `interest.py`, `instalments.py` (s.234C): one step of the computation each
-  - `common.py`: rules file, rounding and dates
+  - `common.py`: rules file, rounding and dates; `basis.py`: by the Act, or as on the portal
 - `reference/`: the Act, Rules, Finance Acts and CBDT documents for ITR-1 to ITR-4; start with its README
 
 Setup: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`
@@ -47,10 +47,10 @@ Where the department's tools and the Act differ, the engine follows the Act:
 - ITR-1's limit of Rs 50 lakh (Rule 12): on total income with tax-free gains u/s 112A. The utility leaves them out, and then charges no surcharge.
 - s.234C: no interest for June or September once 12% or 36% is paid. The website calculator charges it.
 
-Some figures the department's utility works out by itself, so another figure in the return would not match its own. There the engine keeps the
-utility's figure and warns with what the Act gives (`prosperr/act_differences.py`): the Rs 12 lakh rebate limit with gains or other income at
-special rates, earlier minimum tax credit, family pension in the new regime, and interest: s.234C on a gain or dividend that came late in the year, the
-September instalment (taken until 20 September 2025), and s.234A after a payment made later than the due date.
+The portal works out some figures by itself, and not always as the Act says. The result keeps the Act's figures, and a warning gives the portal's
+total and the reason (`prosperr/act_differences.py`): the Rs 12 lakh rebate limit with gains or other income at special rates, earlier minimum tax
+credit, family pension in the new regime, losses against winnings, and interest u/s 234A and 234C. `rule_checker/FINDINGS.md` lists them with examples.
+`prosperr/basis.py` runs the engine as on the portal; the tests against the department's utilities use that.
 
 Not supported: document reading, filing JSON, interest u/s 234D on excess refunds.
 

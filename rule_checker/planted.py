@@ -54,7 +54,7 @@ MISTAKES = [
     Mistake("house_income", "No 30% deduction", _rule(0, "house_property", "standard_deduction_percent")),
     Mistake("house_income", "Interest on an own home in the new regime", facts=lambda f: f | {"regime": "old"}),
     Mistake("own_use_houses", "Only one house, from before 2019", _rule(1, "max_self_occupied_houses")),
-    Mistake("family_pension", "Rs 15,000 in the new regime, from before 2024", _rule(15000, "new", "family_pension_cap")),
+    Mistake("family_pension", "Rs 25,000 in the new regime, as on the portal", _rule(25000, "new", "family_pension_cap")),
     Mistake("dividend_costs", "All the interest deducted", _rule(100, "dividend_interest_percent")),
     Mistake("gifts", "Only the part above the limit", facts=lambda f: f | {"money": max(0, f["money"] - 50000)}),
     Mistake("gifts", "No margin for land", _rule(0, "gifts", "land_tolerance_percent")),

@@ -27,7 +27,7 @@ def test_worked_case_of_winnings_dividend_and_farm_income():
     t = tp2(1675000, agricultural_income=300000, tds_tcs=250000, other_sources=dict(
         dividend=100000, dividend_by_period=[0, 100000, 0, 0, 0], family_pension=120000,
         flat_rate_income=[dict(kind="lottery", amount=200000, received_on="2025-08-01")]))
-    assert [new2(t)[k] for k in ("total_income", "tax_after_rebate", "net_tax")] == [1995000, 268750, 279500]
+    assert [new2(t)[k] for k in ("total_income", "tax_after_rebate", "net_tax")] == [2005000, 271250, 282100]
     assert [old2(t)[k] for k in ("total_income", "tax_after_rebate", "net_tax")] == [2030000, 489000, 508560]
 
 

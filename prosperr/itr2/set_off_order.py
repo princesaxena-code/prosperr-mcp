@@ -30,15 +30,16 @@ class Outcome(NamedTuple):
 
 def _special_lines(heads: Heads, pools: dict[str, int], regime: str) -> tuple:
     gains = [special(pool, amount, regime, heads.treaty_rates.get(pool)) for pool, amount in pools.items()
-             if amount and (pool in heads.treaty_rates or pool in RATES)]
-    return (*gains, *(line for line, _ in heads.flat))
+             if amount and pool not in heads.winnings() and (pool in heads.treaty_rates or pool in RATES)]
+    return (*gains, *(line._replace(amount=pools.get(line.name, line.amount)) for line, _ in heads.flat if pools.get(line.name, line.amount)))
 
 
 def outcome(t: Itr2Taxpayer, heads: Heads, regime: str, person: Person, plan: Plan, turns: Turns = "usual") -> Outcome:
     warnings: list = []
     late = t.filing_date > to_date(RULES["due_date"]) and not t.late_loss_allowed
     losses = set_off_losses(heads.house, heads.salary_income + max(0, heads.sources), max(0, -heads.sources), heads.race_horses,
-                            heads.gains, t.losses_brought_forward, regime, plan, warnings, late, turns)
+                            heads.gains, t.losses_brought_forward, regime, plan, warnings, late, turns,
+                            {name: line.amount for name, line in heads.winnings().items()})
     at_slab_rates = sum(losses.pools.get(pool, 0) for pool in SLAB_POOLS)
     lines = _special_lines(heads, losses.pools, regime)
     gti = at_slab_rates + sum(s.amount for s in lines)
@@ -76,7 +77,7 @@ def _shares_of_112a(t: Itr2Taxpayer, heads: Heads, regime: str, person: Person, 
 def cheapest(t: Itr2Taxpayer, heads: Heads, regime: str, person: Person) -> Outcome:
     """Tries the orders of loss set-off and keeps the lowest tax; between equals, the one that leaves more loss for later years."""
     rates = {pool: heads.treaty_rates[pool] if pool in heads.treaty_rates else percent(pool) for pool, amount in heads.gains.items()
-             if amount > 0 and pool not in SLAB_POOLS}
+             if amount > 0 and pool not in SLAB_POOLS} | {name: line.rate for name, line in heads.winnings().items()}
     first = outcome(t, heads, regime, person, [*((pool, None) for pool in rates), ("slab", None)])
     if not any(first.losses.set_off.values()):
         return first

@@ -30,9 +30,9 @@ def test_hra_is_zero_when_rent_is_low():
     assert old(t)["salary"]["hra_exemption"] == 0
 
 
-def test_ltcg_does_not_affect_new_regime_rebate():
-    r = new(tp(1275000, ltcg_112a=125000))
-    assert (r["gross_total_income"], r["total_income"], r["net_tax"]) == (1325000, 1325000, 0)
+def test_ltcg_counts_in_new_regime_rebate_limit():
+    r = new(tp(1275000, ltcg_112a=125000))  # s.87A looks at total income. Tax of 60,000 is less than the 1,25,000 above Rs 12 lakh
+    assert (r["gross_total_income"], r["total_income"], r["net_tax"]) == (1325000, 1325000, 62400)
 
 
 def test_ltcg_counts_in_old_regime_rebate_limit():
@@ -151,10 +151,10 @@ def test_234c_leaves_out_dividend_not_yet_received():
 
 
 def test_234c_when_the_tax_on_the_dividend_was_not_paid():
-    # The utility charges 1% on the 52,000 at the end of the year. By the Act it runs from June: 78 x 3 + 234 x 3 + 390 x 3 + 520.
+    # It runs from June: 78 x 3 + 234 x 3 + 390 x 3 + 520. The utility charges only 1% on the 52,000 at the end of the year.
     for periods in ([0, 0, 0, 200000, 0], [0, 0, 0, 0, 200000]):
         r = dividend(periods)
-        assert r["interest_234C"] == 520 and any("it could be Rs 4706" in w and "counts from June" in w for w in r["warnings"])
+        assert r["interest_234C"] == 2626 and any(w.startswith("Portal") and "counts from June" in w for w in r["warnings"])
 
 
 def test_inconsistent_input_is_rejected():

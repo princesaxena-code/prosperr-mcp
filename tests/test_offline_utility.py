@@ -12,7 +12,7 @@ from tests.invented import itr1_taxpayer, itr2_taxpayer
 from tests.invented_gains import with_gains, with_minimum_tax
 from tests.official_utility import offline, offline_itr1, offline_itr2
 
-pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the utility's formulas")
+pytestmark = [pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the utility's formulas"), pytest.mark.usefixtures("portal")]
 
 
 def both(result: dict) -> list:

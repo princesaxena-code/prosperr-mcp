@@ -1,15 +1,15 @@
 """ITR-2: who can use it here, and one regime from income to net tax."""
 from fractions import Fraction
 
-from ..act_differences import warn_minimum_tax_credit, warn_rebate
-from ..common import RULES, nearest
+from ..basis import on_portal, rupees
+from ..common import RULES
 from ..instalments import tax_at_years_rates
 from ..interest import TaxPosition
 from ..tax import age_during_year
 from .allowed import allowed_facts
 from .disclosures import schedules_to_fill
 from .heads import Heads, income_by_head, with_spouse_interest
-from .minimum_tax import foreign_tax_relief, minimum_tax, use_credits
+from .minimum_tax import foreign_tax_relief, room_for_credit, use_credits
 from .models import Itr2Taxpayer
 from .periods import arisen_by
 from .residence import no_return_needed, wrong_for_residence
@@ -47,13 +47,13 @@ def _income_by_instalment(heads: Heads, best: Outcome, i: int) -> Income:
     gain = pools.get("short_term_slab", 0)
     earlier_gain = arisen_by(gain, heads.gain_periods["short_term_slab"], i) if gain else 0
     slab = max(0, income.at_slab_rates - (income.dividend - dividend) - (gain - earlier_gain))
-    lines, flat = [], {id(line): periods for line, periods in heads.flat}
+    lines, flat = [], {line.name: periods for line, periods in heads.flat}
     for line in income.special:
-        periods = flat.get(id(line)) or heads.gain_periods[line.name]
+        periods = flat.get(line.name) or heads.gain_periods[line.name]
         lines.append(line._replace(amount=arisen_by(line.amount, periods, i)))
     land = pools.get("long_term_112", 0)
     share = Fraction(next((x.amount for x in lines if x.name == "long_term_112"), 0), land) if land else Fraction(1)
-    return Income(slab + sum(x.amount for x in lines), dividend, income.agricultural, tuple(lines), nearest(income.tax_to_ignore * share))
+    return Income(slab + sum(x.amount for x in lines), dividend, income.agricultural, tuple(lines), rupees(income.tax_to_ignore * share))
 
 
 def _with_best_treaty_use(facts: Itr2Taxpayer, regime: str, person: Person, warnings: list) -> tuple[Heads, Outcome]:
@@ -73,7 +73,7 @@ def _with_best_royalty_claim(facts: Itr2Taxpayer, regime: str, person: Person, w
 
     def after_credit(x: Outcome) -> tuple[int, int]:
         """(tax less the earlier credit that can be used, that credit)"""
-        used = min(credits, max(0, x.lines["tax_with_cess"] - x.minimum.tax))
+        used = min(credits, room_for_credit(x.lines["tax_with_cess"], x.income.total, x.royalty, regime))
         return x.tax - used, used
     claimed: list = []
     heads, best = _with_best_treaty_use(facts, regime, person, claimed)
@@ -101,16 +101,12 @@ def income_and_tax(t: Itr2Taxpayer, regime: str) -> tuple[dict, TaxPosition]:
     person = Person(age_during_year(t.date_of_birth) if t.is_resident and not huf else 0, t.is_resident, huf)
     heads, best = _with_best_royalty_claim(facts, regime, person, warnings)
     lines, income = best.lines, best.income
-    if regime == "new":
-        warn_rebate(lines["tax_with_cess"], tax_lines(income._replace(rebate_by_the_act=True), regime, person)["tax_with_cess"], warnings)
 
     credit, credit_left = 0, {}
     if t.minimum_tax_credits and regime == "new":
         warnings.append("Minimum tax credit cannot be used in the new regime (s.115JD(7))")
     elif t.minimum_tax_credits:
-        credit, credit_left = use_credits(t, lines["tax_with_cess"] - best.minimum.tax, warnings)
-        most = max(0, lines["tax_with_cess"] - minimum_tax(income.total, best.royalty, regime, whoever=True).tax)
-        warn_minimum_tax_credit(credit, min(credit, most), warnings)
+        credit, credit_left = use_credits(t, room_for_credit(lines["tax_with_cess"], income.total, best.royalty, regime), warnings)
     exemption = person.slabs(regime)[0][0]
     deferred = deferred_tax(t, heads, best.losses, income, exemption, lines, best.minimum)
     due = best.tax - deferred + t.startup_shares.earlier_tax_now_due - credit
@@ -126,11 +122,8 @@ def income_and_tax(t: Itr2Taxpayer, regime: str) -> tuple[dict, TaxPosition]:
         return max(0, max(tax, best.minimum.tax) - deferred + t.startup_shares.earlier_tax_now_due - credit - reliefs)
 
     def tax_by_instalment(i: int) -> int:
-        return net(tax_lines(_income_by_instalment(heads, best, i), regime, person)["tax_with_cess"])
-
-    def tax_on_portal(i: int) -> int:
         part = tax_lines(_income_by_instalment(heads, best, i), regime, person)
-        return net(tax_at_years_rates(part["tax_after_rebate"] + part["rebate_87A"], lines))
+        return net(tax_at_years_rates(part["tax_after_rebate"] + part["rebate_87A"], lines) if on_portal() else part["tax_with_cess"])
 
     exempt_gains = sum(sum(x.get("exemptions", {}).values()) for x in heads.gain_lines)
     result = {
@@ -140,7 +133,7 @@ def income_and_tax(t: Itr2Taxpayer, regime: str) -> tuple[dict, TaxPosition]:
         "house_property_loss_set_off": best.losses.set_off["house_property_loss"],
         "other_sources": heads.source_lines, "race_horses": heads.race_horses,
         "capital_gains": {"sales": heads.gain_lines, "by_rate": heads.gains,
-                          "after_losses": {k: v for k, v in best.losses.pools.items() if k != "other_heads"},
+                          "after_losses": {k: v for k, v in best.losses.pools.items() if k != "other_heads" and k in heads.gains},
                           "tax_on_old_land_ignored": heads.tax_to_ignore},
         "losses_set_off": {k: v for k, v in best.losses.set_off.items() if v}, "losses_set_off_against": best.losses.against,
         "gross_total_income": best.gross_total_income, "deductions_chapter_via": best.deductions,
@@ -157,6 +150,5 @@ def income_and_tax(t: Itr2Taxpayer, regime: str) -> tuple[dict, TaxPosition]:
         tax=result["net_tax"], tax_by_instalment=tax_by_instalment, age=person.age, total_income=income.total,
         gti=best.gross_total_income + exempt_gains, exemption=exemption,
         must_file=t.residence == "resident" and t.disclosures.has_foreign_assets,
-        need_not_file=no_return_needed(t.residence, lines["tax_at_special_rates"], best.gross_total_income, t.tds_tcs),
-        tax_by_instalment_on_portal=tax_on_portal)
+        need_not_file=no_return_needed(t.residence, lines["tax_at_special_rates"], best.gross_total_income, t.tds_tcs))
     return result, position

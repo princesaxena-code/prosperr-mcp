@@ -49,7 +49,8 @@
   "new": {
     "slabs": [[400000, 0], [800000, 5], [1200000, 10], [1600000, 15], [2000000, 20], [2400000, 25], [null, 30]],
     "standard_deduction": 75000,
-    "family_pension_cap": 25000,
+    "family_pension_cap": 15000,
+    "family_pension_cap_on_portal": 25000,
     "rebate_income_limit": 1200000,
     "rebate_max": 60000,
     "rebate_marginal_relief": true,

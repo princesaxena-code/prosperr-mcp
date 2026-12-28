@@ -9,7 +9,7 @@ from prosperr.engine import compute_itr1, compute_itr2
 from tests.helpers import tp, tp2
 from tests.official_utility import offline
 
-pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the utility's formulas")
+pytestmark = [pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the utility's formulas"), pytest.mark.usefixtures("portal")]
 ROUNDS = int(os.environ.get("ROUNDS", 300))
 SOLD_ON = ("2025-05-20", "2025-08-20", "2025-11-20", "2026-02-20", "2026-03-25")
 ADVANCE = ("2025-06-10", "2025-06-16", "2025-06-17", "2025-09-15", "2025-09-18", "2025-09-20", "2025-09-21", "2025-12-15", "2025-12-16",

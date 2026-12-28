@@ -14,7 +14,7 @@ from tests.official_utility.formulas import Workbook
 from tests.official_utility.mapping import differences
 
 FILE = Path(__file__).parent.parent / "reference/cbdt/utilities/ITR1_AY_26-27_V1.2.zip"
-pytestmark = pytest.mark.skipif(not FILE.exists(), reason="the official utility is not in reference/")
+pytestmark = [pytest.mark.skipif(not FILE.exists(), reason="the official utility is not in reference/"), pytest.mark.usefixtures("portal")]
 
 
 @pytest.fixture(scope="module")

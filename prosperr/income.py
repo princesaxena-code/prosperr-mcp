@@ -1,4 +1,5 @@
 """Income under each head: salary (with HRA), house property and other sources."""
+from .basis import on_portal
 from .common import RULES, pct
 from .models import CommonFacts
 
@@ -62,8 +63,10 @@ def self_occupied_interest(t: CommonFacts) -> int:
 
 def other_sources_income(t: CommonFacts, regime: str) -> dict:
     """Income taxed at slab rates, after the family pension deduction: a third, up to a limit (s.57(iia))."""
-    o = t.other_sources
-    pension_deduction = min((o.family_pension + 1) // 3, RULES[regime]["family_pension_cap"])
+    o, limit = t.other_sources, RULES[regime]["family_pension_cap"]
+    if on_portal():
+        limit = RULES[regime].get("family_pension_cap_on_portal", limit)
+    pension_deduction = min((o.family_pension + 1) // 3, limit)
     return {"family_pension_deduction": pension_deduction, "income_from_other_sources":
             o.savings_interest + o.deposit_interest + o.dividend + o.other + o.family_pension - pension_deduction}
 

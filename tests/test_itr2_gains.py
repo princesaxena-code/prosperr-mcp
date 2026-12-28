@@ -236,7 +236,9 @@ def test_unused_exemption_reduces_gains():
 
 def test_no_rebate_on_gains():
     r = new2(tp2(1275000, sales=[sale(price=100000, bought="2025-05-01")]))
-    assert (r["rebate_87A"], r["tax_after_rebate"]) == (60000, 20000)
+    assert (r["rebate_87A"], r["tax_after_rebate"]) == (0, 80000)  # total income 13 lakh
+    r = new2(tp2(1175000, sales=[sale(price=100000, bought="2025-05-01")]))
+    assert (r["total_income"], r["rebate_87A"], r["tax_after_rebate"]) == (1200000, 50000, 20000)  # at the limit: slab tax only
     r = old2(tp2(500000, sales=[sale(price=50000, bought="2025-05-01")]))
     assert (r["total_income"], r["rebate_87A"], r["tax_after_rebate"]) == (500000, 12500, 10000 + 10000 - 12500)  # s.111A is covered
     r = old2(tp2(500000, sales=[sale(price=50000)], deductions=dict(section_80c=0)))

@@ -54,7 +54,8 @@ def test_updated_return_can_only_reduce_a_loss():
     r = updated(t, losses_carried_forward=100000)
     assert r["eligible"] and r["computation"]["total_payable"] == 0
     assert any("each later year" in w for w in r["computation"]["warnings"])
-    assert not updated(t, losses_carried_forward=60000)["eligible"]  # nothing changes
+    same = updated(t, losses_carried_forward=60000)  # nothing changes: s.139(8A) does not forbid it
+    assert same["eligible"] and any("may not accept" in w for w in same["computation"]["warnings"])
     loss_only = tp2(0, salaries=[], sales=[gain(-60000)])
     assert any("return of a loss" in i for i in updated(loss_only, net_tax=0, losses_carried_forward=50000)["issues"])
 

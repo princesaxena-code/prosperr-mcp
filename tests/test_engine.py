@@ -92,8 +92,7 @@ def test_let_out_property():
 
 def test_family_pension():
     t = Taxpayer(date_of_birth="1970-01-01", filing_date="2026-07-20", other_sources={"family_pension": 300000})
-    assert new(t)["gross_total_income"] == 275000
-    assert old(t)["gross_total_income"] == 285000
+    assert new(t)["gross_total_income"] == old(t)["gross_total_income"] == 285000  # s.57(iia): the higher limit names only clause (ii)
 
 
 # Total income 20 lakh, net tax 2,08,000, TDS 1,08,000, so 1,00,000 is short.

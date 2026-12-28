@@ -33,7 +33,7 @@ def interest_on_portal(t: CommonFacts, tax: TaxByInstalment) -> int:
 
 def interest_by_the_act(t: CommonFacts, assessed: int, tax: TaxByInstalment) -> int:
     """s.234C(1), first proviso: later income is left out of an instalment only if the whole tax on it was then paid in the remaining
-    instalments or by 31 March. Used for a warning: see act_differences.py."""
+    instalments or by 31 March."""
     total, advance, relief = 0, _paid(t, RULES["fy_end"]), True
     for i, q in reversed(list(enumerate(RULES["advance_tax"]["instalments"]))):  # from March back: tax on later income left unpaid ends the relief for all before
         paid, due = _paid(t, q["pay_by"]), max(0, tax(i) - t.tds_tcs)
