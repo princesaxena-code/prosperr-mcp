@@ -3,6 +3,7 @@ from fractions import Fraction
 
 from ..act_differences import warn_minimum_tax_credit, warn_rebate
 from ..common import RULES, nearest
+from ..instalments import tax_at_years_rates
 from ..interest import TaxPosition
 from ..tax import age_during_year
 from .allowed import allowed_facts
@@ -127,6 +128,10 @@ def income_and_tax(t: Itr2Taxpayer, regime: str) -> tuple[dict, TaxPosition]:
     def tax_by_instalment(i: int) -> int:
         return net(tax_lines(_income_by_instalment(heads, best, i), regime, person)["tax_with_cess"])
 
+    def tax_on_portal(i: int) -> int:
+        part = tax_lines(_income_by_instalment(heads, best, i), regime, person)
+        return net(tax_at_years_rates(part["tax_after_rebate"] + part["rebate_87A"], lines))
+
     exempt_gains = sum(sum(x.get("exemptions", {}).values()) for x in heads.gain_lines)
     result = {
         "regime": regime, "usable": True, "issues": [], "warnings": list(dict.fromkeys(warnings)),
@@ -152,5 +157,6 @@ def income_and_tax(t: Itr2Taxpayer, regime: str) -> tuple[dict, TaxPosition]:
         tax=result["net_tax"], tax_by_instalment=tax_by_instalment, age=person.age, total_income=income.total,
         gti=best.gross_total_income + exempt_gains, exemption=exemption,
         must_file=t.residence == "resident" and t.disclosures.has_foreign_assets,
-        need_not_file=no_return_needed(t.residence, lines["tax_at_special_rates"], best.gross_total_income, t.tds_tcs))
+        need_not_file=no_return_needed(t.residence, lines["tax_at_special_rates"], best.gross_total_income, t.tds_tcs),
+        tax_by_instalment_on_portal=tax_on_portal)
     return result, position

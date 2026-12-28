@@ -1,22 +1,23 @@
 """Interest u/s 234A, 234B and 234C, and the fees u/s 234F and 234-I."""
-from collections.abc import Callable
 from datetime import date
 from typing import NamedTuple
 
 from .common import RULES, month_number, one_percent, tiered_fee, to_date
+from .instalments import TaxByInstalment, interest_by_the_act, interest_on_portal
 from .models import CommonFacts
 
 
 class TaxPosition(NamedTuple):
     """What interest and fees depend on, once net tax is known."""
     tax: int
-    tax_by_instalment: Callable[[int], int]  # tax leaving out income such as dividend that arose after instalment 0, 1, 2 or 3
+    tax_by_instalment: TaxByInstalment  # with rebate and surcharge worked out again for that income
     age: int
     total_income: int
     gti: int
     exemption: int
     must_file: bool = False  # for a reason other than the income
     need_not_file: bool = False  # whatever the income: s.115A(5) and 115G
+    tax_by_instalment_on_portal: TaxByInstalment | None = None  # with the year's rebate and surcharge, if they can differ
 
 
 def _must_file(t: CommonFacts, position: TaxPosition) -> bool:
@@ -38,27 +39,23 @@ def must_pay_advance_tax(position: TaxPosition, assessed: int) -> bool:
     return position.age < 60 and assessed >= RULES["advance_tax"]["threshold"]
 
 
-def instalment_interest(t: CommonFacts, assessed: int, tax_by_instalment: Callable[[int], int]) -> int:
-    """s.234C. Income that could not be foreseen, such as dividend, counts only from the instalment after it arose, if the whole tax
-    on it was then paid in the remaining instalments or by 31 March (first proviso)."""
-    total, advance, relief = 0, sum(p.amount for p in t.advance_tax), True
-    for i, q in reversed(list(enumerate(RULES["advance_tax"]["instalments"]))):  # from March back: tax on later income left unpaid ends the relief for all before
-        paid = sum(p.amount for p in t.advance_tax if p.paid_on <= to_date(q["pay_by"]))
-        due_tax = max(0, tax_by_instalment(i) - t.tds_tcs)
-        # The Act does not say which tax a payment is for. What was paid after this instalment, or beyond the other tax before it, counts
-        # for the later income. Less than Rs 100 short is as good as paid, as interest runs only on full hundreds (Rule 119A).
-        paid_for_later_income = advance - paid + max(0, paid - due_tax)
-        relief = relief and not one_percent(assessed - due_tax - paid_for_later_income)
-        due_tax = due_tax if relief else assessed
-        if paid * 100 < due_tax * q["safe_percent"]:
-            total += one_percent(due_tax * q["required_percent"] // 100 - paid) * q["months"]
-    return total
+def instalment_interest(t: CommonFacts, position: TaxPosition, by_the_act: bool = False) -> int:
+    """s.234C, as on the portal or by the words of the Act."""
+    assessed = max(0, position.tax - t.tds_tcs)
+    if not must_pay_advance_tax(position, assessed):
+        return 0
+    if by_the_act:
+        return interest_by_the_act(t, assessed, position.tax_by_instalment)
+    return interest_on_portal(t, position.tax_by_instalment_on_portal or position.tax_by_instalment)
 
 
-def interest_and_fee(t: CommonFacts, position: TaxPosition, refiled_on: date | None = None, revised: bool = False) -> dict:
+def interest_and_fee(t: CommonFacts, position: TaxPosition, refiled_on: date | None = None, revised: bool = False, by_the_act: bool = False) -> dict:
     """Interest u/s 234A/B/C (1% simple, Rule 119A rounding), the 234F fee and, on a `revised`
     return, the 234-I fee. 234A and 234F go by the date of the first return; 234B runs up to
-    the return being computed, which is `refiled_on` if it is not the first."""
+    the return being computed, which is `refiled_on` if it is not the first.
+
+    The figures are those of the department's utility. `by_the_act` gives the stricter ones for a warning: 234C with its
+    proviso, and 234A without credit for tax paid after the due date, as s.234A(1) names only advance tax and TDS."""
     due, filed_on = to_date(RULES["due_date"]), refiled_on or t.filing_date
     fee, fee_i, fee_i_after = _late_filing_fee(t, position), 0, to_date(RULES["revised_return"]["free_until"])
     if revised and filed_on > fee_i_after:
@@ -69,7 +66,7 @@ def interest_and_fee(t: CommonFacts, position: TaxPosition, refiled_on: date | N
     liable = must_pay_advance_tax(position, assessed)
     charge_b = liable and advance * 100 < assessed * 90
     shortfall = max(0, assessed - advance)
-    i234c = instalment_interest(t, assessed, position.tax_by_instalment) if liable else 0
+    i234c = instalment_interest(t, position, by_the_act)
 
     # Walk month by month from April 2026. A self-assessment payment first clears the
     # fee and interest due so far, then reduces the tax on which later interest runs.
@@ -79,7 +76,7 @@ def interest_and_fee(t: CommonFacts, position: TaxPosition, refiled_on: date | N
         if charge_b:
             i234b += one_percent(shortfall - to_principal)
         if month_number(due) < month <= month_number(t.filing_date):
-            i234a += one_percent(shortfall - principal_by_due)
+            i234a += one_percent(shortfall - (principal_by_due if by_the_act else to_principal))
         for p in (p for p in payments if month_number(p.paid_on) == month):
             fee_due = (fee if p.paid_on > due else 0) + (fee_i if p.paid_on > fee_i_after else 0)
             charges = max(0, fee_due + i234a + i234b + i234c - applied)
@@ -94,5 +91,4 @@ def interest_and_fee(t: CommonFacts, position: TaxPosition, refiled_on: date | N
 
 def warn_dividend(t: CommonFacts, interest_234c: int, warnings: list) -> None:
     if interest_234c and t.other_sources.dividend and t.other_sources.dividend_by_period is None:
-        warnings.append("234C may be overstated: give dividend_by_period. Dividend received after an instalment date is left out of it if its tax was "
-                        "paid in the remaining instalments or by 31 Mar 2026")
+        warnings.append("234C may be overstated: give dividend_by_period. Dividend received after an instalment date is left out of it")

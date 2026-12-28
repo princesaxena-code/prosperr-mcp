@@ -1,7 +1,7 @@
 """The full computation of an original or revised return: one regime, or both side by side."""
 from datetime import date
 
-from .act_differences import warn_family_pension
+from .act_differences import warn_family_pension, warn_interest
 from .common import RULES, round10, to_date
 from .forms import form_of
 from .interest import TaxPosition, interest_and_fee, warn_dividend
@@ -24,6 +24,7 @@ def compute_regime(t: CommonFacts, regime: str, refiled_on: date | None = None, 
         return result
     charges = interest_and_fee(t, position, refiled_on, revised)
     warn_dividend(t, charges["interest_234C"], result["warnings"])
+    warn_interest(t, charges, interest_and_fee(t, position, refiled_on, revised, by_the_act=True), result["warnings"])
     liability = position.tax + sum(charges.values())
     advance = sum(p.amount for p in t.advance_tax)
     self_assessment = sum(p.amount for p in t.self_assessment_tax)

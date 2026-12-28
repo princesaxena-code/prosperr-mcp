@@ -2,8 +2,8 @@
 
 An agent read only the law and worked out what each rule should give. A script then ran the same cases through our engine. The agent is an AI too: a match is a second opinion, not a sign-off by a chartered accountant.
 
-- **Rules:** 53 matches, 11 unclear, 11 does not match
-- **Cases:** 955 of 987 give the same result
+- **Rules:** 53 matches, 10 unclear, 12 does not match
+- **Cases:** 953 of 987 give the same result
 - **Quotes:** 748 of 748 are really in the law's text
 - **Planted mistakes:** 106 of 109 caught
 
@@ -77,7 +77,7 @@ An agent read only the law and worked out what each rule should give. A script t
 | Interest for too little advance tax | Both | matches | 12 | 12 |
 | Interest after a payment before filing | Both | unclear | 12 | 12 |
 | Interest for late instalments | Both | matches | 12 | 12 |
-| Late instalments when a gain comes in the year | ITR-2 | unclear | 12 | 12 |
+| Late instalments when a gain comes in the year | ITR-2 | does not match | 12 | 10 |
 | Who pays the late fee | Both | matches | 12 | 12 |
 | Who can use ITR-1 | ITR-1 | does not match | 18 | 17 |
 | When the old regime can still be chosen | Both | unclear | 11 | 11 |
@@ -2980,7 +2980,7 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 - If section 288B were applied to the section 208 test, 9,995 to 9,999 would round to 10,000. My cases avoid that band.
 - The portal validation rules do not compute section 234C.
 
-## Late instalments when a gain comes in the year (ITR-2): unclear
+## Late instalments when a gain comes in the year (ITR-2): does not match
 
 **What the agent read in the law:** Total tax is Rs 3,12,000 on interest of Rs 24,00,000 (slabs give 3,00,000, plus 4% cess) plus 20.8% of the section 111A gain (20% plus cess). No rebate (income above Rs 12 lakh) and no surcharge (income at most Rs 44 lakh). Section 234C compares payments with 15/45/75/100% of that total. A shortfall caused by failing to foresee the gain is excused only if the whole tax on the gain was paid in the instalments that remained when it arose, or by 31 March if none remained. An instalment due on or after the date of the gain is a remaining one and is not excused. If the tax on the gain was not fully paid in that way, the proviso fails and all dates are charged on the full tax. The shortfall on the interest income is never excused. The 12% and 36% reliefs and rounding down to 100 apply.
 
@@ -3018,8 +3018,8 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | 1,000,000 | 2025-09-16 | 46,800 | 93,600 | 249,600 | 130,000 | 0 | 0 | yes | tax 312000 + 208000 on the gain = 520000. Gain after the September date: June and September excused. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 520000 less 390000: 0 x 3% = 0; 100% of 520000 less 520000: 0 x 1% = 0 |
 | 1,000,000 | 2025-12-20 | 46,800 | 93,600 | 93,600 | 286,000 | 0 | 0 | yes | tax 312000 + 208000 on the gain = 520000. Whole tax on the gain paid in March: first three excused. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 312000 less 234000: 0 x 3% = 0; 100% of 520000 less 520000: 0 x 1% = 0 |
 | 1,000,000 | 2025-12-20 | 0 | 140,400 | 93,600 | 286,000 | 1,404 | 1,404 | yes | tax 312000 + 208000 on the gain = 520000. Gain part excused; June shortfall on the interest income is not. 15% of 312000 less 0: 46800 x 3% = 1404; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 312000 less 234000: 0 x 3% = 0; 100% of 520000 less 520000: 0 x 1% = 0 |
-| 1,000,000 | 2025-12-20 | 46,800 | 93,600 | 93,600 | 78,000 | 10,504 | 10,504 | yes | tax 312000 + 208000 on the gain = 520000. Tax on the gain never paid by 31 March: the proviso condition fails, so no date is excused. 15% of 520000 less 46800: 31200 x 3% = 936; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 312000: 208000 x 1% = 2080 |
-| 1,000,000 | 2026-03-20 | 46,800 | 93,600 | 93,600 | 78,000 | 10,504 | 10,504 | yes | tax 312000 + 208000 on the gain = 520000. Tax on the gain not paid by 31 March: condition fails. 15% of 520000 less 46800: 31200 x 3% = 936; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 312000: 208000 x 1% = 2080 |
+| 1,000,000 | 2025-12-20 | 46,800 | 93,600 | 93,600 | 78,000 | 10,504 | 2,080 | **NO** | tax 312000 + 208000 on the gain = 520000. Tax on the gain never paid by 31 March: the proviso condition fails, so no date is excused. 15% of 520000 less 46800: 31200 x 3% = 936; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 312000: 208000 x 1% = 2080 |
+| 1,000,000 | 2026-03-20 | 46,800 | 93,600 | 93,600 | 78,000 | 10,504 | 2,080 | **NO** | tax 312000 + 208000 on the gain = 520000. Tax on the gain not paid by 31 March: condition fails. 15% of 520000 less 46800: 31200 x 3% = 936; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 312000: 208000 x 1% = 2080 |
 | 1,000,000 | 2026-03-20 | 46,800 | 93,600 | 93,600 | 286,000 | 0 | 0 | yes | tax 312000 + 208000 on the gain = 520000. Whole tax already paid by 31 March: all excused. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 312000 less 140400: 0 x 3% = 0; 75% of 312000 less 234000: 0 x 3% = 0; 100% of 312000 less 520000: 0 x 1% = 0 |
 | 1,000,000 | 2025-08-01 | 46,800 | 93,600 | 93,600 | 286,000 | 7,488 | 7,488 | yes | tax 312000 + 208000 on the gain = 520000. June excused; September and December fell due after the gain and are not. 15% of 312000 less 46800: 0 x 3% = 0; 45% of 520000 less 140400: 93600 x 3% = 2808; 75% of 520000 less 234000: 156000 x 3% = 4680; 100% of 520000 less 520000: 0 x 1% = 0 |
 

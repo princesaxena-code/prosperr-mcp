@@ -180,7 +180,7 @@
     "_note": "15 Jun 2025 and 15 Mar 2026 are Sundays, so payment on the next day is on time.",
     "instalments": [
       {"pay_by": "2025-06-16", "required_percent": 15, "safe_percent": 12, "months": 3},
-      {"pay_by": "2025-09-15", "required_percent": 45, "safe_percent": 36, "months": 3},
+      {"pay_by": "2025-09-15", "portal_counts_until": "2025-09-20", "required_percent": 45, "safe_percent": 36, "months": 3},
       {"pay_by": "2025-12-15", "required_percent": 75, "safe_percent": 75, "months": 3},
       {"pay_by": "2026-03-16", "required_percent": 100, "safe_percent": 100, "months": 1}
     ]

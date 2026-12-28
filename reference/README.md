@@ -26,6 +26,7 @@ Search the text file directly if a section is not in the index. Tables can lose 
 | `cbdt/schemas/` | Official JSON structure of ITR-1 to ITR-4, downloaded 4 Dec 2026 | Filing JSON |
 | `cbdt/utilities/ITR1...` | Official ITR-1 Excel utility v1.2. `tests/test_official_utility.py` runs its formulas | ITR-1 |
 | `cbdt/utilities/ITR2...` | Official ITR-2 Excel utility v1.5. `tests/test_itr2_official_utility.py` runs its formulas | ITR-2 |
+| `cbdt/utilities/offline_1.2.5/` | Interest and late fee formulas of the common offline utility v1.2.5. `tests/test_interest_on_portal.py` runs them | ITR-1, ITR-2 |
 | `cbdt/form_itr_u.txt` | Form ITR-U, notified 31 Mar 2026 | ITR-U |
 | `notifications/due_date_audit_cases_circular_07_2026` | Due date for audit cases moved from 31 Oct to 21 Nov 2026. Other due dates unchanged | ITR-3 |
 | `notifications/cost_inflation_index_2001_to_2025.txt` | Index for capital gains, typed from a portal screenshot | ITR-2, ITR-3 |

@@ -1,4 +1,5 @@
 """Updated return (ITR-U) u/s 139(8A), with tax u/s 140B."""
+from .act_differences import warn_interest
 from .common import RULES, month_number, one_percent, pct, round10, to_date
 from .eligibility import eligibility_issues
 from .interest import TaxPosition, instalment_interest, interest_and_fee, must_pay_advance_tax, warn_dividend
@@ -54,6 +55,7 @@ def compute_updated_return(t: CommonFacts, upd: UpdatedReturn) -> dict:
             result["warnings"].append("Relief u/s 89 is allowed only if it was claimed in the earlier return")
     else:
         lines = interest_and_fee(t, position)
+        warn_interest(t, lines, interest_and_fee(t, position, by_the_act=True), result["warnings"])
         lines["tax_due"] = position.tax - t.tds_tcs - sum(p.amount for p in t.advance_tax)
         lines["interest_due"] = lines["interest_234A"] + lines["interest_234B"] + lines["interest_234C"]
     warn_dividend(t, lines["interest_234C"], result["warnings"])
@@ -104,7 +106,8 @@ def _updated_after_earlier_return(t: CommonFacts, upd: UpdatedReturn, position: 
 
     i234b = i234c = 0
     if must_pay_advance_tax(position, assessed):
-        i234c = instalment_interest(t, assessed, position.tax_by_instalment)
+        i234c = instalment_interest(t, position)
+        warn_interest(t, {"interest_234C": i234c}, {"interest_234C": instalment_interest(t, position, by_the_act=True)}, warnings)
         if advance * 100 < (assessed + e.refund_received) * 90:
             months = month_number(upd.filing_date) - month_number(to_date(RULES["fy_end"]))
             i234b = one_percent(assessed + e.refund_received - tax_paid) * months

@@ -3,9 +3,10 @@ from .act_differences import warn_rebate
 from .common import RULES, pct, round10
 from .deductions import chapter_via_deductions
 from .income import house_property_income, other_sources_income, salary_income
+from .instalments import tax_at_years_rates
 from .interest import TaxPosition
 from .models import Taxpayer
-from .tax import age_during_year, rebate_by_the_act, slabs_for, tax_on_income
+from .tax import age_during_year, rebate_by_the_act, slab_tax, slabs_for, tax_on_income
 
 
 def itr1_issues(t: Taxpayer) -> list[str]:
@@ -87,7 +88,12 @@ def income_and_tax(t: Taxpayer, regime: str) -> tuple[dict, TaxPosition | None]:
         s, rb, c = tax_on_income(max(0, taxable - later), max(0, total_income - later), regime, age)
         return max(0, s - rb + c - relief)
 
+    def tax_on_portal(i: int) -> int:
+        later = sum((o.dividend_by_period or [])[i + 1:])
+        before_rebate = slab_tax(max(0, taxable - later), slabs_for(regime, age))
+        return max(0, tax_at_years_rates(before_rebate, result) - relief)
+
     result.update({"tax_at_slab_rates": slab, "rebate_87A": rebate, "tax_after_rebate": after_rebate, "cess": cess,
                    "relief_89": relief, "net_tax": tax})
     return result, TaxPosition(tax=tax, tax_by_instalment=tax_by_instalment, age=age, total_income=total_income,
-                               gti=normal_gti + ltcg, exemption=slabs_for(regime, age)[0][0])
+                               gti=normal_gti + ltcg, exemption=slabs_for(regime, age)[0][0], tax_by_instalment_on_portal=tax_on_portal)

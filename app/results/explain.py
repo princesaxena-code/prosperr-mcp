@@ -234,12 +234,12 @@ class _Explain:
             return [("Instalments were paid in time, or none were needed", 0)], ""
         steps = []
         for q in RULES["advance_tax"]["instalments"]:
-            by = to_date(q["pay_by"])
+            by = to_date(q.get("portal_counts_until", q["pay_by"]))
             paid = sum(p.amount for p in self.t.advance_tax if p.paid_on <= by)
             if paid * 100 < self.assessed * q["safe_percent"]:
                 short = self.assessed * q["required_percent"] // 100 - paid
                 steps.append((f"By {date.fromisoformat(q['pay_by']):%d %b %Y}: {money(short)} short of {q['required_percent']}%, 1% × {q['months']}", one_percent(short) * q["months"]))
-        return self._if_right(steps, "interest_234C", "1% a month on each advance tax instalment that fell short. Gains and dividends count only after they arose, if their tax was then paid by 31 March")
+        return self._if_right(steps, "interest_234C", "1% a month on each advance tax instalment that fell short. Gains and dividends count only after they arose")
 
     def _if_right(self, steps, name: str, text: str):
         """Part payments and dated income need the engine's month-by-month working, so simple steps are shown only if they give its figure."""

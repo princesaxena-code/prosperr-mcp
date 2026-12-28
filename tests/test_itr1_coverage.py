@@ -150,11 +150,11 @@ def test_234c_leaves_out_dividend_not_yet_received():
     assert dividend([0, 0, 0, 0, 200000], advance_tax=paid)["interest_234C"] == 0
 
 
-def test_234c_counts_the_dividend_from_june_if_its_tax_was_not_paid():
-    # 78 x 3 + 234 x 3 + 390 x 3 + 520, as if it had come in April: the first proviso needs the tax to be paid by 31 March.
-    assert dividend([0, 0, 0, 200000, 0])["interest_234C"] == dividend([0, 0, 0, 0, 200000])["interest_234C"] == 2626
-    almost = [{"paid_on": "2026-03-25", "amount": 51000}]
-    assert dividend([0, 0, 0, 0, 200000], advance_tax=almost)["interest_234C"] == 2626
+def test_234c_when_the_tax_on_the_dividend_was_not_paid():
+    # The utility charges 1% on the 52,000 at the end of the year. By the Act it runs from June: 78 x 3 + 234 x 3 + 390 x 3 + 520.
+    for periods in ([0, 0, 0, 200000, 0], [0, 0, 0, 0, 200000]):
+        r = dividend(periods)
+        assert r["interest_234C"] == 520 and any("it could be Rs 4706" in w and "counts from June" in w for w in r["warnings"])
 
 
 def test_inconsistent_input_is_rejected():
