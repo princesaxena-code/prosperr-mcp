@@ -2,8 +2,6 @@
 
 The utility's own macros share out losses between kinds of income, and let a person change the shares. The engine's shares are
 typed in, and the utility's cells then add up the income that is left and work out the tax."""
-from decimal import Decimal as D
-
 SI, LOSS = "SPI - SI", "CYLA - BFLA"
 ROW = {  # our name: the row of Schedule SI
     "provident_fund_withdrawn_early": 18, "short_term_111A": 21, "long_term_112": 23, "long_term_112A": 28, "lottery": 31,

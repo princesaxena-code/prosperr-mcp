@@ -9,7 +9,7 @@ from ..db import FormCheck, Run, TaxCase
 from ..engine import compute, version
 from ..intake import questions as q
 from ..intake.build import build, can_be_none, field_of
-from ..intake.form_choice import Choice, choose
+from ..intake.form_choice import choose
 from ..intake.merge import Merged, Value, merge
 from ..logs.record import write
 from ..results.explain import explain

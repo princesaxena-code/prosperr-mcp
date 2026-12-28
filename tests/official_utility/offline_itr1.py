@@ -91,7 +91,7 @@ def case(t, r) -> dict:
             "want": [*LINES.values(), *(field for fields in DEDUCTIONS.values() for field in fields)]}
 
 
-def differences(t, r, u: dict) -> dict:
+def differences(r, u: dict) -> dict:
     """{line: (ours, the utility's)} where they are more than Rs 12 apart: a deduction of 0.5 that the utility
     does not round can move total income, which is in tens, by Rs 10."""
     allowed = r["deductions_chapter_via"]

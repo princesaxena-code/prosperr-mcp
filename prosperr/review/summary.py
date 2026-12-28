@@ -23,7 +23,7 @@ PREFIXES = ("section_", "has_", "is_")
 ASSUMED = " (assumed, not stated)"
 
 
-def approval(case: Case) -> Iterator[Ask]:
+def approval(_: Case) -> Iterator[Ask]:
     yield Ask("approve", "Please check the list in `facts`: what was entered, and what was taken as no, none or zero. Is all of it right?",
               "The tax is only as good as these facts, and a fact nobody mentioned looks the same as a 'no'", [])
 

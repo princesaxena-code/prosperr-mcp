@@ -46,7 +46,7 @@ def non_resident(rng):
 def itr1_differences(people: list) -> list:
     pairs = [(t, r) for t in people for r in both(compute_itr1(t)) if not any("ITR-2" in issue for issue in r["issues"])]
     results = offline.run([offline_itr1.case(t, r) for t, r in pairs])
-    return [(t, offline_itr1.differences(t, r, u)) for (t, r), u in zip(pairs, results)]
+    return [(t, offline_itr1.differences(r, u)) for (t, r), u in zip(pairs, results)]
 
 
 def itr2_results(people: list, our_set_off: bool = True) -> list:
@@ -99,6 +99,11 @@ def test_a_wrong_figure_is_noticed():
     ("new", tp2(5076000, date_of_birth="1940-06-15"), "surcharge", 0, 700),
     # The same for a non-resident aged 60, who has no higher exemption.
     ("old", tp2(5051000, date_of_birth="1960-06-15", residence="non_resident"), "surcharge", 0, 700),
+    # And for a family whose head is 60.
+    ("old", tp2(0, salaries=[], status="huf", date_of_birth="1962-11-17", other_sources=dict(other=5124190)), "surcharge", 84433, 86933),
+    # Only winnings, with agricultural income: relief that is not due. By hand: tax with 37% is 2,39,07,837, under the limit of
+    # 1,87,50,000 + 81,69,920.
+    ("old", tp2(0, salaries=[], status="huf", agricultural_income=273564, other_sources=flat("online_games", 58169920)), "surcharge", 5801013, 6456861),
     # Rs 1 lakh at slab rates: tax on Rs 50 lakh leaves out the Rs 3 lakh of exemption that the gain uses. By hand: 10,000 less 1,250.
     ("new", tp2(0, salaries=[], other_sources=dict(deposit_interest=100000), sales=gain(4910000)), "surcharge", 47500, 8750),
     # Rs 23 lakh at slab rates: the 25% slab is not cut back to Rs 50 lakh. By hand: 61,000 less 25% of it.

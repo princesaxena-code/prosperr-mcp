@@ -169,8 +169,8 @@ def known(t, r) -> tuple:
     if total > 20000000 and (farm and dividend or new and any("dividend" in name for name in special)):
         return AFTER_SURCHARGE
     floor = max((f for f in (5000000, 10000000, 20000000, 50000000) if total > f), default=None)
-    exempt_by_age = t.date_of_birth <= date(1946 if t.is_resident else 1966, 4, 1) and t.status != "huf"
-    if floor and total < floor * 1.13 and (  # marginal relief
+    exempt_by_age = t.date_of_birth <= date(1946 if t.is_resident and t.status != "huf" else 1966, 4, 1)
+    if floor and total < floor * (1.2 if farm else 1.13) and (  # marginal relief
             "unexplained" in special or exempt_by_age or dividend or special and (slab_income < 2400000 or farm or new and floor == 50000000)):
         return AFTER_SURCHARGE
     return ("startup_share_tax_put_off", "net_tax") if "unexplained" in special and t.startup_shares.value_taxed_this_year else ()

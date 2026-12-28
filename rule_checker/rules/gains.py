@@ -1,7 +1,7 @@
 """Capital gains and crypto."""
 from prosperr.common import RULES
 
-from .base import ORDINARY, SOLD, Rule, interest, itr2, sale
+from .base import ORDINARY, Rule, interest, itr2, sale
 
 S = RULES["sources"]["capital_gains"]
 ASSETS = {"listed_shares": "listed_equity", "land": "land_or_building", "unlisted_shares": "unlisted_shares", "gold": "other_asset", "listed_bonds": "listed_security",

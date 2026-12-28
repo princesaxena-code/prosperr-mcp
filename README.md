@@ -12,7 +12,6 @@ Computes ITR-1 and ITR-2 for AY 2026-27 (FY 2025-26) under both regimes: origina
     `exemptions.py` do capital gains, `losses.py` and `set_off_order.py` losses, `tax.py` and `minimum_tax.py` tax,
     `treaties.py` treaty rates, and `residence.py` residential status
   - `eligibility.py`, `income.py`, `deductions.py`, `tax.py`, `interest.py`, `instalments.py` (s.234C): one step of the computation each
-  - `comparison.py`: Winman comparison (ITR-1 only)
   - `common.py`: rules file, rounding and dates
 - `reference/`: the Act, Rules, Finance Acts and CBDT documents for ITR-1 to ITR-4; start with its README
 
@@ -41,7 +40,7 @@ until 31 Mar 2031, with 25% to 70% additional tax. ITR-U keeps the regime of the
 cannot move from the new to the old regime after 31 Jul 2026. Moving from old to new gives a warning: the law is silent.
 
 Special returns: in reply to a notice u/s 142(1), 148 or 139(9) (defective return), or after 31 Dec 2026 with permission
-u/s 119(2)(b). They have no s.234-I fee. The Winman comparison does not cover them.
+u/s 119(2)(b). They have no s.234-I fee.
 
 Where the department's tools and the Act differ, the engine follows the Act:
 - NPS limits (s.80CCD): on basic pay and DA. The utility uses the whole salary, so it can allow more.

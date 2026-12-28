@@ -161,12 +161,13 @@ The tests have an example of each, and will show when a new version of the utili
 | Non-resident with a dividend from a business trust | The 10% rate is missing | Charges no tax on it | Excel |
 | Minimum tax, income just above Rs 50 lakh, 1 crore, 2 crore or 5 crore | Works out marginal relief on the whole income | Tax slightly too high | Excel |
 | Unexplained income, total just above Rs 5 crore | Counts its 25% surcharge twice in marginal relief | Tax too high | Excel |
-| New regime, age 80 or more, total just above a surcharge limit; old regime, non-resident aged 60 or more | Gives the higher exemption for age in marginal relief, which they do not have | Tax too low, by up to Rs 25,000 or so | Offline |
+| New regime, age 80 or more, total just above a surcharge limit; old regime, non-resident aged 60 or more, or a family whose head is | Gives the higher exemption for age in marginal relief, which they do not have | Tax too low, by up to Rs 25,000 or so | Offline |
 | New regime, slab income below the exemption with large gains, total just above a surcharge limit | Works out marginal relief without the exemption that the gains use | Tax too high | Offline |
 | New regime, slab income of Rs 20 lakh to 24 lakh with gains, total just above a surcharge limit | Does not cut back the 25% slab in marginal relief | Tax too high | Offline |
 | Slab income mostly dividend, with lottery or crypto, total just above Rs 5 crore | Gives the 15% limit to the tax on the lottery too, in marginal relief | Tax too low | Offline |
 | New regime, resident employee's GDR dividend (s.115ACA), total above Rs 2 crore | Charges 25% surcharge. FA 2026 s.2(4) limits it to 15% for any dividend | Tax too high | Offline |
 | New regime, agricultural income, slab income just above Rs 12 lakh | Works out the s.87A rebate before the relief on agricultural income, so it is larger than the proviso allows | Tax too low | Offline |
+| Old regime, almost only winnings, with agricultural income, total above Rs 5 crore | Gives marginal relief that is not due | Tax too low, by several lakh | Offline |
 | Start-up shares with unexplained income | Counts the tax on unexplained income twice when it shares out the surcharge | Puts off less tax | Offline |
 
 The Act does not settle these, and the two utilities differ. The engine follows the Excel utility:

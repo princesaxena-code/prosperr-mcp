@@ -59,7 +59,7 @@ def reading(content: dict) -> tuple[Reading, int, bool]:
         part = content.get(name) or {}
         labels, data = _labels(part), part.get("columnData") if isinstance(part, dict) else None
         if labels and data:
-            rows += [Row(1, [label, value]) for values in _table(labels, data) for label, value in zip(labels, values)]
+            rows += [Row(1, [label, value]) for values in _table(data) for label, value in zip(labels, values)]
         elif isinstance(part, dict):
             rows += [Row(1, [_spaced(k), _cell(v)]) for k, v in part.items() if not isinstance(v, (dict, list))]
     summaries, changed = 0, False
@@ -69,7 +69,7 @@ def reading(content: dict) -> tuple[Reading, int, bool]:
             for level in ("l2", "l1") if element.get("l2") or element.get("l1") else (None,):  # l2 is the summary, l1 its details
                 table = element if level is None else element.get(level) or {}
                 labels, data = _labels(table), table.get("columnData") or []
-                values = _table(labels, data)
+                values = _table(data)
                 if level == "l2":
                     summaries += len(values)
                     changed |= _changed(labels, values)
@@ -102,7 +102,7 @@ def _labels(table) -> list[str]:
     return [_cell(x.get("name") if isinstance(x, dict) else x) for x in labels or []]
 
 
-def _table(labels: list[str], data: list) -> list[list[str]]:
+def _table(data: list) -> list[list[str]]:
     if data and not isinstance(data[0], (list, dict)):
         data = [data]
     return [[_cell(v) for v in (row.values() if isinstance(row, dict) else row)] for row in data]

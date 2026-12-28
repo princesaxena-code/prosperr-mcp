@@ -199,7 +199,7 @@ def test_a_revised_return_with_nothing_changed_gives_the_same_tax(people):
 
 
 def test_a_defective_return_corrected_without_changes_gives_the_same_tax(people):
-    rng, all_of_them = people
+    _, all_of_them = people
     for t in all_of_them:
         t = changed(t, filing_date="2026-07-15")
         again = compute_special_return(t, SpecialReturn(filed_under="139(9)", filing_date="2026-07-28", notice_or_order_date="2026-07-20",

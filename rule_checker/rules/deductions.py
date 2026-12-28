@@ -1,7 +1,7 @@
 """Chapter VI-A."""
 from prosperr.common import RULES
 
-from .base import OLD, REGIME, RESIDENT, Rule, born, interest, itr1, itr2
+from .base import OLD, REGIME, RESIDENT, Rule, born, interest, itr2
 
 S = RULES["sources"]["deductions"]
 NOTHING = "The person has no other deduction."

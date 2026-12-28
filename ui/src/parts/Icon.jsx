@@ -8,7 +8,6 @@ const PATHS = {
   file: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
   up: "M12 19V6M6.5 11L12 5.5 17.5 11",
   next: "M5 12h13M12.5 6.5L18 12l-5.5 5.5",
-  back: "M19 12H6M11.5 6.5L6 12l5.5 5.5",
   alert: "M12 7v6M12 16.6v.1",
   close: "M7 7l10 10M17 7L7 17",
   down: "M6 9.5l6 6 6-6",

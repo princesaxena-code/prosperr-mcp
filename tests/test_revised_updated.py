@@ -9,7 +9,7 @@ corrected tax is (2,00,000 + 25% of 1,00,000) x 1.04 = 2,34,000, which is 26,000
 """
 import pytest
 
-from prosperr.engine import compare_with_winman, compute_itr1, compute_revised_return, compute_updated_return
+from prosperr.engine import compute_itr1, compute_revised_return, compute_updated_return
 from prosperr.models import RevisedReturn, UpdatedReturn
 from tests.helpers import tp
 
@@ -192,15 +192,8 @@ def test_later_filing_never_costs_less():
     assert totals == sorted(totals)
 
 
-# --- Winman comparison ---------------------------------------------------------------
-
-def test_compare_revised_and_updated():
-    rev = RevisedReturn(filing_date="2027-02-10", original_regime="new")
-    assert compare_with_winman(corrected(), "new", {"fee_234I": 5000, "tax_payable": 35330}, revised=rev)["match"]
-    upd = UpdatedReturn(filing_date="2027-05-10", earlier_return=EARLIER)
-    assert compare_with_winman(corrected(), "new", {"additional_tax": 6738, "total_payable": 33690}, updated=upd)["match"]
-    r = compare_with_winman(corrected(), "new", {"total_payable": 33700}, updated=upd)
-    assert r["differences"] == [{"line": "total_payable", "prosperr": 33690, "winman": 33700, "difference": -10}]
-    with pytest.raises(ValueError): compare_with_winman(corrected(), "old", {"net_tax": 1}, updated=upd)
-    with pytest.raises(ValueError): compare_with_winman(corrected(), "new", {"net_tax": 1}, revised=rev, updated=upd)
-    with pytest.raises(ValueError): compare_with_winman(corrected(), "new", {"fee_234I": 0})
+def test_payable_with_the_late_fee_or_additional_tax():
+    r = compute_revised_return(corrected(), RevisedReturn(filing_date="2027-02-10", original_regime="new"))["new_regime"]
+    assert (r["fee_234I"], r["tax_payable"]) == (5000, 35330)
+    u = compute_updated_return(corrected(), UpdatedReturn(filing_date="2027-05-10", earlier_return=EARLIER))["computation"]
+    assert (u["additional_tax"], u["total_payable"]) == (6738, 33690)

@@ -23,7 +23,7 @@ def from_text(data: str) -> Reading:
 
 def pan(reading: Reading) -> str | None:
     for i, row in enumerate(reading.rows):
-        for column, cell in enumerate(row.cells):
+        for cell in row.cells:
             if "Permanent Account Number" in cell:
                 for r in (row, *reading.rows[i + 1:i + 2]):
                     if match := PAN.search(r.text):

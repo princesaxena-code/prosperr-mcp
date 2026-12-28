@@ -2,7 +2,7 @@
 import pytest
 from pydantic import ValidationError
 
-from prosperr.engine import age_during_year, compare_with_winman, compute_itr1, round10
+from prosperr.engine import age_during_year, compute_itr1, round10
 from prosperr.models import Taxpayer
 from tests.helpers import new, old, tp
 
@@ -154,15 +154,6 @@ def test_bad_input_is_rejected():
 
 def test_rounding():
     assert [round10(x) for x in (4, 5, 15, -5, -4)] == [0, 10, 20, -10, 0]
-
-
-def test_compare_with_winman():
-    t = tp(1500000, tds_tcs=100000)
-    good = {"total_income": 1425000, "net_tax": 97500, "refund": 2500}
-    assert compare_with_winman(t, "new", good)["match"]
-    r = compare_with_winman(t, "new", {**good, "net_tax": 97000})
-    assert not r["match"] and r["differences"] == [{"line": "net_tax", "prosperr": 97500, "winman": 97000, "difference": 500}]
-    with pytest.raises(ValueError): compare_with_winman(t, "new", {"typo": 1})
 
 
 @pytest.mark.parametrize("born,extra,fee", [
