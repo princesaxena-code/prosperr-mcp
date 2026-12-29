@@ -1,14 +1,17 @@
-"""The script around the rule-checking agent. The agent itself is tried with the planted mistakes, on the answers kept in rule_checker/answers."""
+"""The script around the rule-checking agent. The agent itself is tried with the planted mistakes, on the answers kept in rule_checker/results."""
 import json
 
 import pytest
 
 from prosperr.common import RULES
-from rule_checker.__main__ import HERE, check
+from prosperr.years import FILES, in_year
+from rule_checker.__main__ import RESULTS, check
 from rule_checker.compare import Answer, in_the_law, judge, read, same
 from rule_checker.mistakes import caught
-from rule_checker.planted import MISTAKES
+from rule_checker.planted import MISTAKES, mistakes_of_the_year
 from rule_checker.rules import BY_ID, RULES_TO_CHECK
+from rule_checker.rules.base import SOLD, in_this_year
+from rule_checker.rules.next_year import for_this_year
 from rule_checker.workspace import LAW, prepare
 
 QUOTE = {"file": "law/income_tax_act_1961.txt", "text": "87A. An assessee, being an individual resident in India, whose total income\n does not exceed five hundred thousand rupees"}
@@ -43,22 +46,39 @@ def test_what_counts_as_the_same():
     assert not same(True, 1) and not same(0, False) and not same("resident", "non_resident")
 
 
-def test_the_folder_shows_nothing_of_ours(tmp_path):
-    prepare(tmp_path / "w")
-    files = {str(p.relative_to(tmp_path / "w")) for p in (tmp_path / "w").rglob("*") if p.is_file()}
-    assert files == {*LAW, "INSTRUCTIONS.md", *(f"questions/{r.id}.json" for r in RULES_TO_CHECK)}
-    for r in RULES_TO_CHECK:
-        assert r.ours not in (tmp_path / "w/questions" / f"{r.id}.json").read_text()
-    with pytest.raises(SystemExit):
+@pytest.mark.parametrize("year", FILES)
+def test_the_folder_shows_nothing_of_ours(year, tmp_path):
+    with in_year(year):
         prepare(tmp_path / "w")
+        rules = for_this_year(RULES_TO_CHECK)
+        files = {str(p.relative_to(tmp_path / "w")) for p in (tmp_path / "w").rglob("*") if p.is_file()}
+        assert files == {*LAW[year], "INSTRUCTIONS.md", "YEAR.md", *(f"questions/{r.id}.json" for r in rules)}
+        for r in rules:
+            assert r.ours not in (tmp_path / "w/questions" / f"{r.id}.json").read_text()
+        with pytest.raises(SystemExit):
+            prepare(tmp_path / "w")
 
 
-def test_every_rule_has_a_planted_mistake_and_the_engine_is_put_back():
-    before = json.dumps(dict(RULES))
-    assert {m.rule for m in MISTAKES} == set(BY_ID)
-    for m in MISTAKES:
-        caught(m, read(HERE / "answers", BY_ID[m.rule]))
-    assert json.dumps(dict(RULES)) == before
+def test_questions_move_on_with_the_year():
+    with in_year("2026-27"):
+        asked = {r.id: r for r in for_this_year(RULES_TO_CHECK)}
+        assert in_this_year({"sold_on": SOLD, "bought_on": "2015-05-01"}) == {"sold_on": "2026-08-01", "bought_on": "2015-05-01"}
+    assert "1 August 2026" in asked["share_gains"].question and "section 202" in asked["share_gains"].question
+    assert asked["earlier_losses"].inputs["assessment_year"].endswith("such as 2019-20, from 2018-19 to 2026-27")
+    assert "tax year 2026-27" in asked["additional_tax"].question
+    assert not [r.id for r in asked.values() for old in ("115BAC", "2025-", "August 2025") if old in f"{r.question} {r.inputs}"]
+    assert for_this_year(RULES_TO_CHECK) is RULES_TO_CHECK
+
+
+@pytest.mark.parametrize("year", FILES)
+def test_every_rule_has_a_planted_mistake_and_the_engine_is_put_back(year):
+    with in_year(year):
+        rules = {r.id: r for r in for_this_year(RULES_TO_CHECK)}
+        before = json.dumps(dict(RULES))
+        assert {m.rule for m in mistakes_of_the_year()} == set(rules)
+        for m in mistakes_of_the_year():
+            caught(m, read(RESULTS / year / "answers", rules[m.rule]))
+        assert json.dumps(dict(RULES)) == before
 
 
 def test_a_mistake_no_case_reaches_is_missed():
@@ -66,6 +86,8 @@ def test_a_mistake_no_case_reaches_is_missed():
     assert caught(seven_lakh, answer()) and not caught(seven_lakh, answer([(600000, 0)]))
 
 
-def test_report_in_the_repository_is_up_to_date(tmp_path):
-    check(page=tmp_path / "r.md")
-    assert (tmp_path / "r.md").read_text() == (HERE / "REPORT.md").read_text()
+@pytest.mark.parametrize("year", FILES)
+def test_report_in_the_repository_is_up_to_date(year, tmp_path):
+    with in_year(year):
+        check(page=tmp_path / "r.md")
+    assert (tmp_path / "r.md").read_text() == (RESULTS / year / "REPORT.md").read_text()

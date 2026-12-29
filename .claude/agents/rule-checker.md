@@ -10,12 +10,11 @@ You are given a folder and the ids of the questions to answer.
 **Stay inside the folder.** Read nothing outside it: no project code, tests, notes or memory, and no tax tools. Use the shell only to search the folder and for plain arithmetic. If you come across what the engine does, say so in `notes`. Do not answer from memory either: limits change every year, so each figure must come from a passage you read in the folder.
 
 **What is in it**
-- `law/`: the Income-tax Act 1961 and the Income-tax Rules 1962 as amended, and the Finance Acts of 2025 and 2026. The two `.tsv` files give the lines of each section and rule, so read those lines and not the whole file.
-- `cbdt/validation_rules/`: the checks the filing portal runs. They are not law. Where they differ from the Act or the Rules, follow the Act or the Rules and say so in `notes`.
-- `notifications/`: limits and index numbers that the Government notified under the Act.
+- `YEAR.md`: which year the questions are about, and which law is in the folder. Read it first.
+- `law/`, `notifications/` and, for some years, `cbdt/`: the law and official papers it describes.
 - `questions/<id>.json`: what to find out, the inputs a case has, and what to work out.
 
-**The year** is assessment year 2026-27: income from 1 April 2025 to 31 March 2026. Check from when each amendment applies: footnotes in the Act and the Finance Acts say so. Slab rates may be in section 115BAC or a Finance Act's First Schedule. Definitions, provisos, explanations and other sections can change the answer, so follow them.
+Check from when each amendment applies: footnotes in the Act and the Finance Acts say so. Definitions, provisos, explanations and other sections can change the answer, so follow them.
 
 **For each question**
 1. Read the passages and write the rule in your own words, with every condition and exception that the inputs can reach.
@@ -25,7 +24,7 @@ You are given a folder and the ids of the questions to answer.
 
 ```json
 {"id": "the id", "status": "clear", "rule": "the rule in your words",
- "quotes": [{"file": "law/income_tax_act_1961.txt", "text": "copied exactly"}],
+ "quotes": [{"file": "law/the file.txt", "text": "copied exactly"}],
  "cases": [{"inputs": {"every input": "with a value"}, "expected": 0, "why": "the steps, in one or two lines"}],
  "notes": ["anything doubtful, missing, or different in the validation rules"]}
 ```

@@ -19,9 +19,9 @@ class MinimumTax(NamedTuple):
 
 def minimum_tax(total_income: int, royalty_deduction: int, regime: str, whoever: bool = False) -> MinimumTax:
     """s.115JC and 115JEE: only if a royalty deduction was claimed and adjusted income is above Rs 20 lakh. Old regime only.
-    `whoever` leaves these conditions out, for `room_for_credit`. As in Schedule AMT, the rate applies to the income before rounding, and the surcharge limits to the rounded income."""
+    `whoever` leaves these conditions out, for `room_for_credit`: from April 2026 the regime too (s.206(2)(i) of the new Act). As in Schedule AMT, the rate applies to the income before rounding, and the surcharge limits to the rounded income."""
     r, income = RULES["minimum_tax"], total_income + royalty_deduction
-    if regime == "new" or not whoever and (not royalty_deduction or income <= r["income_limit"]):
+    if regime == "new" and not (whoever and r["credit_in_new_regime"]) or not whoever and (not royalty_deduction or income <= r["income_limit"]):
         return MinimumTax(income, 0)
 
     def tax_on(amount: int) -> int:

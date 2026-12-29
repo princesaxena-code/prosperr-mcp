@@ -1,0 +1,132 @@
+{
+ "id": "buyback",
+ "status": "clear",
+ "rule": "From 1 April 2026 money received on a buy-back is not a dividend: section 2(40)(f) is omitted. Section 69(1) deems the difference between the consideration and the cost of acquisition to be capital gains of the year of the purchase. So dividend = 0 and capital gain = received - cost, negative for a loss. Listed shares bought in 2020 are long-term (held over 12 months). The additional tax in section 69(2) is only for promoters and changes the tax, not the gain.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "ties, then, subject to the provisions of section 72, the difference between the cost\n\fof acquisition and the value of consideration so received shall be deemed to be the\n“Capital gains” arising"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2. Omitted by the Finance Act, 2026, w.e.f. 1-4-2026. Prior to its omission, sub-clause (f) read\n     as under :\n         ‘(f) any payment by a company on purchase of its own shares from a shareholder as per\n              section 68 of the Companies Act, 2013 (18 of 2013),’"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "section, the value of such consideration shall be deemed to be nil."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "10. Substituted by the Finance Act, 2026, w.e.f. 1-4-2026. Prior to their substitution, sub-sections"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "of other specified securities is a promoter, the aggregate income-tax payable on such"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "asked": "dividend",
+    "received": 500000,
+    "cost": 200000
+   },
+   "expected": 0,
+   "why": "Not a dividend from 1 April 2026; the earlier rule gave 500,000."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 500000,
+    "cost": 200000
+   },
+   "expected": 300000,
+   "why": "500,000 - 200,000; the earlier rule gave a loss of 200,000."
+  },
+  {
+   "inputs": {
+    "asked": "dividend",
+    "received": 200000,
+    "cost": 500000
+   },
+   "expected": 0,
+   "why": "Not a dividend."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 200000,
+    "cost": 500000
+   },
+   "expected": -300000,
+   "why": "Loss of 300,000."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 400000,
+    "cost": 400000
+   },
+   "expected": 0,
+   "why": "Received equals cost."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 400001,
+    "cost": 400000
+   },
+   "expected": 1,
+   "why": "Just above cost."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 399999,
+    "cost": 400000
+   },
+   "expected": -1,
+   "why": "Just below cost."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 325000,
+    "cost": 200000
+   },
+   "expected": 125000,
+   "why": "Gain shown whole; the 125,000 in section 198 affects the tax, not the gain."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 340000,
+    "cost": 200000
+   },
+   "expected": 140000,
+   "why": "Whole gain, not only the part above 125,000."
+  },
+  {
+   "inputs": {
+    "asked": "dividend",
+    "received": 340000,
+    "cost": 200000
+   },
+   "expected": 0,
+   "why": "The gain is not a dividend either."
+  },
+  {
+   "inputs": {
+    "asked": "capital_gain",
+    "received": 150000,
+    "cost": 0
+   },
+   "expected": 150000,
+   "why": "No cost: whole receipt."
+  }
+ ],
+ "notes": [
+  "Section 2(40)(a) and (d) still treat a release of accumulated profits as dividend, and the new Act has no express carve-out for buy-backs. The special rule in section 69(1) and the omission of section 2(40)(f) are followed.",
+  "No transfer expenses are given, so none are deducted."
+ ]
+}

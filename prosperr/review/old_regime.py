@@ -64,6 +64,9 @@ def questions(case: Case) -> Iterator[Ask]:
     if (own > caps["80d_cap"] or d.medical_expense_self_family_senior) and not_given(d, "self_family_has_senior"):
         yield Ask("spouse_age", "Was the husband or wife 60 or older in the year?", "The 80D limit for the family is then Rs 50,000 instead of Rs 25,000",
                   ["deductions.self_family_has_senior"])
+    if d.section_80dd != "none" and not caps["80dd_is_flat"] and not_given(d, "section_80dd_spent"):
+        yield Ask("dependant_cost", "How much was spent in the year on the dependant with a disability, or paid into an approved scheme for them?",
+                  "The deduction is now the amount spent, up to the limit, and no longer a flat sum (s.127 of the new Act)", ["deductions.section_80dd_spent"])
     if d.section_80ddb > caps["80ddb_cap"] and not_given(d, "section_80ddb_patient_senior"):
         yield Ask("patient_age", "Was the patient 60 or older in the year?", "The 80DDB limit is then Rs 1,00,000 instead of Rs 40,000",
                   ["deductions.section_80ddb_patient_senior"])

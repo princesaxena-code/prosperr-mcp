@@ -1,0 +1,189 @@
+{
+ "id": "final_amount",
+ "status": "clear",
+ "rule": "Round total income to a multiple of 10 (drop paise; last digit 5 or more goes up). Tax at s.202 rates (no higher exemption at age 70), less the s.156(2) rebate (all tax up to 12,00,000; above that, tax left is at most the income over 12,00,000), plus 4% cess, less tax deducted. Round the amount payable or refundable the same way. No surcharge up to 50 lakh. No interest or fee: filed by 31 July, and a resident aged 60 or more without business income owes no advance tax.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "under this Act, shall be rounded off to the nearest multiple of ` 10 ignoring\nany part of a rupee consisting of paise and thereafter if such amount is not a multiple\nof ten, then—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) such amount shall be increased to the next higher amount which is a\n           multiple of ten, if the last figure in that amount is five or more; or"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "income-tax”, calculated at the rate of 4% of such income-tax and surcharge so as"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.       Any other assessee.                                    31st July.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) is of the age of sixty years or more at any time during the tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(c) the sum payable by, or the amount of refund due to, the assessee shall be\n           determined after adjustment of the tax, interest and fee, if any, computed"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) the income does not exceed twelve lakh rupees, 100% of the income-tax\n           payable or ` 60000, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the total income exceeds twelve lakh rupees and the income-tax payable\n           on such total income exceeds the amount by which the total income is in\n           excess of twelve lakh rupees, an amount equal to the amount by which"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The deduction under sub-section (2), shall not exceed income-tax payable as per\nthe rates provided in section 202(1)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000   "
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "income": 390000,
+    "tax_deducted": 39000
+   },
+   "expected": -39000,
+   "why": "total income 390000; tax 0, rebate 0; with 4% cess 0; less 39000 = -39000; rounded -39000"
+  },
+  {
+   "inputs": {
+    "income": 1200000,
+    "tax_deducted": 120000
+   },
+   "expected": -120000,
+   "why": "total income 1200000; tax 60000, rebate 60000; with 4% cess 0; less 120000 = -120000; rounded -120000"
+  },
+  {
+   "inputs": {
+    "income": 1200004,
+    "tax_deducted": 0
+   },
+   "expected": 0,
+   "why": "total income 1200000; tax 60000, rebate 60000; with 4% cess 0; less 0 = 0; rounded 0"
+  },
+  {
+   "inputs": {
+    "income": 1200005,
+    "tax_deducted": 0
+   },
+   "expected": 10,
+   "why": "total income 1200010; tax 60001.50, rebate 59991.50; with 4% cess 10.40; less 0 = 10.40; rounded 10"
+  },
+  {
+   "inputs": {
+    "income": 1210000,
+    "tax_deducted": 0
+   },
+   "expected": 10400,
+   "why": "total income 1210000; tax 61500, rebate 51500; with 4% cess 10400; less 0 = 10400; rounded 10400"
+  },
+  {
+   "inputs": {
+    "income": 1234567,
+    "tax_deducted": 10003
+   },
+   "expected": 25950,
+   "why": "total income 1234570; tax 65185.50, rebate 30615.50; with 4% cess 35952.80; less 10003 = 25949.80; rounded 25950"
+  },
+  {
+   "inputs": {
+    "income": 1270590,
+    "tax_deducted": 0
+   },
+   "expected": 73410,
+   "why": "total income 1270590; tax 70588.50, rebate 0; with 4% cess 73412.04; less 0 = 73412.04; rounded 73410"
+  },
+  {
+   "inputs": {
+    "income": 1275000,
+    "tax_deducted": 0
+   },
+   "expected": 74100,
+   "why": "total income 1275000; tax 71250, rebate 0; with 4% cess 74100; less 0 = 74100; rounded 74100"
+  },
+  {
+   "inputs": {
+    "income": 1500005,
+    "tax_deducted": 150001
+   },
+   "expected": -40800,
+   "why": "total income 1500010; tax 105001.50, rebate 0; with 4% cess 109201.56; less 150001 = -40799.44; rounded -40800"
+  },
+  {
+   "inputs": {
+    "income": 1500030,
+    "tax_deducted": 0
+   },
+   "expected": 109200,
+   "why": "total income 1500030; tax 105004.50, rebate 0; with 4% cess 109204.68; less 0 = 109204.68; rounded 109200"
+  },
+  {
+   "inputs": {
+    "income": 1600003,
+    "tax_deducted": 124796
+   },
+   "expected": 0,
+   "why": "total income 1600000; tax 120000, rebate 0; with 4% cess 124800; less 124796 = 4; rounded 0"
+  },
+  {
+   "inputs": {
+    "income": 1600003,
+    "tax_deducted": 124795
+   },
+   "expected": 10,
+   "why": "total income 1600000; tax 120000, rebate 0; with 4% cess 124800; less 124795 = 5; rounded 10"
+  },
+  {
+   "inputs": {
+    "income": 2400000,
+    "tax_deducted": 240000
+   },
+   "expected": 72000,
+   "why": "total income 2400000; tax 300000, rebate 0; with 4% cess 312000; less 240000 = 72000; rounded 72000"
+  },
+  {
+   "inputs": {
+    "income": 5000000,
+    "tax_deducted": 500000
+   },
+   "expected": 623200,
+   "why": "total income 5000000; tax 1080000, rebate 0; with 4% cess 1123200; less 500000 = 623200; rounded 623200"
+  }
+ ],
+ "notes": [
+  "s.516 rounds 'any amount payable or refundable'. I round once, on the net amount after tax deducted (s.266 and s.270(1)(c) fix the amount payable after that credit). Rounding the tax with cess first, and again after the credit, can differ by Rs 10.",
+  "Interest on a refund is not counted."
+ ]
+}

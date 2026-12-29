@@ -1,0 +1,55 @@
+{
+ "id": "own_use_houses",
+ "status": "clear",
+ "rule": "A house the owner lives in, or cannot occupy for any reason, has a nil annual value, but only for two houses that the owner specifies. With one or two houses every one is nil; with three or more, the rest are not.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(6) The annual value of the property consisting of a house or any part thereof shall\nbe taken as nil, if the owner occupies it for his own residence or cannot actually\noccupy it due to any reason."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) shall apply only in respect of two of such houses as specified by the\n           assessee in this behalf;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "houses": 1
+   },
+   "expected": true,
+   "why": "1 house(s) against the limit of two: all can be nil."
+  },
+  {
+   "inputs": {
+    "houses": 2
+   },
+   "expected": true,
+   "why": "2 house(s) against the limit of two: all can be nil."
+  },
+  {
+   "inputs": {
+    "houses": 3
+   },
+   "expected": false,
+   "why": "3 house(s) against the limit of two: 1 cannot be nil."
+  },
+  {
+   "inputs": {
+    "houses": 4
+   },
+   "expected": false,
+   "why": "4 house(s) against the limit of two: 2 cannot be nil."
+  },
+  {
+   "inputs": {
+    "houses": 5
+   },
+   "expected": false,
+   "why": "5 house(s) against the limit of two: 3 cannot be nil."
+  }
+ ],
+ "notes": [
+  "Takes it that the owner gets no other benefit from the houses (section 21(7)(b)) and that none is stock-in-trade, for which section 21(5) has its own rule."
+ ]
+}

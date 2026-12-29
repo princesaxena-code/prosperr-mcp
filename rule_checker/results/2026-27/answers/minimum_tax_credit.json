@@ -1,0 +1,222 @@
+{
+ "id": "minimum_tax_credit",
+ "status": "unclear",
+ "rule": "Credit is used only in a year when regular income-tax exceeds alternate minimum tax, and only up to that excess. Alternate minimum tax is 18.5% of adjusted total income, here the interest, even though no deduction is claimed and even up to 20 lakh, because section 206(2)(i) overrides (c) and (d). It overrides (d)(ii) as well, so a person taxed under section 202(1) also gets the credit. Credit from the 1961 Act comes over by section 536(2)(l) and lasts to the fifteenth year after the year it arose: assessment year 2012-13 is the year 2011-12, so 2026-27 is its last year and nothing in the range has expired. Both taxes are compared with 4% cess.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) Irrespective of anything contained in clause (c) or clause (d), the credit for tax\npaid under clause (a) shall be allowed in accordance with the provisions of clauses\n(e), (f), (g) and (h)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) such set off in respect of brought forward tax credit shall be allowed for\n            any tax year to the extent of the excess of regular income-tax over the\n            alternate minimum tax for that tax year,"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "and such carry forward shall not be allowed beyond the fifteenth tax year immediately\nsucceeding the tax year in which the tax credit becomes allowable under clause (e)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(III) in any other case, at a rate of 18.5%;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) a person, whose income-tax payable in respect of the total income of\n           such person is computed under section 202(1);"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(l) any amount of credit, in respect of tax paid, allowable to be carried for-\n           ward in the case of an assessee, under the provisions of section 115JAA\n           or 115JD of the repealed Income-tax Act for the tax year beginning\n           before the 1st April, 2026"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) credit for the tax paid under the repealed Income-tax Act shall be\n                    allowed under this Act for the period for which it would have been\n                    allowed under the repealed Income-tax Act if the assessee otherwise"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(4) where the total income exceeds       ₹ 112500 plus 30% of the amount by\n                   ₹ 1000000                                which the total income exceeds\n                                                            ₹ 1000000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 500000 but does not exceed             which the total income exceeds\n                   ₹ 1000000                                ₹ 500000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 250000 but does not exceed ₹ 500000    income exceeds ₹ 250000;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "from the income-tax (computed before allowing the deduction under this section)\nchargeable on the total income for any tax year if such total income does not exceed\n` 500000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "calculated at the rate of 4% of such income-tax and surcharge"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000                                                              Nil"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) the income does not exceed twelve lakh rupees, 100% of the income-tax\n           payable or ` 60000, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the total income exceeds twelve lakh rupees and the income-tax payable\n           on such total income exceeds the amount by which the total income is in\n           excess of twelve lakh rupees, an amount equal to the amount by which\n           the income-tax payable on such total income is in excess of the amount\n           by which the total income exceeds twelve lakh rupees."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The deduction under sub-section (2), shall not exceed income-tax payable as per\nthe rates provided in section 202(1)."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2018-19",
+    "credit": 100000,
+    "interest_income": 2000000
+   },
+   "expected": 44200,
+   "why": "Regular tax 412500, 18.5% of 2000000 = 370000; excess with 4% cess 44200; credit 100000; lower of the two. Credit from 2018-19 is within fifteen years."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2018-19",
+    "credit": 30000,
+    "interest_income": 2000000
+   },
+   "expected": 30000,
+   "why": "Regular tax 412500, 18.5% of 2000000 = 370000; excess with 4% cess 44200; credit 30000; lower of the two. Credit from 2018-19 is within fifteen years."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2020-21",
+    "credit": 50000,
+    "interest_income": 1600000
+   },
+   "expected": 0,
+   "why": "Regular tax 292500, 18.5% of 1600000 = 296000; excess with 4% cess 0; credit 50000; lower of the two. Credit from 2020-21 is within fifteen years."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2020-21",
+    "credit": 50000,
+    "interest_income": 1650000
+   },
+   "expected": 2340,
+   "why": "Regular tax 307500, 18.5% of 1650000 = 305250; excess with 4% cess 2340; credit 50000; lower of the two. Credit from 2020-21 is within fifteen years."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2015-16",
+    "credit": 500000,
+    "interest_income": 5000000
+   },
+   "expected": 403000,
+   "why": "Regular tax 1312500, 18.5% of 5000000 = 925000; excess with 4% cess 403000; credit 500000; lower of the two. Credit from 2015-16 is within fifteen years."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2012-13",
+    "credit": 40000,
+    "interest_income": 3000000
+   },
+   "expected": 40000,
+   "why": "Regular tax 712500, 18.5% of 3000000 = 555000; excess with 4% cess 163800; credit 40000; lower of the two. Credit from 2012-13 is within fifteen years."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2026-27",
+    "credit": 163800,
+    "interest_income": 3000000
+   },
+   "expected": 163800,
+   "why": "Regular tax 712500, 18.5% of 3000000 = 555000; excess with 4% cess 163800; credit 163800; lower of the two. Credit from 2026-27 is within fifteen years."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "credit_from": "2022-23",
+    "credit": 20000,
+    "interest_income": 500000
+   },
+   "expected": 0,
+   "why": "Regular tax 0, 18.5% of 500000 = 92500; excess with 4% cess 0; credit 20000; lower of the two. Credit from 2022-23 is within fifteen years."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "credit_from": "2022-23",
+    "credit": 50000,
+    "interest_income": 1200000
+   },
+   "expected": 0,
+   "why": "Regular tax 0, 18.5% of 1200000 = 222000; excess with 4% cess 0; credit 50000; lower of the two. Credit from 2022-23 is within fifteen years."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "credit_from": "2022-23",
+    "credit": 50000,
+    "interest_income": 3600000
+   },
+   "expected": 0,
+   "why": "Regular tax 660000, 18.5% of 3600000 = 666000; excess with 4% cess 0; credit 50000; lower of the two. Credit from 2022-23 is within fifteen years."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "credit_from": "2022-23",
+    "credit": 100000,
+    "interest_income": 4000000
+   },
+   "expected": 41600,
+   "why": "Regular tax 780000, 18.5% of 4000000 = 740000; excess with 4% cess 41600; credit 100000; lower of the two. Credit from 2022-23 is within fifteen years."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "credit_from": "2026-27",
+    "credit": 50000,
+    "interest_income": 5000000
+   },
+   "expected": 50000,
+   "why": "Regular tax 1080000, 18.5% of 5000000 = 925000; excess with 4% cess 161200; credit 50000; lower of the two. Credit from 2026-27 is within fifteen years."
+  }
+ ],
+ "notes": [
+  "Doubt 1, cess: section 206(2) defines alternate minimum tax as 18.5% of adjusted total income and does not mention cess. I compare both taxes with the 4% cess, which the Finance Act adds to each and calls an additional surcharge on income-tax. Without cess the results limited by the excess would be 42,500, 2,250, 3,87,500, 1,57,500 (credit 1,63,800) and 40,000.",
+  "Doubt 2, new regime: the words of section 206(2)(i) give the credit to a person under section 202(1). But section 536(2)(l) carries over only credit 'allowable to be carried forward' under section 115JD of the 1961 Act, which is not in the folder. If that section bars people in the new regime, every new-regime result is 0.",
+  "The period of credit under the 1961 Act (section 536(2)(l)(ii)) could not be checked for the same reason; I used the fifteen years of section 206(2)(g)."
+ ]
+}

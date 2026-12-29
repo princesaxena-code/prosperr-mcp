@@ -1,4 +1,4 @@
-"""Results follow the Act. The department's portal works a few figures out differently (rule_checker/FINDINGS.md), so the same code can also
+"""Results follow the Act. The department's portal works a few figures out differently (rule_checker/results/2025-26/FINDINGS.md), so the same code can also
 run as on the portal: for the warning in act_differences.py, and to compare the engine with the department's utilities."""
 from collections.abc import Iterator
 from contextlib import contextmanager

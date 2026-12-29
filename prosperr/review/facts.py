@@ -79,9 +79,12 @@ def _income(case: Case) -> Iterator[Ask]:
                     "income_of_others": "income of a minor child, or from money given to the spouse"}
             yield Ask("special_income", "Any of these: " + "; ".join(what[m] for m in missing) + "?", "They are taxed in this return",
                       [m if m == "income_of_others" else f"other_sources.{m}" for m in missing])
-        if missing := not_given(t, "losses_brought_forward", *(["minimum_tax_credits"] if case.old_matters else [])):
+        if missing := not_given(t, "losses_brought_forward", *(["minimum_tax_credits"] if case.old_matters or RULES["minimum_tax"]["credit_in_new_regime"] else [])):
             what = {"losses_brought_forward": "any loss (Schedule CFL)", "minimum_tax_credits": "any minimum tax credit (Schedule AMTC)"}
             yield Ask("losses", f"Did last year's return carry forward {' or '.join(what[m] for m in missing)}?", "It can lower this year's tax", missing)
+        if t.other_sources.compensation_interest and RULES["award_for_land_is_exempt"] and not_given(t.other_sources, "compensation_under_2013_act"):
+            yield Ask("land_award", "Was the land taken under the Right to Fair Compensation and Transparency in Land Acquisition, Rehabilitation and Resettlement Act, 2013, other than under its section 46?",
+                      "The interest and the gain on the land are then exempt (Schedule III, no. 38C)", ["other_sources.compensation_under_2013_act"])
         if not_given(t, "agricultural_income"):
             yield Ask("farm_income", "Any income from farming?", "It is exempt but can raise the tax rate on other income", ["agricultural_income"])
     elif missing := not_given(t, "ltcg_112a", "agricultural_income"):

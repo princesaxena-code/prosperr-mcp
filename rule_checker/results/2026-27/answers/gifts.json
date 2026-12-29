@@ -1,0 +1,227 @@
+{
+ "id": "gifts",
+ "status": "clear",
+ "rule": "Section 92(2)(m) tests each kind separately. Money received for nothing: if the year's total exceeds Rs 50,000, the whole is income. Jewellery (movable property) free: if the total fair market value exceeds 50,000, the whole value. Jewellery bought: if the value exceeds the price by more than 50,000, the whole of the difference. Land free: if the stamp duty value exceeds 50,000, the whole value. Land bought: the excess of stamp duty value over the price, only if that excess is more than the higher of 50,000 and 10% of the price; then the whole excess. At exactly the limit nothing is income. The limits are not pooled between kinds, and a difference on one is not set against another.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) any sum of money without consideration, the total of which exceeds\n                ` 50000, the whole of such sum;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(A) without consideration, the stamp duty value of which\n                     exceeds ` 50000, the stamp duty value of such property;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(B) for a consideration, the stamp duty value of such property\n                     that exceeds such consideration, if this excess amount is\n                     more than the higher of the following amounts:—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(II) 10% of the consideration;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(A) without consideration, the aggregate fair market value of\n                     which exceeds ` 50000, the whole of the aggregate fair market\n                     value of such property;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(B) for a consideration which is less than the aggregate fair\n                     market value of the property by an amount exceeding\n                     ` 50000, the aggregate fair market value of such property as\n                     exceeds such consideration."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(f) “property” means the following capital asset of the assessee:—\n            (i) immovable property being land or building or both;\n            (ii) shares and securities;\n           (iii) jewellery;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "money": 49999,
+    "jewellery_value": 0,
+    "jewellery_paid": 0,
+    "land_value": 0,
+    "land_paid": 0
+   },
+   "expected": 0,
+   "why": "Money below 50,000."
+  },
+  {
+   "inputs": {
+    "money": 50000,
+    "jewellery_value": 50000,
+    "jewellery_paid": 0,
+    "land_value": 0,
+    "land_paid": 0
+   },
+   "expected": 0,
+   "why": "Money exactly 50,000 and free jewellery exactly 50,000: neither exceeds its own limit; not pooled."
+  },
+  {
+   "inputs": {
+    "money": 50001,
+    "jewellery_value": 0,
+    "jewellery_paid": 0,
+    "land_value": 0,
+    "land_paid": 0
+   },
+   "expected": 50001,
+   "why": "Exceeds 50,000: the whole sum, not only the excess."
+  },
+  {
+   "inputs": {
+    "money": 65000,
+    "jewellery_value": 50001,
+    "jewellery_paid": 0,
+    "land_value": 0,
+    "land_paid": 0
+   },
+   "expected": 115001,
+   "why": "65,000 whole + 50,001 whole."
+  },
+  {
+   "inputs": {
+    "money": 0,
+    "jewellery_value": 250000,
+    "jewellery_paid": 200000,
+    "land_value": 0,
+    "land_paid": 0
+   },
+   "expected": 0,
+   "why": "Jewellery difference exactly 50,000: does not exceed."
+  },
+  {
+   "inputs": {
+    "money": 0,
+    "jewellery_value": 250001,
+    "jewellery_paid": 200000,
+    "land_value": 0,
+    "land_paid": 0
+   },
+   "expected": 50001,
+   "why": "Difference 50,001: whole difference."
+  },
+  {
+   "inputs": {
+    "money": 0,
+    "jewellery_value": 275000,
+    "jewellery_paid": 200000,
+    "land_value": 0,
+    "land_paid": 0
+   },
+   "expected": 75000,
+   "why": "Difference 75,000: whole difference, not the whole value."
+  },
+  {
+   "inputs": {
+    "money": 0,
+    "jewellery_value": 0,
+    "jewellery_paid": 0,
+    "land_value": 50000,
+    "land_paid": 0
+   },
+   "expected": 0,
+   "why": "Free land valued at exactly 50,000."
+  },
+  {
+   "inputs": {
+    "money": 0,
+    "jewellery_value": 0,
+    "jewellery_paid": 0,
+    "land_value": 50001,
+    "land_paid": 0
+   },
+   "expected": 50001,
+   "why": "Free land above 50,000: whole stamp duty value."
+  },
+  {
+   "inputs": {
+    "money": 0,
+    "jewellery_value": 0,
+    "jewellery_paid": 0,
+    "land_value": 350000,
+    "land_paid": 300000
+   },
+   "expected": 0,
+   "why": "10% of price is 30,000, so the limit is 50,000; excess is exactly 50,000."
+  },
+  {
+   "inputs": {
+    "money": 0,
+    "jewellery_value": 0,
+    "jewellery_paid": 0,
+    "land_value": 350001,
+    "land_paid": 300000
+   },
+   "expected": 50001,
+   "why": "Limit 50,000 (higher than 30,000); excess 50,001 taxed whole."
+  },
+  {
+   "inputs": {
+    "money": 0,
+    "jewellery_value": 0,
+    "jewellery_paid": 0,
+    "land_value": 2200000,
+    "land_paid": 2000000
+   },
+   "expected": 0,
+   "why": "10% of price is 200,000, higher than 50,000; excess exactly 200,000."
+  },
+  {
+   "inputs": {
+    "money": 0,
+    "jewellery_value": 0,
+    "jewellery_paid": 0,
+    "land_value": 2200001,
+    "land_paid": 2000000
+   },
+   "expected": 200001,
+   "why": "Excess 200,001 is above 200,000: whole excess."
+  },
+  {
+   "inputs": {
+    "money": 0,
+    "jewellery_value": 0,
+    "jewellery_paid": 0,
+    "land_value": 2215000,
+    "land_paid": 2000000
+   },
+   "expected": 215000,
+   "why": "Excess 215,000 is above 10% of the price (200,000); 10% of the value (221,500) is not the test."
+  },
+  {
+   "inputs": {
+    "money": 40000,
+    "jewellery_value": 300000,
+    "jewellery_paid": 260000,
+    "land_value": 1040000,
+    "land_paid": 1000000
+   },
+   "expected": 0,
+   "why": "40,000 of each kind: each within its own limit, although 120,000 together."
+  },
+  {
+   "inputs": {
+    "money": 55000,
+    "jewellery_value": 70000,
+    "jewellery_paid": 0,
+    "land_value": 5600000,
+    "land_paid": 5000000
+   },
+   "expected": 725000,
+   "why": "55,000 + 70,000 + 600,000 (above the 500,000 limit) = 725,000."
+  },
+  {
+   "inputs": {
+    "money": 60000,
+    "jewellery_value": 100000,
+    "jewellery_paid": 130000,
+    "land_value": 900000,
+    "land_paid": 1000000
+   },
+   "expected": 60000,
+   "why": "Jewellery and land bought above their value: no income and no reduction of the money."
+  }
+ ],
+ "notes": [
+  "Land and jewellery are taken as capital assets ('property' covers only capital assets); rural agricultural land would fall outside, but the question says nothing is exempt."
+ ]
+}

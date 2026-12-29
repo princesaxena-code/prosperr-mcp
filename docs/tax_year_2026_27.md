@@ -21,13 +21,17 @@ So the engine and the app name a year by when the income was earned: `income_yea
 | Entertainment allowance, government staff, old regime | Up to Rs 5,000 | Not allowed | s.19 |
 | HRA at 50% of basic pay | 4 cities | Also Hyderabad, Pune, Ahmedabad, Bengaluru | Rule 279 |
 | Shares bought back by the company | Dividend, and the cost is a loss | Capital gain. Promoters pay extra tax | s.69 |
+| Care of a dependant with a disability, old regime | Flat Rs 75,000 or Rs 1,25,000 | What was spent, up to that | s.127 |
+| Earlier minimum tax credit, new regime | Not allowed | Allowed | s.206(2)(i) |
+| Interest on an award for land under the 2013 Act | Half is taxed | Exempt, and so is the gain | Schedule III, no. 38C |
+| Government securities of a foreign portfolio investor | Taxed | Exempt | Schedule VI, no. 13D |
 | Gold bonds redeemed by RBI | Tax free | Only if held since they were issued | s.70(1)(x) |
 | Cost inflation index | 376 | 384 | Notification 85/2026 |
 | Loss against lottery winnings | Allowed by the Act | Not allowed: our reading of "irrespective of any other provision" | s.194(1) |
 | ITR-1 with a listed share gain up to Rs 1.25 lakh | On the form, but not in the rule | In the rule itself | Rule 164 |
 | Foreign tax form | Form 67 by 31 Mar 2027 | Form 44 by 31 Mar 2028 | Rule 76(12) |
 
-Slabs, rebate, surcharge, cess, standard deduction, house property, 80C to 80U limits, gains rates and exemptions, residence, loss years, interest and late fee are
+Slabs, rebate, surcharge, cess, standard deduction, house property, the other 80C to 80U limits, gains rates and exemptions, residence, loss years, interest and late fee are
 the same amounts. Only the section numbers changed: `prosperr/sections.py` puts every message into the new ones.
 
 Dates: due 31 Jul 2027; late until 31 Dec 2027; revised until 31 Mar 2028 (fee after 31 Dec 2027); updated until 31 Mar 2032.
@@ -43,6 +47,8 @@ Advance tax: 15 Jun, 15 Sep and 15 Dec 2026, 15 Mar 2027.
 5. **At the limits.** `tests/test_next_year_limits.py` tries a rupee or a day either side of each limit, wrong years and odd mixes.
 6. **The department's formulas.** There is no utility for this year yet. So invented people go into the formulas for 2025-26, and the engine works out the same
    people a year later. The tax must be equal, as the test leaves out what the law changed.
+7. **A second reader.** Agents that saw only the law answered 74 questions, and a script compared 1,097 cases with the engine. It found five
+   mistakes, all corrected (`rule_checker/results/2026-27/FINDINGS.md`).
 
 ## Still open
 
@@ -52,4 +58,4 @@ Advance tax: 15 Jun, 15 Sep and 15 Dec 2026, 15 Mar 2027.
 - **Extra tax of promoters on a buy-back (s.69(2)).** Not built. The engine stops and says so.
 - **Losses against winnings.** Ask a chartered accountant whether they read s.194(1) as we do.
 - **Surcharge on unexplained income, old regime, total income up to Rs 5 lakh.** We charge the 25% before the rebate is taken off. Ask a chartered accountant.
-- **The rule checker** (`rule_checker/`) covers 2025-26 only.
+- **Other passages with two readings.** `rule_checker/results/2026-27/FINDINGS.md` lists ten for a chartered accountant, with the reading we took.

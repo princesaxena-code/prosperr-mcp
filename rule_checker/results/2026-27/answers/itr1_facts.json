@@ -1,0 +1,190 @@
+{
+ "id": "itr1_facts",
+ "status": "clear",
+ "rule": "Rule 164(2) and (3) of the Income-tax Rules, 2026: ITR-1 is for an individual who is resident and ordinarily resident with salary or family pension, not more than two houses and no house loss brought or carried forward, other sources without lottery or race horse income, and capital gains only if long-term under section 198 up to 1,25,000. It is closed to a person with foreign assets, signing authority or income, income apportioned under section 10, a directorship, unlisted equity shares, agricultural income above 5,000, total income above 50 lakh, tax deducted under 393(3) Sl. No. 5 (cash withdrawals), tax deferred under 391(2) or 392(3), or income taxed under Part A of Chapter XIII (such as lottery, section 194).",
+ "quotes": [
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "person being an individual, who is a resident other than not ordinarily resident and where the total income includes income chargeable to income-tax, under"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(k)     has total income, exceeding fifty lakh rupees; or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(d)     \"Capital gains\", where assessee has only long-term capital gains under section 198 not exceeding Rs. 125000 and does not have any brought forward"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(b)     \"Income from house property\", where the assessee does not own more than two house property and does not have any brought forward loss or loss to"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(c)     \"Income from other sources\", except winnings from lottery or income from race horses"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(a)     has assets (including financial interest in any entity) located outside India; or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(d)     has income to be apportioned in accordance with provisions of section 10; or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(f)     is a director in any company; or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(g)     has held any unlisted equity share at any time during the tax year; or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(j)     has agricultural income, exceeding Rs. 5000; or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(l)     is a person in whose case tax has been deducted under section 393(3) [Table : Sl. No. 5]; or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(m)     is a person in whose case payment or deduction of tax has been deferred under section 391(2) or section 392(3); or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(n)     has any income of the nature on which the tax is determinable as per the provisions of Part A of Chapter XIII of the Act."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "fact": "nothing_else"
+   },
+   "expected": true,
+   "why": "Resident with salary, total income under 50 lakh"
+  },
+  {
+   "inputs": {
+    "fact": "two_houses"
+   },
+   "expected": true,
+   "why": "Not more than two houses, 164(2)(b)"
+  },
+  {
+   "inputs": {
+    "fact": "three_houses"
+   },
+   "expected": false,
+   "why": "More than two houses, 164(2)(b)"
+  },
+  {
+   "inputs": {
+    "fact": "farm_income_5000"
+   },
+   "expected": true,
+   "why": "Agricultural income does not exceed 5,000"
+  },
+  {
+   "inputs": {
+    "fact": "farm_income_5001"
+   },
+   "expected": false,
+   "why": "Agricultural income exceeds 5,000, 164(3)(j)"
+  },
+  {
+   "inputs": {
+    "fact": "lottery"
+   },
+   "expected": false,
+   "why": "164(2)(c) leaves lottery out; also taxed under section 194, 164(3)(n)"
+  },
+  {
+   "inputs": {
+    "fact": "director"
+   },
+   "expected": false,
+   "why": "164(3)(f)"
+  },
+  {
+   "inputs": {
+    "fact": "unlisted_shares"
+   },
+   "expected": false,
+   "why": "164(3)(g)"
+  },
+  {
+   "inputs": {
+    "fact": "foreign_bank_account"
+   },
+   "expected": false,
+   "why": "Asset outside India, 164(3)(a) and (b)"
+  },
+  {
+   "inputs": {
+    "fact": "not_ordinarily_resident"
+   },
+   "expected": false,
+   "why": "164(2) needs a resident other than not ordinarily resident"
+  },
+  {
+   "inputs": {
+    "fact": "earlier_loss"
+   },
+   "expected": false,
+   "why": "Brought forward house loss, 164(2)(b)"
+  },
+  {
+   "inputs": {
+    "fact": "long_term_shares_125000"
+   },
+   "expected": true,
+   "why": "Gain under 198 not above 1,25,000, 164(2)(d)"
+  },
+  {
+   "inputs": {
+    "fact": "long_term_shares_125001"
+   },
+   "expected": false,
+   "why": "Gain above 1,25,000"
+  },
+  {
+   "inputs": {
+    "fact": "short_term_shares"
+   },
+   "expected": false,
+   "why": "164(2)(d) allows only long-term gains under 198"
+  },
+  {
+   "inputs": {
+    "fact": "business"
+   },
+   "expected": false,
+   "why": "Business income is not among the heads of 164(2)"
+  },
+  {
+   "inputs": {
+    "fact": "cash_withdrawal_tax"
+   },
+   "expected": false,
+   "why": "Tax deducted under 393(3) Sl. No. 5, 164(3)(l)"
+  },
+  {
+   "inputs": {
+    "fact": "deferred_share_tax"
+   },
+   "expected": false,
+   "why": "Tax deferred under 391(2), 164(3)(m)"
+  },
+  {
+   "inputs": {
+    "fact": "goa_couple"
+   },
+   "expected": false,
+   "why": "Income apportioned under section 10, 164(3)(d)"
+  }
+ ],
+ "notes": [
+  "cash_withdrawal_tax is taken as tax under Sl. No. 5 of the table in 393(3), the only entry the rule names."
+ ]
+}

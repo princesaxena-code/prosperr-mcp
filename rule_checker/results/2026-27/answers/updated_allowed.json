@@ -1,0 +1,162 @@
+{
+ "id": "updated_allowed",
+ "status": "clear",
+ "rule": "10 June 2028 is within 48 months from 31 March 2028. The updated return is allowed unless it lowers the total tax liability of the earlier return or gives or raises a refund, or one of these holds: an updated return was already filed for the year, an assessment or reassessment is pending or completed, treaty information was communicated to the person before, prosecution was started before, or a survey under section 253 (other than sub-section (4)) was made of the person in that year or a later one. The Act does not demand that extra tax be payable. Tax under section 202 is nil up to Rs 12,00,000 after the rebate.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "any time within forty-eight months from the end of the financial year succeeding\nthe relevant tax year;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) the updated return has the effect of decreasing the total tax liability\n            determined on the basis of return furnished under sub-section (1) or (4)\n            or (5) for the said tax year; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(iii) the updated return results in refund where no refund was due or increases\n            the refund due on the basis of return furnished under sub-section (1) or\n            (4) or (5) for the said tax year; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(iv) an updated return has already been furnished for the said tax year; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(v) any proceeding for assessment or reassessment or recomputation or\n           revision of income under this Act is pending or has been completed for\n           the said tax year"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "referred to in section 90 or 90A of Income-tax Act, 1961 (43 of 1961) or\n           section 159 of this Act in respect of such person and the same has been\n           communicated to him, prior to the date of furnishing of updated return;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(viii) any prosecution proceedings under the Chapter XXII have been\n            initiated for the said tax year in respect of such person, prior to the date\n            of furnishing of updated return; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) a survey has been conducted under section 253, other than sub-section\n            (4) of the said section, in the case of that person; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "for the tax year in which such search is initiated or survey is conducted or requisition\nis made and any tax year preceding such tax year;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) the income does not exceed twelve lakh rupees, 100% of the income-tax\n           payable or ` 60000, whichever is less;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "earlier_income": 1500000,
+    "correct_income": 1800000,
+    "fact": "none"
+   },
+   "expected": true,
+   "why": "More income and tax, no bar"
+  },
+  {
+   "inputs": {
+    "earlier_income": 1500000,
+    "correct_income": 1400000,
+    "fact": "none"
+   },
+   "expected": false,
+   "why": "Lowers the tax liability"
+  },
+  {
+   "inputs": {
+    "earlier_income": 1500000,
+    "correct_income": 1499000,
+    "fact": "none"
+   },
+   "expected": false,
+   "why": "Lowers the tax liability slightly"
+  },
+  {
+   "inputs": {
+    "earlier_income": 1100000,
+    "correct_income": 1200000,
+    "fact": "none"
+   },
+   "expected": true,
+   "why": "Tax nil in both: not lowered, no refund; the Act does not demand extra tax"
+  },
+  {
+   "inputs": {
+    "earlier_income": 900000,
+    "correct_income": 800000,
+    "fact": "none"
+   },
+   "expected": true,
+   "why": "Income falls but tax is nil in both, so liability is not lowered and no refund arises"
+  },
+  {
+   "inputs": {
+    "earlier_income": 1200000,
+    "correct_income": 1210000,
+    "fact": "none"
+   },
+   "expected": true,
+   "why": "Tax rises from nil"
+  },
+  {
+   "inputs": {
+    "earlier_income": 1500000,
+    "correct_income": 1800000,
+    "fact": "survey_under_133A"
+   },
+   "expected": false,
+   "why": "Survey bars that tax year"
+  },
+  {
+   "inputs": {
+    "earlier_income": 1500000,
+    "correct_income": 1800000,
+    "fact": "reassessment_pending"
+   },
+   "expected": false,
+   "why": "Pending reassessment"
+  },
+  {
+   "inputs": {
+    "earlier_income": 1500000,
+    "correct_income": 1800000,
+    "fact": "updated_before"
+   },
+   "expected": false,
+   "why": "Only one updated return for a year"
+  },
+  {
+   "inputs": {
+    "earlier_income": 1500000,
+    "correct_income": 1800000,
+    "fact": "prosecution_started"
+   },
+   "expected": false,
+   "why": "Prosecution started before"
+  },
+  {
+   "inputs": {
+    "earlier_income": 1500000,
+    "correct_income": 1800000,
+    "fact": "treaty_information_told"
+   },
+   "expected": false,
+   "why": "Treaty information communicated before"
+  },
+  {
+   "inputs": {
+    "earlier_income": 1100000,
+    "correct_income": 1500000,
+    "fact": "reassessment_pending"
+   },
+   "expected": false,
+   "why": "Pending reassessment bars even a large increase"
+  }
+ ],
+ "notes": [
+  "The cases with nil tax in both returns rest on the words of section 263(6)(c): a bar arises only if liability is lowered or a refund arises. The filing portal may refuse an updated return with no extra tax; its checks for this year are not in the folder.",
+  "The fact name says section 133A (Act of 1961); a survey is under section 253 of the new Act. It is taken as made in tax year 2026-27 or later.",
+  "A pending reassessment does not bar a return filed in reply to a section 280 notice (section 263(6)(c)(v) and (b)(ii)); the facts mention no such reply."
+ ]
+}

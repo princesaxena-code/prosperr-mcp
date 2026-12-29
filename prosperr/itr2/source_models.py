@@ -96,6 +96,7 @@ class Itr2OtherSources(OtherSources):
     machinery_rent: Rupees = Field(0, description="Rent from machinery, plant or furniture, or from a building let together with them.")
     machinery_rent_expenses: Rupees = Field(0, description="Repairs, insurance and depreciation on them.")
     compensation_interest: Rupees = Field(0, description="Interest on compensation or enhanced compensation for land taken by the government, in the year received. Half is deducted.")
+    compensation_under_2013_act: bool = Field(False, description="The land was taken by an award or agreement under the Right to Fair Compensation Act, 2013, other than its section 46. For income_year 2026-27 this interest, and the gain on the land, are then exempt: leave the gain out of sales.")
     race_horse_receipts: Rupees = Field(0, description="Prize money of the taxpayer's own race horses.")
     race_horse_expenses: Rupees = 0
     gifts: list[Gift] = Field(default_factory=list)

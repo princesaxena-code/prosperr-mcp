@@ -1,0 +1,190 @@
+{
+ "id": "disability",
+ "status": "unclear",
+ "rule": "Section 154: a resident individual certified as a person with disability gets a fixed Rs 75,000, or Rs 1,25,000 with severe disability (80% or more), whatever was spent. Section 127: for a dependent sibling with disability on whose care money was spent, a deduction 'up to' Rs 75,000, or Rs 1,25,000 for severe disability; read here as the amount spent (Rs 20,000) within that limit (see notes). Section 128: the amount paid for treating a prescribed disease of a dependant, up to Rs 40,000, or Rs 1,00,000 if the patient is a senior citizen (60 or more at any time in the year). The three are added.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "154.\t\t\t(1) An individual, being resident in India, who is certified by a medical\n\t\t\t\t\t\t\tauthority, at any time during the tax year, as a person with disability or\nperson with severe disability, shall be allowed a deduction of ` 75000 or ` 125000,\nrespectively, while computing his total income."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "127.\t\t(1) An assessee being an individual or a Hindu undivided family, who is a\n\t\t\t\t\tresident in India, shall be allowed a deduction up to ` 75000 from his gross\ntotal income of a tax year, subject to the provisions of this section, if during that\nyear he has—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) incurred expenditure for the medical treatment (including nursing),\n            training and rehabilitation of a dependant, being a person with disability;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) If the dependant as referred to in sub-section (1) is a person with severe disability,\nthe amount of deduction as referred to in sub-section (1) shall be substituted with\n“` 125000” for “` 75000”."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) in the case of an individual, the spouse, children, parents, brothers\n                 and sisters of the individual or any of them;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(g) “person with severe disability” means—\n             (i) a person with 80% or more of one or more disabilities, as referred\n                 to in section 56(4) of the Persons with Disabilities (Equal Oppor-\n                 tunities, Protection of Rights and Full Participation) Act, 1995"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "128.\t\t(1) An assessee who is resident in India, shall be allowed a deduction of the\n\t\t\t\t\t\tamount actually paid during the tax year or a sum of ` 40000, whichever is\nless, from income chargeable to tax of that tax year, for the medical treatment of\nsuch disease or ailment as may be prescribed—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(4) If the amount actually paid is in respect of the assessee or his dependant or\nany member of a Hindu undivided family of the assessee and who is senior citizen,\nthe amount of deduction as referred to in sub-section (1) shall be substituted with\n“` 100000” for “` 40000”."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(100) “senior citizen” means an individual resident in India who is of the age\n         of sixty years or more at any time during the relevant tax year;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "own_disability": 60,
+    "dependant_disability": 0,
+    "treatment_cost": 0,
+    "patient_age": 65
+   },
+   "expected": 75000,
+   "why": "Fixed 75,000 under section 154."
+  },
+  {
+   "inputs": {
+    "own_disability": 79,
+    "dependant_disability": 0,
+    "treatment_cost": 0,
+    "patient_age": 65
+   },
+   "expected": 75000,
+   "why": "Below 80%: 75,000."
+  },
+  {
+   "inputs": {
+    "own_disability": 80,
+    "dependant_disability": 0,
+    "treatment_cost": 0,
+    "patient_age": 65
+   },
+   "expected": 125000,
+   "why": "80% is severe: 1,25,000."
+  },
+  {
+   "inputs": {
+    "own_disability": 90,
+    "dependant_disability": 0,
+    "treatment_cost": 0,
+    "patient_age": 65
+   },
+   "expected": 125000,
+   "why": "Severe: 1,25,000."
+  },
+  {
+   "inputs": {
+    "own_disability": 0,
+    "dependant_disability": 0,
+    "treatment_cost": 39000,
+    "patient_age": 59
+   },
+   "expected": 39000,
+   "why": "Patient aged 59: 39,000 is within 40,000."
+  },
+  {
+   "inputs": {
+    "own_disability": 0,
+    "dependant_disability": 0,
+    "treatment_cost": 40000,
+    "patient_age": 59
+   },
+   "expected": 40000,
+   "why": "Exactly 40,000."
+  },
+  {
+   "inputs": {
+    "own_disability": 0,
+    "dependant_disability": 0,
+    "treatment_cost": 41000,
+    "patient_age": 59
+   },
+   "expected": 40000,
+   "why": "Limited to 40,000."
+  },
+  {
+   "inputs": {
+    "own_disability": 0,
+    "dependant_disability": 0,
+    "treatment_cost": 60000,
+    "patient_age": 59
+   },
+   "expected": 40000,
+   "why": "Aged 59, not senior: limited to 40,000."
+  },
+  {
+   "inputs": {
+    "own_disability": 0,
+    "dependant_disability": 0,
+    "treatment_cost": 99000,
+    "patient_age": 60
+   },
+   "expected": 99000,
+   "why": "Aged 60, senior: within 1,00,000."
+  },
+  {
+   "inputs": {
+    "own_disability": 0,
+    "dependant_disability": 0,
+    "treatment_cost": 101000,
+    "patient_age": 60
+   },
+   "expected": 100000,
+   "why": "Limited to 1,00,000."
+  },
+  {
+   "inputs": {
+    "own_disability": 80,
+    "dependant_disability": 0,
+    "treatment_cost": 130000,
+    "patient_age": 82
+   },
+   "expected": 225000,
+   "why": "1,25,000 + 1,00,000; no other limit for a patient above 80."
+  },
+  {
+   "inputs": {
+    "own_disability": 0,
+    "dependant_disability": 60,
+    "treatment_cost": 0,
+    "patient_age": 65
+   },
+   "expected": 20000,
+   "why": "DOUBTFUL: spent 20,000, within the limit of 75,000. If section 127 gives a fixed sum: 75,000."
+  },
+  {
+   "inputs": {
+    "own_disability": 0,
+    "dependant_disability": 80,
+    "treatment_cost": 0,
+    "patient_age": 65
+   },
+   "expected": 20000,
+   "why": "DOUBTFUL: spent 20,000, within the limit of 1,25,000. If section 127 gives a fixed sum: 1,25,000."
+  },
+  {
+   "inputs": {
+    "own_disability": 60,
+    "dependant_disability": 79,
+    "treatment_cost": 50000,
+    "patient_age": 70
+   },
+   "expected": 145000,
+   "why": "DOUBTFUL: 75,000 + 20,000 + 50,000. If section 127 gives a fixed sum: 75,000 + 75,000 + 50,000 = 2,00,000."
+  }
+ ],
+ "notes": [
+  "Unclear, section 127: section 127(1) allows 'a deduction up to Rs 75000' if expenditure was incurred, while section 154 allows 'a deduction of Rs 75000'. The different words point to a ceiling on what was spent, so Rs 20,000 is expected here. But section 127 never says that the deduction equals the expenditure, and section 127(3) calls Rs 75,000 / Rs 1,25,000 'the amount of deduction', so it can also be read as a fixed sum whatever was spent. The three cases with a disabled sibling give the result of both readings.",
+  "Missing: the lowest percentage that makes someone a 'person with disability'. Section 127(9)(f) refers to section 2(t) of the Persons with Disabilities Act, 1995, which is not in the folder. (Rule 62 has a 40% level, but only for neurological diseases under section 128.) So no case tests that lower limit; the cases with 60% and 79% rely on the certificate being held.",
+  "The parent is taken to be resident in India (needed for 'senior citizen') and the age to be the age at the end of the year."
+ ]
+}

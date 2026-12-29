@@ -1,0 +1,113 @@
+{
+ "id": "revised_fee",
+ "status": "clear",
+ "rule": "A revised return may be filed up to 31 March 2028. If it is filed more than nine months after the tax year ends, that is after 31 December 2027, the fee is Rs 1,000 where total income is up to Rs 5,00,000 and Rs 5,000 above that. Up to 31 December 2027 there is no fee. Clause (b), unlike clause (a), does not ask whether a return was compulsory.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) furnishes a return of income under section 263(5) beyond nine months\n           from the end of relevant tax year, he shall be liable to pay by way of fee,––\n               (i) a sum of ` 1000, if the total income of such person does not exceed\n                   ` 500000; and\n              (ii) a sum of ` 5000, in any other case;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "tion 428(b), furnish a revised return at any time within twelve months from the end of\nthe relevant tax year, or before the completion of the assessment, whichever is earlier.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3. Substituted by the Finance Act, 2026, w.e.f. 1-4-2026. Prior to their substitution, sections"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "filed_on": "2027-08-01",
+    "total_income": 1500000
+   },
+   "expected": 0,
+   "why": "Within nine months; the first return was in time"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-12-31",
+    "total_income": 1500000
+   },
+   "expected": 0,
+   "why": "Last day of the nine months"
+  },
+  {
+   "inputs": {
+    "filed_on": "2028-01-01",
+    "total_income": 1500000
+   },
+   "expected": 5000,
+   "why": "Beyond nine months, above 5 lakh"
+  },
+  {
+   "inputs": {
+    "filed_on": "2028-01-01",
+    "total_income": 500000
+   },
+   "expected": 1000,
+   "why": "Beyond nine months, not above 5 lakh"
+  },
+  {
+   "inputs": {
+    "filed_on": "2028-01-01",
+    "total_income": 500010
+   },
+   "expected": 5000,
+   "why": "Above 5 lakh"
+  },
+  {
+   "inputs": {
+    "filed_on": "2028-02-15",
+    "total_income": 507000
+   },
+   "expected": 5000,
+   "why": "Above 5 lakh"
+  },
+  {
+   "inputs": {
+    "filed_on": "2028-02-15",
+    "total_income": 499990
+   },
+   "expected": 1000,
+   "why": "Below 5 lakh"
+  },
+  {
+   "inputs": {
+    "filed_on": "2028-03-31",
+    "total_income": 1200000
+   },
+   "expected": 5000,
+   "why": "Last day to revise; the rebate does not matter"
+  },
+  {
+   "inputs": {
+    "filed_on": "2028-03-31",
+    "total_income": 400000
+   },
+   "expected": 1000,
+   "why": "Clause (b) has no test that a return was compulsory"
+  },
+  {
+   "inputs": {
+    "filed_on": "2028-03-31",
+    "total_income": 250000
+   },
+   "expected": 1000,
+   "why": "Same, well below 4 lakh"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-12-31",
+    "total_income": 300000
+   },
+   "expected": 0,
+   "why": "Within nine months"
+  }
+ ],
+ "notes": [
+  "Possible second reading: where income is not above 4,00,000 no return was compulsory, and one could argue that no fee is meant. The words do not support it: clause (a) says 'required to furnish', clause (b) says only 'furnishes'. The cases at 4,00,000 and 2,50,000 rest on this.",
+  "The total income is taken as that in the revised return. The Act does not say whether a second late revised return bears the fee again."
+ ]
+}

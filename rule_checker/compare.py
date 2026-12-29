@@ -1,10 +1,13 @@
 """Holds the agent's answers against the law's text and our engine. Plain code: no AI decides whether something matches."""
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal, NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from prosperr.years import current_year
 
 from .rules import Rule
 from .workspace import LAW, REFERENCE
@@ -59,9 +62,14 @@ def _flat(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+@lru_cache
+def _flat_file(name: str) -> str:
+    return _flat((REFERENCE / name).read_text())
+
+
 def in_the_law(q: Quote) -> bool:
     """Whether the words are in the file, whatever the line breaks. Only the files the agent was given count."""
-    return q.file in LAW and _flat(q.text) in _flat((REFERENCE / q.file).read_text())
+    return q.file in LAW[current_year()] and _flat(q.text) in _flat_file(q.file)
 
 
 def same(expected, ours) -> bool:

@@ -1,0 +1,178 @@
+{
+ "id": "advance_tax_interest",
+ "status": "clear",
+ "rule": "A resident aged 60 or over with no business income owes no advance tax, so no interest. Otherwise there is liability if tax less tax deducted is Rs 10,000 or more. If advance tax paid by 31 March is below 90% of the assessed tax (tax less tax deducted), interest is 1% a month or part month, from 1 April 2027 to the date of filing (the date of determination under section 270(1), as the question says), on assessed tax less advance tax, cut down to a multiple of Rs 100.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The provisions of sub-section (1) shall not apply to an individual resident in\nIndia, who—\n       (a) does not have any income chargeable under the head “Profits and gains\n           of business or profession”; and\n       (b) is of the age of sixty years or more at any time during the tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "the amount of such tax payable during that year, as computed under this Part,\nis ` 10000 or more."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "C = amount of income-tax which would be deductible or collectible at source\n          during the said financial year under any provision of this Act"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the advance tax paid by such assessee under the provisions of section\n             406 or 407 is less than 90% of the assessed tax,\nthe assessee shall be liable to pay simple interest at the rate of 1% for every month\nor part of a month, for the period, beginning from the 1st April following such tax"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) upto the date of determination of total income under section 270(1); and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) Any amount paid by way of advance tax on or before the 31st March, shall be\ntreated as advance tax paid during the financial year ending on that day for all the\npurposes of this Act."
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(c)     the amount of tax, penalty or other sum, in respect of which such interest is to be calculated, shall be rounded off to the nearest multiple of Rs. 100 and\n        for this purpose any fraction of Rs. 100 shall be ignored"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(b)     where the interest is to be calculated for every month or part of a month comprised in a period, any fraction of a month shall be deemed to be a full\n        month and the interest shall be so calculated; and"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "age": 35,
+    "filed_on": "2027-07-31"
+   },
+   "expected": 4000,
+   "why": "Nothing paid; April to July is 4 months. Base 100000 x 1% x 4 = 4000"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "age": 70,
+    "filed_on": "2027-07-31"
+   },
+   "expected": 0,
+   "why": "Aged 60 or over without business income: no advance tax due"
+  },
+  {
+   "inputs": {
+    "tax": 60000,
+    "tax_deducted": 50010,
+    "advance_paid": 0,
+    "age": 35,
+    "filed_on": "2027-07-31"
+   },
+   "expected": 0,
+   "why": "Net 9,990 is below 10,000: not liable"
+  },
+  {
+   "inputs": {
+    "tax": 60000,
+    "tax_deducted": 50000,
+    "advance_paid": 0,
+    "age": 35,
+    "filed_on": "2027-07-31"
+   },
+   "expected": 400,
+   "why": "Net 10,000: liable. Base 10000 x 1% x 4 = 400"
+  },
+  {
+   "inputs": {
+    "tax": 60000,
+    "tax_deducted": 45000,
+    "advance_paid": 0,
+    "age": 35,
+    "filed_on": "2027-07-31"
+   },
+   "expected": 600,
+   "why": "Net 15,000: liable. Base 15000 x 1% x 4 = 600"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 50000,
+    "advance_paid": 45000,
+    "age": 35,
+    "filed_on": "2027-07-31"
+   },
+   "expected": 0,
+   "why": "Advance is exactly 90% of assessed tax 50,000: no interest"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 50000,
+    "advance_paid": 44990,
+    "age": 35,
+    "filed_on": "2027-07-31"
+   },
+   "expected": 200,
+   "why": "Advance below 90% of 50,000; the whole shortfall 5,010 counts, not only that up to 90%. Base 5000 x 1% x 4 = 200"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 50000,
+    "advance_paid": 40000,
+    "age": 35,
+    "filed_on": "2027-08-01"
+   },
+   "expected": 500,
+   "why": "Shortfall 10,000; part of August is a full month. Base 10000 x 1% x 5 = 500"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 95000,
+    "advance_paid": 0,
+    "age": 35,
+    "filed_on": "2027-12-31"
+   },
+   "expected": 0,
+   "why": "Net 5,000: not liable"
+  },
+  {
+   "inputs": {
+    "tax": 87650,
+    "tax_deducted": 0,
+    "advance_paid": 0,
+    "age": 35,
+    "filed_on": "2027-06-01"
+   },
+   "expected": 2628,
+   "why": "Base rounded down; April, May, one day of June. Base 87600 x 1% x 3 = 2628"
+  },
+  {
+   "inputs": {
+    "tax": 200000,
+    "tax_deducted": 0,
+    "advance_paid": 185000,
+    "age": 35,
+    "filed_on": "2027-12-31"
+   },
+   "expected": 0,
+   "why": "Advance is 92.5%: no interest"
+  },
+  {
+   "inputs": {
+    "tax": 250000,
+    "tax_deducted": 100000,
+    "advance_paid": 90000,
+    "age": 35,
+    "filed_on": "2027-12-31"
+   },
+   "expected": 5400,
+   "why": "Advance is 60% of 150,000; interest runs to filing, not 31 July. Base 60000 x 1% x 9 = 5400"
+  }
+ ],
+ "notes": [
+  "Interest is given before rounding under section 516 (nearest Rs 10), which acts on the total amount payable, not on one interest component.",
+  "Interest under section 425 is separate and left out.",
+  "Advance tax is increased by the 4% cess (Finance Act 2026, section on rates, sub-section (16)), so the 10,000 limit is tested on tax with cess."
+ ]
+}

@@ -105,10 +105,15 @@ def income_and_tax(t: Itr2Taxpayer, regime: str) -> tuple[dict, TaxPosition]:
     lines, income = best.lines, best.income
 
     credit, credit_left = 0, {}
-    if t.minimum_tax_credits and regime == "new":
+    if t.minimum_tax_credits and regime == "new" and not RULES["minimum_tax"]["credit_in_new_regime"]:
         warnings.append("Minimum tax credit cannot be used in the new regime (s.115JD(7))")
     elif t.minimum_tax_credits:
         credit, credit_left = use_credits(t, room_for_credit(lines["tax_with_cess"], income.total, best.royalty, regime), warnings)
+        if credit and regime == "new":
+            warnings.append(f"Minimum tax credit of Rs {credit} was used in the new regime, as s.206(2)(i) of the new Act allows it whatever the regime. The earlier Act did not, and "
+                            "nobody knows yet what the portal will do: check with a tax professional before filing")
+    if RULES["fpi_government_securities_exempt"] and (any(x.kind in ("fpi_income", "fpi_interest_194LD") for x in t.other_sources.flat_rate_income) or any(s.special_section == "115AD" for s in t.sales)):
+        warnings.append("Foreign portfolio investor: from April 2026 interest and gains on Government securities are exempt (Schedule VI, no. 13D). Leave them out")
     exemption = person.slabs(regime)[0][0]
     deferred = deferred_tax(t, heads, best.losses, income, exemption, lines, best.minimum)
     due = best.tax - deferred + t.startup_shares.earlier_tax_now_due - credit

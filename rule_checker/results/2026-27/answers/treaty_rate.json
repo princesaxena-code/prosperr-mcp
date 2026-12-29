@@ -1,0 +1,173 @@
+{
+ "id": "treaty_rate",
+ "status": "clear",
+ "rule": "Interest on a rupee deposit has no flat rate in section 207(1) (Sl. 3 is only for foreign currency debts), so a non-resident pays the section 202(1) slab rates, with the nil slab of 4 lakh but no section 156 rebate. If a treaty applies, the Act applies only where it is better for the person (159(4)), so the tax is the lower of slab tax and the treaty rate on the whole interest. Relief needs a residency certificate of the other country (159(8)); without it the slab tax stands. No surcharge up to 50 lakh.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "for granting relief of tax, or avoidance of double taxation, then, in relation to the\nassessee to whom such agreement applies, the provisions of this Act shall apply to\nthe extent they are more beneficial to that assessee."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(8) An assessee, not being a resident, shall be entitled to claim any relief under an\nagreement mentioned in sub-section (1) or (2), only when—\n        (a) a certificate of his being a resident in any country or specified territory,\n            is obtained by him from the Government of that country or Government\n            of that specified territory, as the case may be; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.    Interest received from Government or an Indian concern 20%\n          on moneys borrowed or debt incurred by Government or\n          the Indian concern in foreign currency not being interest\n          referred to against serial numbers 4 and 5."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "8.    Total income as reduced by income referred to against Rates in force.\n          serial numbers 1 to 7."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "156.\t\t(1) An assessee, being an individual resident in India, shall be entitled to a\n\t\t\t\t\t deduction of 100% of income-tax payable or ` 12500, whichever is less,"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "be provided by an assessee (not being a resident) under section 159(8)(b) shall be as per Form No. 41."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000                                                              Nil"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "interest_income": 400000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 0,
+   "why": "Slab tax 0; treaty limit 10% = 40000; the lower applies. No rebate for a non-resident."
+  },
+  {
+   "inputs": {
+    "interest_income": 500000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 5000,
+   "why": "Slab tax 5000; treaty limit 10% = 50000; the lower applies. No rebate for a non-resident."
+  },
+  {
+   "inputs": {
+    "interest_income": 1000000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 40000,
+   "why": "Slab tax 40000; treaty limit 10% = 100000; the lower applies. No rebate for a non-resident."
+  },
+  {
+   "inputs": {
+    "interest_income": 1990000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 198000,
+   "why": "Slab tax 198000; treaty limit 10% = 199000; the lower applies. No rebate for a non-resident."
+  },
+  {
+   "inputs": {
+    "interest_income": 2000000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 200000,
+   "why": "Slab tax 200000; treaty limit 10% = 200000; the lower applies. No rebate for a non-resident."
+  },
+  {
+   "inputs": {
+    "interest_income": 2010000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 201000,
+   "why": "Slab tax 202500; treaty limit 10% = 201000; the lower applies. No rebate for a non-resident."
+  },
+  {
+   "inputs": {
+    "interest_income": 2500000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 250000,
+   "why": "Slab tax 330000; treaty limit 10% = 250000; the lower applies. No rebate for a non-resident."
+  },
+  {
+   "inputs": {
+    "interest_income": 2500000,
+    "treaty_rate": 10,
+    "certificate": false
+   },
+   "expected": 330000,
+   "why": "Slab tax 330000; treaty limit 10% = 250000; no certificate, so no treaty relief. No rebate for a non-resident."
+  },
+  {
+   "inputs": {
+    "interest_income": 2800000,
+    "treaty_rate": 15,
+    "certificate": true
+   },
+   "expected": 420000,
+   "why": "Slab tax 420000; treaty limit 15% = 420000; the lower applies. No rebate for a non-resident."
+  },
+  {
+   "inputs": {
+    "interest_income": 3000000,
+    "treaty_rate": 15,
+    "certificate": true
+   },
+   "expected": 450000,
+   "why": "Slab tax 480000; treaty limit 15% = 450000; the lower applies. No rebate for a non-resident."
+  },
+  {
+   "inputs": {
+    "interest_income": 5000000,
+    "treaty_rate": 10,
+    "certificate": true
+   },
+   "expected": 500000,
+   "why": "Slab tax 1080000; treaty limit 10% = 500000; the lower applies. No rebate for a non-resident."
+  },
+  {
+   "inputs": {
+    "interest_income": 5000000,
+    "treaty_rate": 30,
+    "certificate": true
+   },
+   "expected": 1080000,
+   "why": "Slab tax 1080000; treaty limit 30% = 1500000; the lower applies. No rebate for a non-resident."
+  }
+ ],
+ "notes": [
+  "Section 159(8)(b) with rule 75 also asks for Form 41; taken as given.",
+  "Many treaties set a limit that already covers surcharge and cess. No treaty is in the folder, so I give the treaty rate on the interest and do not say whether cess may be added."
+ ]
+}

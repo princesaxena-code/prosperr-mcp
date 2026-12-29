@@ -1,0 +1,193 @@
+{
+ "id": "instalments",
+ "status": "clear",
+ "rule": "Applies if tax less tax deducted (tax due) is Rs 10,000 or more. Advance tax paid so far is compared at each date: 15 June 15%, 15 September 45%, 15 December 75%, 15 March 100% of tax due. Interest on the shortfall, cut down to a multiple of Rs 100, is 3%, 3%, 3% and 1%. No June interest if 12% was paid by then, and no September interest if 36% was; there is no such margin for December or March.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "the amount of such tax payable during that year, as computed under this Part,\nis ` 10000 or more."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "C = amount of income-tax which would be deductible or collectible at source\n          during the said financial year under any provision of this Act"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.    15th day of   15% of the tax due on       Shortfall till 15th         3%\n       June          returned income.              day of June"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.    15th day of 45% of the tax due on         Shortfall till 15th         3%\n       September. returned income.               day of September"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.    15th day of 75% of the tax due on         Shortfall till 15th         3%\n       December.   returned income.              day of December"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.    15th day of 100% of the tax due           Shortfall till 15th         1%.\n       March.      on returned income.            day of March"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The assessee shall not be liable to pay any interest under sub-section (1), if the\nadvance tax paid by the assessee on the current income,—\n       (a) on or before the 15th day of June is 12% or more of the tax due on the\n           returned income;\n       (b) on or before the 15th day of September is 36% or more of the tax due\n           on the returned income."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(5) For the purposes of this section “tax due on the returned income” means the tax\nchargeable on the total income declared in the return of income furnished by the\nassessee for the tax year in which the advance tax is paid or payable, as reduced\nby the amount of—"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(c)     the amount of tax, penalty or other sum, in respect of which such interest is to be calculated, shall be rounded off to the nearest multiple of Rs. 100 and\n        for this purpose any fraction of Rs. 100 shall be ignored"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 5050,
+   "why": "Tax due 100000. June 15000 x 3% = 450; Sept 45000 x 3% = 1350; Dec 75000 x 3% = 2250; March 100000 x 1% = 1000. Total 5050"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 90010,
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 0,
+   "why": "Net 9990 is below 10,000: no advance tax due"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 90000,
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 505,
+   "why": "Tax due 10000. June 1500 x 3% = 45; Sept 4500 x 3% = 135; Dec 7500 x 3% = 225; March 10000 x 1% = 100. Total 505"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 12000,
+    "paid_10_september": 24000,
+    "paid_10_december": 39000,
+    "paid_10_march": 25000
+   },
+   "expected": 0,
+   "why": "Tax due 100000. June 0; Sept 0; Dec 0; March 0. Total 0"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 11990,
+    "paid_10_september": 24010,
+    "paid_10_december": 39000,
+    "paid_10_march": 25000
+   },
+   "expected": 90,
+   "why": "Tax due 100000. June 3000 x 3% = 90; Sept 0; Dec 0; March 0. Total 90"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 15000,
+    "paid_10_september": 20990,
+    "paid_10_december": 39010,
+    "paid_10_march": 25000
+   },
+   "expected": 270,
+   "why": "Tax due 100000. June 0; Sept 9000 x 3% = 270; Dec 0; March 0. Total 270"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 15000,
+    "paid_10_september": 30000,
+    "paid_10_december": 29000,
+    "paid_10_march": 26000
+   },
+   "expected": 30,
+   "why": "Tax due 100000. June 0; Sept 0; Dec 1000 x 3% = 30; March 0. Total 30"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 15000,
+    "paid_10_september": 30000,
+    "paid_10_december": 30000,
+    "paid_10_march": 15000
+   },
+   "expected": 100,
+   "why": "Tax due 100000. June 0; Sept 0; Dec 0; March 10000 x 1% = 100. Total 100"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 100000
+   },
+   "expected": 4050,
+   "why": "Tax due 100000. June 15000 x 3% = 450; Sept 45000 x 3% = 1350; Dec 75000 x 3% = 2250; March 0. Total 4050"
+  },
+  {
+   "inputs": {
+    "tax": 160000,
+    "tax_deducted": 40000,
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 100000
+   },
+   "expected": 5060,
+   "why": "Tax due 120000. June 18000 x 3% = 540; Sept 54000 x 3% = 1620; Dec 90000 x 3% = 2700; March 20000 x 1% = 200. Total 5060"
+  },
+  {
+   "inputs": {
+    "tax": 87650,
+    "tax_deducted": 0,
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 4422,
+   "why": "Tax due 87650. June 13100 x 3% = 393; Sept 39400 x 3% = 1182; Dec 65700 x 3% = 1971; March 87600 x 1% = 876. Total 4422"
+  },
+  {
+   "inputs": {
+    "tax": 100000,
+    "tax_deducted": 0,
+    "paid_10_june": 12000,
+    "paid_10_september": 24000,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 1810,
+   "why": "Tax due 100000. June 0; Sept 0; Dec 39000 x 3% = 1170; March 64000 x 1% = 640. Total 1810"
+  }
+ ],
+ "notes": [
+  "Section 425(2) says 'shall not be liable to pay any interest under sub-section (1)' if 12% was paid by 15 June, or 36% by 15 September. Word for word, that could cancel the interest for all four dates. It is read here as freeing only the date it names, because otherwise a June payment of 12% would leave the rest of the Table without effect. On the word-for-word reading every case with interest where 12% was paid by June or 36% by September would be 0.",
+  "Interest is given before rounding under section 516 (nearest Rs 10), which acts on the total amount payable, not on one interest component."
+ ]
+}

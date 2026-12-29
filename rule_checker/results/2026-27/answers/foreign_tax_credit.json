@@ -1,0 +1,194 @@
+{
+ "id": "foreign_tax_credit",
+ "status": "clear",
+ "rule": "The foreign interest is taxed in India before foreign tax. Relief is the lower of the foreign tax and the Indian tax on that income (rule 76(7)(a)); with no treaty section 160(1) gives the same: the lower of the two rates on the doubly taxed income. Indian tax on that income is at the average rate: tax on total income after the section 156 rebate, divided by total income (160(3)(c)). It includes the 4% cess, since rule 76(4) gives credit against tax, surcharge and cess. If the rebate leaves no Indian tax, relief is 0.",
+ "quotes": [
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(a)      the credit shall be the lower of the tax payable under the Act on such income and the foreign tax paid on such income"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(4) The credit under sub-rule (1) shall be available against the amount of tax, surcharge and cess payable under the Act, but not in respect of any sum payable\nby way of interest, fee or penalty."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) at the Indian rate of tax or the rate of tax of the said country, whichever\n            is the lower; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(c) “Indian rate of tax” means the rate determined by dividing Indian\n           income-tax after deduction of any relief due under the provisions of this\n           Act but before deduction of any relief due under this Part, by the total\n           income; and"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "calculated at the rate of 4% of such income-tax and surcharge"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000                                                              Nil"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) the income does not exceed twelve lakh rupees, 100% of the income-tax\n           payable or ` 60000, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the total income exceeds twelve lakh rupees and the income-tax payable\n           on such total income exceeds the amount by which the total income is in\n           excess of twelve lakh rupees, an amount equal to the amount by which\n           the income-tax payable on such total income is in excess of the amount\n           by which the total income exceeds twelve lakh rupees."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The deduction under sub-section (2), shall not exceed income-tax payable as per\nthe rates provided in section 202(1)."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "indian_income": 1500000,
+    "foreign_income": 500000,
+    "foreign_tax": 40000,
+    "treaty": true
+   },
+   "expected": 40000,
+   "why": "Tax on 2000000: 200000 less rebate 0, plus 4% cess = 208000; share of 500000 = 52000; foreign tax 40000; the lower."
+  },
+  {
+   "inputs": {
+    "indian_income": 1500000,
+    "foreign_income": 500000,
+    "foreign_tax": 52000,
+    "treaty": true
+   },
+   "expected": 52000,
+   "why": "Tax on 2000000: 200000 less rebate 0, plus 4% cess = 208000; share of 500000 = 52000; foreign tax 52000; the lower."
+  },
+  {
+   "inputs": {
+    "indian_income": 1500000,
+    "foreign_income": 500000,
+    "foreign_tax": 60000,
+    "treaty": true
+   },
+   "expected": 52000,
+   "why": "Tax on 2000000: 200000 less rebate 0, plus 4% cess = 208000; share of 500000 = 52000; foreign tax 60000; the lower."
+  },
+  {
+   "inputs": {
+    "indian_income": 1500000,
+    "foreign_income": 500000,
+    "foreign_tax": 40000,
+    "treaty": false
+   },
+   "expected": 40000,
+   "why": "Tax on 2000000: 200000 less rebate 0, plus 4% cess = 208000; share of 500000 = 52000; foreign tax 40000; the lower."
+  },
+  {
+   "inputs": {
+    "indian_income": 1500000,
+    "foreign_income": 500000,
+    "foreign_tax": 60000,
+    "treaty": false
+   },
+   "expected": 52000,
+   "why": "Tax on 2000000: 200000 less rebate 0, plus 4% cess = 208000; share of 500000 = 52000; foreign tax 60000; the lower."
+  },
+  {
+   "inputs": {
+    "indian_income": 1000000,
+    "foreign_income": 200000,
+    "foreign_tax": 30000,
+    "treaty": true
+   },
+   "expected": 0,
+   "why": "Tax on 1200000: 60000 less rebate 60000, plus 4% cess = 0; share of 200000 = 0; foreign tax 30000; the lower."
+  },
+  {
+   "inputs": {
+    "indian_income": 1000000,
+    "foreign_income": 210000,
+    "foreign_tax": 30000,
+    "treaty": true
+   },
+   "expected": 1805,
+   "why": "Tax on 1210000: 61500 less rebate 51500, plus 4% cess = 10400; share of 210000 = 1805; foreign tax 30000; the lower."
+  },
+  {
+   "inputs": {
+    "indian_income": 2900000,
+    "foreign_income": 100000,
+    "foreign_tax": 25000,
+    "treaty": true
+   },
+   "expected": 16640,
+   "why": "Tax on 3000000: 480000 less rebate 0, plus 4% cess = 499200; share of 100000 = 16640; foreign tax 25000; the lower."
+  },
+  {
+   "inputs": {
+    "indian_income": 0,
+    "foreign_income": 2400000,
+    "foreign_tax": 500000,
+    "treaty": true
+   },
+   "expected": 312000,
+   "why": "Tax on 2400000: 300000 less rebate 0, plus 4% cess = 312000; share of 2400000 = 312000; foreign tax 500000; the lower."
+  },
+  {
+   "inputs": {
+    "indian_income": 3000000,
+    "foreign_income": 1000000,
+    "foreign_tax": 195000,
+    "treaty": true
+   },
+   "expected": 195000,
+   "why": "Tax on 4000000: 780000 less rebate 0, plus 4% cess = 811200; share of 1000000 = 202800; foreign tax 195000; the lower."
+  },
+  {
+   "inputs": {
+    "indian_income": 3000000,
+    "foreign_income": 1000000,
+    "foreign_tax": 210000,
+    "treaty": false
+   },
+   "expected": 202800,
+   "why": "Tax on 4000000: 780000 less rebate 0, plus 4% cess = 811200; share of 1000000 = 202800; foreign tax 210000; the lower."
+  },
+  {
+   "inputs": {
+    "indian_income": 2500000,
+    "foreign_income": 2500000,
+    "foreign_tax": 800000,
+    "treaty": false
+   },
+   "expected": 561600,
+   "why": "Tax on 5000000: 1080000 less rebate 0, plus 4% cess = 1123200; share of 2500000 = 561600; foreign tax 800000; the lower."
+  }
+ ],
+ "notes": [
+  "Rule 76 does not say how to find the tax 'on such income' in a treaty case; I use the average rate, as section 160(3)(c) does for other countries.",
+  "Section 160 does not mention cess. I include it in both cases because rule 76, which covers countries with and without a treaty, gives credit against cess. Without cess, results limited by Indian tax would be lower by 4/104.",
+  "Foreign tax of Rs 1,00,000 or more needs Form 44 verified by an accountant (rule 76(16)); taken as done."
+ ]
+}

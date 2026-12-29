@@ -1,0 +1,111 @@
+{
+ "id": "compensation_interest",
+ "status": "unclear",
+ "rule": "Interest on compensation or enhanced compensation is income from other sources (section 92(2)(i)) of the year in which it is received, whatever years it is for (section 278(1)). Exactly 50% of it is deducted and no other deduction is allowed, so legal fees do not count (section 93(1)(f)). Taxed = 50% of the interest received. But if the award or agreement was made under the Right to Fair Compensation Act, 2013 (other than its section 46), Schedule III Sl. No. 38C, new from 1 April 2026, leaves out any income in respect of it. The cases assume that exemption does not apply.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) any income by way of interest received on compensation or on enhanced\n          compensation referred to in section 278(1);"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(f) for income of the nature referred to in section 92(2)(i), an amount equal\n            to 50% of such income and no other deduction shall be allowed under\n            this section;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "compensation, shall be deemed to be the income of the tax year in which it is\nreceived"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "38C.     Any income in re- An individual or a                 Such award or agreement is"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2013 (30 of 2013), except\n                                                              under section 46 of the said"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "37. Sl. Nos. 38A to 38D inserted by the Finance Act, 2026, w.e.f. 1-4-2026."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "interest_on_compensation": 0,
+    "legal_fees": 0
+   },
+   "expected": 0,
+   "why": "Nothing received."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 100000,
+    "legal_fees": 0
+   },
+   "expected": 50000,
+   "why": "100,000 less 50%."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 100000,
+    "legal_fees": 20000
+   },
+   "expected": 50000,
+   "why": "Legal fees not allowed on top of the 50%."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 100000,
+    "legal_fees": 50000
+   },
+   "expected": 50000,
+   "why": "Fees equal to the 50%: no change."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 100000,
+    "legal_fees": 80000
+   },
+   "expected": 50000,
+   "why": "Fees above 50%: still only 50% allowed; not the higher of the two."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 500000,
+    "legal_fees": 600000
+   },
+   "expected": 250000,
+   "why": "Fees above the interest itself: still 250,000."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 1200000,
+    "legal_fees": 0
+   },
+   "expected": 600000,
+   "why": "Interest for several years: all taxed in the year of receipt, no spreading."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 3456780,
+    "legal_fees": 123456
+   },
+   "expected": 1728390,
+   "why": "3,456,780 / 2."
+  },
+  {
+   "inputs": {
+    "interest_on_compensation": 0,
+    "legal_fees": 30000
+   },
+   "expected": 0,
+   "why": "No interest: fees give no loss."
+  }
+ ],
+ "notes": [
+  "Fact missing from the question: the law under which the land was acquired. If the award or agreement was made under the Right to Fair Compensation and Transparency in Land Acquisition, Rehabilitation and Resettlement Act, 2013 (except section 46), Schedule III Sl. No. 38C (inserted from 1 April 2026) exempts 'any income in respect of any award or agreement made on account of compulsory acquisition of any land'. On its words that covers this interest, and the taxed amount would be 0 in every case.",
+  "The expected amounts are for land acquired under another law, or under section 46 of the 2013 Act. For those the rule is clear.",
+  "Whether 38C reaches interest as well as compensation is a matter of reading: 'any income in respect of any award' is wide, but the entry before it, 38B, names 'interest' expressly.",
+  "Section 202(2) does not switch off the 50% deduction, nor Schedule III Sl. No. 38C."
+ ]
+}

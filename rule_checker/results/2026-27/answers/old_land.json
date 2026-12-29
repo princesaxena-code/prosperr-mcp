@@ -1,0 +1,178 @@
+{
+ "id": "old_land",
+ "status": "clear",
+ "rule": "Long-term gain on land held over 24 months is taxed at 12.5% without indexation (section 197(1)). For a resident individual and land acquired before 23 July 2024, any excess of that tax over 20% of the gain computed with indexed cost is ignored (section 197(3)), so the lower tax is due. Indexed cost = cost x 384 / index of the first year of holding, or of 2001-02 if later. For land that became the person's before 1 April 2001 the cost is, at his option, the actual cost or the value on 1 April 2001 (not above the stamp value), so the higher helps. Interest of Rs 20,00,000 already uses the Rs 4,00,000 nil slab, so nothing is taken off the gain.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) income-tax calculated on such long-term capital gains at the rate of\n           12.5%."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) In the case of an individual or a Hindu undivided family, being a resident, in the\ncase of transfer of a long-term capital asset, being land or building, or both, which\n\fwas acquired before the 23rd July, 2024, the excess income-tax computed as per the\nfollowing formula shall be ignored"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "B = income-tax computed under sub-section (1)(b) taking the rate as 20%\n             and the capital gains is computed by taking the cost of acquisition as\n             “indexed cost of acquisition” and the cost of improvement as “indexed\n"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) “indexed cost of acquisition” means an amount which bears to the cost\n           of acquisition, the same proportion as Cost Inflation Index for the year\n           in which the asset is transferred bears to the Cost Inflation Index for\n           the first year in which the asset was held by the assessee or for the year\n           beginning on 1st April, 2001, whichever is later;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) if the capital asset became the property of the assessee before the 1st\n           April, 2001, subject to sub-section (10), shall be the cost of acquisition\n           of the asset to the assessee or its fair market value on the 1st April, 2001,\n           at the option of the assessee;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(10) In case of a capital asset referred to in sub-section (9)(a) and (b), being land\nor building, or both, the fair market value of such asset on the 1st April, 2001 for\nthe said sub-section (9)(a) and (b) shall not exceed the stamp duty value, wherever\navailable, of such asset as on the 1st April, 2001."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000                                                              Nil"
+  },
+  {
+   "file": "notifications/cost_inflation_index_2026_27.txt",
+   "text": "2026-27                                     384."
+  },
+  {
+   "file": "notifications/cost_inflation_index_2001_to_2025.txt",
+   "text": "2001-02  100\n2002-03  105\n2003-04  109\n2004-05  113\n2005-06  117"
+  },
+  {
+   "file": "notifications/cost_inflation_index_2001_to_2025.txt",
+   "text": "2010-11  167\n2011-12  184\n2012-13  200\n2013-14  220\n2014-15  240\n2015-16  254"
+  },
+  {
+   "file": "notifications/cost_inflation_index_2001_to_2025.txt",
+   "text": "2023-24  348\n2024-25  363"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "bought_on": "2010-06-15",
+    "cost": 2000000,
+    "value_on_1_april_2001": 0,
+    "sale_price": 6000000
+   },
+   "expected": 280240,
+   "why": "Cost 2000000. A=12.5% of 4000000=500000.00; indexed cost 2000000x384/167=4598802.40, B=20% of the indexed gain=280239.52; lower is due"
+  },
+  {
+   "inputs": {
+    "bought_on": "2005-08-01",
+    "cost": 1000000,
+    "value_on_1_april_2001": 0,
+    "sale_price": 12000000
+   },
+   "expected": 1375000,
+   "why": "Cost 1000000. A=12.5% of 11000000=1375000.00; indexed cost 1000000x384/117=3282051.28, B=20% of the indexed gain=1743589.74; lower is due"
+  },
+  {
+   "inputs": {
+    "bought_on": "2024-07-22",
+    "cost": 4000000,
+    "value_on_1_april_2001": 0,
+    "sale_price": 4500000
+   },
+   "expected": 53719,
+   "why": "Cost 4000000. A=12.5% of 500000=62500.00; indexed cost 4000000x384/363=4231404.96, B=20% of the indexed gain=53719.01; lower is due"
+  },
+  {
+   "inputs": {
+    "bought_on": "2024-07-23",
+    "cost": 4000000,
+    "value_on_1_april_2001": 0,
+    "sale_price": 4500000
+   },
+   "expected": 62500,
+   "why": "Bought on or after 23 July 2024: 12.5% of 4500000-4000000 = 62500.00, no comparison with 20%"
+  },
+  {
+   "inputs": {
+    "bought_on": "1990-05-10",
+    "cost": 50000,
+    "value_on_1_april_2001": 1000000,
+    "sale_price": 6000000
+   },
+   "expected": 432000,
+   "why": "Cost 1000000. A=12.5% of 5000000=625000.00; indexed cost 1000000x384/100=3840000.00, B=20% of the indexed gain=432000.00; lower is due"
+  },
+  {
+   "inputs": {
+    "bought_on": "1998-05-10",
+    "cost": 800000,
+    "value_on_1_april_2001": 500000,
+    "sale_price": 4000000
+   },
+   "expected": 185600,
+   "why": "Cost 800000. A=12.5% of 3200000=400000.00; indexed cost 800000x384/100=3072000.00, B=20% of the indexed gain=185600.00; lower is due"
+  },
+  {
+   "inputs": {
+    "bought_on": "1995-05-10",
+    "cost": 100000,
+    "value_on_1_april_2001": 200000,
+    "sale_price": 10000000
+   },
+   "expected": 1225000,
+   "why": "Cost 200000. A=12.5% of 9800000=1225000.00; indexed cost 200000x384/100=768000.00, B=20% of the indexed gain=1846400.00; lower is due"
+  },
+  {
+   "inputs": {
+    "bought_on": "2001-03-31",
+    "cost": 500000,
+    "value_on_1_april_2001": 600000,
+    "sale_price": 5000000
+   },
+   "expected": 539200,
+   "why": "Cost 600000. A=12.5% of 4400000=550000.00; indexed cost 600000x384/100=2304000.00, B=20% of the indexed gain=539200.00; lower is due"
+  },
+  {
+   "inputs": {
+    "bought_on": "2001-04-01",
+    "cost": 600000,
+    "value_on_1_april_2001": 0,
+    "sale_price": 3000000
+   },
+   "expected": 139200,
+   "why": "Cost 600000. A=12.5% of 2400000=300000.00; indexed cost 600000x384/100=2304000.00, B=20% of the indexed gain=139200.00; lower is due"
+  },
+  {
+   "inputs": {
+    "bought_on": "2012-03-31",
+    "cost": 3000000,
+    "value_on_1_april_2001": 0,
+    "sale_price": 7000000
+   },
+   "expected": 147826,
+   "why": "Cost 3000000. A=12.5% of 4000000=500000.00; indexed cost 3000000x384/184=6260869.57, B=20% of the indexed gain=147826.09; lower is due"
+  },
+  {
+   "inputs": {
+    "bought_on": "2015-07-01",
+    "cost": 3000000,
+    "value_on_1_april_2001": 0,
+    "sale_price": 4000000
+   },
+   "expected": 0,
+   "why": "Cost 3000000. A=12.5% of 1000000=125000.00; indexed cost 3000000x384/254=4535433.07, B=20% of the indexed gain=0.00; lower is due"
+  },
+  {
+   "inputs": {
+    "bought_on": "2023-05-05",
+    "cost": 3000000,
+    "value_on_1_april_2001": 0,
+    "sale_price": 3900000
+   },
+   "expected": 112500,
+   "why": "Cost 3000000. A=12.5% of 900000=112500.00; indexed cost 3000000x384/348=3310344.83, B=20% of the indexed gain=117931.03; lower is due"
+  }
+ ],
+ "notes": [
+  "Where the gain computed with indexed cost is negative (the case bought on 2015-07-01), tax B is read as nil, so the whole 12.5% tax is the excess and is ignored. The Act does not say this in so many words, but tax at 20% cannot be negative.",
+  "The indexes before 2026-27 were notified under the Act of 1961; section 536(2)(j) keeps them in force. The folder has them only as a typed copy of a screenshot.",
+  "Land bought from 1 August 2024 on is held for 24 months or less at the sale and is short-term, taxed at slab rates; no case uses it."
+ ]
+}

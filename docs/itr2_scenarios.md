@@ -146,7 +146,7 @@ Last, the user approves the list of facts. The code is in `prosperr/review/`.
 
 ## Where the engine follows the Act and not the utility
 
-`rule_checker/FINDINGS.md` lists the differences that come with a warning, such as the rebate limit and interest. These are the others.
+`rule_checker/results/2025-26/FINDINGS.md` lists the differences that come with a warning, such as the rebate limit and interest. These are the others.
 
 The tests have an example of each, and will show when a new version of the utility fixes them. "Excel" is the ITR-2 utility V1.5,
 "offline" the common offline utility v1.2.5.

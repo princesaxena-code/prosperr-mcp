@@ -1,0 +1,304 @@
+{
+ "id": "rebate_with_gains",
+ "status": "unclear",
+ "rule": "The income limit counts the whole total income, gains included, also the 1,25,000 of share gains taxed at nil. New regime, s.156(2) and (3): up to 12,00,000 the slab tax is rebated (up to 60,000) but not the tax on the gain; above 12,00,000 the rebate is all tax (gain included) less the income over 12,00,000, but never more than the slab tax. Old regime, s.156(1): only up to 5,00,000, up to 12,500, from slab tax and from tax on s.196 and s.197 gains, but not from tax on s.198 gains (s.198(7)). Interest below the basic exemption first reduces the gain.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "deduction of 100% of income-tax payable or ` 12500, whichever is less,"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "chargeable on the total income for any tax year if such total income does not exceed\n` 500000."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) the income does not exceed twelve lakh rupees, 100% of the income-tax\n           payable or ` 60000, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the total income exceeds twelve lakh rupees and the income-tax payable\n           on such total income exceeds the amount by which the total income is in\n           excess of twelve lakh rupees, an amount equal to the amount by which"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The deduction under sub-section (2), shall not exceed income-tax payable as per\nthe rates provided in section 202(1)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "referred to in sub-section (1), the rebate under section 156 shall be allowed from\nthe income-tax on the total income as reduced by tax payable on such capital gains."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) income-tax calculated on such short-term capital gains at the rate of\n           20%;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) income-tax calculated on such long-term capital gains at the rate of\n           12.5%."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) income-tax calculated on such long-term capital gains exceeding\n           ` 125000 at the rate of 12.5%; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) In the case of an individual or a Hindu undivided family, being a resident, where\nthe total income, as reduced by short-term capital gains computed under sub-section"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) such short-term capital gains shall be reduced by the amount by which\n           the total income as so reduced falls short of the maximum amount which"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) such long-term capital gains shall be reduced by the amount by which\n           the total income as so reduced falls short of the maximum amount which"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "4.        Assessee whose income is chargeable to tax                ₹ 400000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(i) Every individual other than the individual           ₹ 250000."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000   "
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(1) where the total income does not                        Nil;\n                   exceed ₹ 250000"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "5% of the amount by which the total\n                   ₹ 250000 but does not exceed ₹ 500000    income exceeds ₹ 250000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 12500 plus 20% of the amount by"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 112500 plus 30% of the amount by"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 800000,
+    "gain_kind": "short_term_shares",
+    "gain": 300000
+   },
+   "expected": 60000,
+   "why": "total income 1100000; slab tax 20000; gain taxed 300000, tax 60000; rebate 20000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1100000,
+    "gain_kind": "long_term_gold",
+    "gain": 100000
+   },
+   "expected": 12500,
+   "why": "total income 1200000; slab tax 50000; gain taxed 100000, tax 12500; rebate 50000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1100000,
+    "gain_kind": "long_term_shares",
+    "gain": 99990
+   },
+   "expected": 0,
+   "why": "total income 1199990; slab tax 50000; gain taxed 0, tax 0; rebate 50000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1100000,
+    "gain_kind": "long_term_shares",
+    "gain": 100000
+   },
+   "expected": 0,
+   "why": "total income 1200000; slab tax 50000; gain taxed 0, tax 0; rebate 50000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1100000,
+    "gain_kind": "long_term_shares",
+    "gain": 100010
+   },
+   "expected": 10,
+   "why": "total income 1200010; slab tax 50000; gain taxed 0, tax 0; rebate 49990"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1100000,
+    "gain_kind": "short_term_shares",
+    "gain": 110000
+   },
+   "expected": 22000,
+   "why": "total income 1210000; slab tax 50000; gain taxed 110000, tax 22000; rebate 50000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1100000,
+    "gain_kind": "short_term_shares",
+    "gain": 150000
+   },
+   "expected": 50000,
+   "why": "total income 1250000; slab tax 50000; gain taxed 150000, tax 30000; rebate 30000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1200000,
+    "gain_kind": "long_term_shares",
+    "gain": 100000
+   },
+   "expected": 60000,
+   "why": "total income 1300000; slab tax 60000; gain taxed 0, tax 0; rebate 0"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 1190000,
+    "gain_kind": "long_term_shares",
+    "gain": 500000
+   },
+   "expected": 105875,
+   "why": "total income 1690000; slab tax 59000; gain taxed 375000, tax 46875; rebate 0"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 300000,
+    "gain_kind": "long_term_gold",
+    "gain": 600000
+   },
+   "expected": 62500,
+   "why": "total income 900000; slab tax 0; gain taxed 500000, tax 62500; rebate 0"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 200000,
+    "gain_kind": "short_term_shares",
+    "gain": 250000
+   },
+   "expected": 10000,
+   "why": "total income 450000; slab tax 0; gain taxed 50000, tax 10000; rebate 0 (s.156(3) cap: no slab tax). Disputed: s.156(1) read literally would leave 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 300000,
+    "gain_kind": "short_term_shares",
+    "gain": 200000
+   },
+   "expected": 30000,
+   "why": "total income 500000; slab tax 2500; gain taxed 200000, tax 40000; rebate 12500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 300000,
+    "gain_kind": "long_term_gold",
+    "gain": 199990
+   },
+   "expected": 14999,
+   "why": "total income 499990; slab tax 2500; gain taxed 199990, tax 24998.75; rebate 12500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 300000,
+    "gain_kind": "short_term_shares",
+    "gain": 200010
+   },
+   "expected": 42502,
+   "why": "total income 500010; slab tax 2500; gain taxed 200010, tax 40002; rebate 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 300000,
+    "gain_kind": "long_term_gold",
+    "gain": 100000
+   },
+   "expected": 2500,
+   "why": "total income 400000; slab tax 2500; gain taxed 100000, tax 12500; rebate 12500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 200000,
+    "gain_kind": "long_term_gold",
+    "gain": 140000
+   },
+   "expected": 0,
+   "why": "total income 340000; slab tax 0; gain taxed 90000, tax 11250; rebate 11250"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 320000,
+    "gain_kind": "long_term_shares",
+    "gain": 180000
+   },
+   "expected": 6875,
+   "why": "total income 500000; slab tax 3500; gain taxed 55000, tax 6875; rebate 3500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 200000,
+    "gain_kind": "long_term_shares",
+    "gain": 300000
+   },
+   "expected": 15625,
+   "why": "total income 500000; slab tax 0; gain taxed 125000, tax 15625; rebate 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 490000,
+    "gain_kind": "long_term_shares",
+    "gain": 50000
+   },
+   "expected": 12000,
+   "why": "total income 540000; slab tax 12000; gain taxed 0, tax 0; rebate 0"
+  }
+ ],
+ "notes": [
+  "Unclear only for new-regime total income up to 5,00,000 with a s.196 or s.197 gain. s.156(1) is not expressly limited to the old regime, so read literally it gives up to 12,500 there, also against tax on the gain. I took s.156(2) and (3) as the special rule that replaces it. One case (new, interest 2,00,000, gain 2,50,000) rests on this; the other cases do not.",
+  "s.156(2)(a) says 'the income does not exceed twelve lakh rupees'. I read it as the total income named in the opening words and in clause (b), so gains count.",
+  "In s.156(2)(b) 'income-tax payable on such total income' is read as all tax, gain tax included; s.156(3) then caps the rebate at the slab tax."
+ ]
+}

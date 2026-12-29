@@ -35,7 +35,7 @@ def _disability(own_disability, dependant_disability, treatment_cost, patient_ag
     word = {0: "none"}
     d = dict(section_80u=word.get(own_disability) or ("severe" if own_disability >= 80 else "disability" if own_disability >= 40 else "none"),
              section_80dd=word.get(dependant_disability) or ("severe" if dependant_disability >= 80 else "disability" if dependant_disability >= 40 else "none"),
-             section_80ddb=treatment_cost, section_80ddb_patient_senior=patient_age >= 60)
+             section_80dd_spent=20000 if dependant_disability else 0, section_80ddb=treatment_cost, section_80ddb_patient_senior=patient_age >= 60)
     return _lines("old", deductions=d, **interest(3000000))["total_allowed"]
 
 
@@ -67,7 +67,7 @@ def _agniveer(regime, pay):
 
 
 CLAIMS = {
-    "80C": dict(section_80c=50000), "80CCD(1B)": dict(section_80ccd1b=50000), "80CCD(2)": None, "80D": dict(section_80d_self_family=20000), "80DD": dict(section_80dd="disability"),
+    "80C": dict(section_80c=50000), "80CCD(1B)": dict(section_80ccd1b=50000), "80CCD(2)": None, "80D": dict(section_80d_self_family=20000), "80DD": dict(section_80dd="disability", section_80dd_spent=20000),
     "80DDB": dict(section_80ddb=30000), "80E": dict(section_80e=50000), "80G": dict(donations_80g_100_no_limit=50000), "80GG": dict(rent_paid_80gg=120000),
     "80GGA": dict(section_80gga=50000), "80GGC": dict(section_80ggc=50000), "80TTA": {}, "80U": dict(section_80u="disability"),
 }

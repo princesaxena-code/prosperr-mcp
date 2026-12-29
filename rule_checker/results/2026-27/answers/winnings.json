@@ -1,0 +1,193 @@
+{
+ "id": "winnings",
+ "status": "clear",
+ "rule": "Winnings are taxed at 30% flat (section 194(1) Sl. 1 lottery, Sl. 5 net online winnings); no expense, so no cost of losing tickets, is deducted (94(4)) and the nil slab does not shelter them. The other income is taxed at the section 202(1) slabs as if it were the total income. Rebate for a resident (156(2)): if total income including winnings is up to 12 lakh, the lower of the tax and Rs 60,000; above 12 lakh, the amount by which the tax on total income exceeds the income above 12 lakh. In both cases the rebate cannot exceed the slab tax (156(3)), so it never removes the 30% tax.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.      Any person.     Winnings (other than 30%           Nil.\n                           from any online game)\n                           from—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.      Any person.   Any income by way of 30%       Nil.\n                        net winnings from any\n                        online game, computed"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) income-tax with which the assessee would have been chargeable had his\n            total income been reduced by income mentioned in column C thereof."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(4) In computing the income from winnings from lotteries, crossword puzzles, races\nincluding horse races, card games and other games of any sort, or from gambling\nor betting of any form or nature, no deduction for any expenditure or allowance\nrelated to such income shall be allowed under this Act."
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "Net winnings = (A+D) – (B+C),"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000                                                              Nil"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) the income does not exceed twelve lakh rupees, 100% of the income-tax\n           payable or ` 60000, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the total income exceeds twelve lakh rupees and the income-tax payable\n           on such total income exceeds the amount by which the total income is in\n           excess of twelve lakh rupees, an amount equal to the amount by which\n           the income-tax payable on such total income is in excess of the amount\n           by which the total income exceeds twelve lakh rupees."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The deduction under sub-section (2), shall not exceed income-tax payable as per\nthe rates provided in section 202(1)."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 400000,
+    "cost_of_playing": 50000,
+    "interest_income": 0
+   },
+   "expected": 120000,
+   "why": "30% of 400000 = 120000; slab tax on 0 = 0; total income 400000; rebate 0 (never more than the slab tax); cost of playing not deducted."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 100000,
+    "cost_of_playing": 0,
+    "interest_income": 400000
+   },
+   "expected": 30000,
+   "why": "30% of 100000 = 30000; slab tax on 400000 = 0; total income 500000; rebate 0 (never more than the slab tax); cost of playing not deducted."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 50000,
+    "cost_of_playing": 80000,
+    "interest_income": 800000
+   },
+   "expected": 15000,
+   "why": "30% of 50000 = 15000; slab tax on 800000 = 20000; total income 850000; rebate 20000 (never more than the slab tax); cost of playing not deducted."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 300000,
+    "cost_of_playing": 20000,
+    "interest_income": 900000
+   },
+   "expected": 90000,
+   "why": "30% of 300000 = 90000; slab tax on 900000 = 30000; total income 1200000; rebate 30000 (never more than the slab tax); cost of playing not deducted."
+  },
+  {
+   "inputs": {
+    "kind": "online_games",
+    "winnings": 200000,
+    "cost_of_playing": 0,
+    "interest_income": 1000000
+   },
+   "expected": 60000,
+   "why": "30% of 200000 = 60000; slab tax on 1000000 = 40000; total income 1200000; rebate 40000 (never more than the slab tax); cost of playing not deducted."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 100000,
+    "cost_of_playing": 0,
+    "interest_income": 1105000
+   },
+   "expected": 30000,
+   "why": "30% of 100000 = 30000; slab tax on 1105000 = 50500; total income 1205000; rebate 50500 (never more than the slab tax); cost of playing not deducted."
+  },
+  {
+   "inputs": {
+    "kind": "online_games",
+    "winnings": 210000,
+    "cost_of_playing": 0,
+    "interest_income": 1000000
+   },
+   "expected": 63000,
+   "why": "30% of 210000 = 63000; slab tax on 1000000 = 40000; total income 1210000; rebate 40000 (never more than the slab tax); cost of playing not deducted."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 10000,
+    "cost_of_playing": 0,
+    "interest_income": 1200000
+   },
+   "expected": 10000,
+   "why": "30% of 10000 = 3000; slab tax on 1200000 = 60000; total income 1210000; rebate 53000 (never more than the slab tax); cost of playing not deducted."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 100000,
+    "cost_of_playing": 5000,
+    "interest_income": 1150000
+   },
+   "expected": 50000,
+   "why": "30% of 100000 = 30000; slab tax on 1150000 = 55000; total income 1250000; rebate 35000 (never more than the slab tax); cost of playing not deducted."
+  },
+  {
+   "inputs": {
+    "kind": "online_games",
+    "winnings": 10000,
+    "cost_of_playing": 0,
+    "interest_income": 1300000
+   },
+   "expected": 78000,
+   "why": "30% of 10000 = 3000; slab tax on 1300000 = 75000; total income 1310000; rebate 0 (never more than the slab tax); cost of playing not deducted."
+  },
+  {
+   "inputs": {
+    "kind": "online_games",
+    "winnings": 1000000,
+    "cost_of_playing": 0,
+    "interest_income": 2500000
+   },
+   "expected": 630000,
+   "why": "30% of 1000000 = 300000; slab tax on 2500000 = 330000; total income 3500000; rebate 0 (never more than the slab tax); cost of playing not deducted."
+  },
+  {
+   "inputs": {
+    "kind": "lottery",
+    "winnings": 5000000,
+    "cost_of_playing": 100000,
+    "interest_income": 0
+   },
+   "expected": 1500000,
+   "why": "30% of 5000000 = 1500000; slab tax on 0 = 0; total income 5000000; rebate 0 (never more than the slab tax); cost of playing not deducted."
+  }
+ ],
+ "notes": [
+  "Section 156(1) (Rs 12,500 up to Rs 5,00,000) does not say it is only for people outside section 202(1). I read section 156(2), which speaks of those under section 202(1), with its cap in 156(3), as the whole rebate for them. If 156(1) also applied, cases with total income up to 5 lakh would lose up to Rs 12,500 more.",
+  "Above 12 lakh I take 'the income-tax payable on such total income' in 156(2)(b) as the whole tax, with the 30% tax in it, and then apply the cap of 156(3)."
+ ]
+}

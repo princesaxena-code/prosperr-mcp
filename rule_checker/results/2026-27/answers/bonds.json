@@ -1,0 +1,149 @@
+{
+ "id": "bonds",
+ "status": "clear",
+ "rule": "Section 85: a long-term gain on land or building is exempt up to the amount put into specified bonds within six months after the date of sale. The investment that counts is at most Rs 50 lakh, for a tax year and also for the year of sale and the next year together. Exempt = lowest of gain, investment and Rs 50 lakh.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) long-term capital gains arising from the transfer of land or building, or\n             both, (original asset); and\n         (b) within six months after the date of such transfer, invested whole or part\n             of the capital gains in a long-term specified asset (new asset),"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) if the capital gains exceed the investment in the new asset, the amount of\n           capital gains as exceeds such investment shall be charged under section\n           67; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) For the purposes of sub-section (1), investment made in the long-term specified\nasset from capital gain arising from transfer of one or more original asset shall not\nexceed fifty lakh rupees,—\n       (a) during any tax year; or\n       (b) in the year of transfer of the original asset or assets and in the subsequent\n           tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(6) For the purposes of sub-section (1), “long-term specified asset” means any bond,\nredeemable after five years and issued on after the 1st April 2018, by the National\nHighways Authority of India constituted under section 3 of the National Highways\nAuthority of India Act, 1988 (68 of 1988)"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gain": 8000000,
+    "sold_on": "2026-08-10",
+    "bonds_on": "2026-12-01",
+    "invested": 4990000
+   },
+   "expected": 4990000,
+   "why": "Within six months after the sale; lowest of gain 8000000, invested 4990000 and 50,00,000"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "sold_on": "2026-08-10",
+    "bonds_on": "2026-12-01",
+    "invested": 5000000
+   },
+   "expected": 5000000,
+   "why": "Within six months after the sale; lowest of gain 8000000, invested 5000000 and 50,00,000"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "sold_on": "2026-08-10",
+    "bonds_on": "2026-12-01",
+    "invested": 5010000
+   },
+   "expected": 5000000,
+   "why": "Within six months after the sale; lowest of gain 8000000, invested 5010000 and 50,00,000"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "sold_on": "2026-08-10",
+    "bonds_on": "2026-12-01",
+    "invested": 7500000
+   },
+   "expected": 5000000,
+   "why": "Within six months after the sale; lowest of gain 8000000, invested 7500000 and 50,00,000"
+  },
+  {
+   "inputs": {
+    "gain": 3000000,
+    "sold_on": "2026-08-10",
+    "bonds_on": "2026-12-01",
+    "invested": 4000000
+   },
+   "expected": 3000000,
+   "why": "Within six months after the sale; lowest of gain 3000000, invested 4000000 and 50,00,000"
+  },
+  {
+   "inputs": {
+    "gain": 3000000,
+    "sold_on": "2026-08-10",
+    "bonds_on": "2026-12-01",
+    "invested": 2000000
+   },
+   "expected": 2000000,
+   "why": "Within six months after the sale; lowest of gain 3000000, invested 2000000 and 50,00,000"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "sold_on": "2026-08-10",
+    "bonds_on": "2027-02-10",
+    "invested": 4000000
+   },
+   "expected": 4000000,
+   "why": "Within six months after the sale; lowest of gain 8000000, invested 4000000 and 50,00,000"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "sold_on": "2026-08-10",
+    "bonds_on": "2027-02-11",
+    "invested": 4000000
+   },
+   "expected": 0,
+   "why": "More than six months after the sale"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "sold_on": "2026-08-10",
+    "bonds_on": "2026-08-05",
+    "invested": 4000000
+   },
+   "expected": 0,
+   "why": "Invested before the sale; must be after it"
+  },
+  {
+   "inputs": {
+    "gain": 12000000,
+    "sold_on": "2026-12-15",
+    "bonds_on": "2027-05-20",
+    "invested": 9000000
+   },
+   "expected": 5000000,
+   "why": "Within six months after the sale; lowest of gain 12000000, invested 9000000 and 50,00,000"
+  },
+  {
+   "inputs": {
+    "gain": 6000000,
+    "sold_on": "2027-03-20",
+    "bonds_on": "2027-09-20",
+    "invested": 3500000
+   },
+   "expected": 3500000,
+   "why": "Within six months after the sale; lowest of gain 6000000, invested 3500000 and 50,00,000"
+  },
+  {
+   "inputs": {
+    "gain": 6000000,
+    "sold_on": "2026-04-01",
+    "bonds_on": "2026-10-05",
+    "invested": 3500000
+   },
+   "expected": 0,
+   "why": "More than six months after the sale"
+  }
+ ],
+ "notes": [
+  "Six months are counted as calendar months from the date of sale (10 August 2026 to 10 February 2027, that day included), not as 180 days. For a sale on the last day of a month the text does not say how the end is found; no case uses that.",
+  "Whether bonds bought on the day of the sale are 'after the date of such transfer' is not settled by the text; no case is given."
+ ]
+}

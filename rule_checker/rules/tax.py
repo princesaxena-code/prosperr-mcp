@@ -1,10 +1,10 @@
 """Slabs, rebate, special rates, surcharge and minimum tax."""
 from prosperr.common import RULES
 
-from .base import OLD, ORDINARY, REGIME, RESIDENT, Rule, born, interest, itr2, sale
+from .base import OLD, ORDINARY, REGIME, RESIDENT, Fixed, Rule, born, interest, itr2, sale
 
 S = RULES["sources"]
-GAINS = {"short_term_shares": dict(kind="listed_equity", bought_on="2025-06-01"), "long_term_shares": dict(kind="listed_equity"), "long_term_gold": dict(kind="other_asset")}
+GAINS = {"short_term_shares": dict(kind="listed_equity", bought_on=Fixed("2025-06-01")), "long_term_shares": dict(kind="listed_equity"), "long_term_gold": dict(kind="other_asset")}
 
 
 def _gain(kind: str, amount: int) -> dict:
@@ -79,11 +79,11 @@ KINDS = {  # name: (what it is, resident, for a sale its facts)
     "foreign_sportsperson": ("receipts of a sportsperson, not a citizen of India, for playing in India", False, "sportsperson_or_entertainer"),
     "nri_investment_income": ("non-resident Indian's income from foreign exchange assets, Chapter XII-A chosen", False, "nri_investment_income"),
     "nri_long_term_gain": ("non-resident Indian's long-term gain on a foreign exchange asset, Chapter XII-A chosen", False, dict(kind="unlisted_shares", special_section="115E")),
-    "fpi_short_term_gain": ("foreign portfolio investor's short-term gain on listed bonds", False, dict(kind="listed_security", special_section="115AD", bought_on="2025-06-01")),
+    "fpi_short_term_gain": ("foreign portfolio investor's short-term gain on listed bonds", False, dict(kind="listed_security", special_section="115AD", bought_on=Fixed("2025-06-01"))),
     "fpi_long_term_gain": ("foreign portfolio investor's long-term gain on listed bonds", False, dict(kind="listed_security", special_section="115AD")),
     "gdr_long_term_gain": ("long-term gain on Global Depository Receipts bought in foreign currency, section 115AC", False, dict(kind="unlisted_shares", special_section="115AC")),
     "long_term_gold": ("long-term gain on gold", False, dict(kind="other_asset")),
-    "short_term_shares": ("short-term gain on listed shares, securities transaction tax paid", False, dict(kind="listed_equity", bought_on="2025-06-01")),
+    "short_term_shares": ("short-term gain on listed shares, securities transaction tax paid", False, dict(kind="listed_equity", bought_on=Fixed("2025-06-01"))),
 }
 
 

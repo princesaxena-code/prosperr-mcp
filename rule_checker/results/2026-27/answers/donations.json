@@ -1,0 +1,165 @@
+{
+ "id": "donations",
+ "status": "unclear",
+ "rule": "Old regime. Donations under 133(1)(a) are deducted in full and those under 133(1)(b) at 50%. For the donations named in 133(2) (family planning, sports bodies by companies, and 133(1)(b)(ii) to (vi)), the part of their total above 10% of adjusted gross total income is ignored before the 100% or 50% is applied. Adjusted gross total income is gross total income less income on which no tax is payable and less deductions under other provisions of Chapter VIII; here it equals gross total income. All deductions together cannot exceed gross total income (122(2)). Section 202(2)(a)(xii) bars the deduction in the new regime only.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "Where the aggregate of the sums referred to in sub-section (1)(a)(xxiii) and (xxiv),\nand sub-section (1)(b)(ii) to (vi) exceeds 10% of the adjusted gross total income, then\nthe amount in excess of 10% of the adjusted gross total income shall be ignored for\nthe purpose of computing the aggregate of the sums in respect of which deduction\nis to be allowed under sub-section (1)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) an amount equal to 50% of the aggregate of the sums paid as donation"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) the whole of the aggregate of the sum or the sums paid by the assessee,"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "“adjusted gross total income” means gross total income as reduced by any\n          portion thereof on which income-tax is not payable under any provision\n          of this Act and by any amount in respect of which the assessee is entitled\n          to a deduction under any other provision of this Chapter;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The aggregate amount of the deductions under this Chapter shall not, in any\ncase, exceed the gross total income of the assessee."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 0,
+    "half_with_limit": 99000
+   },
+   "expected": 49500,
+   "why": "Limit 10% of 10,00,000 = 1,00,000; 99,000 is within it; half = 49,500"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 0,
+    "half_with_limit": 100000
+   },
+   "expected": 50000,
+   "why": "Exactly at the limit 1,00,000; half = 50,000"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 0,
+    "half_with_limit": 100002
+   },
+   "expected": 50000,
+   "why": "2 above the limit is ignored; half of 1,00,000 = 50,000"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 0,
+    "half_with_limit": 130000
+   },
+   "expected": 50000,
+   "why": "The donation is cut to 1,00,000 first and halved after: 50,000 (not half of 1,30,000 = 65,000)"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 100000,
+    "half_with_limit": 0
+   },
+   "expected": 100000,
+   "why": "At the limit; deductible in full = 1,00,000"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 0,
+    "half_no_limit": 0,
+    "full_with_limit": 140000,
+    "half_with_limit": 0
+   },
+   "expected": 100000,
+   "why": "Cut to 1,00,000, deductible in full"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 200000,
+    "half_no_limit": 50000,
+    "full_with_limit": 0,
+    "half_with_limit": 0
+   },
+   "expected": 225000,
+   "why": "No limit: 2,00,000 + half of 50,000 = 2,25,000, though the gifts are over 10% of income"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 20000,
+    "half_no_limit": 30000,
+    "full_with_limit": 40000,
+    "half_with_limit": 60000
+   },
+   "expected": 105000,
+   "why": "Limited gifts 40,000 + 60,000 = 1,00,000, at the limit. 20,000 + 15,000 + 40,000 + 30,000 = 1,05,000"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "full_no_limit": 300000,
+    "half_no_limit": 0,
+    "full_with_limit": 0,
+    "half_with_limit": 100000
+   },
+   "expected": 350000,
+   "why": "The limit stays 10% of 10,00,000: only deductions under other provisions reduce the base, not gifts under 133 itself. 3,00,000 + 50,000 = 3,50,000"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 800000,
+    "full_no_limit": 50000,
+    "half_no_limit": 0,
+    "full_with_limit": 0,
+    "half_with_limit": 95000
+   },
+   "expected": 90000,
+   "why": "Limit 80,000; half = 40,000; plus 50,000 = 90,000"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 300000,
+    "full_no_limit": 350000,
+    "half_no_limit": 0,
+    "full_with_limit": 0,
+    "half_with_limit": 0
+   },
+   "expected": 300000,
+   "why": "Deductions cannot exceed gross total income: 3,00,000"
+  },
+  {
+   "inputs": {
+    "gross_total_income": 300000,
+    "full_no_limit": 290000,
+    "half_no_limit": 0,
+    "full_with_limit": 0,
+    "half_with_limit": 60000
+   },
+   "expected": 300000,
+   "why": "2,90,000 + half of 30,000 = 3,05,000, capped at gross total income 3,00,000"
+  }
+ ],
+ "notes": [
+  "Unclear on one point only: when BOTH full_with_limit and half_with_limit are given and together exceed the 10% limit, the Act does not say which of the two the excess is taken from. Example: income 10,00,000, full 60,000, half 80,000: full gifts first gives 60,000 + 20,000 = 80,000; half gifts first gives 60,000; in proportion gives about 71,429. No case is given for that; every case given has one answer.",
+  "The limit is on the donations before the 50%, not on the deduction."
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "id": "agniveer",
+ "status": "clear",
+ "rule": "An individual enrolled in the Agnipath Scheme deducts the whole of what they pay into the Agniveer Corpus Fund (125(1)) and the whole of the Central Government's contribution (125(2)), without a rupee or percentage limit. In the new regime only 125(2) survives (202(2)(a)(xii)), so only the Government's part is deductible. All Chapter VIII deductions together cannot exceed gross total income (122(2)), here pay plus the Government's part less the standard deduction.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "whole of the amount paid or deposited in his account in the said Fund during the"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) Where the Central Government makes any contribution to the account of an\nassessee in the Fund referred to in sub-section (1), the assessee shall be allowed a\ndeduction in the computation of his total income of the whole of the amount so\ncontributed."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(xii) Chapter VIII other than the provisions of section 124(1) and 124(2),\n                   or 125(2) or 146; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(l) the contribution made by the Central Government in any tax year, to the\n           Agniveer Corpus Fund account of an individual enrolled in the Agnipath\n           Scheme referred to in section 125."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The aggregate amount of the deductions under this Chapter shall not, in any\ncase, exceed the gross total income of the assessee."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) ` 75000 or the salary, whichever is\n                                             less, where income-tax is computed\n                                             under section 202(1);\n                                          (b) ` 50000 or the salary, whichever is\n                                          less, in any other case."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 360000
+   },
+   "expected": 108000,
+   "why": "Government's 1,08,000 only (125(2)); own part is not deductible in the new regime. Salary 468000, less standard deduction 75000 = gross total income 393000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 360000
+   },
+   "expected": 216000,
+   "why": "Own 1,08,000 + Government's 1,08,000 = 2,16,000. Salary 468000, less standard deduction 50000 = gross total income 418000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 500000
+   },
+   "expected": 150000,
+   "why": "Government's 1,50,000. Salary 650000, less standard deduction 75000 = gross total income 575000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 500000
+   },
+   "expected": 300000,
+   "why": "1,50,000 + 1,50,000 = 3,00,000. Salary 650000, less standard deduction 50000 = gross total income 600000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 501000
+   },
+   "expected": 300600,
+   "why": "1,50,300 x 2 = 3,00,600; the 1,50,000 limit of section 123 does not apply. Salary 651300, less standard deduction 50000 = gross total income 601300."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 600000
+   },
+   "expected": 360000,
+   "why": "1,80,000 x 2 = 3,60,000; no rupee limit. Salary 780000, less standard deduction 50000 = gross total income 730000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 600000
+   },
+   "expected": 180000,
+   "why": "Government's 1,80,000; the 14% limit of section 124 does not apply. Salary 780000, less standard deduction 75000 = gross total income 705000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 2000000
+   },
+   "expected": 600000,
+   "why": "Government's 6,00,000; no limit. Salary 2600000, less standard deduction 75000 = gross total income 2525000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 2000000
+   },
+   "expected": 1200000,
+   "why": "6,00,000 x 2 = 12,00,000. Salary 2600000, less standard deduction 50000 = gross total income 2550000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 72000
+   },
+   "expected": 43200,
+   "why": "21,600 x 2 = 43,200, just within gross total income. Salary 93600, less standard deduction 50000 = gross total income 43600."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 70000
+   },
+   "expected": 41000,
+   "why": "21,000 x 2 = 42,000, but capped at gross total income (122(2)). Salary 91000, less standard deduction 50000 = gross total income 41000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 70000
+   },
+   "expected": 16000,
+   "why": "Government's 21,000, but capped at gross total income (122(2)). Salary 91000, less standard deduction 75000 = gross total income 16000."
+  }
+ ],
+ "notes": [
+  "The two cases with pay of 70,000 test the cap at gross total income and assume there is no other income and no other deduction from salary than the standard deduction. The question does not mention other income."
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "id": "vehicle_loan",
+ "status": "clear",
+ "rule": "Section 132: interest on a loan from a bank (or a non-banking financial company) to buy an electric vehicle is deductible up to Rs 1,50,000 a year if the loan was sanctioned from 1 April 2019 to 31 March 2023, both days included. Otherwise nothing.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "132.\t\t(1) An assessee, being an individual, shall be allowed a deduction of interest\n\t\t\t\t\tpayable on loan taken by him from any financial institution for the purpose\nof purchase of an electric vehicle, as per the provisions of this section."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The deduction under sub-section (1) shall be subject to the condition that the\nloan has been sanctioned by the financial institution during the period beginning\non the 1st April, 2019 and ending on the 31st March, 2023."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The deduction under sub-section (1) shall not exceed ` 150000 and shall be\nallowed in computing the total income of the individual for the tax year beginning\non the 1st April, 2019 and subsequent tax years."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) “financial institution” means a banking company to which the Banking\n          Regulation Act, 1949 (10 of 1949) applies, or any bank or banking insti-\n          tution referred to in section 51 of that Act and includes a non-banking\n          financial company."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "sanctioned_on": "2019-03-31",
+    "interest_for_year": 60000
+   },
+   "expected": 0,
+   "why": "A day before the period."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2019-04-01",
+    "interest_for_year": 60000
+   },
+   "expected": 60000,
+   "why": "First day of the period."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2023-03-31",
+    "interest_for_year": 60000
+   },
+   "expected": 60000,
+   "why": "Last day of the period."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2023-04-01",
+    "interest_for_year": 60000
+   },
+   "expected": 0,
+   "why": "A day after the period."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2025-05-10",
+    "interest_for_year": 120000
+   },
+   "expected": 0,
+   "why": "The period was not extended."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2022-04-01",
+    "interest_for_year": 90000
+   },
+   "expected": 90000,
+   "why": "Within the period (it does not end on 31 March 2022, as that of section 131 does)."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2021-08-20",
+    "interest_for_year": 149000
+   },
+   "expected": 149000,
+   "why": "Below 1,50,000."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2021-08-20",
+    "interest_for_year": 150000
+   },
+   "expected": 150000,
+   "why": "Exactly 1,50,000."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2021-08-20",
+    "interest_for_year": 151000
+   },
+   "expected": 150000,
+   "why": "Limited to 1,50,000."
+  },
+  {
+   "inputs": {
+    "sanctioned_on": "2022-12-01",
+    "interest_for_year": 190000
+   },
+   "expected": 150000,
+   "why": "Limited to 1,50,000."
+  }
+ ],
+ "notes": []
+}

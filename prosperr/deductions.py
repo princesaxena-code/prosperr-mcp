@@ -76,6 +76,8 @@ def chapter_via_deductions(t: CommonFacts, regime: str, age: int, gti: int, warn
 
         flat = {"none": 0, "disability": r["disability"], "severe": r["severe_disability"]}
         out["80DD"], out["80U"] = flat[d.section_80dd], flat[d.section_80u]
+        if not r["80dd_is_flat"]:
+            out["80DD"] = min(out["80DD"], d.section_80dd_spent)
         out["80DDB"] = min(d.section_80ddb, r["80ddb_cap_senior" if d.section_80ddb_patient_senior else "80ddb_cap"])
         out["80E"] = d.section_80e
         out |= _loan_interest(t, warnings)

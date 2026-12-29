@@ -4,16 +4,22 @@ from unittest.mock import patch
 
 from prosperr.common import RULES
 from prosperr.itr2 import exemptions, heads, losses, sales
+from prosperr.years import FIRST, current_year
 
 from .mistakes import Mistake
+from .rules.base import Fixed, in_this_year
+from .rules.next_year import NOT_YET
 
 
 def _rule(value, *path):
-    *parents, last = path
-    where = RULES
-    for p in parents:
-        where = where[p]
-    return lambda: patch.dict(where, {last: value})
+    """The rules file says `value` for a moment. It is looked up when used, as each year has its own file."""
+    def change():
+        *parents, last = path
+        where = RULES
+        for p in parents:
+            where = where[p]
+        return patch.dict(where, {last: in_this_year(value)})
+    return change
 
 
 def _cost_without_sale_price(s, price, long_term):
@@ -32,7 +38,7 @@ MISTAKES = [
     Mistake("rent_without_hra", "Limit of Rs 2,000 a month, from before 2016", _rule(2000, "deductions", "80gg_cap_per_month")),
     Mistake("itr1_income_limit", "Tax-free share gains left out of the limit", facts=lambda f: f | {"gain_112a": 0}, real=True),
     Mistake("late_fee", "The same fee for smaller incomes", _rule(5000, "late_fee", "up_to_limit")),
-    Mistake("late_fee", "Due date a month late", _rule("2026-08-31", "due_date")),
+    Mistake("late_fee", "Due date a month late", _rule(Fixed("2026-08-31"), "due_date")),
     Mistake("share_gains", "Tax-free part of Rs 1 lakh, from before July 2024", _rule(100000, "special_rates", "long_term_112A", "free")),
     Mistake("share_gains", "Rate of 10%, from before July 2024", _rule(10, "special_rates", "long_term_112A", "percent")),
     Mistake("old_shares", "Value of 2018 not limited to the sale price", lambda: patch.object(sales, "_cost", _cost_without_sale_price)),
@@ -81,7 +87,7 @@ MISTAKES = [
     Mistake("agniveer", "Own contribution in the new regime too", facts=lambda f: f | {"regime": "old"}),
     Mistake("regime_deductions", "Everything allowed in the new regime", facts=lambda f: f | {"regime": "old"}),
     Mistake("royalties", "No limit", _rule(10**9, "deductions", "royalty_cap")),
-    Mistake("royalties", "Late returns allowed", facts=lambda f: f | {"filed_on": "2026-07-01"}),
+    Mistake("royalties", "Late returns allowed", facts=lambda f: f | {"filed_on": Fixed("2026-07-01")}),
     # Tax
     Mistake("slabs", "New slabs of the year before", _rule([[300000, 0], [700000, 5], [1000000, 10], [1200000, 15], [1500000, 20], [None, 30]], "new", "slabs")),
     Mistake("slabs", "No higher exemption from 60", facts=lambda f: f | {"age": 35} if f["age"] < 80 else f),
@@ -113,7 +119,7 @@ MISTAKES = [
     # Losses
     Mistake("house_loss", "No limit of Rs 2 lakh", _rule(10**9, "house_property", "loss_setoff_cap")),
     Mistake("house_loss", "The same in the new regime", facts=lambda f: f | {"regime": "old"}),
-    Mistake("share_losses", "Kept in a late return too", facts=lambda f: f | {"filed_on": "2026-07-01"}),
+    Mistake("share_losses", "Kept in a late return too", facts=lambda f: f | {"filed_on": Fixed("2026-07-01")}),
     Mistake("losses_across", "Long-term losses against any gain", lambda: patch.object(losses, "_is_gain", lambda pool, kind: pool.startswith(("long_term", "short_term")))),
     Mistake("earlier_losses", "Never too old", lambda: patch.object(losses, "in_time", lambda *_: True)),
     Mistake("earlier_losses", "Late returns of that year accepted", facts=lambda f: f | {"that_return_on_time": True}),
@@ -128,17 +134,39 @@ MISTAKES = [
     Mistake("non_resident_dividend", "Taxed at 10%", _rule(10, "special_rates", "dividend_115A", "percent")),
     Mistake("assets_schedule", "Rs 50 lakh, from the year before last", _rule(5000000, "assets_disclosed_above")),
     # Returns, interest and fees
-    Mistake("late_interest", "Due date a month late", _rule("2026-08-31", "due_date")),
+    Mistake("late_interest", "Due date a month late", _rule(Fixed("2026-08-31"), "due_date")),
     Mistake("advance_tax_interest", "Charged to older people too", facts=lambda f: f | {"age": 35}),
     Mistake("advance_tax_interest", "Charged below Rs 10,000 too", _rule(0, "advance_tax", "threshold")),
     Mistake("interest_after_payment", "Payment ignored", facts=lambda f: f | {"paid_before_filing": 0}),
     Mistake("instalments", "Threshold ignored", _rule(0, "advance_tax", "threshold")),
-    Mistake("instalments_with_gain", "Gain counted from the start of the year", facts=lambda f: f | {"gain_on": "2025-04-10"}),
+    Mistake("instalments_with_gain", "Gain counted from the start of the year", facts=lambda f: f | {"gain_on": Fixed("2025-04-10")}),
     Mistake("who_must_file", "Tax deducted not looked at", facts=lambda f: f | {"tax_deducted": 0}),
     Mistake("who_must_file", "The same limit for older people", _rule({"others": 25000, "senior": 25000}, "must_file_tds_tcs")),
     Mistake("itr1_facts", "Small share gains refused, as before", facts=lambda f: f | {"fact": "short_term_shares"} if f["fact"] == "long_term_shares_125000" else f),
-    Mistake("old_regime_date", "Any time before the year ends", _rule("2026-12-31", "due_date")),
+    Mistake("old_regime_date", "Any time before the year ends", _rule(Fixed("2026-12-31"), "due_date")),
     Mistake("revised_fee", "The same fee for smaller incomes", _rule({"income_limit": 0, "up_to_limit": 1000, "above_limit": 5000}, "revised_return", "fee")),
     Mistake("additional_tax", "Notice makes no difference", facts=lambda f: f | {"in_reply_to_section_148_notice": False}),
     Mistake("updated_allowed", "Bars not looked at", facts=lambda f: f | {"fact": "none"}),
 ]
+
+# Mistakes that would only be right for 2025-26, and what the new Act changed: each would be last year's rule.
+CHANGED = {"Rs 25,000 in the new regime, as on the portal", "Only the profit taxed as dividend", "Entertainment allowance for everyone",
+           "Used in the new regime too"}
+LAST_YEAR = [
+    Mistake("salary", "Entertainment allowance deducted", _rule(5000, "deductions", "entertainment_cap")),
+    Mistake("hra", "50% of pay in four cities only", _rule(["Mumbai", "Delhi", "Kolkata", "Chennai"], "hra_50_percent_cities")),
+    Mistake("family_pension", "Rs 15,000 in the new regime", _rule(15000, "new", "family_pension_cap")),
+    Mistake("dividend_costs", "Interest deducted up to 20%", _rule(20, "dividend_interest_percent")),
+    Mistake("buyback", "Taxed as a dividend", _rule("dividend", "buyback")),
+    Mistake("unexplained_money", "Rate of 60%", _rule(60, "special_rates", "unexplained", "percent")),
+    Mistake("disability", "A flat sum for a dependant", _rule(True, "deductions", "80dd_is_flat")),
+    Mistake("minimum_tax_credit", "Not used in the new regime", _rule(False, "minimum_tax", "credit_in_new_regime")),
+    Mistake("losses_across", "Losses set against lottery winnings", _rule(True, "losses", "against_winnings")),
+    Mistake("old_land", "Index of the year before", lambda: patch.dict(RULES["capital_gains"]["cost_inflation_index"], {"2026": 376})),
+]
+
+
+def mistakes_of_the_year() -> list[Mistake]:
+    if current_year() == FIRST:
+        return MISTAKES
+    return [m for m in MISTAKES if m.name not in CHANGED and m.rule not in NOT_YET] + LAST_YEAR

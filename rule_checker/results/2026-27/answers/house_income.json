@@ -1,0 +1,232 @@
+{
+ "id": "house_income",
+ "status": "clear",
+ "rule": "Let-out house: annual value is the rent, leaving out rent that cannot be realised (section 21(4) and rule 21), less municipal taxes the owner paid in the year (section 21(3)). From it deduct 30% of that annual value and the whole interest on the loan, with no cap; the result can be a loss. Self-occupied house: annual value is nil (section 21(6)); interest is allowed up to Rs 2,00,000 in the old regime (section 22(2)(a): purchase within five years, certificate furnished) and not at all in the new regime (section 202(2)(a)(v)). In every case, arrears of rent received in the year are added after a 30% deduction (section 23).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The annual value of the property shall be reduced by the taxes (including service\ntaxes) levied by a local authority in respect of such property, actually paid during\nthe tax year by the owner, irrespective of when such taxes became payable."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(4) The rent which cannot be realised by the owner shall not be included in computing\nthe actual rent received or receivable, subject to the rules as may be made in this\nbehalf."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) 30% of the annual value as determined under section 21;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) where the property has been acquired, constructed, repaired, renewed or\n           reconstructed with borrowed capital, the amount of any interest payable\n           on such capital;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) In case of property or properties referred to in section 21(6), the aggregate amount\nof deduction under 6[sub-section (1)(b) and (c)] shall not exceed—\n       (a) ` 200000, subject to the following conditions:—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) the property has been acquired or constructed with borrowed capital\n                  and such acquisition or construction is completed within five years\n                  from the end of tax year in which capital was borrowed;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(v) section 22(1)(b), in respect of properties referred to in section 21(6)"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(6) The annual value of the property consisting of a house or any part thereof shall\nbe taken as nil, if the owner occupies it for his own residence or cannot actually\noccupy it due to any reason."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) A sum equal to 30% of the arrears of rent or the unrealised rent referred to in\nsub-section (1) shall be allowed as deduction."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "let_out",
+    "annual_rent": 600000,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 40000,
+    "loan_interest": 150000,
+    "old_rent_received": 0
+   },
+   "expected": 242000,
+   "why": "Net annual value 600000-0-40000=560000; less 30% 168000; less interest 150000; plus 70% of arrears 0 = 242000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "use": "let_out",
+    "annual_rent": 600000,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 40000,
+    "loan_interest": 150000,
+    "old_rent_received": 0
+   },
+   "expected": 242000,
+   "why": "Net annual value 600000-0-40000=560000; less 30% 168000; less interest 150000; plus 70% of arrears 0 = 242000. Section 202 leaves the 30% and let-out interest alone."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "let_out",
+    "annual_rent": 600000,
+    "rent_not_recovered": 50000,
+    "municipal_taxes_paid": 50000,
+    "loan_interest": 0,
+    "old_rent_received": 0
+   },
+   "expected": 350000,
+   "why": "Net annual value 600000-50000-50000=500000; less 30% 150000; less interest 0; plus 70% of arrears 0 = 350000. Unrealised rent is left out before the 30%."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "use": "let_out",
+    "annual_rent": 300000,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 500000,
+    "old_rent_received": 0
+   },
+   "expected": -290000,
+   "why": "Net annual value 300000-0-0=300000; less 30% 90000; less interest 500000; plus 70% of arrears 0 = -290000. No Rs 2,00,000 cap on a let-out house; the loss is before any set-off."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "let_out",
+    "annual_rent": 300000,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 20000,
+    "loan_interest": 500000,
+    "old_rent_received": 0
+   },
+   "expected": -304000,
+   "why": "Net annual value 300000-0-20000=280000; less 30% 84000; less interest 500000; plus 70% of arrears 0 = -304000. No Rs 2,00,000 cap on a let-out house."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "use": "let_out",
+    "annual_rent": 480000,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 30000,
+    "loan_interest": 100000,
+    "old_rent_received": 100000
+   },
+   "expected": 285000,
+   "why": "Net annual value 480000-0-30000=450000; less 30% 135000; less interest 100000; plus 70% of arrears 70000 = 285000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "let_out",
+    "annual_rent": 480000,
+    "rent_not_recovered": 40000,
+    "municipal_taxes_paid": 40000,
+    "loan_interest": 100000,
+    "old_rent_received": 100000
+   },
+   "expected": 250000,
+   "why": "Net annual value 480000-40000-40000=400000; less 30% 120000; less interest 100000; plus 70% of arrears 70000 = 250000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 199000,
+    "old_rent_received": 0
+   },
+   "expected": -199000,
+   "why": "Annual value nil; interest allowed 199000 of 199000; plus 70% of arrears 0 = -199000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 200000,
+    "old_rent_received": 0
+   },
+   "expected": -200000,
+   "why": "Annual value nil; interest allowed 200000 of 200000; plus 70% of arrears 0 = -200000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 201000,
+    "old_rent_received": 0
+   },
+   "expected": -200000,
+   "why": "Annual value nil; interest allowed 200000 of 201000; plus 70% of arrears 0 = -200000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 250000,
+    "old_rent_received": 0
+   },
+   "expected": -200000,
+   "why": "Annual value nil; interest allowed 200000 of 250000; plus 70% of arrears 0 = -200000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 200000,
+    "old_rent_received": 0
+   },
+   "expected": 0,
+   "why": "Annual value nil; interest allowed 0 of 200000; plus 70% of arrears 0 = 0. Section 202(2)(a)(v) bars interest on a self-occupied house."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 150000,
+    "old_rent_received": 100000
+   },
+   "expected": -80000,
+   "why": "Annual value nil; interest allowed 150000 of 150000; plus 70% of arrears 70000 = -80000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "use": "self_occupied",
+    "annual_rent": 0,
+    "rent_not_recovered": 0,
+    "municipal_taxes_paid": 0,
+    "loan_interest": 150000,
+    "old_rent_received": 100000
+   },
+   "expected": 70000,
+   "why": "Annual value nil; interest allowed 0 of 150000; plus 70% of arrears 70000 = 70000. Arrears still get the 30%."
+  }
+ ],
+ "notes": [
+  "Assumption in the two cases with rent_not_recovered above 0: under section 21(1) the annual value is the higher of the reasonable rent and the actual rent, and section 21(4) leaves unrealised rent out of the actual rent only. The question does not give the reasonable rent. The cases take it to be no more than the rent left after the unrealised part. If it were as high as annual_rent, unrealised rent would not lower the annual value.",
+  "The self-occupied cases in the old regime take the lender's certificate under section 22(2)(a)(ii) as furnished; the question does not mention it.",
+  "Not tested: municipal taxes above the rent. The Act does not say whether the annual value can fall below nil."
+ ]
+}

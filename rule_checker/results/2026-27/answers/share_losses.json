@@ -1,0 +1,171 @@
+{
+ "id": "share_losses",
+ "status": "clear",
+ "rule": "First this year's set-off: a net short-term loss goes against a net long-term gain; a net long-term loss cannot go against a short-term gain; neither goes against interest. What is left is carried forward, short-term and long-term separately. It is carried forward only if the return was filed under section 263(1), that is by the due date, 31 July 2027 for a person with no business income or audit. Filed later, nothing is carried forward. The new regime does not change this.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) any short-term capital asset is a loss, such loss shall be set off against\n           the income, computed in respect of any other capital asset for that year;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) any long-term capital asset is a loss, such loss shall be set off against the\n           income computed in respect of any other long-term capital asset for that\n           year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) For any tax year, the loss under the head “Capital gains” shall not be set off\nagainst income under any other head."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "as per section 108, so much of the loss not so set off or the whole loss, as the case\nmay be, shall be carried forward to the following tax year and shall be set off in the\nfollowing manner"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "determined in pursuance of a return filed under section 263(1), shall be\ncarried forward and set off under section 111(1) or 112(1) or 113(2) or 114(2) or\n115(2)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.       Any other assessee.                                    31st July.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "the said Table, shall be the due date of the financial year succeeding the relevant tax"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -100000,
+    "long_term": 0,
+    "filed_on": "2027-07-30"
+   },
+   "expected": 100000,
+   "why": "Filed in time; nothing to set off against."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -100000,
+    "long_term": 0,
+    "filed_on": "2027-07-31"
+   },
+   "expected": 100000,
+   "why": "Filed on the due date."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -100000,
+    "long_term": 0,
+    "filed_on": "2027-08-01"
+   },
+   "expected": 0,
+   "why": "One day late: section 121."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -100000,
+    "long_term": 0,
+    "filed_on": "2027-08-31"
+   },
+   "expected": 0,
+   "why": "31 August is the due date only for business or profession without audit."
+  },
+  {
+   "inputs": {
+    "asked": "long_term",
+    "short_term": 0,
+    "long_term": -80000,
+    "filed_on": "2027-12-31"
+   },
+   "expected": 0,
+   "why": "Belated return under section 263(4)."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -100000,
+    "long_term": 60000,
+    "filed_on": "2027-07-15"
+   },
+   "expected": 40000,
+   "why": "60,000 set off against the long-term gain."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -100000,
+    "long_term": 100000,
+    "filed_on": "2027-07-15"
+   },
+   "expected": 0,
+   "why": "Wholly set off."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -300000,
+    "long_term": 125000,
+    "filed_on": "2027-07-15"
+   },
+   "expected": 175000,
+   "why": "The set-off uses the long-term gain even though 125,000 of it would bear no tax."
+  },
+  {
+   "inputs": {
+    "asked": "long_term",
+    "short_term": 60000,
+    "long_term": -100000,
+    "filed_on": "2027-07-15"
+   },
+   "expected": 100000,
+   "why": "A long-term loss is not set off against a short-term gain."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": 60000,
+    "long_term": -100000,
+    "filed_on": "2027-07-15"
+   },
+   "expected": 0,
+   "why": "The short-term result is a gain."
+  },
+  {
+   "inputs": {
+    "asked": "long_term",
+    "short_term": -50000,
+    "long_term": -70000,
+    "filed_on": "2027-07-31"
+   },
+   "expected": 70000,
+   "why": "Both losses carried forward separately."
+  },
+  {
+   "inputs": {
+    "asked": "short_term",
+    "short_term": -50000,
+    "long_term": -70000,
+    "filed_on": "2027-07-31"
+   },
+   "expected": 50000,
+   "why": "Both losses carried forward separately."
+  },
+  {
+   "inputs": {
+    "asked": "long_term",
+    "short_term": -50000,
+    "long_term": 70000,
+    "filed_on": "2027-07-31"
+   },
+   "expected": 0,
+   "why": "The long-term result is a gain."
+  }
+ ],
+ "notes": [
+  "The due date assumes no extension by the Government (none is in the folder) and no business income, audit or section 172 report.",
+  "A delay excused by the Board (section 263(8) with section 239(3)(b)) is not considered."
+ ]
+}

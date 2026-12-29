@@ -1,0 +1,158 @@
+{
+ "id": "unexplained_money",
+ "status": "clear",
+ "rule": "Unexplained income shown in the return (sections 102 to 106) is taxed at 30% flat (section 195(1)(i), 60% before the Finance Act, 2026), with no expense, no loss set off and no nil slab. That tax bears a 25% surcharge at every income level, without marginal relief. The interest is taxed at the section 202 slabs as if it were the total income, with no surcharge up to 50 lakh. The section 156(2) rebate counts total income with the unexplained money, but cannot exceed the slab tax.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) income-tax calculated on the income referred to in clauses (a) and (b),\n           at the rate of 24[30%]; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "24. Substituted for “60%” by the Finance Act, 2026, w.e.f. 1-4-2026."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) income-tax with which the assessee would have been chargeable had his\n           total income been reduced by income referred to in clause (i)."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "8.   195(1)(i).      Any assessee.                           25%."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000                                                              Nil"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) the income does not exceed twelve lakh rupees, 100% of the income-tax\n           payable or ` 60000, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the total income exceeds twelve lakh rupees and the income-tax payable\n           on such total income exceeds the amount by which the total income is in\n           excess of twelve lakh rupees, an amount equal to the amount by which\n           the income-tax payable on such total income is in excess of the amount\n           by which the total income exceeds twelve lakh rupees."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The deduction under sub-section (2), shall not exceed income-tax payable as per\nthe rates provided in section 202(1)."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "unexplained_money": 500000,
+    "interest_income": 0
+   },
+   "expected": 187500,
+   "why": "30% of 500000 = 150000, plus 25% surcharge 37500; slab tax on 0 = 0; total income 500000; rebate 0 on the slab tax only."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 100000,
+    "interest_income": 400000
+   },
+   "expected": 37500,
+   "why": "30% of 100000 = 30000, plus 25% surcharge 7500; slab tax on 400000 = 0; total income 500000; rebate 0 on the slab tax only."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 400000,
+    "interest_income": 800000
+   },
+   "expected": 150000,
+   "why": "30% of 400000 = 120000, plus 25% surcharge 30000; slab tax on 800000 = 20000; total income 1200000; rebate 20000 on the slab tax only."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 200000,
+    "interest_income": 1000000
+   },
+   "expected": 75000,
+   "why": "30% of 200000 = 60000, plus 25% surcharge 15000; slab tax on 1000000 = 40000; total income 1200000; rebate 40000 on the slab tax only."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 210000,
+    "interest_income": 1000000
+   },
+   "expected": 78750,
+   "why": "30% of 210000 = 63000, plus 25% surcharge 15750; slab tax on 1000000 = 40000; total income 1210000; rebate 40000 on the slab tax only."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 100000,
+    "interest_income": 1105000
+   },
+   "expected": 37500,
+   "why": "30% of 100000 = 30000, plus 25% surcharge 7500; slab tax on 1105000 = 50500; total income 1205000; rebate 50500 on the slab tax only."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 100000,
+    "interest_income": 1150000
+   },
+   "expected": 57500,
+   "why": "30% of 100000 = 30000, plus 25% surcharge 7500; slab tax on 1150000 = 55000; total income 1250000; rebate 35000 on the slab tax only."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 10000,
+    "interest_income": 1300000
+   },
+   "expected": 78750,
+   "why": "30% of 10000 = 3000, plus 25% surcharge 750; slab tax on 1300000 = 75000; total income 1310000; rebate 0 on the slab tax only."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 1000000,
+    "interest_income": 2500000
+   },
+   "expected": 705000,
+   "why": "30% of 1000000 = 300000, plus 25% surcharge 75000; slab tax on 2500000 = 330000; total income 3500000; rebate 0 on the slab tax only."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 5000000,
+    "interest_income": 0
+   },
+   "expected": 1875000,
+   "why": "30% of 5000000 = 1500000, plus 25% surcharge 375000; slab tax on 0 = 0; total income 5000000; rebate 0 on the slab tax only."
+  },
+  {
+   "inputs": {
+    "unexplained_money": 0,
+    "interest_income": 1200000
+   },
+   "expected": 0,
+   "why": "30% of 0 = 0, plus 25% surcharge 0; slab tax on 1200000 = 60000; total income 1200000; rebate 60000 on the slab tax only."
+  }
+ ],
+ "notes": [
+  "Section 156(1) (Rs 12,500 up to Rs 5,00,000) does not say it is only for people outside section 202(1). I read section 156(2), which speaks of those under section 202(1), with its cap in 156(3), as the whole rebate for them. If 156(1) also applied, cases with total income up to 5 lakh would lose up to Rs 12,500 more.",
+  "Above 12 lakh the rebate is worked out on income-tax before surcharge, because section 156 is a deduction from income-tax. It matters where the rebate does not reach the cap, as for 1,00,000 with 11,50,000.",
+  "The question is about tax only; any penalty is left out."
+ ]
+}

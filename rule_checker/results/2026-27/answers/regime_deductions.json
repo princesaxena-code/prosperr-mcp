@@ -1,0 +1,236 @@
+{
+ "id": "regime_deductions",
+ "status": "clear",
+ "rule": "Under section 202 total income is computed without any Chapter VIII deduction other than 124(1) and 124(2) (employer's pension contribution), 125(2) (Government's part for Agniveers) and 146. Who has opted out may use every Chapter VIII section whose conditions are met. The person's own pension payment, 124(3), is barred in the new regime.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(xii) Chapter VIII other than the provisions of section 124(1) and 124(2),\n                   or 125(2) or 146; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) For the purposes of sub-section (1), the total income of the assessee shall be\ncomputed—\n         (a) without any exemption or deduction under—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(4) Nothing contained in sub-section (1) shall apply to a person, where an option is\nexercised by such person under this section, in such manner as may be prescribed,\nfor any tax year, and such option is exercised,—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) Where the total income of the assessee is chargeable to tax under section 202(1),\nthe provisions of sub-section (1) shall have effect as if for “10%” referred to in clause\n(b) of that sub-section, “14%” had been substituted."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80C"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 123 is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80CCD(1B)"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 124(3) is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80CCD(2)"
+   },
+   "expected": true,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 124(1) is kept"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80D"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 126 is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80DD"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 127 is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80DDB"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 128 is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80E"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 129 is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80G"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 133 is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80GG"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 134 is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80GGA"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 135 is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80GGC"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 137 is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80TTA"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 153 is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "section": "80U"
+   },
+   "expected": false,
+   "why": "Section 202 bars Chapter VIII except 124(1), 124(2), 125(2) and 146; 154 is not among them"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80C"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 123 is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80CCD(1B)"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 124(3) is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80CCD(2)"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 124(1) is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80D"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 126 is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80DD"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 127 is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80DDB"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 128 is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80E"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 129 is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80G"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 133 is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80GG"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 134 is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80GGA"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 135 is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80GGC"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 137 is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80TTA"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 153 is open to a resident individual who meets its conditions"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "section": "80U"
+   },
+   "expected": true,
+   "why": "Opted out of section 202, so its bar does not apply; section 154 is open to a resident individual who meets its conditions"
+  }
+ ],
+ "notes": [
+  "80CCD(1B) is taken as section 124(3), the person's own payment; the question's last remark on the employer's contribution fits only 80CCD(2) (section 124(1))."
+ ]
+}

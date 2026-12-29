@@ -1,0 +1,133 @@
+{
+ "id": "share_gains",
+ "status": "clear",
+ "rule": "Long-term gain on listed shares with securities transaction tax paid is taxed under section 198 at 12.5% on the part above Rs 1,25,000. For a resident individual whose other income is below the amount not chargeable (4 lakh under section 202), the gain is first reduced by the shortfall (198(3)). The section 156 rebate cannot be used against this tax, even with total income up to 12 lakh (198(7), 156(3)).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) income-tax calculated on such long-term capital gains exceeding\n           ` 125000 at the rate of 12.5%; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) such long-term capital gains shall be reduced by the amount by which\n           the total income as so reduced falls short of the maximum amount which\n           is not chargeable to income-tax; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(7) Where the total income of an assessee includes any long-term capital gains\nreferred to in sub-section (1), the rebate under section 156 shall be allowed from\nthe income-tax on the total income as reduced by tax payable on such capital gains."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000                                                              Nil"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "4.        Assessee whose income is chargeable to tax                ₹ 400000."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The deduction under sub-section (2), shall not exceed income-tax payable as per\nthe rates provided in section 202(1)."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "other_income": 500000,
+    "gain": 124000
+   },
+   "expected": 0,
+   "why": "Gain 124000 less unused nil slab 0 less 1,25,000, at 12.5%; no rebate against this tax."
+  },
+  {
+   "inputs": {
+    "other_income": 500000,
+    "gain": 125000
+   },
+   "expected": 0,
+   "why": "Gain 125000 less unused nil slab 0 less 1,25,000, at 12.5%; no rebate against this tax."
+  },
+  {
+   "inputs": {
+    "other_income": 500000,
+    "gain": 130000
+   },
+   "expected": 625,
+   "why": "Gain 130000 less unused nil slab 0 less 1,25,000, at 12.5%; no rebate against this tax."
+  },
+  {
+   "inputs": {
+    "other_income": 500000,
+    "gain": 200000
+   },
+   "expected": 9375,
+   "why": "Gain 200000 less unused nil slab 0 less 1,25,000, at 12.5%; no rebate against this tax."
+  },
+  {
+   "inputs": {
+    "other_income": 399000,
+    "gain": 200000
+   },
+   "expected": 9250,
+   "why": "Gain 200000 less unused nil slab 1000 less 1,25,000, at 12.5%; no rebate against this tax."
+  },
+  {
+   "inputs": {
+    "other_income": 400000,
+    "gain": 200000
+   },
+   "expected": 9375,
+   "why": "Gain 200000 less unused nil slab 0 less 1,25,000, at 12.5%; no rebate against this tax."
+  },
+  {
+   "inputs": {
+    "other_income": 300000,
+    "gain": 500000
+   },
+   "expected": 34375,
+   "why": "Gain 500000 less unused nil slab 100000 less 1,25,000, at 12.5%; no rebate against this tax."
+  },
+  {
+   "inputs": {
+    "other_income": 0,
+    "gain": 525000
+   },
+   "expected": 0,
+   "why": "Gain 525000 less unused nil slab 400000 less 1,25,000, at 12.5%; no rebate against this tax."
+  },
+  {
+   "inputs": {
+    "other_income": 0,
+    "gain": 600000
+   },
+   "expected": 9375,
+   "why": "Gain 600000 less unused nil slab 400000 less 1,25,000, at 12.5%; no rebate against this tax."
+  },
+  {
+   "inputs": {
+    "other_income": 800000,
+    "gain": 400000
+   },
+   "expected": 34375,
+   "why": "Gain 400000 less unused nil slab 0 less 1,25,000, at 12.5%; no rebate against this tax."
+  },
+  {
+   "inputs": {
+    "other_income": 1000000,
+    "gain": 1000000
+   },
+   "expected": 109375,
+   "why": "Gain 1000000 less unused nil slab 0 less 1,25,000, at 12.5%; no rebate against this tax."
+  },
+  {
+   "inputs": {
+    "other_income": 4000000,
+    "gain": 1000000
+   },
+   "expected": 109375,
+   "why": "Gain 1000000 less unused nil slab 0 less 1,25,000, at 12.5%; no rebate against this tax."
+  }
+ ],
+ "notes": [
+  "Section 198(1)(c)(i) needs securities transaction tax on purchase too. The question names only the sale; I take the shares as bought on an exchange in 2020 with the tax paid.",
+  "Section 198(3)(b) refers to 'the rate as referred to in sub-section (2)'. I read that with its Rs 1,25,000 limit, so both the shortfall and the limit come off the gain."
+ ]
+}

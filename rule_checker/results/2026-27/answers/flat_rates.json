@@ -1,0 +1,249 @@
+{
+ "id": "flat_rates",
+ "status": "clear",
+ "rule": "Each named income is taxed at its own flat rate on the whole Rs 10,00,000. No nil slab, deduction or rebate reduces it: section 202 is subject to Parts A, B and E of Chapter XIII, sections 196(2) and 197(2) give the unused nil slab only to residents, and the resident's interest of 20 lakh already uses it and puts total income above the rebate limit.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "but subject to Parts A, B, E and this Part of this Chapter, the income-tax payable\nby a person"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.      A person, res- Royalty in respect of a 10%          (a) No deduction in"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.      Any person.   Income by way of trans- 10%     No deduction in re-\n                        fer of carbon credits."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.    Income from dividend on Global Depository Receipts 10%\n       of an Indian company engaged in specified knowledge"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.    Dividend [other than dividends specified against serial 20%\n          number 2]."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.    Dividend received from a unit in an International Financial 10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.    Interest received from Government or an Indian concern 20%\n          on moneys borrowed or debt incurred by Government or\n          the Indian concern in foreign currency not being interest\n          referred to against serial numbers 4 and 5."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.    Interest received from an infrastructure debt fund referred 5%\n          to in Schedule VII (Table: Sl. No. 46)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.    Income received in respect of units, purchased in foreign 20%\n          currency, of a Mutual Fund specified in Schedule VII\n          (Table: Sl. No. 20 or 21) or of the Unit Trust of India."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.    Fees for technical services other than income 20%\n        referred to in section 59(1)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.     From interest on—                                     10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.     From dividends on Global Depository Receipts—         10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.     Long-term capital gains arising from the transfer 12.5%\n          of bonds referred to against serial number 1 or\n          Global Depository Receipts referred to against\n          serial number 2."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.   Income in respect of securities other than units referred      (a) 20% in case of\n       to in section 208.                                                 Foreign Insti-"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.   Short-term capital gains (not being short-term capital        30%\n       gains referred to in section 196) arising from the transfer\n       of such securities."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.   Long-term capital gains (not being long-term capital          12.5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.    Income referred to in clause (a) or (b) or (c).            20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.    Income from investment.                                    20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.    Income from long-term capital gains on specified asset. 12.5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) income-tax calculated on such long-term capital gains at the rate of\n           12.5%."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) income-tax calculated on such short-term capital gains at the rate of\n           20%;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) In the case of an individual or a Hindu undivided family, being a resident, where\nthe total income, as reduced by short-term capital gains computed under sub-section\n(1), is below the maximum amount which is not chargeable to income-tax, then,—"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "income": "resident_patent_royalty"
+   },
+   "expected": 100000,
+   "why": "Section 194(1) Sl. 2: 10% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "resident_carbon_credits"
+   },
+   "expected": 100000,
+   "why": "Section 194(1) Sl. 3: 10% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "resident_employee_gdr_dividend"
+   },
+   "expected": 100000,
+   "why": "Section 193(1) Sl. 1: 10% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "dividend"
+   },
+   "expected": 200000,
+   "why": "Section 207(1) Sl. 1: 20% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "dividend_from_ifsc_unit"
+   },
+   "expected": 100000,
+   "why": "Section 207(1) Sl. 2: 10% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "interest_on_foreign_currency_loan"
+   },
+   "expected": 200000,
+   "why": "Section 207(1) Sl. 3: 20% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "interest_infrastructure_debt_fund"
+   },
+   "expected": 50000,
+   "why": "Section 207(1) Sl. 4: 5% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "interest_foreign_currency_units"
+   },
+   "expected": 200000,
+   "why": "Section 207(1) Sl. 7: 20% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "technical_fees"
+   },
+   "expected": 200000,
+   "why": "Section 207(2) Sl. 2: 20% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "interest_bonds_115ac"
+   },
+   "expected": 100000,
+   "why": "Section 209(1) Sl. 1: 10% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "dividend_gdr_115ac"
+   },
+   "expected": 100000,
+   "why": "Section 209(1) Sl. 2: 10% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "fpi_interest"
+   },
+   "expected": 200000,
+   "why": "Section 210(1) Sl. 1(a): 20% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "fpi_dividend"
+   },
+   "expected": 200000,
+   "why": "Section 210(1) Sl. 1(a): 20% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "foreign_sportsperson"
+   },
+   "expected": 200000,
+   "why": "Section 211(1) Sl. 1: 20% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "nri_investment_income"
+   },
+   "expected": 200000,
+   "why": "Section 214 Sl. 1: 20% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "nri_long_term_gain"
+   },
+   "expected": 125000,
+   "why": "Section 214 Sl. 2: 12.5% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "fpi_short_term_gain"
+   },
+   "expected": 300000,
+   "why": "Section 210(1) Sl. 2: 30% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "fpi_long_term_gain"
+   },
+   "expected": 125000,
+   "why": "Section 210(1) Sl. 4; the Rs 1,25,000 limit is only for section 198 gains: 12.5% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "gdr_long_term_gain"
+   },
+   "expected": 125000,
+   "why": "Section 209(1) Sl. 3: 12.5% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "long_term_gold"
+   },
+   "expected": 125000,
+   "why": "Section 197(1)(b); the unused nil slab helps residents only: 12.5% of 10,00,000, flat."
+  },
+  {
+   "inputs": {
+    "income": "short_term_shares"
+   },
+   "expected": 200000,
+   "why": "Section 196(1)(i); the unused nil slab helps residents only: 20% of 10,00,000, flat."
+  }
+ ],
+ "notes": [
+  "fpi_interest, fpi_short_term_gain, fpi_long_term_gain: taken as securities other than Government securities. From 1 April 2026 a Foreign Institutional Investor's interest and gains on Government securities are exempt (Schedule IV Sl. 13D, Taxation and Other Laws (Amendment) Act, 2026); for those the tax is 0.",
+  "Listed bonds are taken as neither market linked debentures nor Government securities.",
+  "The question's 'interest_foreign_currency_units' is income from units, Sl. 7 of 207(1), not interest."
+ ]
+}

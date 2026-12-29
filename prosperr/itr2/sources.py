@@ -32,6 +32,11 @@ def taxable_gifts(gifts: list[Gift]) -> int:
     return total
 
 
+def award_is_exempt(o: Itr2OtherSources) -> bool:
+    """From April 2026: any income from an award under the land acquisition Act of 2013 (Schedule III, no. 38C)."""
+    return RULES["award_for_land_is_exempt"] and o.compensation_under_2013_act
+
+
 def other_sources(t: CommonFacts, o: Itr2OtherSources, regime: str, buyback: Periods, resident: bool, warnings: list) -> Sources:
     """A non-resident's dividend is left out here: it is taxed at a flat rate (s.115A)."""
     basic = other_sources_income(t.model_copy(update={"other_sources": o}), regime)
@@ -43,7 +48,7 @@ def other_sources(t: CommonFacts, o: Itr2OtherSources, regime: str, buyback: Per
                         "Interest on the loan for shares was not deducted: nothing can be deducted from dividends (s.93(2) of the new Act)")
     more = {
         "machinery_rent": o.machinery_rent - o.machinery_rent_expenses,
-        "compensation_interest": o.compensation_interest - o.compensation_interest // 2,  # s.57(iv)
+        "compensation_interest": 0 if award_is_exempt(o) else o.compensation_interest - o.compensation_interest // 2,  # s.57(iv)
         "gifts": taxable_gifts(o.gifts),
         "insurance_payouts": sum(max(0, p.received - p.premiums_paid) for p in o.insurance_payouts),  # s.56(2)(xiii), Rule 11UACA
         "trust_repayments": sum(max(0, p.repaid_so_far - p.issue_price - p.taxed_earlier) for p in o.trust_repayments),  # s.56(2)(xii)

@@ -1,0 +1,142 @@
+{
+ "id": "royalties",
+ "status": "unclear",
+ "rule": "Old regime. Section 151 gives the author the qualifying royalty or 3,00,000, whichever is less; section 152 gives the patentee the same with its own 3,00,000. Both are in Part C of Chapter VIII, so 122(5) allows them only if the return is filed by the due date of section 263(1) and the claim is made in it. The due date is 31 July 2027 for an individual without business or professional income and 31 August 2027 for one with such income whose accounts need no audit. Section 151 is for royalty earned in the exercise of a profession, and profession includes vocation, so I read the due date as 31 August when there is book royalty.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The deduction under this section shall be equal to the whole of such income\nreferred to in sub-section (1), or an amount of ` 300000, whichever is less."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The deduction under this section shall be equal to the whole of such income\nreferred to in sub-section (1) or ` 300000, whichever is less."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(5) Deduction under the provisions of Part C of this Chapter shall not be allowed\nto an assessee, who fails to—\n      (a) furnish a return of income on or before the due date specified under\n          section 263(1); or\n      (b) make a claim of deduction in a return furnished under section 263(1)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "the gross total income includes any income, derived by him in the exercise"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(86) “profession” includes vocation;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.           (i) Assessee having income Where the provi- 31st August."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.       Any other assessee.                                    31st July.]"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "filed_on": "2027-07-31",
+    "book_royalty": 299000,
+    "patent_royalty": 0
+   },
+   "expected": 299000,
+   "why": "Below 3,00,000: whole income"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-07-31",
+    "book_royalty": 300000,
+    "patent_royalty": 300000
+   },
+   "expected": 600000,
+   "why": "Both at their own limit: 3,00,000 + 3,00,000"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-07-31",
+    "book_royalty": 300002,
+    "patent_royalty": 250000
+   },
+   "expected": 550000,
+   "why": "Book cut to 3,00,000; patent 2,50,000 in full"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-07-20",
+    "book_royalty": 350000,
+    "patent_royalty": 100000
+   },
+   "expected": 400000,
+   "why": "3,00,000 + 1,00,000; the unused patent limit does not help the book"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-07-20",
+    "book_royalty": 100000,
+    "patent_royalty": 450000
+   },
+   "expected": 400000,
+   "why": "1,00,000 + 3,00,000"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-07-31",
+    "book_royalty": 500000,
+    "patent_royalty": 600000
+   },
+   "expected": 600000,
+   "why": "3,00,000 for each section = 6,00,000"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-07-31",
+    "book_royalty": 0,
+    "patent_royalty": 200000
+   },
+   "expected": 200000,
+   "why": "Patent only, filed on 31 July, in time"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-08-01",
+    "book_royalty": 0,
+    "patent_royalty": 200000
+   },
+   "expected": 0,
+   "why": "Patent only, no professional income: due date 31 July 2027 missed, 122(5) denies the deduction"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-08-31",
+    "book_royalty": 200000,
+    "patent_royalty": 100000
+   },
+   "expected": 300000,
+   "why": "Book royalty is earned in the exercise of a profession, so due date is 31 August; in time: 2,00,000 + 1,00,000 (see notes)"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-09-01",
+    "book_royalty": 200000,
+    "patent_royalty": 100000
+   },
+   "expected": 0,
+   "why": "After 31 August: late on either reading, 122(5)"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-12-31",
+    "book_royalty": 300000,
+    "patent_royalty": 300000
+   },
+   "expected": 0,
+   "why": "Belated return under 263(4): no Part C deduction"
+  }
+ ],
+ "notes": [
+  "Unclear only for a first return filed from 1 to 31 August 2027. If the book royalty is professional income (my reading, from the words of section 151), the due date is 31 August; if it is treated as income from other sources, it is 31 July and the deduction is lost. The case of 2027-08-31 follows my reading.",
+  "The same doubt, more weakly, touches the patent-only case of 2027-08-01: I take patent royalty as no professional income, as section 152 does not mention a profession.",
+  "If accounts had to be audited the date would be 31 October; the inputs say nothing of an audit. A person with professional income must also opt out of section 202 by the due date (202(4)(a)); the question says the person has opted out.",
+  "The 31 August date was put in by the Finance Act, 2026, from 1-4-2026; before, the text said 31 July for any other assessee."
+ ]
+}

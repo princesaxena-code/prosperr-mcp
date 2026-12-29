@@ -1,0 +1,250 @@
+{
+ "id": "health",
+ "status": "unclear",
+ "rule": "Section 126, two separate groups: (A) oneself: premium and preventive check-up, up to Rs 25,000, or Rs 50,000 if the insured person is a senior citizen (60 or more at any time in the year). (B) parents: the same with their own limit of Rs 25,000 or Rs 50,000. Check-ups count within these limits and only up to Rs 5,000 in all for (A) and (B) together. Medical expenses of a parent who is a senior citizen and for whom no health insurance premium was paid are deductible up to Rs 50,000, and group (B) with premium, check-up and medical expenses may not exceed Rs 50,000. Medical expenses of a parent who is not a senior citizen are read as not deductible (see notes). Payment must be other than in cash, except for check-ups.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) to effect or keep in force an insurance on the health (herein referred to\n           as health insurance) of the assessee or his family, or any contributions\n           made to the Central Government Health Scheme or such other scheme,"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "as may be notified by the Central Government in this behalf, or any pay-\n           ment made for preventive health check-up of the assessee or his family,\n           up to ` 25000 in aggregate;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) to effect or to keep in force the health insurance, or any payment made\n           for preventive health check-up, for the parent or parents of the assessee,\n           up to ` 25000 in aggregate;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(d) on account of medical expenditure incurred on the health of any parent\n           of the assessee, up to ` 50000 in aggregate."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The deduction in respect of amounts referred to in sub-section (2)(a) or (2)(b),\nwhich are paid on account of preventive health check-up, shall be allowed up to\n` 5000 in aggregate."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(4) The amount of sum referred to in sub-section (2) shall not exceed ` 50000 in\naggregate of the sum specified under sub-section (2)(a) and (c) or aggregate of the\nsum specified under sub-section (2)(b) and (d)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(7) For the purposes of this section, where the amount is paid on account of medical\nexpenditure incurred on the health of a senior citizen under sub-section (2)(c) or\n(d) or (5)(b), deduction shall be allowed, if no amount has been paid to effect or to\nkeep in force the health insurance of such person."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(8) Where the sum specified in sub-section (2)(a) or (b) or (5)(a) is paid to effect or\nkeep in force the health insurance of any person specified therein, and—\n        (a) such person is a senior citizen, the amount of sum as provided in such\n            clauses, shall be substituted with ` 50000 for ` 25000; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(9) For the purposes of deduction under sub-section (1), the payment shall be made\nby any mode,—\n        (a) including cash, in respect of any sum paid on account of preventive\n            health check-up; or\n        (b) other than cash in all other cases not falling under clause (a)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(100) “senior citizen” means an individual resident in India who is of the age\n         of sixty years or more at any time during the relevant tax year;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 24000,
+    "own_checkup": 0,
+    "parents_age": 55,
+    "parents_premium": 0,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 24000,
+   "why": "Below 25,000."
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 25000,
+    "own_checkup": 0,
+    "parents_age": 59,
+    "parents_premium": 26000,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 50000,
+   "why": "Own 25,000 at the limit; parents aged 59 are not senior: 26,000 limited to 25,000."
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 31000,
+    "own_checkup": 0,
+    "parents_age": 60,
+    "parents_premium": 49000,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 74000,
+   "why": "Own 31,000 limited to 25,000; parents aged 60 are senior: 49,000 is within 50,000."
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 26000,
+    "own_checkup": 0,
+    "parents_age": 65,
+    "parents_premium": 58000,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 75000,
+   "why": "Own limited to 25,000; senior parents limited to 50,000."
+  },
+  {
+   "inputs": {
+    "own_age": 59,
+    "own_premium": 40000,
+    "own_checkup": 0,
+    "parents_age": 85,
+    "parents_premium": 50000,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 75000,
+   "why": "Aged 59: limit 25,000; parents exactly 50,000."
+  },
+  {
+   "inputs": {
+    "own_age": 61,
+    "own_premium": 49000,
+    "own_checkup": 0,
+    "parents_age": 85,
+    "parents_premium": 51000,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 99000,
+   "why": "Own limit 50,000 as a senior citizen: 49,000; parents limited to 50,000."
+  },
+  {
+   "inputs": {
+    "own_age": 62,
+    "own_premium": 60000,
+    "own_checkup": 4000,
+    "parents_age": 88,
+    "parents_premium": 60000,
+    "parents_checkup": 4000,
+    "parents_medical_bills": 0
+   },
+   "expected": 100000,
+   "why": "Both groups at 50,000; check-ups are inside the limits."
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 15000,
+    "own_checkup": 4900,
+    "parents_age": 55,
+    "parents_premium": 0,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 19900,
+   "why": "15,000 + 4,900; check-up below 5,000."
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 15000,
+    "own_checkup": 8000,
+    "parents_age": 55,
+    "parents_premium": 0,
+    "parents_checkup": 0,
+    "parents_medical_bills": 0
+   },
+   "expected": 20000,
+   "why": "Check-up limited to 5,000; 15,000 + 5,000."
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 18000,
+    "own_checkup": 5000,
+    "parents_age": 55,
+    "parents_premium": 10000,
+    "parents_checkup": 4000,
+    "parents_medical_bills": 0
+   },
+   "expected": 33000,
+   "why": "Check-ups 9,000 limited to 5,000 for both groups together; 18,000 + 10,000 + 5,000."
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 25000,
+    "own_checkup": 3000,
+    "parents_age": 55,
+    "parents_premium": 20000,
+    "parents_checkup": 3000,
+    "parents_medical_bills": 0
+   },
+   "expected": 48000,
+   "why": "Own limit is used up by the premium; the parents' check-up 3,000 is within the 5,000: 25,000 + 23,000."
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 10000,
+    "own_checkup": 0,
+    "parents_age": 70,
+    "parents_premium": 0,
+    "parents_checkup": 0,
+    "parents_medical_bills": 49000
+   },
+   "expected": 59000,
+   "why": "Senior parents without insurance: 49,000 of medical expenses; 10,000 + 49,000."
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 10000,
+    "own_checkup": 0,
+    "parents_age": 60,
+    "parents_premium": 0,
+    "parents_checkup": 3000,
+    "parents_medical_bills": 48000
+   },
+   "expected": 60000,
+   "why": "Parents: 3,000 + 48,000 = 51,000, limited to 50,000 by section 126(4); 10,000 + 50,000."
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 10000,
+    "own_checkup": 0,
+    "parents_age": 70,
+    "parents_premium": 0,
+    "parents_checkup": 0,
+    "parents_medical_bills": 65000
+   },
+   "expected": 60000,
+   "why": "Medical expenses limited to 50,000; 10,000 + 50,000."
+  },
+  {
+   "inputs": {
+    "own_age": 35,
+    "own_premium": 20000,
+    "own_checkup": 0,
+    "parents_age": 55,
+    "parents_premium": 0,
+    "parents_checkup": 0,
+    "parents_medical_bills": 30000
+   },
+   "expected": 20000,
+   "why": "DOUBTFUL: parents aged 55 are not senior, so section 126(7) is read to give nothing for medical expenses. On the other reading: 20,000 + 30,000 = 50,000."
+  }
+ ],
+ "notes": [
+  "Unclear for one point: medical expenses of parents below 60. Section 126(2)(d) speaks of 'any parent' without an age, and only section 126(7) speaks of a senior citizen: 'where the amount is paid on account of medical expenditure incurred on the health of a senior citizen ... deduction shall be allowed, if no amount has been paid' for insurance. I read (7) as the condition for the whole deduction, so nothing is allowed below 60; otherwise the younger would be treated better than senior citizens. Read literally, (7) only adds a condition for senior citizens and up to Rs 50,000 would be allowed for younger parents. Only the last case depends on this.",
+  "Section 126(3) says 'sub-section (2)(a) or (2)(b)' and 'up to Rs 5000 in aggregate'. I read it as one limit of Rs 5,000 for own and parents' check-ups together. A separate Rs 5,000 for each group is a weaker reading; it would change only the case with 18,000 and 10,000 of premium (to 37,000).",
+  "The Act does not say to which group the Rs 5,000 for check-ups goes first; the division that gives the higher deduction is used.",
+  "The parents are taken to be resident in India (needed for 'senior citizen') and their age to be the age at the end of the year."
+ ]
+}

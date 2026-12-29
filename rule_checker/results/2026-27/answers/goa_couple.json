@@ -1,0 +1,169 @@
+{
+ "id": "goa_couple",
+ "status": "clear",
+ "rule": "Section 10: salary is taxed wholly in the hands of the spouse who earned it. Income under every other head is divided equally between the spouses, whoever holds the asset. This spouse's total income is therefore own salary less the standard deduction (lower of Rs 75,000 and the salary, under section 202), plus half of the couple's house property income (rent less 30%), plus half of the couple's interest. It is rounded to the nearest Rs 10: paise are ignored, and a last figure of five or more goes up (section 516).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the income mentioned in clause (a) under each head of income other\n           than “Salaries” shall be divided equally between the husband and the\n           wife;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(d) where either the husband or the wife, has any income under the head\n           “Salaries”, that income shall be included in the total income of the spouse\n           who has actually earned it."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) ` 75000 or the salary, whichever is\n                                             less, where income-tax is computed\n                                             under section 202(1);"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) 30% of the annual value as determined under section 21;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "shall be rounded off to the nearest multiple of ` 10 ignoring\nany part of a rupee consisting of paise and thereafter if such amount is not a multiple\nof ten, then—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) such amount shall be increased to the next higher amount which is a\n           multiple of ten, if the last figure in that amount is five or more; or"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 0,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 925000,
+   "why": "Salary 1000000-75000=925000; half of interest 0 = 0; half of 70% of rent 0 = 0; total 925000, rounded 925000. Salary is not divided."
+  },
+  {
+   "inputs": {
+    "own_salary": 100000,
+    "own_interest": 0,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 25000,
+   "why": "Salary 100000-75000=25000; half of interest 0 = 0; half of 70% of rent 0 = 0; total 25000, rounded 25000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 50000,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 950000,
+   "why": "Salary 1000000-75000=925000; half of interest 50000 = 25000; half of 70% of rent 0 = 0; total 950000, rounded 950000. Half of own interest goes to the other spouse."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 0,
+    "own_rent": 0,
+    "spouse_interest": 50000,
+    "spouse_rent": 0
+   },
+   "expected": 950000,
+   "why": "Salary 1000000-75000=925000; half of interest 50000 = 25000; half of 70% of rent 0 = 0; total 950000, rounded 950000. Half of the other spouse's interest comes in."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 0,
+    "own_rent": 240000,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 1009000,
+   "why": "Salary 1000000-75000=925000; half of interest 0 = 0; half of 70% of rent 240000 = 84000; total 1009000, rounded 1009000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 0,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 360000
+   },
+   "expected": 1051000,
+   "why": "Salary 1000000-75000=925000; half of interest 0 = 0; half of 70% of rent 360000 = 126000; total 1051000, rounded 1051000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1500000,
+    "own_interest": 40000,
+    "own_rent": 240000,
+    "spouse_interest": 100000,
+    "spouse_rent": 120000
+   },
+   "expected": 1621000,
+   "why": "Salary 1500000-75000=1425000; half of interest 140000 = 70000; half of 70% of rent 360000 = 126000; total 1621000, rounded 1621000."
+  },
+  {
+   "inputs": {
+    "own_salary": 1500000,
+    "own_interest": 100000,
+    "own_rent": 120000,
+    "spouse_interest": 40000,
+    "spouse_rent": 240000
+   },
+   "expected": 1621000,
+   "why": "Salary 1500000-75000=1425000; half of interest 140000 = 70000; half of 70% of rent 360000 = 126000; total 1621000, rounded 1621000. Same total whichever spouse holds the assets."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 10008,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 930000,
+   "why": "Salary 1000000-75000=925000; half of interest 10008 = 5004; half of 70% of rent 0 = 0; total 930004, rounded 930000. Last figure 4 goes down."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 10010,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 930010,
+   "why": "Salary 1000000-75000=925000; half of interest 10010 = 5005; half of 70% of rent 0 = 0; total 930005, rounded 930010. Last figure 5 goes up."
+  },
+  {
+   "inputs": {
+    "own_salary": 1000000,
+    "own_interest": 10009,
+    "own_rent": 0,
+    "spouse_interest": 0,
+    "spouse_rent": 0
+   },
+   "expected": 930000,
+   "why": "Salary 1000000-75000=925000; half of interest 10009 = 5004.5; half of 70% of rent 0 = 0; total 930004.5, rounded 930000. Paise are ignored first, then the last figure 4 goes down."
+  },
+  {
+   "inputs": {
+    "own_salary": 2000000,
+    "own_interest": 30000,
+    "own_rent": 0,
+    "spouse_interest": 70000,
+    "spouse_rent": 600000
+   },
+   "expected": 2185000,
+   "why": "Salary 2000000-75000=1925000; half of interest 100000 = 50000; half of 70% of rent 600000 = 210000; total 2185000, rounded 2185000."
+  }
+ ],
+ "notes": [
+  "Section 10 names the State of Goa and the Union Territories of Dadra and Nagar Haveli and Daman and Diu; the question states that the system governs the couple.",
+  "The interest is taken as ordinary taxable interest with no costs deducted, and annual_rent as the annual value (not below the reasonable rent)."
+ ]
+}

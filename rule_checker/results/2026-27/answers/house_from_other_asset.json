@@ -1,0 +1,170 @@
+{
+ "id": "house_from_other_asset",
+ "status": "clear",
+ "rule": "Section 86: for a long-term asset other than a house, the whole gain is exempt if the new house costs at least the net consideration (sale price less selling costs); otherwise gain x cost of house / net consideration. The house must be bought within one year before or two years after the sale; its cost counts up to Rs 10 crore. No exemption if the person owns more than one house, other than the new one, on the date of sale.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) if the net consideration is more than the cost of the new asset, so much\n           of the capital gains as bears to the whole of the capital gains, the same\n           proportion as the cost of the new asset bears to the net consideration,\n           shall not be charged under section 67; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) if the net consideration is equal to or less than the cost of the new asset,\n           no capital gains shall be charged under section 67."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) within one year before, or two years after, the date of such transfer,\n           purchased, or has within three years after that date constructed, one\n           residential house in India (new asset),"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) owns more than one residential house, other than the new asset,\n                 on the date of transfer of the original asset; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(8) If the cost of the new asset exceeds ten crore rupees, the amount exceeding ten\ncrore rupees, shall not be taken into account for the purposes of sub-section (1)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(10) For the purposes of this section, “net consideration”means the full value of the\nconsideration received or accruing as a result of the transfer of the original asset"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 5000000,
+    "bought_on": "2026-12-01",
+    "other_houses_owned": 0
+   },
+   "expected": 3000000,
+   "why": "Gain 6000000 x cost of house 5000000 / sale price 10000000"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 10000000,
+    "bought_on": "2026-12-01",
+    "other_houses_owned": 0
+   },
+   "expected": 6000000,
+   "why": "Cost of house 10000000 is not below the sale price 10000000: whole gain 6000000"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 9900000,
+    "bought_on": "2026-12-01",
+    "other_houses_owned": 1
+   },
+   "expected": 5940000,
+   "why": "Gain 6000000 x cost of house 9900000 / sale price 10000000"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 12000000,
+    "bought_on": "2026-12-01",
+    "other_houses_owned": 1
+   },
+   "expected": 6000000,
+   "why": "Cost of house 12000000 is not below the sale price 10000000: whole gain 6000000"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 7000000,
+    "bought_on": "2026-12-01",
+    "other_houses_owned": 2
+   },
+   "expected": 0,
+   "why": "2 other houses owned on the date of sale, more than one: section 86(5) refuses the exemption"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 6000000,
+    "bought_on": "2025-08-01",
+    "other_houses_owned": 0
+   },
+   "expected": 3600000,
+   "why": "Gain 6000000 x cost of house 6000000 / sale price 10000000"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 6000000,
+    "bought_on": "2025-07-31",
+    "other_houses_owned": 0
+   },
+   "expected": 0,
+   "why": "House bought outside one year before to two years after 1 August 2026"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 6000000,
+    "bought_on": "2028-08-01",
+    "other_houses_owned": 1
+   },
+   "expected": 3600000,
+   "why": "Gain 6000000 x cost of house 6000000 / sale price 10000000"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 6000000,
+    "bought_on": "2028-08-02",
+    "other_houses_owned": 0
+   },
+   "expected": 0,
+   "why": "House bought outside one year before to two years after 1 August 2026"
+  },
+  {
+   "inputs": {
+    "sale_price": 150000000,
+    "cost": 30000000,
+    "spent": 120000000,
+    "bought_on": "2027-03-01",
+    "other_houses_owned": 0
+   },
+   "expected": 80000000,
+   "why": "Gain 120000000 x cost of house 100000000 / sale price 150000000"
+  },
+  {
+   "inputs": {
+    "sale_price": 100000000,
+    "cost": 20000000,
+    "spent": 110000000,
+    "bought_on": "2027-03-01",
+    "other_houses_owned": 0
+   },
+   "expected": 80000000,
+   "why": "Cost of house 100000000 is not below the sale price 100000000: whole gain 80000000"
+  },
+  {
+   "inputs": {
+    "sale_price": 10000000,
+    "cost": 4000000,
+    "spent": 6000000,
+    "bought_on": "2027-03-01",
+    "other_houses_owned": 1
+   },
+   "expected": 3600000,
+   "why": "Gain 6000000 x cost of house 6000000 / sale price 10000000"
+  }
+ ],
+ "notes": [
+  "Section 86(5) also needs the income of the extra house to be chargeable under 'Income from house property'. The inputs do not say; a house not used for the owner's business is assumed.",
+  "With a house bought in 2028 the question still says the price was paid by the date of the return, so it is treated as used in time and no deposit is needed.",
+  "The limits 1 August 2025 and 1 August 2028 are read as days inside the period."
+ ]
+}

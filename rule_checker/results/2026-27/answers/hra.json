@@ -1,0 +1,290 @@
+{
+ "id": "hra",
+ "status": "clear",
+ "rule": "Schedule III (Table: Sl. No. 11) with rule 279: in the old regime the exempt allowance is the least of (a) the allowance received, (b) rent paid less one-tenth of salary (nil if rent is not above it), and (c) 50% of salary for Mumbai, Kolkata, Delhi, Chennai, Hyderabad, Pune, Ahmedabad and Bengaluru, or 40% for any other place (here Jaipur and Lucknow). Salary is basic pay plus dearness allowance that the terms of employment provide for. In the new regime section 202(2)(a)(i) bars Sl. No. 11, so nothing is exempt.",
+ "quotes": [
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(a)        the actual amount of such allowance received by the assessee in respect of the relevant period; or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(b)        the amount by which the expenditure actually incurred by the assessee in payment of rent in respect of residential accommodation occupied by him\n           exceeds one-tenth of the amount of salary due to the assessee for the relevant period; or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "Mumbai, Kolkata, Delhi, Chennai, Hyderabad, Pune, Ahmedabad and Bengaluru.                                                       50%"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "Any other place.                                                                                                                 40%"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "\"salary\" includes dearness allowance, if provided for under the terms of employment, but excludes all other allowances and perquisites."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) For the purposes of sub-section (1), the total income of the assessee shall be\ncomputed—\n         (a) without any exemption or deduction under—\n              (i) Schedule III (Table: Sl. No. 5 or 6 or 7 or 8 or 11 or 17);"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Mumbai",
+    "basic_and_da": 1200000,
+    "hra_received": 700000,
+    "rent_paid": 900000
+   },
+   "expected": 600000,
+   "why": "Least of received 700000, rent less 10% of salary 780000, 50% of salary 600000 = 600000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Delhi",
+    "basic_and_da": 1200000,
+    "hra_received": 700000,
+    "rent_paid": 900000
+   },
+   "expected": 600000,
+   "why": "Least of received 700000, rent less 10% of salary 780000, 50% of salary 600000 = 600000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Kolkata",
+    "basic_and_da": 1200000,
+    "hra_received": 700000,
+    "rent_paid": 900000
+   },
+   "expected": 600000,
+   "why": "Least of received 700000, rent less 10% of salary 780000, 50% of salary 600000 = 600000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Chennai",
+    "basic_and_da": 1200000,
+    "hra_received": 700000,
+    "rent_paid": 900000
+   },
+   "expected": 600000,
+   "why": "Least of received 700000, rent less 10% of salary 780000, 50% of salary 600000 = 600000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Bengaluru",
+    "basic_and_da": 1200000,
+    "hra_received": 700000,
+    "rent_paid": 900000
+   },
+   "expected": 600000,
+   "why": "Least of received 700000, rent less 10% of salary 780000, 50% of salary 600000 = 600000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Hyderabad",
+    "basic_and_da": 1200000,
+    "hra_received": 700000,
+    "rent_paid": 900000
+   },
+   "expected": 600000,
+   "why": "Least of received 700000, rent less 10% of salary 780000, 50% of salary 600000 = 600000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Pune",
+    "basic_and_da": 1200000,
+    "hra_received": 700000,
+    "rent_paid": 900000
+   },
+   "expected": 600000,
+   "why": "Least of received 700000, rent less 10% of salary 780000, 50% of salary 600000 = 600000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Ahmedabad",
+    "basic_and_da": 1200000,
+    "hra_received": 700000,
+    "rent_paid": 900000
+   },
+   "expected": 600000,
+   "why": "Least of received 700000, rent less 10% of salary 780000, 50% of salary 600000 = 600000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Jaipur",
+    "basic_and_da": 1200000,
+    "hra_received": 700000,
+    "rent_paid": 900000
+   },
+   "expected": 480000,
+   "why": "Least of received 700000, rent less 10% of salary 780000, 40% of salary 480000 = 480000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Lucknow",
+    "basic_and_da": 1200000,
+    "hra_received": 700000,
+    "rent_paid": 900000
+   },
+   "expected": 480000,
+   "why": "Least of received 700000, rent less 10% of salary 780000, 40% of salary 480000 = 480000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "city": "Mumbai",
+    "basic_and_da": 1200000,
+    "hra_received": 700000,
+    "rent_paid": 900000
+   },
+   "expected": 0,
+   "why": "New regime: section 202(2)(a)(i) bars the exemption, so 0 (the old regime would give 600000)."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "city": "Jaipur",
+    "basic_and_da": 1200000,
+    "hra_received": 300000,
+    "rent_paid": 500000
+   },
+   "expected": 0,
+   "why": "New regime: section 202(2)(a)(i) bars the exemption, so 0 (the old regime would give 300000)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Mumbai",
+    "basic_and_da": 1200000,
+    "hra_received": 300000,
+    "rent_paid": 500000
+   },
+   "expected": 300000,
+   "why": "Least of received 300000, rent less 10% of salary 380000, 50% of salary 600000 = 300000. The allowance received is the least."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Bengaluru",
+    "basic_and_da": 1200000,
+    "hra_received": 500000,
+    "rent_paid": 360000
+   },
+   "expected": 240000,
+   "why": "Least of received 500000, rent less 10% of salary 240000, 50% of salary 600000 = 240000. The rent limb is the least."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Pune",
+    "basic_and_da": 1200000,
+    "hra_received": 300000,
+    "rent_paid": 119000
+   },
+   "expected": 0,
+   "why": "Least of received 300000, rent less 10% of salary 0, 50% of salary 600000 = 0. Rent just below, at and above one-tenth of salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Pune",
+    "basic_and_da": 1200000,
+    "hra_received": 300000,
+    "rent_paid": 120000
+   },
+   "expected": 0,
+   "why": "Least of received 300000, rent less 10% of salary 0, 50% of salary 600000 = 0. Rent just below, at and above one-tenth of salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Pune",
+    "basic_and_da": 1200000,
+    "hra_received": 300000,
+    "rent_paid": 125000
+   },
+   "expected": 5000,
+   "why": "Least of received 300000, rent less 10% of salary 5000, 50% of salary 600000 = 5000. Rent just below, at and above one-tenth of salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Hyderabad",
+    "basic_and_da": 1200000,
+    "hra_received": 599000,
+    "rent_paid": 900000
+   },
+   "expected": 599000,
+   "why": "Least of received 599000, rent less 10% of salary 780000, 50% of salary 600000 = 599000. Allowance around 50% of salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Hyderabad",
+    "basic_and_da": 1200000,
+    "hra_received": 600000,
+    "rent_paid": 900000
+   },
+   "expected": 600000,
+   "why": "Least of received 600000, rent less 10% of salary 780000, 50% of salary 600000 = 600000. Allowance around 50% of salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Hyderabad",
+    "basic_and_da": 1200000,
+    "hra_received": 601000,
+    "rent_paid": 900000
+   },
+   "expected": 600000,
+   "why": "Least of received 601000, rent less 10% of salary 780000, 50% of salary 600000 = 600000. Allowance around 50% of salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Lucknow",
+    "basic_and_da": 1200000,
+    "hra_received": 479000,
+    "rent_paid": 900000
+   },
+   "expected": 479000,
+   "why": "Least of received 479000, rent less 10% of salary 780000, 40% of salary 480000 = 479000. Allowance around 40% of salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Lucknow",
+    "basic_and_da": 1200000,
+    "hra_received": 480000,
+    "rent_paid": 900000
+   },
+   "expected": 480000,
+   "why": "Least of received 480000, rent less 10% of salary 780000, 40% of salary 480000 = 480000. Allowance around 40% of salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "city": "Lucknow",
+    "basic_and_da": 1200000,
+    "hra_received": 481000,
+    "rent_paid": 900000
+   },
+   "expected": 480000,
+   "why": "Least of received 481000, rent less 10% of salary 780000, 40% of salary 480000 = 480000. Allowance around 40% of salary."
+  }
+ ],
+ "notes": [
+  "Rule 279(1)(c) speaks of an assessee 'employed in the location', while the Table's heading is 'Location of residential accommodation'. The question gives only the city of the home, so the cases go by the home. The two could differ for a person who lives in one city and works in another.",
+  "The 50% list has eight cities. Bengaluru, Hyderabad, Pune and Ahmedabad are in it."
+ ]
+}

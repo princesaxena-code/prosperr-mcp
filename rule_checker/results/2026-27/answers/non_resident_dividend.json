@@ -1,0 +1,140 @@
+{
+ "id": "non_resident_dividend",
+ "status": "clear",
+ "rule": "A non-resident individual's dividend is taxed at 20% of the gross amount (section 207(1) Sl. 1). Section 202 is subject to Part E, so its slabs do not apply. No expense is deducted: section 207(5) bars it, and since 1 April 2026 section 93(2) allows nothing against any dividend. Age has no effect, and the section 156 rebate is for residents only.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.    Dividend [other than dividends specified against serial 20%\n          number 2]."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(5) No deduction in respect of any expenditure or allowance shall be allowed under\nsections 28 to 58, 60 and 61 and section 93 for computing income referred to in\nsub-sections (1) and (2)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "income or income from units of a Mutual Fund specified under Schedule VII (Table:\nSl. No. 20 or 21) or income from units of a specified company as referred to in section\n2(h) of the Unit Trust of India (Transfer of Undertaking and Repeal) Act, 2002 (58 of\n2002), no deduction shall be allowed.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "but subject to Parts A, B, E and this Part of this Chapter, the income-tax payable\nby a person"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "156.\t\t(1) An assessee, being an individual resident in India, shall be entitled to a\n\t\t\t\t\t deduction of 100% of income-tax payable or ` 12500, whichever is less,"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 20000,
+   "why": "20% of the whole dividend 100000; no nil slab, no rebate for a non-resident, loan interest 0 not deducted, age does not matter."
+  },
+  {
+   "inputs": {
+    "dividend": 400000,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 80000,
+   "why": "20% of the whole dividend 400000; no nil slab, no rebate for a non-resident, loan interest 0 not deducted, age does not matter."
+  },
+  {
+   "inputs": {
+    "dividend": 400010,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 80002,
+   "why": "20% of the whole dividend 400010; no nil slab, no rebate for a non-resident, loan interest 0 not deducted, age does not matter."
+  },
+  {
+   "inputs": {
+    "dividend": 300000,
+    "loan_interest": 0,
+    "age": 65
+   },
+   "expected": 60000,
+   "why": "20% of the whole dividend 300000; no nil slab, no rebate for a non-resident, loan interest 0 not deducted, age does not matter."
+  },
+  {
+   "inputs": {
+    "dividend": 500000,
+    "loan_interest": 0,
+    "age": 82
+   },
+   "expected": 100000,
+   "why": "20% of the whole dividend 500000; no nil slab, no rebate for a non-resident, loan interest 0 not deducted, age does not matter."
+  },
+  {
+   "inputs": {
+    "dividend": 1000000,
+    "loan_interest": 200000,
+    "age": 35
+   },
+   "expected": 200000,
+   "why": "20% of the whole dividend 1000000; no nil slab, no rebate for a non-resident, loan interest 200000 not deducted, age does not matter."
+  },
+  {
+   "inputs": {
+    "dividend": 1000000,
+    "loan_interest": 150000,
+    "age": 45
+   },
+   "expected": 200000,
+   "why": "20% of the whole dividend 1000000; no nil slab, no rebate for a non-resident, loan interest 150000 not deducted, age does not matter."
+  },
+  {
+   "inputs": {
+    "dividend": 1200000,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 240000,
+   "why": "20% of the whole dividend 1200000; no nil slab, no rebate for a non-resident, loan interest 0 not deducted, age does not matter."
+  },
+  {
+   "inputs": {
+    "dividend": 1250000,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 250000,
+   "why": "20% of the whole dividend 1250000; no nil slab, no rebate for a non-resident, loan interest 0 not deducted, age does not matter."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 150000,
+    "age": 35
+   },
+   "expected": 20000,
+   "why": "20% of the whole dividend 100000; no nil slab, no rebate for a non-resident, loan interest 150000 not deducted, age does not matter."
+  },
+  {
+   "inputs": {
+    "dividend": 2500000,
+    "loan_interest": 500000,
+    "age": 62
+   },
+   "expected": 500000,
+   "why": "20% of the whole dividend 2500000; no nil slab, no rebate for a non-resident, loan interest 500000 not deducted, age does not matter."
+  },
+  {
+   "inputs": {
+    "dividend": 5000000,
+    "loan_interest": 0,
+    "age": 35
+   },
+   "expected": 1000000,
+   "why": "20% of the whole dividend 5000000; no nil slab, no rebate for a non-resident, loan interest 0 not deducted, age does not matter."
+  }
+ ],
+ "notes": [
+  "The dividend is taken as ordinary dividend: not from an International Financial Services Centre unit (10%), not on Global Depository Receipts, and sections 212 to 217 not in play (their rate is also 20%)."
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "id": "old_shares",
+ "status": "clear",
+ "rule": "For listed shares under section 198 acquired before 1 February 2018 the cost is the higher of (a) actual cost and (b) the lower of the value on 31 January 2018 and the sale price (section 90(7)). For later purchases it is the actual cost. Gain = sale price less that cost, without indexation. The 2018 value can wipe out a gain but cannot create or increase a loss.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "sub-section (9)(a) and (b), in relation to a long-term capital asset, being an equity\nshare in a company or a unit of an equity oriented fund or a unit of a business trust\nreferred to in section 198, acquired before the 1st February, 2018, shall be higher of—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) lower of—\n             (i) the fair market value of such asset; and\n            (ii) the full value of consideration received or accruing as a result of\n                 the transfer of the capital asset."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) in a case where the capital asset is listed on any recognised stock\n                 exchange as on the 31st January, 2018, the highest price of the\n                 capital asset quoted on such exchange on that date;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "72. (1) Income chargeable under the head “Capital gains” shall be computed, by\n\t\t\t\t deducting from the full value of the consideration received or accruing as a\nresult of the transfer of the capital asset, the following amounts:—"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "bought_on": "2010-05-10",
+    "sale_price": 1000000,
+    "cost": 200000,
+    "value_31_jan_2018": 600000
+   },
+   "expected": 400000,
+   "why": "Acquired before 1 Feb 2018: cost = higher of 200000 and lower of (600000, 1000000) = 600000; 1000000-600000"
+  },
+  {
+   "inputs": {
+    "bought_on": "2010-05-10",
+    "sale_price": 500000,
+    "cost": 200000,
+    "value_31_jan_2018": 600000
+   },
+   "expected": 0,
+   "why": "Acquired before 1 Feb 2018: cost = higher of 200000 and lower of (600000, 500000) = 500000; 500000-500000"
+  },
+  {
+   "inputs": {
+    "bought_on": "2010-05-10",
+    "sale_price": 600000,
+    "cost": 200000,
+    "value_31_jan_2018": 600000
+   },
+   "expected": 0,
+   "why": "Acquired before 1 Feb 2018: cost = higher of 200000 and lower of (600000, 600000) = 600000; 600000-600000"
+  },
+  {
+   "inputs": {
+    "bought_on": "2010-05-10",
+    "sale_price": 605000,
+    "cost": 200000,
+    "value_31_jan_2018": 600000
+   },
+   "expected": 5000,
+   "why": "Acquired before 1 Feb 2018: cost = higher of 200000 and lower of (600000, 605000) = 600000; 605000-600000"
+  },
+  {
+   "inputs": {
+    "bought_on": "2010-05-10",
+    "sale_price": 150000,
+    "cost": 200000,
+    "value_31_jan_2018": 600000
+   },
+   "expected": -50000,
+   "why": "Acquired before 1 Feb 2018: cost = higher of 200000 and lower of (600000, 150000) = 200000; 150000-200000"
+  },
+  {
+   "inputs": {
+    "bought_on": "2015-05-10",
+    "sale_price": 900000,
+    "cost": 700000,
+    "value_31_jan_2018": 600000
+   },
+   "expected": 200000,
+   "why": "Acquired before 1 Feb 2018: cost = higher of 700000 and lower of (600000, 900000) = 700000; 900000-700000"
+  },
+  {
+   "inputs": {
+    "bought_on": "2015-05-10",
+    "sale_price": 500000,
+    "cost": 700000,
+    "value_31_jan_2018": 600000
+   },
+   "expected": -200000,
+   "why": "Acquired before 1 Feb 2018: cost = higher of 700000 and lower of (600000, 500000) = 700000; 500000-700000"
+  },
+  {
+   "inputs": {
+    "bought_on": "2015-05-10",
+    "sale_price": 650000,
+    "cost": 700000,
+    "value_31_jan_2018": 900000
+   },
+   "expected": -50000,
+   "why": "Acquired before 1 Feb 2018: cost = higher of 700000 and lower of (900000, 650000) = 700000; 650000-700000"
+  },
+  {
+   "inputs": {
+    "bought_on": "2018-01-31",
+    "sale_price": 1000000,
+    "cost": 300000,
+    "value_31_jan_2018": 500000
+   },
+   "expected": 500000,
+   "why": "Acquired before 1 Feb 2018: cost = higher of 300000 and lower of (500000, 1000000) = 500000; 1000000-500000"
+  },
+  {
+   "inputs": {
+    "bought_on": "2018-02-01",
+    "sale_price": 1000000,
+    "cost": 300000,
+    "value_31_jan_2018": 500000
+   },
+   "expected": 700000,
+   "why": "Acquired on or after 1 Feb 2018: actual cost 300000, the 2018 value plays no part; 1000000-300000"
+  },
+  {
+   "inputs": {
+    "bought_on": "2023-05-10",
+    "sale_price": 400000,
+    "cost": 700000,
+    "value_31_jan_2018": 500000
+   },
+   "expected": -300000,
+   "why": "Acquired on or after 1 Feb 2018: actual cost 700000, the 2018 value plays no part; 400000-700000"
+  },
+  {
+   "inputs": {
+    "bought_on": "2005-05-10",
+    "sale_price": 800000,
+    "cost": 100000,
+    "value_31_jan_2018": 650000
+   },
+   "expected": 150000,
+   "why": "Acquired before 1 Feb 2018: cost = higher of 100000 and lower of (650000, 800000) = 650000; 800000-650000"
+  }
+ ],
+ "notes": [
+  "The gain is given before the Rs 1,25,000 that section 198(2) leaves untaxed: that is part of the tax, not of the gain."
+ ]
+}

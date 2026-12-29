@@ -98,7 +98,8 @@ def deductions(p: dict, old: bool, age: int, gti: int) -> F:
     if old:
         nps = min(d["section_80ccd1"], rupee(F(sum(s["basic_plus_da"] for s in employed), 10)) if employed else rupee(F(gti, 5)))
         total += min(150000, d["section_80c"] + nps) + min(50000, d["section_80ccd1b"]) + health(d, age >= 60 or d["self_family_has_senior"])
-        total += FLAT[d["section_80dd"]] + FLAT[d["section_80u"]] + min(d["section_80ddb"], 100000 if d["section_80ddb_patient_senior"] else 40000)
+        total += FLAT[d["section_80dd"]] if p["income_year"] == "2025-26" else min(FLAT[d["section_80dd"]], d["section_80dd_spent"])  # s.127: "up to"
+        total += FLAT[d["section_80u"]] + min(d["section_80ddb"], 100000 if d["section_80ddb_patient_senior"] else 40000)
         total += d["section_80e"] + min(150000, d["section_80eeb"]) + d["section_80gga"] + d["section_80ggc"]
         total += min(50000, o["savings_interest"] + o["deposit_interest"]) if age >= 60 else min(10000, o["savings_interest"])
         rent = 0 if any(s["hra_received"] for s in p["salaries"]) else d["rent_paid_80gg"]

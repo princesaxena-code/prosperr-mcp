@@ -2,6 +2,7 @@
 from prosperr.common import RULES
 from prosperr.engine import residential_status
 from prosperr.itr2.residence import Stay
+from prosperr.years import current_year
 
 from .base import OLD, ORDINARY, SOLD, Rule, interest, itr1, itr2
 
@@ -48,7 +49,7 @@ def _surcharge(total_income):
 
 
 def _residence(**facts):
-    return residential_status(Stay(**facts))["residence"]
+    return residential_status(Stay(income_year=current_year(), **facts))["residence"]
 
 
 TRIAL = [

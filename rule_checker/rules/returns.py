@@ -2,13 +2,12 @@
 from prosperr.common import RULES
 from prosperr.engine import compute_itr1, compute_revised_return, compute_updated_return
 from prosperr.interest import TaxPosition, interest_and_fee
-from prosperr.itr2.models import Itr2Taxpayer
-from prosperr.models import RevisedReturn, Taxpayer, UpdatedReturn
+from prosperr.models import RevisedReturn, UpdatedReturn
 
-from .base import ORDINARY, PERSON, RESIDENT, Rule, born, interest, itr2
+from .base import ORDINARY, PERSON, RESIDENT, Fixed, Rule, born, in_this_year, interest, itr2, person, person2
 
 S = RULES["sources"]
-PAID = {"paid_10_june": "2025-06-10", "paid_10_september": "2025-09-10", "paid_10_december": "2025-12-10", "paid_10_march": "2026-03-10"}
+PAID = {"paid_10_june": Fixed("2025-06-10"), "paid_10_september": Fixed("2025-09-10"), "paid_10_december": Fixed("2025-12-10"), "paid_10_march": Fixed("2026-03-10")}
 ADVANCE = {name: f"advance tax paid on {on}" for name, on in PAID.items()}
 
 
@@ -16,17 +15,17 @@ def _paid(facts: dict) -> list[dict]:
     return [dict(paid_on=on, amount=facts[name]) for name, on in PAID.items() if facts.get(name)]
 
 
-def _charges(tax: int, tds: int, filed_on: str = "2026-07-20", age: int = 35, advance=(), later=()) -> dict:
-    t = Taxpayer(date_of_birth=born(age), filing_date=filed_on, tds_tcs=tds, advance_tax=list(advance), self_assessment_tax=list(later))
+def _charges(tax: int, tds: int, filed_on: str = Fixed("2026-07-20"), age: int = 35, advance=(), later=()) -> dict:
+    t = person(date_of_birth=born(age), filing_date=filed_on, tds_tcs=tds, advance_tax=list(advance), self_assessment_tax=list(later))
     return interest_and_fee(t, TaxPosition(tax=tax, tax_by_instalment=lambda i: tax, age=age, total_income=3000000, gti=3000000, exemption=400000))
 
 
 def _late_interest(tax, tax_deducted, advance_paid, filed_on):
-    return _charges(tax, tax_deducted, filed_on, 70, [dict(paid_on="2026-03-10", amount=advance_paid)])["interest_234A"]
+    return _charges(tax, tax_deducted, filed_on, 70, [dict(paid_on=Fixed("2026-03-10"), amount=advance_paid)])["interest_234A"]
 
 
 def _short_advance(tax, tax_deducted, advance_paid, age, filed_on):
-    return _charges(tax, tax_deducted, filed_on, age, [dict(paid_on="2026-03-10", amount=advance_paid)])["interest_234B"]
+    return _charges(tax, tax_deducted, filed_on, age, [dict(paid_on=Fixed("2026-03-10"), amount=advance_paid)])["interest_234B"]
 
 
 def _instalments(tax, tax_deducted, **paid):
@@ -34,7 +33,7 @@ def _instalments(tax, tax_deducted, **paid):
 
 
 def _instalments_with_gain(gain, gain_on, **paid):
-    share = dict(kind="listed_equity", bought_on="2025-04-02", sold_on=gain_on, sale_price=gain, cost=0)
+    share = dict(kind="listed_equity", bought_on=Fixed("2025-04-02"), sold_on=gain_on, sale_price=gain, cost=0)
     return itr2("new", sales=[share], advance_tax=_paid(paid), **interest(2400000))["interest_234C"]
 
 
@@ -43,7 +42,7 @@ def _after_payment(tax, paid_before_filing, paid_on, filed_on):
 
 
 def _who_must_file(age, gross_total_income, tax_deducted):
-    return itr2("new", date_of_birth=born(age), filing_date="2026-10-10", tds_tcs=tax_deducted, **interest(gross_total_income))["fee_234F"]
+    return itr2("new", date_of_birth=born(age), filing_date=Fixed("2026-10-10"), tds_tcs=tax_deducted, **interest(gross_total_income))["fee_234F"]
 
 
 FACTS = {
@@ -56,18 +55,18 @@ FACTS = {
 
 
 def _itr1_facts(fact):
-    return compute_itr1(Taxpayer(**PERSON, salaries=[dict(gross_salary=1000000)], **FACTS[fact]))["eligible"]
+    return compute_itr1(person(salaries=[dict(gross_salary=1000000)], **FACTS[fact]))["eligible"]
 
 
 def _old_regime(kind, original_regime, filed_on):
     if kind == "first":
         return itr2("old", filing_date=filed_on, **interest(1000000))["usable"]
-    t = Itr2Taxpayer(**PERSON, **interest(1000000))
+    t = person2(**interest(1000000))
     return compute_revised_return(t, RevisedReturn(filing_date=filed_on, original_regime=original_regime))["old_regime"]["usable"]
 
 
 def _revised_fee(filed_on, total_income):
-    t = Itr2Taxpayer(**PERSON, **interest(total_income))
+    t = person2(**interest(total_income))
     return compute_revised_return(t, RevisedReturn(filing_date=filed_on, original_regime="new"))["new_regime"]["fee_234I"]
 
 
@@ -78,8 +77,8 @@ def _net(income: int) -> int:
 def _updated(filed_on: str, earlier_income: int, income: int, **more) -> dict:
     """The earlier return was filed on time and its tax was all deducted at source."""
     before = _net(earlier_income)
-    t = Itr2Taxpayer(**PERSON | {"date_of_birth": born(70)}, tds_tcs=before, **interest(income))
-    return compute_updated_return(t, UpdatedReturn(filing_date=filed_on, earlier_return=dict(filing_date=PERSON["filing_date"], regime="new", net_tax=before), **more))
+    t = person2(date_of_birth=born(70), tds_tcs=before, **interest(income))
+    return compute_updated_return(t, UpdatedReturn(**in_this_year(dict(filing_date=filed_on, earlier_return=dict(filing_date=PERSON["filing_date"], regime="new", net_tax=before)) | more)))
 
 
 def _additional_tax(filed_on, in_reply_to_section_148_notice):
@@ -93,7 +92,7 @@ BARS = {"none": {}, "survey_under_133A": dict(search_survey_or_seizure=True), "r
 
 
 def _updated_allowed(earlier_income, correct_income, fact):
-    return _updated("2027-06-10", earlier_income, correct_income, **BARS[fact])["eligible"]
+    return _updated(Fixed("2027-06-10"), earlier_income, correct_income, **BARS[fact])["eligible"]
 
 
 RETURNS = [

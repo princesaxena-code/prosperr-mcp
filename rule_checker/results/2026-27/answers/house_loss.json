@@ -1,0 +1,165 @@
+{
+ "id": "house_loss",
+ "status": "unclear",
+ "rule": "Old regime: a house property loss is set off against income under other heads, salary included, up to Rs 2,00,000 (section 109(1)(b)); the rest is carried forward for up to eight tax years, only against house property income (section 110). New regime: none is set off against another head (section 202(2)(b)(ii)). As section 202(3) is worded, the loss referred to in section 202(2)(b), which now includes that house property loss, is treated as given full effect and gets no deduction in a later year, so nothing is carried forward. This last point can be read in two ways.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) loss under the head “Income from house property” shall be set off to the\n           extent of ` 200000 against income under any other head."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "head as per section 109, so much of the loss not so set off or the whole loss, as the\ncase may be, shall be carried forward to the following tax year and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) No loss shall be carried forward under this section for more than eight tax years\nimmediately succeeding the tax year for which the loss was first computed."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) any loss under the head “Income from house property” with any\n                   other head of income; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The loss and depreciation referred to in sub-section (2)(b) shall be deemed to\nhave been given full effect to and no further deduction for such loss or depreciation\nshall be allowed for any subsequent year."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "set_off",
+    "salary": 1000000,
+    "loan_interest": 199000
+   },
+   "expected": 199000,
+   "why": "Set off: lower of 199000 and 200000 = 199000. Carried forward: 199000 - 199000 = 0."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "set_off",
+    "salary": 1000000,
+    "loan_interest": 200000
+   },
+   "expected": 200000,
+   "why": "Set off: lower of 200000 and 200000 = 200000. Carried forward: 200000 - 200000 = 0."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "set_off",
+    "salary": 1000000,
+    "loan_interest": 201000
+   },
+   "expected": 200000,
+   "why": "Set off: lower of 201000 and 200000 = 200000. Carried forward: 201000 - 200000 = 1000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "set_off",
+    "salary": 1000000,
+    "loan_interest": 250000
+   },
+   "expected": 200000,
+   "why": "Set off: lower of 250000 and 200000 = 200000. Carried forward: 250000 - 200000 = 50000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "carried_forward",
+    "salary": 1000000,
+    "loan_interest": 199000
+   },
+   "expected": 0,
+   "why": "Set off: lower of 199000 and 200000 = 199000. Carried forward: 199000 - 199000 = 0."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "carried_forward",
+    "salary": 1000000,
+    "loan_interest": 200000
+   },
+   "expected": 0,
+   "why": "Set off: lower of 200000 and 200000 = 200000. Carried forward: 200000 - 200000 = 0."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "carried_forward",
+    "salary": 1000000,
+    "loan_interest": 201000
+   },
+   "expected": 1000,
+   "why": "Set off: lower of 201000 and 200000 = 200000. Carried forward: 201000 - 200000 = 1000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "carried_forward",
+    "salary": 1000000,
+    "loan_interest": 250000
+   },
+   "expected": 50000,
+   "why": "Set off: lower of 250000 and 200000 = 200000. Carried forward: 250000 - 200000 = 50000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "asked": "set_off",
+    "salary": 510000,
+    "loan_interest": 600000
+   },
+   "expected": 200000,
+   "why": "Set off: lower of 600000 and 200000 = 200000. Carried forward: 600000 - 200000 = 400000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "asked": "set_off",
+    "salary": 1000000,
+    "loan_interest": 150000
+   },
+   "expected": 0,
+   "why": "Section 202(2)(b)(ii) bars set-off against another head."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "asked": "set_off",
+    "salary": 1000000,
+    "loan_interest": 250000
+   },
+   "expected": 0,
+   "why": "Section 202(2)(b)(ii) bars set-off against another head."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "asked": "carried_forward",
+    "salary": 1000000,
+    "loan_interest": 150000
+   },
+   "expected": 0,
+   "why": "Section 202(3), read as written, treats the loss as given full effect: 0. On the other reading (see notes) it would be 150000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "asked": "carried_forward",
+    "salary": 1000000,
+    "loan_interest": 250000
+   },
+   "expected": 0,
+   "why": "Section 202(3), read as written, treats the loss as given full effect: 0. On the other reading (see notes) it would be 250000."
+  }
+ ],
+ "notes": [
+  "UNCLEAR, new regime with asked = carried_forward only (two cases). Reading 1, used in the expected values: section 202(3) covers the whole of sub-section (2)(b), so also item (ii), and nothing is carried forward. Reading 2: section 202(3) is aimed at losses and depreciation of earlier years in item (i), section 202(2)(b)(ii) bars only set-off against other heads, and section 110 carries the whole loss forward; the expected values would then be 150000 and 250000.",
+  "Nothing in the folder settles it: neither the Finance Act, 2026 nor the Rules touch section 202(3).",
+  "The old-regime cases and the new-regime set_off cases are clear.",
+  "A carry-forward also needs a return filed on time, which the question states."
+ ]
+}

@@ -1,5 +1,5 @@
 """One warning where the department's portal works out another total than the Act gives. The result keeps the Act's figures.
-rule_checker/FINDINGS.md has the passages."""
+rule_checker/results/2025-26/FINDINGS.md has the passages."""
 from .common import RULES, to_date
 from .models import CommonFacts
 

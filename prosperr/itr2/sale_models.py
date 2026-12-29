@@ -27,8 +27,8 @@ class Reinvestment(Base):
     section: Literal["54", "54B", "54EC", "54F", "115F"] = Field(description="54: a house sold, another house in India. 54B: farm land. 54EC: NHAI, REC or other notified bonds, for land or buildings. 54F: any other long-term asset sold, a house in India. 115F: non-resident Indian's foreign exchange asset, sold under special_section 115E.")
     spent: Rupees = Field(0, description="Spent on the new asset up to the filing date.")
     deposited: Rupees = Field(0, description="Put in the Capital Gains Account Scheme before filing and by the due date, 31 Jul (54, 54B, 54F). A later deposit does not count.")
-    bought_on: date | None = Field(None, description="Date the new asset was bought or the bonds were allotted. Leave empty if only a deposit was made.")
-    constructed: bool = Field(False, description="The new house is built, not bought: 3 years allowed instead of 2.")
+    bought_on: date | None = Field(None, description="Date the new asset was bought or the bonds were allotted. For a house that is built, the date it was or will be finished. Leave empty if only a deposit was made.")
+    constructed: bool = Field(False, description="The new house is built, not bought: it must be finished after the sale and within 3 years of it.")
     two_houses: bool = Field(False, description="s.54 only: two houses bought. Allowed once in a lifetime, for a gain up to Rs 2 crore.")
     owned_more_than_one_house: bool = Field(False, description="s.54F: owned more than one other house on the date of sale. The exemption is then not allowed.")
 

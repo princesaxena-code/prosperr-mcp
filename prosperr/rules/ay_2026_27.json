@@ -144,7 +144,9 @@
     "non_resident_years": 9,
     "days_in_seven_years": 729
   },
-  "minimum_tax": {"percent": 18.5, "income_limit": 2000000, "credit_years": 15},
+  "minimum_tax": {"percent": 18.5, "income_limit": 2000000, "credit_years": 15, "credit_in_new_regime": false},
+  "award_for_land_is_exempt": false,
+  "fpi_government_securities_exempt": false,
   "losses": {"against_winnings": true, "years_forward": {"house_property": 8, "short_term": 8, "long_term": 8, "race_horses": 4}},
   "deductions": {
     "80c_group_cap": 150000,
@@ -162,6 +164,7 @@
     "80ddb_cap_senior": 100000,
     "disability": 75000,
     "severe_disability": 125000,
+    "80dd_is_flat": true,
     "80ee_cap": 50000,
     "80eea_cap": 150000,
     "80eeb_cap": 150000,

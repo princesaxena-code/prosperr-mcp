@@ -50,22 +50,23 @@ Where the department's tools and the Act differ, the engine follows the Act:
 
 The portal works out some figures by itself, and not always as the Act says. The result keeps the Act's figures, and a warning gives the portal's
 total and the reason (`prosperr/act_differences.py`): the Rs 12 lakh rebate limit with gains or other income at special rates, earlier minimum tax
-credit, family pension in the new regime, losses against winnings, and interest u/s 234A and 234C. `rule_checker/FINDINGS.md` lists them with examples.
+credit, family pension in the new regime, losses against winnings, and interest u/s 234A and 234C. `rule_checker/results/2025-26/FINDINGS.md` lists them with examples.
 `prosperr/basis.py` runs the engine as on the portal; the tests against the department's utilities use that.
 
 Not supported: document reading, filing JSON, interest u/s 234D on excess refunds.
 
 ## A second opinion on the rules
 
-`rule_checker/` has an agent read only the law, work out what a rule should give, and compares that with the engine. It covers 75 rules;
-the result is in `rule_checker/REPORT.md`, and what we make of each difference in `rule_checker/FINDINGS.md`. No client data is used.
+`rule_checker/` has an agent read only the law, work out what a rule should give, and compares that with the engine. It covers 75 rules for
+2025-26 and 74 for 2026-27. `rule_checker/results/` has a folder for each year: `REPORT.md` is the result, and `FINDINGS.md` is what we make of each difference. No client data is used.
 
-1. `.venv/bin/python -m rule_checker prepare FOLDER`: a new folder outside the project, with the law and the questions, and nothing of ours.
+1. `.venv/bin/python -m rule_checker prepare 2026-27 FOLDER`: a new folder outside the project, with the law and the questions, and nothing of ours.
 2. In Claude Code, ask the `rule-checker` agent to answer the questions in that folder. It is told to stay in it, but nothing forces it to: look at the files it opened.
-3. Copy the folder's `answers/` to `rule_checker/answers/` and run `.venv/bin/python -m rule_checker check`. It also plants known mistakes in the
+3. Copy the folder's `answers/` to `rule_checker/results/2026-27/answers/` and run `.venv/bin/python -m rule_checker check 2026-27`. It also plants known mistakes in the
    engine for a moment, to see whether the agent's cases notice them.
 
-To add a rule, put its question in the right file of `rule_checker/rules/`, without giving away our reading, and at least one mistake in `planted.py`. When a rule
+To add a rule, put its question in the right file of `rule_checker/rules/`, without giving away our reading, and at least one mistake in `planted.py`.
+`rules/next_year.py` moves the questions to 2026-27. When a rule
 changes, ask the agent again. The agent is an AI too: a match is not a sign-off by a chartered accountant.
 
 ## Drafts, questions and doubts

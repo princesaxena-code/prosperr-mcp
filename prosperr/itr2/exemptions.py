@@ -36,7 +36,9 @@ def _why_not(s: Sale, x: Reinvestment, gain: int, long_term: bool) -> str | None
     if x.bought_on:
         first = add_months(s.sold_on, -12) if x.section in ("54", "54F") and not x.constructed else s.sold_on
         months = {"54EC": 6, "115F": 6, "54B": 24}.get(x.section, 36 if x.constructed else 24)
-        if not (x.constructed or first <= x.bought_on) or x.bought_on > add_months(s.sold_on, months):
+        if x.constructed and x.bought_on <= s.sold_on:
+            return "the new house was built before the sale. Only a house that is bought may come first: one that is built must be finished in the three years after the sale"
+        if not first <= x.bought_on <= add_months(s.sold_on, months):
             return "the new asset was not bought within the time allowed"
     return None
 

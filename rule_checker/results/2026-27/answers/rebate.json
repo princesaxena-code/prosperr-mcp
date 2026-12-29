@@ -1,0 +1,158 @@
+{
+ "id": "rebate",
+ "status": "clear",
+ "rule": "s.156(2): new regime resident. Total income up to 12,00,000: rebate is the lower of the tax and 60,000, so nothing is left. Above 12,00,000: if the tax exceeds the income over 12,00,000, the rebate is that difference, so the tax left equals the income over 12,00,000. Otherwise no rebate; the relief ends near 12,70,588. It never exceeds the tax at s.202(1) rates.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "deduction of 100% of income-tax payable or ` 12500, whichever is less,"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "chargeable on the total income for any tax year if such total income does not exceed\n` 500000."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) the income does not exceed twelve lakh rupees, 100% of the income-tax\n           payable or ` 60000, whichever is less;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the total income exceeds twelve lakh rupees and the income-tax payable\n           on such total income exceeds the amount by which the total income is in\n           excess of twelve lakh rupees, an amount equal to the amount by which"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The deduction under sub-section (2), shall not exceed income-tax payable as per\nthe rates provided in section 202(1)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000   "
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "total_income": 390000
+   },
+   "expected": 0,
+   "why": "tax 0; within 12 lakh, rebate 0"
+  },
+  {
+   "inputs": {
+    "total_income": 400010
+   },
+   "expected": 0,
+   "why": "tax 0.50; within 12 lakh, rebate 0.50"
+  },
+  {
+   "inputs": {
+    "total_income": 750000
+   },
+   "expected": 0,
+   "why": "tax 17500; within 12 lakh, rebate 17500"
+  },
+  {
+   "inputs": {
+    "total_income": 800000
+   },
+   "expected": 0,
+   "why": "tax 20000; within 12 lakh, rebate 20000"
+  },
+  {
+   "inputs": {
+    "total_income": 1199990
+   },
+   "expected": 0,
+   "why": "tax 59999; within 12 lakh, rebate 59999"
+  },
+  {
+   "inputs": {
+    "total_income": 1200000
+   },
+   "expected": 0,
+   "why": "tax 60000; within 12 lakh, rebate 60000"
+  },
+  {
+   "inputs": {
+    "total_income": 1200010
+   },
+   "expected": 10,
+   "why": "tax 60001.50; over 12 lakh by 10, rebate 59991.50"
+  },
+  {
+   "inputs": {
+    "total_income": 1210000
+   },
+   "expected": 10000,
+   "why": "tax 61500; over 12 lakh by 10000, rebate 51500"
+  },
+  {
+   "inputs": {
+    "total_income": 1270000
+   },
+   "expected": 70000,
+   "why": "tax 70500; over 12 lakh by 70000, rebate 500"
+  },
+  {
+   "inputs": {
+    "total_income": 1270580
+   },
+   "expected": 70580,
+   "why": "tax 70587; over 12 lakh by 70580, rebate 7"
+  },
+  {
+   "inputs": {
+    "total_income": 1270590
+   },
+   "expected": 70589,
+   "why": "tax 70588.50; over 12 lakh by 70590, rebate 0"
+  },
+  {
+   "inputs": {
+    "total_income": 1275000
+   },
+   "expected": 71250,
+   "why": "tax 71250; over 12 lakh by 75000, rebate 0"
+  },
+  {
+   "inputs": {
+    "total_income": 1300000
+   },
+   "expected": 75000,
+   "why": "tax 75000; over 12 lakh by 100000, rebate 0"
+  },
+  {
+   "inputs": {
+    "total_income": 2500000
+   },
+   "expected": 330000,
+   "why": "tax 330000; over 12 lakh by 1300000, rebate 0"
+  }
+ ],
+ "notes": [
+  "s.156(2)(a) says 'the income', clause (b) 'the total income'. Here they are the same amount."
+ ]
+}

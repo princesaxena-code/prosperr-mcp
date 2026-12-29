@@ -1,0 +1,154 @@
+{
+ "id": "crypto",
+ "status": "clear",
+ "rule": "Income from the transfer of a virtual digital asset is taxed at 30% (section 194(1), Table, Sl. No. 4). Only the cost of acquisition is deducted; no other expense and no set-off of any loss is allowed, so a loss on one crypto-currency does not reduce the gain on another. The interest of 20,00,000 uses up the basic exemption and rules out the rebate for total income up to 12,00,000, so neither touches the crypto tax.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.      Any person.   Any income from the 30%         (a) No deduction in"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "penditure (other\n                                                            than cost of ac-\n                                                            quisition, if any)"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(d) any crypto-asset being a digital representation of value that relies"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "for the purposes of sub-section (1) (Table: Sl. No. 4), the term “transfer” as\n          defined in section 2(109), shall apply to any virtual digital asset, whether\n          capital asset or not."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "set off of any loss\n                                                            shall be allowed\n                                                            to the assessee\n                                                            under any provi-"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) no set off of loss\n                                                            from transfer of\n                                                            the virtual dig-\n                                                            ital asset com-\n                                                            puted herein"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000                                                              Nil"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) the income does not exceed twelve lakh rupees, 100% of the income-tax"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "price_1": 500000,
+    "cost_1": 300000,
+    "price_2": 400000,
+    "cost_2": 250000,
+    "exchange_fees": 0
+   },
+   "expected": 105000,
+   "why": "Taxable 200000 + 150000 = 350000; 30%. Two gains"
+  },
+  {
+   "inputs": {
+    "price_1": 500000,
+    "cost_1": 300000,
+    "price_2": 200000,
+    "cost_2": 300000,
+    "exchange_fees": 0
+   },
+   "expected": 60000,
+   "why": "Taxable 200000 + 0 = 200000; 30%. The loss of 1,00,000 on the second is not set off"
+  },
+  {
+   "inputs": {
+    "price_1": 200000,
+    "cost_1": 300000,
+    "price_2": 500000,
+    "cost_2": 300000,
+    "exchange_fees": 0
+   },
+   "expected": 60000,
+   "why": "Taxable 0 + 200000 = 200000; 30%. Same with the loss on the first"
+  },
+  {
+   "inputs": {
+    "price_1": 500000,
+    "cost_1": 300000,
+    "price_2": 400000,
+    "cost_2": 250000,
+    "exchange_fees": 10000
+   },
+   "expected": 105000,
+   "why": "Taxable 200000 + 150000 = 350000; 30%. Fees are not deductible: only the cost of acquisition is"
+  },
+  {
+   "inputs": {
+    "price_1": 500000,
+    "cost_1": 300000,
+    "price_2": 200000,
+    "cost_2": 300000,
+    "exchange_fees": 5000
+   },
+   "expected": 60000,
+   "why": "Taxable 200000 + 0 = 200000; 30%. Neither the loss nor the fees count"
+  },
+  {
+   "inputs": {
+    "price_1": 100000,
+    "cost_1": 300000,
+    "price_2": 200000,
+    "cost_2": 250000,
+    "exchange_fees": 2000
+   },
+   "expected": 0,
+   "why": "Taxable 0 + 0 = 0; 30%. Two losses: no tax, and no set-off against interest"
+  },
+  {
+   "inputs": {
+    "price_1": 300000,
+    "cost_1": 300000,
+    "price_2": 250000,
+    "cost_2": 250000,
+    "exchange_fees": 3000
+   },
+   "expected": 0,
+   "why": "Taxable 0 + 0 = 0; 30%. No gain; fees make no loss"
+  },
+  {
+   "inputs": {
+    "price_1": 300100,
+    "cost_1": 300000,
+    "price_2": 100000,
+    "cost_2": 100000,
+    "exchange_fees": 0
+   },
+   "expected": 30,
+   "why": "Taxable 100 + 0 = 100; 30%. Smallest gain is taxed: no threshold"
+  },
+  {
+   "inputs": {
+    "price_1": 400000,
+    "cost_1": 0,
+    "price_2": 100000,
+    "cost_2": 50000,
+    "exchange_fees": 0
+   },
+   "expected": 135000,
+   "why": "Taxable 400000 + 50000 = 450000; 30%. No cost for the first: whole price is taxed"
+  },
+  {
+   "inputs": {
+    "price_1": 3000000,
+    "cost_1": 1000000,
+    "price_2": 1500000,
+    "cost_2": 2500000,
+    "exchange_fees": 20000
+   },
+   "expected": 600000,
+   "why": "Taxable 2000000 + 0 = 2000000; 30%. Large gain and large loss: still flat 30% on 20,00,000"
+  }
+ ],
+ "notes": [
+  "The table has narrow columns, so the words on losses ('set off of any loss shall be allowed ... in computing the income referred to in column C') run over many lines; they are in Sl. No. 4, column E, (a) and (b)."
+ ]
+}

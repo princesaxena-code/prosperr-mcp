@@ -1,0 +1,178 @@
+{
+ "id": "savings",
+ "status": "clear",
+ "rule": "Section 123: the total of the sums listed in Schedule XV paid in the year, up to Rs 1,50,000. Own NPS contribution is one of those sums (Schedule XV paragraph 1(y)), but for an employee only up to 10% of salary (basic pay plus dearness allowance where the terms of employment count it). Section 124(3): a further own NPS payment is deductible up to Rs 50,000, on top of section 123, for an amount not already deducted under section 123. There is no 10% limit on it.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "123.\t\tAn individual or a Hindu undivided family, shall be allowed a deduction\n\t\t\t\tof the whole of the amount paid or deposited in the tax year, being the aggre-\ngate of the sums enumerated in Schedule XV, as does not exceed ` 150000, while\ncomputing the total income for that year, subject to the conditions specified in that\nSchedule."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(y) contribution made by an individual to a pension scheme notified by the\n            Central Government, to the extent of––"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) 10% of salary, including dearness allowance, if the terms of employ-\n                  ment so provide, but excluding all other allowances and perqui-\n                  sites, during the tax year in the case of an employee of the Central\n                  Government or any other employer; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) An assessee referred to in sub-section (1), or any other assessee, being an indi-\nvidual, shall be allowed a deduction not exceeding ` 50000, in computation of his\ntotal income of the whole of the amount paid or deposited in the tax year by such\nindividual in his account under a pension scheme notified or as may be notified by\nthe Central Government."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(5) No deduction under sub-sections (3) and (4) shall be allowed in respect of the\namount on which a deduction has been claimed and allowed under section 123."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) “salary” includes dearness allowance, if the terms of employment so\n           provide, but excludes all other allowances and perquisites."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "basic_and_da": 1000000,
+    "investments": 100000,
+    "own_nps": 49000,
+    "extra_own_nps": 0
+   },
+   "expected": 149000,
+   "why": "NPS 49,000 is within 10% of 10,00,000; 1,00,000 + 49,000 = 1,49,000, below 1,50,000."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1000000,
+    "investments": 100000,
+    "own_nps": 50000,
+    "extra_own_nps": 50000
+   },
+   "expected": 200000,
+   "why": "1,00,000 + 50,000 = 1,50,000, exactly the limit; extra 50,000 at its limit; total 2,00,000."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1000000,
+    "investments": 101000,
+    "own_nps": 50000,
+    "extra_own_nps": 0
+   },
+   "expected": 150000,
+   "why": "1,51,000 limited to 1,50,000."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1000000,
+    "investments": 165000,
+    "own_nps": 0,
+    "extra_own_nps": 0
+   },
+   "expected": 150000,
+   "why": "1,65,000 limited to 1,50,000."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 600000,
+    "investments": 20000,
+    "own_nps": 59000,
+    "extra_own_nps": 0
+   },
+   "expected": 79000,
+   "why": "10% of 6,00,000 = 60,000; 59,000 is within it; 20,000 + 59,000."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 600000,
+    "investments": 20000,
+    "own_nps": 60000,
+    "extra_own_nps": 0
+   },
+   "expected": 80000,
+   "why": "NPS exactly 10% of salary; 20,000 + 60,000."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 600000,
+    "investments": 20000,
+    "own_nps": 61000,
+    "extra_own_nps": 0
+   },
+   "expected": 80000,
+   "why": "NPS limited to 60,000; 20,000 + 60,000."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 600000,
+    "investments": 20000,
+    "own_nps": 90000,
+    "extra_own_nps": 10000
+   },
+   "expected": 90000,
+   "why": "NPS limited to 60,000 (not 14% or 20%); 80,000 under section 123 + 10,000 under section 124(3)."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 2000000,
+    "investments": 0,
+    "own_nps": 210000,
+    "extra_own_nps": 0
+   },
+   "expected": 150000,
+   "why": "NPS limited to 10% = 2,00,000, then section 123 to 1,50,000."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1200000,
+    "investments": 150000,
+    "own_nps": 0,
+    "extra_own_nps": 49000
+   },
+   "expected": 199000,
+   "why": "1,50,000 + 49,000."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1200000,
+    "investments": 150000,
+    "own_nps": 0,
+    "extra_own_nps": 51000
+   },
+   "expected": 200000,
+   "why": "1,50,000 + 50,000 (limit of section 124(3))."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1200000,
+    "investments": 150000,
+    "own_nps": 40000,
+    "extra_own_nps": 70000
+   },
+   "expected": 200000,
+   "why": "Section 123: 1,90,000 limited to 1,50,000. Section 124(3): 70,000 limited to 50,000."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 300000,
+    "investments": 50000,
+    "own_nps": 0,
+    "extra_own_nps": 50000
+   },
+   "expected": 100000,
+   "why": "The extra payment is above 10% of salary (30,000), but section 124(3) has no such limit; 50,000 + 50,000."
+  },
+  {
+   "inputs": {
+    "basic_and_da": 1200000,
+    "investments": 30000,
+    "own_nps": 0,
+    "extra_own_nps": 50000
+   },
+   "expected": 80000,
+   "why": "The extra amount is allowed although section 123 is not used up; 30,000 + 50,000."
+  }
+ ],
+ "notes": [
+  "Dearness allowance is taken to count for salary under the terms of employment; Schedule XV paragraph 1(y)(i) requires that.",
+  "The part of own_nps above the 10% limit or the Rs 1,50,000 limit is not moved to section 124(3), because the question says it is claimed under section 123 and only extra_own_nps under section 124. On a claim made that way the Act would allow it within the Rs 50,000.",
+  "The limit of section 122(2), gross total income, is not reached in the cases."
+ ]
+}

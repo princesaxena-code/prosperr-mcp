@@ -8,7 +8,7 @@ WHO = {"resident": {}, "non_resident": dict(residence="non_resident"), "family":
 
 
 def _who_can_claim(who, benefit):
-    d = {"80C": dict(section_80c=50000), "80D": dict(section_80d_self_family=20000), "80DD": dict(section_80dd="disability"), "80DDB": dict(section_80ddb=30000), "80E": dict(section_80e=50000),
+    d = {"80C": dict(section_80c=50000), "80D": dict(section_80d_self_family=20000), "80DD": dict(section_80dd="disability", section_80dd_spent=20000), "80DDB": dict(section_80ddb=30000), "80E": dict(section_80e=50000),
          "80G": dict(donations_80g_100_no_limit=50000), "80TTA": {}, "80U": dict(section_80u="disability"), "80CCD(1B)": dict(section_80ccd1b=50000)}
     facts = WHO[who] | dict(other_sources=dict(other=300000 if benefit == "87A" else 1000000, savings_interest=5000 if benefit == "80TTA" else 0), deductions=d.get(benefit, {}))
     if benefit in ("80TTB", "higher_exemption"):

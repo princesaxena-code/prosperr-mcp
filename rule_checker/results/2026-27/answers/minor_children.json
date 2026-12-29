@@ -1,0 +1,136 @@
+{
+ "id": "minor_children",
+ "status": "clear",
+ "rule": "A minor child's income is added to that of the parent with the greater total income while the marriage subsists (section 99(1)(c) and (5)(b)). Bank interest from gifts is not income from the child's work or skill, so it is added. In the old regime Schedule III (Table: Sl. No. 17) leaves out up to Rs 1,500 for each child, not more than that child's income. Section 202(2)(a)(i) bars Sl. No. 17, so in the new regime all of it is taxed.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) in the income of that parent whose total income before such inclu-\n                 sion is greater, in case where the marriage of his parents subsists;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "17.   Any income inclu-        In case of an individ-  Exclusion of such income\n      dible in the total in-   ual referred to in that from the total income is to\n      come under section       sub-section.            the extent such income does\n      99(1)(c).                                        not exceed ` 1,500 in respect"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "of each minor child whose\n                                                       income is so includible."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) For the purposes of sub-section (1), the total income of the assessee shall be\ncomputed—\n         (a) without any exemption or deduction under—\n              (i) Schedule III (Table: Sl. No. 5 or 6 or 7 or 8 or 11 or 17);"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 1400,
+    "second_child": 0
+   },
+   "expected": 0,
+   "why": "1400 - 1400 + 0 - 0 = 0. Up to 1500 is left out for each child, never more than that child's income."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 1500,
+    "second_child": 0
+   },
+   "expected": 0,
+   "why": "1500 - 1500 + 0 - 0 = 0. Up to 1500 is left out for each child, never more than that child's income."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 1600,
+    "second_child": 0
+   },
+   "expected": 100,
+   "why": "1600 - 1500 + 0 - 0 = 100. Up to 1500 is left out for each child, never more than that child's income."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 5000,
+    "second_child": 8000
+   },
+   "expected": 10000,
+   "why": "5000 - 1500 + 8000 - 1500 = 10000. Up to 1500 is left out for each child, never more than that child's income."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 1000,
+    "second_child": 5000
+   },
+   "expected": 3500,
+   "why": "1000 - 1000 + 5000 - 1500 = 3500. Up to 1500 is left out for each child, never more than that child's income."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 1500,
+    "second_child": 1500
+   },
+   "expected": 0,
+   "why": "1500 - 1500 + 1500 - 1500 = 0. Up to 1500 is left out for each child, never more than that child's income."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 1400,
+    "second_child": 1600
+   },
+   "expected": 100,
+   "why": "1400 - 1400 + 1600 - 1500 = 100. Up to 1500 is left out for each child, never more than that child's income."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "first_child": 10000,
+    "second_child": 0
+   },
+   "expected": 8500,
+   "why": "10000 - 1500 + 0 - 0 = 8500. Up to 1500 is left out for each child, never more than that child's income."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "first_child": 1400,
+    "second_child": 0
+   },
+   "expected": 1400,
+   "why": "1400 - 0 + 0 - 0 = 1400. New regime: Sl. No. 17 is barred, so nothing is left out."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "first_child": 1500,
+    "second_child": 1500
+   },
+   "expected": 3000,
+   "why": "1500 - 0 + 1500 - 0 = 3000. New regime: Sl. No. 17 is barred, so nothing is left out."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "first_child": 5000,
+    "second_child": 8000
+   },
+   "expected": 13000,
+   "why": "5000 - 0 + 8000 - 0 = 13000. New regime: Sl. No. 17 is barred, so nothing is left out."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "first_child": 1000,
+    "second_child": 5000
+   },
+   "expected": 6000,
+   "why": "1000 - 0 + 5000 - 0 = 6000. New regime: Sl. No. 17 is barred, so nothing is left out."
+  }
+ ],
+ "notes": [
+  "Takes it that neither child has a disability of the kind in section 154 (section 99(1)(c)(iii)) and that the marriage subsists; the question speaks of a spouse and mentions no disability."
+ ]
+}

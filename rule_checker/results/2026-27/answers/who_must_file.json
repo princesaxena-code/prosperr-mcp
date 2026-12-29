@@ -1,0 +1,150 @@
+{
+ "id": "who_must_file",
+ "status": "clear",
+ "rule": "A return is compulsory if income exceeds Rs 4,00,000 (section 202), or if a condition of rule 163 is met; the one the inputs reach is tax deducted or collected of Rs 25,000 or more, or Rs 50,000 or more for a resident aged 60 or over. Filing on 10 October 2027 is after 31 July 2027, so if compulsory the fee is Rs 1,000 (total income up to Rs 5,00,000) or Rs 5,000 (above).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "   4.       Any other assessee.                                    31st July.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "XVII-B or provisions of Schedule VIII (Table: Sl. No. 1) or deductions\n             allowable under section 82 or 83 or 84 or 85 or 86 or 87 or 88 of Chapter\n             IV-E or Chapter VIII, as the case may be, exceeded the maximum amount\n             which is not chargeable to income-tax;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000                                                              Nil"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(x) a person, other than a company or firm, who during the tax year, fulfils\n            such conditions as may be prescribed;"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(f)     if the aggregate of tax deducted at source and tax collected at source, in the case of such person is Rs. 25000 or more, and in the case of individual\n        resident of the age of sixty years or more, the amount shall be taken as Rs. 50000 or more; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) required to furnish a return of income under section 263, fails to do so\n            within the due date, as specified under sub-section (1) of the said section,\n            he shall be liable to pay by way of fee,—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) a sum of ` 1000, if the total income of such person does not exceed\n                   ` 500000; and\n              (ii) a sum of ` 5000, in any other case;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "age": 35,
+    "gross_total_income": 400000,
+    "tax_deducted": 24999
+   },
+   "expected": 0,
+   "why": "Neither test met"
+  },
+  {
+   "inputs": {
+    "age": 35,
+    "gross_total_income": 400000,
+    "tax_deducted": 25000
+   },
+   "expected": 1000,
+   "why": "Rule 163: tax deducted 25,000 or more; income up to 5 lakh"
+  },
+  {
+   "inputs": {
+    "age": 35,
+    "gross_total_income": 350000,
+    "tax_deducted": 31000
+   },
+   "expected": 1000,
+   "why": "Rule 163 met though income is below 4 lakh"
+  },
+  {
+   "inputs": {
+    "age": 35,
+    "gross_total_income": 400010,
+    "tax_deducted": 0
+   },
+   "expected": 1000,
+   "why": "Income exceeds 4,00,000"
+  },
+  {
+   "inputs": {
+    "age": 70,
+    "gross_total_income": 400000,
+    "tax_deducted": 25000
+   },
+   "expected": 0,
+   "why": "Aged 60 or over: limit is 50,000"
+  },
+  {
+   "inputs": {
+    "age": 70,
+    "gross_total_income": 390000,
+    "tax_deducted": 49999
+   },
+   "expected": 0,
+   "why": "Below 50,000"
+  },
+  {
+   "inputs": {
+    "age": 70,
+    "gross_total_income": 390000,
+    "tax_deducted": 50000
+   },
+   "expected": 1000,
+   "why": "Exactly 50,000 meets the test"
+  },
+  {
+   "inputs": {
+    "age": 70,
+    "gross_total_income": 390000,
+    "tax_deducted": 56000
+   },
+   "expected": 1000,
+   "why": "Above 50,000"
+  },
+  {
+   "inputs": {
+    "age": 70,
+    "gross_total_income": 405000,
+    "tax_deducted": 0
+   },
+   "expected": 1000,
+   "why": "4,00,000 applies at every age under section 202"
+  },
+  {
+   "inputs": {
+    "age": 35,
+    "gross_total_income": 500000,
+    "tax_deducted": 0
+   },
+   "expected": 1000,
+   "why": "Income test met, not above 5 lakh"
+  },
+  {
+   "inputs": {
+    "age": 35,
+    "gross_total_income": 500010,
+    "tax_deducted": 0
+   },
+   "expected": 5000,
+   "why": "Above 5 lakh"
+  },
+  {
+   "inputs": {
+    "age": 82,
+    "gross_total_income": 506000,
+    "tax_deducted": 10000
+   },
+   "expected": 5000,
+   "why": "Income test met, above 5 lakh; no higher exemption at 80"
+  }
+ ],
+ "notes": [
+  "Section 263(1) of the new Act has no provisos; the extra conditions come through clause (a)(x) and rule 163.",
+  "The other conditions of rule 163 (current-account deposits over 1 crore, savings deposits of 50 lakh, foreign travel, electricity, turnover) and foreign assets are assumed not met.",
+  "A specified senior citizen (section 402(39), 75 or over) whose bank deducted tax under section 393(1) [Table: Sl. No. 8(iii)] need not file; that needs pension income, and here all income is interest."
+ ]
+}

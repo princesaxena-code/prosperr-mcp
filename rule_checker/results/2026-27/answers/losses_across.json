@@ -1,0 +1,336 @@
+{
+ "id": "losses_across",
+ "status": "unclear",
+ "rule": "Within a head, a loss from one source goes against another source (section 108(1)). Capital losses: short-term against any capital gain, long-term only against long-term gain (108(2)), never against another head (109(2)). Other losses go against any other head, capital gains included (109(1)); a house loss up to Rs 200,000, and under section 202 not at all against other heads. A race horse loss goes only against race horse income (115(1)). No loss goes against income from a virtual digital asset (194(1) Sl. 4). For lottery winnings section 94(4) bars expenditure and allowances related to the winnings; the Act has no words that bar a loss of another source or head.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "his income from any other source under the same head for that tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) any short-term capital asset is a loss, such loss shall be set off against\n           the income, computed in respect of any other capital asset for that year;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) any long-term capital asset is a loss, such loss shall be set off against the\n           income computed in respect of any other long-term capital asset for that\n           year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "such loss shall be set off against income of the assessee under any other head,\nincluding “Capital gains”, if any, assessable for that tax year, subject to the following\nconditions:—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) loss under the head “Profits and gains of business or profession” shall\n           not be set off against income assessable under the head “Salaries”; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) loss under the head “Income from house property” shall be set off to the\n           extent of ` 200000 against income under any other head."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) For any tax year, the loss under the head “Capital gains” shall not be set off\nagainst income under any other head."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "115. (1) Any loss incurred by the assessee in specified activity in any tax year shall"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "be set off only against income from specified activity."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) any loss under the head “Income from house property” with any\n                   other head of income; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "set off of any loss\n                                                            shall be allowed\n                                                            to the assessee"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(4) In computing the income from winnings from lotteries, crossword puzzles, races\nincluding horse races, card games and other games of any sort, or from gambling\nor betting of any form or nature, no deduction for any expenditure or allowance\nrelated to such income shall be allowed under this Act."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(f) any income from machinery, plant or furniture belonging to the assessee\n          and let on hire, if the income is not chargeable to income-tax under the\n          head “Profits and gains of business or profession”;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "house",
+    "income_from": "salary"
+   },
+   "expected": true,
+   "why": "Section 109(1)(b): against any other head up to 200,000; 100,000 is within it."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "house",
+    "income_from": "short_term_gold"
+   },
+   "expected": true,
+   "why": "Section 109(1)(b): against any other head up to 200,000; 100,000 is within it."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "house",
+    "income_from": "long_term_gold"
+   },
+   "expected": true,
+   "why": "Section 109(1)(b): against any other head up to 200,000; 100,000 is within it."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "house",
+    "income_from": "lottery"
+   },
+   "expected": true,
+   "why": "Section 109(1): no words bar a loss for lottery income; section 94(4) bars only expenditure or allowance related to the winnings. DOUBTFUL, see notes."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "house",
+    "income_from": "crypto"
+   },
+   "expected": false,
+   "why": "Section 194(1) Sl. 4: no set-off of any loss against income from a virtual digital asset."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "short_term_shares",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Section 109(2): a capital loss is not set off against another head."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "short_term_shares",
+    "income_from": "short_term_gold"
+   },
+   "expected": true,
+   "why": "Section 108(2)(a): a short-term loss goes against the gain on any other capital asset."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "short_term_shares",
+    "income_from": "long_term_gold"
+   },
+   "expected": true,
+   "why": "Section 108(2)(a): a short-term loss goes against the gain on any other capital asset."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "short_term_shares",
+    "income_from": "lottery"
+   },
+   "expected": false,
+   "why": "Section 109(2): a capital loss is not set off against another head."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "short_term_shares",
+    "income_from": "crypto"
+   },
+   "expected": false,
+   "why": "Section 194(1) Sl. 4: no set-off of any loss against income from a virtual digital asset."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "long_term_shares",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Section 109(2): a capital loss is not set off against another head."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "long_term_shares",
+    "income_from": "short_term_gold"
+   },
+   "expected": false,
+   "why": "Section 108(2)(b): a long-term loss goes only against a long-term gain."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "long_term_shares",
+    "income_from": "long_term_gold"
+   },
+   "expected": true,
+   "why": "Section 108(2)(b): a long-term loss goes only against a long-term gain."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "long_term_shares",
+    "income_from": "lottery"
+   },
+   "expected": false,
+   "why": "Section 109(2): a capital loss is not set off against another head."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "long_term_shares",
+    "income_from": "crypto"
+   },
+   "expected": false,
+   "why": "Section 194(1) Sl. 4: no set-off of any loss against income from a virtual digital asset."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "other_sources",
+    "income_from": "salary"
+   },
+   "expected": true,
+   "why": "Section 109(1): loss from other sources goes against any other head, capital gains included; the bar for salary is only for business losses."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "other_sources",
+    "income_from": "short_term_gold"
+   },
+   "expected": true,
+   "why": "Section 109(1): loss from other sources goes against any other head, capital gains included; the bar for salary is only for business losses."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "other_sources",
+    "income_from": "long_term_gold"
+   },
+   "expected": true,
+   "why": "Section 109(1): loss from other sources goes against any other head, capital gains included; the bar for salary is only for business losses."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "other_sources",
+    "income_from": "lottery"
+   },
+   "expected": true,
+   "why": "Section 108(1): no words bar a loss for lottery income; section 94(4) bars only expenditure or allowance related to the winnings. DOUBTFUL, see notes."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "other_sources",
+    "income_from": "crypto"
+   },
+   "expected": false,
+   "why": "Section 194(1) Sl. 4: no set-off of any loss against income from a virtual digital asset."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "race_horses",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Section 115(1): only against income from owning and maintaining race horses."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "race_horses",
+    "income_from": "short_term_gold"
+   },
+   "expected": false,
+   "why": "Section 115(1): only against income from owning and maintaining race horses."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "race_horses",
+    "income_from": "long_term_gold"
+   },
+   "expected": false,
+   "why": "Section 115(1): only against income from owning and maintaining race horses."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "race_horses",
+    "income_from": "lottery"
+   },
+   "expected": false,
+   "why": "Section 115(1): only against income from owning and maintaining race horses."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "loss_from": "race_horses",
+    "income_from": "crypto"
+   },
+   "expected": false,
+   "why": "Section 194(1) Sl. 4: no set-off of any loss against income from a virtual digital asset."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "loss_from": "house",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Section 202(2)(b)(ii): under the new regime a house loss is not set off against any other head."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "loss_from": "house",
+    "income_from": "short_term_gold"
+   },
+   "expected": false,
+   "why": "Section 202(2)(b)(ii): under the new regime a house loss is not set off against any other head."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "loss_from": "house",
+    "income_from": "long_term_gold"
+   },
+   "expected": false,
+   "why": "Section 202(2)(b)(ii): under the new regime a house loss is not set off against any other head."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "loss_from": "house",
+    "income_from": "lottery"
+   },
+   "expected": false,
+   "why": "Section 202(2)(b)(ii): under the new regime a house loss is not set off against any other head."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "loss_from": "other_sources",
+    "income_from": "salary"
+   },
+   "expected": true,
+   "why": "The new regime bars only house losses; section 109(1) still applies."
+  }
+ ],
+ "notes": [
+  "Doubtful in two cases only: old regime, lottery income, with a loss from house or from other_sources. Reading 1 (used, true): sections 108(1) and 109(1) let the loss be set off, section 94(4) refuses only 'expenditure or allowance related to such income', and section 194(1) Sl. 1 has 'Nil' conditions while Sl. 4 (virtual digital assets) and section 195(2) expressly refuse set-off of losses. Reading 2 (false): section 194(1) taxes the winnings themselves at 30%, 'irrespective of anything contained in any other provision', so they are taxed gross without any loss.",
+  "All other cases are clear.",
+  "Letting out machinery is taken as other sources, as the question says, not as business."
+ ]
+}

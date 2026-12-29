@@ -1,0 +1,194 @@
+{
+ "id": "salary",
+ "status": "clear",
+ "rule": "Income from salaries is the gross salary less the deductions in the Table of section 19(1). Standard deduction (Sl. No. 2): the lower of the salary and Rs 75,000 where tax is computed under section 202(1), or Rs 50,000 in any other case. Tax on employment paid by the employee (Sl. No. 1) is deducted in full, but section 202(2)(a)(iv) takes that away in the new regime. The Table has no deduction for an entertainment allowance, for any employer in either regime, so it stays taxable as part of the gross salary.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.    Sum paid by the assessee as Entire amount.\n         a tax on employment as per\n         article 276(2) of the Constitution,\n         leviable by or under any law."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.    Standard deduction.                 (a) ` 75000 or the salary, whichever is\n                                             less, where income-tax is computed\n                                             under section 202(1);\n                                          (b) ` 50000 or the salary, whichever is\n                                          less, in any other case."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(iv) section 19(1) (Table: Sl. No. 1);"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "gross_salary": 1200000,
+    "basic": 600000,
+    "entertainment_allowance": 0,
+    "professional_tax": 2400
+   },
+   "expected": 1125000,
+   "why": "1200000 - standard deduction 75000 - professional tax 0 = 1125000. Section 202(2)(a)(iv) bars the tax on employment."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "gross_salary": 1200000,
+    "basic": 600000,
+    "entertainment_allowance": 0,
+    "professional_tax": 2400
+   },
+   "expected": 1147600,
+   "why": "1200000 - standard deduction 50000 - professional tax 2400 = 1147600. Tax on employment is deducted in full."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "central_government",
+    "gross_salary": 1500000,
+    "basic": 600000,
+    "entertainment_allowance": 60000,
+    "professional_tax": 2500
+   },
+   "expected": 1447500,
+   "why": "1500000 - standard deduction 50000 - professional tax 2500 = 1447500. No deduction for entertainment allowance in section 19 (the 1961 Act gave Government staff one)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "state_government",
+    "gross_salary": 800000,
+    "basic": 20000,
+    "entertainment_allowance": 10000,
+    "professional_tax": 0
+   },
+   "expected": 750000,
+   "why": "800000 - standard deduction 50000 - professional tax 0 = 750000. No deduction for entertainment allowance."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "psu",
+    "gross_salary": 1500000,
+    "basic": 600000,
+    "entertainment_allowance": 60000,
+    "professional_tax": 2500
+   },
+   "expected": 1447500,
+   "why": "1500000 - standard deduction 50000 - professional tax 2500 = 1447500. No deduction for entertainment allowance."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "central_government",
+    "gross_salary": 1500000,
+    "basic": 600000,
+    "entertainment_allowance": 60000,
+    "professional_tax": 2500
+   },
+   "expected": 1425000,
+   "why": "1500000 - standard deduction 75000 - professional tax 0 = 1425000. Neither entertainment allowance nor tax on employment is deducted."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "gross_salary": 74000,
+    "basic": 40000,
+    "entertainment_allowance": 0,
+    "professional_tax": 0
+   },
+   "expected": 0,
+   "why": "74000 - standard deduction 74000 - professional tax 0 = 0. Lower of Rs 75,000 and the salary."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "gross_salary": 75000,
+    "basic": 40000,
+    "entertainment_allowance": 0,
+    "professional_tax": 0
+   },
+   "expected": 0,
+   "why": "75000 - standard deduction 75000 - professional tax 0 = 0. Lower of Rs 75,000 and the salary."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "gross_salary": 76000,
+    "basic": 40000,
+    "entertainment_allowance": 0,
+    "professional_tax": 0
+   },
+   "expected": 1000,
+   "why": "76000 - standard deduction 75000 - professional tax 0 = 1000. Lower of Rs 75,000 and the salary."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "gross_salary": 85000,
+    "basic": 40000,
+    "entertainment_allowance": 0,
+    "professional_tax": 0
+   },
+   "expected": 10000,
+   "why": "85000 - standard deduction 75000 - professional tax 0 = 10000. Lower of Rs 75,000 and the salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "gross_salary": 49000,
+    "basic": 30000,
+    "entertainment_allowance": 0,
+    "professional_tax": 0
+   },
+   "expected": 0,
+   "why": "49000 - standard deduction 49000 - professional tax 0 = 0. Lower of Rs 50,000 and the salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "gross_salary": 50000,
+    "basic": 30000,
+    "entertainment_allowance": 0,
+    "professional_tax": 0
+   },
+   "expected": 0,
+   "why": "50000 - standard deduction 50000 - professional tax 0 = 0. Lower of Rs 50,000 and the salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "gross_salary": 51000,
+    "basic": 30000,
+    "entertainment_allowance": 0,
+    "professional_tax": 0
+   },
+   "expected": 1000,
+   "why": "51000 - standard deduction 50000 - professional tax 0 = 1000. Lower of Rs 50,000 and the salary."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "gross_salary": 60000,
+    "basic": 30000,
+    "entertainment_allowance": 0,
+    "professional_tax": 0
+   },
+   "expected": 10000,
+   "why": "60000 - standard deduction 50000 - professional tax 0 = 10000. Lower of Rs 50,000 and the salary."
+  }
+ ],
+ "notes": [
+  "The 1961 Act's deduction of entertainment allowance for Government employees is not in section 19 of the 2025 Act: the words 'entertainment allowance' do not occur in the Act.",
+  "Sl. No. 1 refers to tax on employment 'as per article 276(2) of the Constitution', whose text is not in the folder. The cases keep the tax at Rs 2,500 or less.",
+  "Not tested: whether tax on employment can take the income below nil when the standard deduction already equals the whole salary. Section 19 does not say."
+ ]
+}

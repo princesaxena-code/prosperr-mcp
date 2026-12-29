@@ -1,0 +1,159 @@
+{
+ "id": "additional_tax",
+ "status": "unclear",
+ "rule": "The financial year after tax year 2026-27 ends on 31 March 2028, and an updated return can be filed for 48 months from then, to 31 March 2032. The additional tax is 25% up to 31 March 2029, 50% up to 31 March 2030, 60% up to 31 March 2031 and 70% up to 31 March 2032. It is 10 points more if the return is filed in reply to a section 280 notice within its time. After 36 months (from 1 April 2031) no updated return is allowed if a show-cause notice under section 281 was issued, unless it was found not a fit case. After 31 March 2032 none is allowed.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "any time within forty-eight months from the end of the financial year succeeding\nthe relevant tax year;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) 25% of aggregate of tax and interest payable, as determined in sub-section\n            (1) or (3), as the case may be, if such return is furnished after the expiry\n            of the time available under section 263(4) or (5) and before completion of\n            twelve months from the end of the financial year succeeding the relevant\n            tax year; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) 50% of aggregate of tax and interest payable, as determined in sub-section\n            (1) or (3), as the case may be, if such return is furnished after the expiry of\n            twelve months but before completion of twenty-four months from the end\n            of the financial year succeeding the relevant tax year; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(c) 60% of aggregate of tax and interest payable, as determined in sub-section\n             (1) or (3), as the case may be, if such return is furnished after the expiry of\n             twenty-four months, but before the completion of thirty-six months, from\n             the end of the financial year succeeding the relevant tax year; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(d) 70% of aggregate of tax and interest payable, as determined in sub-section\n             (1) or (3), as the case may be, if such return is furnished after the expiry of\n             thirty-six months, but before the completion of forty-eight months, from\n             the end of the financial year succeeding the relevant tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) Where an updated return is filed in pursuance of a notice issued under section\n280 within the period specified in the said notice, the additional income-tax payable\nunder sub-section (5)(i) shall be increased by a further sum of 10% of the aggregate of\ntax and interest payable, as determined in sub-section (1) or (3), as the case may be.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ix) thirty-six months have expired from the end of the financial year suc-\n           ceeding the relevant tax year, and any notice to show-cause under section\n           281 has been issued in his case, except where an order has been passed\n           under section 281(3) determining that it is not a fit case to issue notice\n           under section 280; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "relevant tax year, he shall, before issuing any notice under section 280 provide an\nopportunity of being heard to such assessee by serving upon him a notice to show\ncause as to why notice under section 280 should not be issued."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "filed_on": "2028-04-01",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 25,
+   "why": "First band"
+  },
+  {
+   "inputs": {
+    "filed_on": "2029-03-31",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 25,
+   "why": "Last day of 12 months"
+  },
+  {
+   "inputs": {
+    "filed_on": "2029-04-01",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 50,
+   "why": "Second band"
+  },
+  {
+   "inputs": {
+    "filed_on": "2030-03-31",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 50,
+   "why": "Last day of 24 months"
+  },
+  {
+   "inputs": {
+    "filed_on": "2030-04-01",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 60,
+   "why": "Third band"
+  },
+  {
+   "inputs": {
+    "filed_on": "2031-03-31",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 60,
+   "why": "Last day of 36 months"
+  },
+  {
+   "inputs": {
+    "filed_on": "2031-04-01",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 70,
+   "why": "Fourth band, no show-cause notice issued"
+  },
+  {
+   "inputs": {
+    "filed_on": "2032-03-31",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 70,
+   "why": "Last day of 48 months"
+  },
+  {
+   "inputs": {
+    "filed_on": "2032-04-01",
+    "in_reply_to_section_148_notice": false
+   },
+   "expected": 0,
+   "why": "Time over"
+  },
+  {
+   "inputs": {
+    "filed_on": "2028-07-15",
+    "in_reply_to_section_148_notice": true
+   },
+   "expected": 35,
+   "why": "25 + 10"
+  },
+  {
+   "inputs": {
+    "filed_on": "2029-06-15",
+    "in_reply_to_section_148_notice": true
+   },
+   "expected": 60,
+   "why": "50 + 10"
+  },
+  {
+   "inputs": {
+    "filed_on": "2030-06-15",
+    "in_reply_to_section_148_notice": true
+   },
+   "expected": 70,
+   "why": "60 + 10"
+  },
+  {
+   "inputs": {
+    "filed_on": "2031-06-15",
+    "in_reply_to_section_148_notice": true
+   },
+   "expected": 0,
+   "why": "DOUBTFUL: after 36 months a section 281 show-cause notice, normally issued before a section 280 notice, bars the return"
+  },
+  {
+   "inputs": {
+    "filed_on": "2032-06-15",
+    "in_reply_to_section_148_notice": true
+   },
+   "expected": 0,
+   "why": "Time over"
+  }
+ ],
+ "notes": [
+  "UNCLEAR only for a reply to a section 280 notice filed from 1 April 2031 to 31 March 2032. Section 263(6)(c)(ix) bars an updated return once a section 281 show-cause notice was issued, and unlike clause (c)(v) it has no exception for replies to a section 280 notice. Section 281(1) requires a show-cause notice first, except in the cases of section 281(4). So the answer is 0 normally, and 80 (70 + 10) if no show-cause notice was needed, or if section 263(6)(b)(ii) is read as overriding the bar. The question does not say which. The other cases are not affected.",
+  "The input name says section 148 (Act of 1961); the notice is under section 280 of the new Act.",
+  "For returns without a notice after 36 months, it is assumed that no show-cause notice was issued.",
+  "Section 282(3) bars a section 280 notice within one year of the end of the tax year, so none can be issued before 1 April 2028."
+ ]
+}

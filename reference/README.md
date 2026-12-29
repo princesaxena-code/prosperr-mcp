@@ -25,7 +25,7 @@ Search the text file directly if a section is not in the index. Tables can lose 
 | `law/income_tax_act_2025` | The new Act, as amended by the Finance Act 2026. For income from April 2026 | 2026-27 |
 | `law/income_tax_rules_2026` | The new Rules | 2026-27 |
 | `notifications/cost_inflation_index_2026_27.txt` | Index 384, Notification 85/2026 of 15 Jul 2026 | 2026-27 |
-| `notifications/taxation_and_other_laws_amendment_act_2026.txt` | Changes nothing for ITR-1 and ITR-2 individuals | 2026-27 |
+| `notifications/taxation_and_other_laws_amendment_act_2026.txt` | Exempts Government securities of foreign portfolio investors. Nothing else for ITR-1 and ITR-2 individuals | 2026-27 |
 | `cbdt/validation_rules/itr1` to `itr4` | Checks the portal runs on each return, v1.0 (May and June 2026) | One per form |
 | `cbdt/schemas/` | Official JSON structure of ITR-1 to ITR-4, downloaded 4 Dec 2026 | Filing JSON |
 | `cbdt/utilities/ITR1...` | Official ITR-1 Excel utility v1.2. `tests/test_official_utility.py` runs its formulas | ITR-1 |

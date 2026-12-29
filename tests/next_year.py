@@ -30,6 +30,9 @@ def both_years(t) -> tuple:
     d = t.model_dump()
     d["salaries"] = [s | dict(entertainment_allowance=0) for s in d["salaries"]]
     d["advance_tax"] = [p for p in d["advance_tax"] if (p["paid_on"].month, p["paid_on"].day) not in ((6, 16), (3, 16))]  # on time only when the 15th was a Sunday
+    d["deductions"]["section_80dd_spent"] = 125000  # a flat sum before, the amount spent now
+    if "minimum_tax_credits" in d:
+        d["minimum_tax_credits"] = []  # the new Act lets the new regime use them too
     if "sales" in d:
         d["sales"] = [s for s in d["sales"] if _same_rules(s)]
         sources = d["other_sources"]

@@ -1,9 +1,8 @@
 """Salary, houses and other sources."""
 from prosperr.common import RULES
 from prosperr.engine import compute_itr2
-from prosperr.itr2.models import Itr2Taxpayer
 
-from .base import ORDINARY, PERSON, REGIME, RESIDENT, SOLD, Rule, interest, itr1, itr2
+from .base import ORDINARY, REGIME, RESIDENT, SOLD, Rule, interest, itr1, itr2, person2
 
 S = RULES["sources"]
 EMPLOYER = "central_government, state_government, psu (a company owned by the Government) or other (a private company)"
@@ -16,7 +15,7 @@ def _salary(regime, employer, gross_salary, basic, entertainment_allowance, prof
 
 def _hra(regime, city, basic_and_da, hra_received, rent_paid):
     pay = dict(gross_salary=basic_and_da + hra_received, basic_plus_da=basic_and_da, hra_received=hra_received, rent_paid=rent_paid,
-               metro=city in ("Mumbai", "Delhi", "Kolkata", "Chennai"))
+               metro=city in RULES["hra_50_percent_cities"])
     return itr2(regime, salaries=[pay])["salary"]["hra_exemption"]
 
 
@@ -35,7 +34,7 @@ def _let_out(regime, use, annual_rent, rent_not_recovered, municipal_taxes_paid,
 
 
 def _own_use_houses(houses):
-    return compute_itr2(Itr2Taxpayer(**PERSON, house_properties=[dict(kind="self_occupied")] * houses))["eligible"]
+    return compute_itr2(person2(house_properties=[dict(kind="self_occupied")] * houses))["eligible"]
 
 
 def _family_pension(regime, family_pension):

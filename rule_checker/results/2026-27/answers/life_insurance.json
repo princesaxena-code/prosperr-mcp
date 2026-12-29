@@ -1,0 +1,108 @@
+{
+ "id": "life_insurance",
+ "status": "clear",
+ "rule": "Under section 92(2)(l) and rule 59, for a policy that is not unit linked and not exempt, income from other sources is the amount received, with bonus, less all premiums paid during the term up to the receipt that were not claimed as a deduction. Here none was claimed and there was no earlier payout, so all premiums count. Only the sum exceeding the premiums is income, so it is not below zero. There is no threshold.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(l) where any sum, including bonus allocated, is received, during a tax year,\n           under a life insurance policy, other than—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "under Schedule II (Table: Sl. No. 2), the sum exceeding the aggregate\n   of the premium paid, during the term of such life insurance policy, and\n   not claimed as a deduction under this Act, computed in such manner,\n   as may be prescribed;"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "A = the sum or aggregate of sum received under the life insurance policy during the first tax year; and"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "B = the aggregate of the premium paid during the term of the life insurance policy till the date of receipt of the sum in the first tax year that has not\n        been claimed as deduction under any other provision of the Act; and"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "received": 1500000,
+    "premiums_paid": 1000000
+   },
+   "expected": 500000,
+   "why": "1,500,000 - 1,000,000."
+  },
+  {
+   "inputs": {
+    "received": 1000000,
+    "premiums_paid": 1000000
+   },
+   "expected": 0,
+   "why": "Equal: nothing exceeds the premiums."
+  },
+  {
+   "inputs": {
+    "received": 999999,
+    "premiums_paid": 1000000
+   },
+   "expected": 0,
+   "why": "Received less than the premiums: not negative."
+  },
+  {
+   "inputs": {
+    "received": 1000001,
+    "premiums_paid": 1000000
+   },
+   "expected": 1,
+   "why": "Just above: 1."
+  },
+  {
+   "inputs": {
+    "received": 1008000,
+    "premiums_paid": 1000000
+   },
+   "expected": 8000,
+   "why": "8,000; no threshold."
+  },
+  {
+   "inputs": {
+    "received": 800000,
+    "premiums_paid": 1000000
+   },
+   "expected": 0,
+   "why": "Shortfall of 200,000 is not income; no loss given."
+  },
+  {
+   "inputs": {
+    "received": 90000,
+    "premiums_paid": 40000
+   },
+   "expected": 50000,
+   "why": "No 50,000 or 100,000 limit applies."
+  },
+  {
+   "inputs": {
+    "received": 12000000,
+    "premiums_paid": 5000000
+   },
+   "expected": 7000000,
+   "why": "12,000,000 - 5,000,000; the size of the premium does not change the formula."
+  },
+  {
+   "inputs": {
+    "received": 600000,
+    "premiums_paid": 0
+   },
+   "expected": 600000,
+   "why": "No premium to deduct: whole sum."
+  },
+  {
+   "inputs": {
+    "received": 2345678,
+    "premiums_paid": 1234567
+   },
+   "expected": 1111111,
+   "why": "2,345,678 - 1,234,567."
+  }
+ ],
+ "notes": [
+  "Rule 59 writes the formula as A - B without a floor. Section 92(2)(l) charges only 'the sum exceeding' the premiums, so a shortfall is taken as zero and not as a loss."
+ ]
+}

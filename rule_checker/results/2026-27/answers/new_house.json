@@ -1,0 +1,183 @@
+{
+ "id": "new_house",
+ "status": "clear",
+ "rule": "Section 82: the gain on a house held long-term is exempt up to the cost of one new residential house in India, bought within one year before or two years after the sale, or built within three years after it. Cost = amount spent before the return plus amount deposited in the notified scheme before the return and by the due date, at most Rs 10 crore. If the gain is not above Rs 2 crore, the person may once choose two houses. Exempt = lower of gain and that cost.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) has within one year before or two years after the date of such transfer\n           purchased, or has within three years after that date constructed, one\n           residential house in India (new asset),"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) if the capital gains exceeds the cost of the new asset, such excess shall\n           be charged under section 67, and for computing capital gains arising\n           from the transfer of the new asset within three years of its purchase or\n           construction, the cost shall be nil; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) For the purposes of sub-section (1), the amount, already utilised for purchasing\nor constructing the new asset, together with the deposited amount under sub-sec-\ntion (2) shall, subject to sub-section (7), be deemed to be the cost of the new asset."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) such deposit shall be made before the filing of the return and not later\n           than the due date applicable in the case of the assessee for filing the\n           return of income under section 263(1); and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(5) If the capital gains under sub-section (1) does not exceed two crore rupees, the\nassessee may, at his option, purchase or construct two residential houses in India,"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(7) If the cost of new asset exceeds ten crore rupees, the amount exceeding ten crore\nrupees shall not be taken into account for the purposes of sub-section (1)."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gain": 8000000,
+    "how": "bought",
+    "new_house_on": "2026-12-01",
+    "spent": 5000000,
+    "deposited": 0,
+    "houses_bought": 1
+   },
+   "expected": 5000000,
+   "why": "Cost of new house = spent 5000000 + deposited 0, at most 10 crore = 5000000; exempt = lower of gain 8000000 and that"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "how": "bought",
+    "new_house_on": "2026-12-01",
+    "spent": 9000000,
+    "deposited": 0,
+    "houses_bought": 1
+   },
+   "expected": 8000000,
+   "why": "Cost of new house = spent 9000000 + deposited 0, at most 10 crore = 9000000; exempt = lower of gain 8000000 and that"
+  },
+  {
+   "inputs": {
+    "gain": 12000000,
+    "how": "built",
+    "new_house_on": "2029-08-01",
+    "spent": 3000000,
+    "deposited": 5000000,
+    "houses_bought": 1
+   },
+   "expected": 8000000,
+   "why": "Cost of new house = spent 3000000 + deposited 5000000, at most 10 crore = 8000000; exempt = lower of gain 12000000 and that"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "how": "bought",
+    "new_house_on": "2025-08-01",
+    "spent": 7000000,
+    "deposited": 0,
+    "houses_bought": 1
+   },
+   "expected": 7000000,
+   "why": "Cost of new house = spent 7000000 + deposited 0, at most 10 crore = 7000000; exempt = lower of gain 8000000 and that"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "how": "bought",
+    "new_house_on": "2025-07-31",
+    "spent": 7000000,
+    "deposited": 0,
+    "houses_bought": 1
+   },
+   "expected": 0,
+   "why": "Bought more than one year before the sale of 1 August 2026: not a new asset"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "how": "bought",
+    "new_house_on": "2028-08-01",
+    "spent": 0,
+    "deposited": 6000000,
+    "houses_bought": 1
+   },
+   "expected": 6000000,
+   "why": "Cost of new house = spent 0 + deposited 6000000, at most 10 crore = 6000000; exempt = lower of gain 8000000 and that"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "how": "bought",
+    "new_house_on": "2028-08-02",
+    "spent": 7000000,
+    "deposited": 0,
+    "houses_bought": 1
+   },
+   "expected": 0,
+   "why": "Bought more than two years after the sale; the three-year period is only for building"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "how": "built",
+    "new_house_on": "2029-08-02",
+    "spent": 7000000,
+    "deposited": 0,
+    "houses_bought": 1
+   },
+   "expected": 0,
+   "why": "Construction finished more than three years after the sale"
+  },
+  {
+   "inputs": {
+    "gain": 8000000,
+    "how": "built",
+    "new_house_on": "2026-07-20",
+    "spent": 7000000,
+    "deposited": 0,
+    "houses_bought": 1
+   },
+   "expected": 0,
+   "why": "Construction finished before the sale; the year before counts only for a purchase"
+  },
+  {
+   "inputs": {
+    "gain": 20000000,
+    "how": "bought",
+    "new_house_on": "2027-03-01",
+    "spent": 19000000,
+    "deposited": 0,
+    "houses_bought": 2
+   },
+   "expected": 19000000,
+   "why": "Cost of new house = spent 19000000 + deposited 0, at most 10 crore = 19000000; exempt = lower of gain 20000000 and that"
+  },
+  {
+   "inputs": {
+    "gain": 120000000,
+    "how": "bought",
+    "new_house_on": "2027-03-01",
+    "spent": 110000000,
+    "deposited": 0,
+    "houses_bought": 1
+   },
+   "expected": 100000000,
+   "why": "Cost of new house = spent 110000000 + deposited 0, at most 10 crore = 100000000; exempt = lower of gain 120000000 and that"
+  },
+  {
+   "inputs": {
+    "gain": 130000000,
+    "how": "built",
+    "new_house_on": "2028-06-01",
+    "spent": 60000000,
+    "deposited": 45000000,
+    "houses_bought": 1
+   },
+   "expected": 100000000,
+   "why": "Cost of new house = spent 60000000 + deposited 45000000, at most 10 crore = 100000000; exempt = lower of gain 130000000 and that"
+  }
+ ],
+ "notes": [
+  "Two houses with a gain above Rs 2 crore: the option of section 82(5) is closed, so only one house can count, but the inputs do not say how much of 'spent' went into each house. No case is given; the full amount for both houses must not be exempted.",
+  "Money deposited, but the house bought or finished after the time limit: section 82(3) and (4) treat the deposit as cost for this year and tax the unused amount in the year in which three years from the sale end. Section 82(1)(b) read alone would give no exemption now. No case is given for this mix.",
+  "One year before 1 August 2026 is read as starting on 1 August 2025, and two and three years after as ending on 1 August 2028 and 2029, those days included.",
+  "The deposit of 10 July 2027 is before the return and before any due date in section 263(1)(c), so it is always in time."
+ ]
+}

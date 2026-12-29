@@ -57,7 +57,7 @@ def _person(rng) -> dict:
                            dividend_by_period=dividends, family_pension=some(200000, 0.2), other=some(1500000, 0.3)),
         deductions={k: some(limit, 0.3) for k, limit in (ODD_DEDUCTIONS | DONATIONS).items()} | dict(
             self_family_has_senior=rng.random() < 0.2, parents_senior=rng.random() < 0.5, section_80ddb_patient_senior=rng.random() < 0.5,
-            section_80dd=rng.choice(["none"] * 4 + ["disability", "severe"]), section_80u=rng.choice(["none"] * 4 + ["disability", "severe"]),
+            section_80dd=rng.choice(["none"] * 4 + ["disability", "severe"]), section_80dd_spent=rng.choice([0, 30000, 75000, 125001]), section_80u=rng.choice(["none"] * 4 + ["disability", "severe"]),
             rent_paid_80gg=some(300000, 0.3), rent_months_80gg=rng.choice([12, 12, 6, 1])),
         ltcg_112a=rng.choice([0, 0, 125000, some(125000)]), agricultural_income=some(5000, 0.2), relief_section_89=some(40000, 0.1),
         tds_tcs=rng.choice([0, 24999, 25000, 49999, 50000, some(600000)]), meets_other_filing_condition=rng.random() < 0.1,

@@ -1,0 +1,691 @@
+{
+ "id": "slabs",
+ "status": "clear",
+ "rule": "New regime (s.202(1), any age): nil to 4,00,000; 5% to 8,00,000; 10% to 12,00,000; 15% to 16,00,000; 20% to 20,00,000; 25% to 24,00,000; 30% above. Old regime (Finance Act 2026 s.3(1), First Schedule Part I-B, Paragraph A): under 60, nil to 2,50,000, 5% to 5,00,000, 20% to 10,00,000, 30% above; resident aged 60 to 79 at any time in the year, nil to 3,00,000 and then the same; resident aged 80 or more, nil to 5,00,000, 20% to 10,00,000, 30% above.",
+ "quotes": [
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "for the tax       Income-tax\n year commencing on the 1st day of April, 2026, income-tax shall be charged under"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000   "
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(1) where the total income does not                        Nil;\n                   exceed ₹ 250000"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "5% of the amount by which the total\n                   ₹ 250000 but does not exceed ₹ 500000    income exceeds ₹ 250000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 12500 plus 20% of the amount by"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 112500 plus 30% of the amount by"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "of sixty years or more but less than eighty years at any time during the tax year,—"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 300000 but does not exceed income exceeds ₹ 300000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 10000 plus 20% of the amount by"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 110000 plus 30% of the amount by"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "age of eighty years or more at any time during the tax year,—"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceeds ₹ 500000 but does not             income exceeds ₹ 500000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 100000 plus 30% of the amount by"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 399990
+   },
+   "expected": 0,
+   "why": "section 202 rates, nil up to 400000: tax on 399990 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 400000
+   },
+   "expected": 0,
+   "why": "section 202 rates, nil up to 400000: tax on 400000 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 400010
+   },
+   "expected": 1,
+   "why": "section 202 rates, nil up to 400000: tax on 400010 = 0.50"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 407000
+   },
+   "expected": 350,
+   "why": "section 202 rates, nil up to 400000: tax on 407000 = 350"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 799990
+   },
+   "expected": 20000,
+   "why": "section 202 rates, nil up to 400000: tax on 799990 = 19999.50"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 800000
+   },
+   "expected": 20000,
+   "why": "section 202 rates, nil up to 400000: tax on 800000 = 20000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 800010
+   },
+   "expected": 20001,
+   "why": "section 202 rates, nil up to 400000: tax on 800010 = 20001"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 807000
+   },
+   "expected": 20700,
+   "why": "section 202 rates, nil up to 400000: tax on 807000 = 20700"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1199990
+   },
+   "expected": 59999,
+   "why": "section 202 rates, nil up to 400000: tax on 1199990 = 59999"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1200000
+   },
+   "expected": 60000,
+   "why": "section 202 rates, nil up to 400000: tax on 1200000 = 60000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1200010
+   },
+   "expected": 60002,
+   "why": "section 202 rates, nil up to 400000: tax on 1200010 = 60001.50"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1207000
+   },
+   "expected": 61050,
+   "why": "section 202 rates, nil up to 400000: tax on 1207000 = 61050"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1599990
+   },
+   "expected": 119999,
+   "why": "section 202 rates, nil up to 400000: tax on 1599990 = 119998.50"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1600000
+   },
+   "expected": 120000,
+   "why": "section 202 rates, nil up to 400000: tax on 1600000 = 120000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1600010
+   },
+   "expected": 120002,
+   "why": "section 202 rates, nil up to 400000: tax on 1600010 = 120002"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1607000
+   },
+   "expected": 121400,
+   "why": "section 202 rates, nil up to 400000: tax on 1607000 = 121400"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 1999990
+   },
+   "expected": 199998,
+   "why": "section 202 rates, nil up to 400000: tax on 1999990 = 199998"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2000000
+   },
+   "expected": 200000,
+   "why": "section 202 rates, nil up to 400000: tax on 2000000 = 200000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2000010
+   },
+   "expected": 200003,
+   "why": "section 202 rates, nil up to 400000: tax on 2000010 = 200002.50"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2007000
+   },
+   "expected": 201750,
+   "why": "section 202 rates, nil up to 400000: tax on 2007000 = 201750"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2399990
+   },
+   "expected": 299998,
+   "why": "section 202 rates, nil up to 400000: tax on 2399990 = 299997.50"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2400000
+   },
+   "expected": 300000,
+   "why": "section 202 rates, nil up to 400000: tax on 2400000 = 300000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2400010
+   },
+   "expected": 300003,
+   "why": "section 202 rates, nil up to 400000: tax on 2400010 = 300003"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 2407000
+   },
+   "expected": 302100,
+   "why": "section 202 rates, nil up to 400000: tax on 2407000 = 302100"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 70,
+    "total_income": 1000000
+   },
+   "expected": 40000,
+   "why": "section 202 rates, nil up to 400000: tax on 1000000 = 40000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 85,
+    "total_income": 1000000
+   },
+   "expected": 40000,
+   "why": "section 202 rates, nil up to 400000: tax on 1000000 = 40000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "total_income": 5000000
+   },
+   "expected": 1080000,
+   "why": "section 202 rates, nil up to 400000: tax on 5000000 = 1080000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 18,
+    "total_income": 1500000
+   },
+   "expected": 105000,
+   "why": "section 202 rates, nil up to 400000: tax on 1500000 = 105000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 249990
+   },
+   "expected": 0,
+   "why": "Paragraph A rates, nil up to 250000: tax on 249990 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 250000
+   },
+   "expected": 0,
+   "why": "Paragraph A rates, nil up to 250000: tax on 250000 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 250010
+   },
+   "expected": 1,
+   "why": "Paragraph A rates, nil up to 250000: tax on 250010 = 0.50"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 257000
+   },
+   "expected": 350,
+   "why": "Paragraph A rates, nil up to 250000: tax on 257000 = 350"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 499990
+   },
+   "expected": 12500,
+   "why": "Paragraph A rates, nil up to 250000: tax on 499990 = 12499.50"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 500000
+   },
+   "expected": 12500,
+   "why": "Paragraph A rates, nil up to 250000: tax on 500000 = 12500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 500010
+   },
+   "expected": 12502,
+   "why": "Paragraph A rates, nil up to 250000: tax on 500010 = 12502"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 507000
+   },
+   "expected": 13900,
+   "why": "Paragraph A rates, nil up to 250000: tax on 507000 = 13900"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 999990
+   },
+   "expected": 112498,
+   "why": "Paragraph A rates, nil up to 250000: tax on 999990 = 112498"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 1000000
+   },
+   "expected": 112500,
+   "why": "Paragraph A rates, nil up to 250000: tax on 1000000 = 112500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 1000010
+   },
+   "expected": 112503,
+   "why": "Paragraph A rates, nil up to 250000: tax on 1000010 = 112503"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 1007000
+   },
+   "expected": 114600,
+   "why": "Paragraph A rates, nil up to 250000: tax on 1007000 = 114600"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "total_income": 5000000
+   },
+   "expected": 1312500,
+   "why": "Paragraph A rates, nil up to 250000: tax on 5000000 = 1312500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 299990
+   },
+   "expected": 0,
+   "why": "Paragraph A rates, nil up to 300000: tax on 299990 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 300000
+   },
+   "expected": 0,
+   "why": "Paragraph A rates, nil up to 300000: tax on 300000 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 300010
+   },
+   "expected": 1,
+   "why": "Paragraph A rates, nil up to 300000: tax on 300010 = 0.50"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 307000
+   },
+   "expected": 350,
+   "why": "Paragraph A rates, nil up to 300000: tax on 307000 = 350"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 499990
+   },
+   "expected": 10000,
+   "why": "Paragraph A rates, nil up to 300000: tax on 499990 = 9999.50"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 500000
+   },
+   "expected": 10000,
+   "why": "Paragraph A rates, nil up to 300000: tax on 500000 = 10000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 500010
+   },
+   "expected": 10002,
+   "why": "Paragraph A rates, nil up to 300000: tax on 500010 = 10002"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 507000
+   },
+   "expected": 11400,
+   "why": "Paragraph A rates, nil up to 300000: tax on 507000 = 11400"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 999990
+   },
+   "expected": 109998,
+   "why": "Paragraph A rates, nil up to 300000: tax on 999990 = 109998"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 1000000
+   },
+   "expected": 110000,
+   "why": "Paragraph A rates, nil up to 300000: tax on 1000000 = 110000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 1000010
+   },
+   "expected": 110003,
+   "why": "Paragraph A rates, nil up to 300000: tax on 1000010 = 110003"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 1007000
+   },
+   "expected": 112100,
+   "why": "Paragraph A rates, nil up to 300000: tax on 1007000 = 112100"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "total_income": 5000000
+   },
+   "expected": 1310000,
+   "why": "Paragraph A rates, nil up to 300000: tax on 5000000 = 1310000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 499990
+   },
+   "expected": 0,
+   "why": "Paragraph A rates, nil up to 500000: tax on 499990 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 500000
+   },
+   "expected": 0,
+   "why": "Paragraph A rates, nil up to 500000: tax on 500000 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 500010
+   },
+   "expected": 2,
+   "why": "Paragraph A rates, nil up to 500000: tax on 500010 = 2"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 507000
+   },
+   "expected": 1400,
+   "why": "Paragraph A rates, nil up to 500000: tax on 507000 = 1400"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 999990
+   },
+   "expected": 99998,
+   "why": "Paragraph A rates, nil up to 500000: tax on 999990 = 99998"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 1000000
+   },
+   "expected": 100000,
+   "why": "Paragraph A rates, nil up to 500000: tax on 1000000 = 100000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 1000010
+   },
+   "expected": 100003,
+   "why": "Paragraph A rates, nil up to 500000: tax on 1000010 = 100003"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 1007000
+   },
+   "expected": 102100,
+   "why": "Paragraph A rates, nil up to 500000: tax on 1007000 = 102100"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "total_income": 5000000
+   },
+   "expected": 1300000,
+   "why": "Paragraph A rates, nil up to 500000: tax on 5000000 = 1300000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 59,
+    "total_income": 900000
+   },
+   "expected": 92500,
+   "why": "Paragraph A rates, nil up to 250000: tax on 900000 = 92500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 60,
+    "total_income": 900000
+   },
+   "expected": 90000,
+   "why": "Paragraph A rates, nil up to 300000: tax on 900000 = 90000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 79,
+    "total_income": 900000
+   },
+   "expected": 90000,
+   "why": "Paragraph A rates, nil up to 300000: tax on 900000 = 90000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 80,
+    "total_income": 900000
+   },
+   "expected": 80000,
+   "why": "Paragraph A rates, nil up to 500000: tax on 900000 = 80000"
+  }
+ ],
+ "notes": [
+  "The exact tax is rounded to a whole rupee in expected; near a limit it can be 0.50."
+ ]
+}

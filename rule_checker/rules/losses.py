@@ -1,7 +1,7 @@
 """Setting off losses, and carrying them forward."""
 from prosperr.common import RULES
 
-from .base import OLD, ORDINARY, REGIME, RESIDENT, SOLD, Rule, interest, itr2, sale
+from .base import OLD, ORDINARY, REGIME, RESIDENT, SOLD, Fixed, Rule, interest, itr2, sale
 
 S = RULES["sources"]["losses"]
 LOSS, INCOME = 100000, 1000000
@@ -9,7 +9,7 @@ SHARE = dict(kind="listed_equity", sold_on=SOLD)
 
 
 def _share(result: int, long: bool) -> dict:
-    return SHARE | dict(bought_on="2020-01-01" if long else "2025-06-01", sale_price=max(result, 0), cost=max(-result, 0))
+    return SHARE | dict(bought_on="2020-01-01" if long else Fixed("2025-06-01"), sale_price=max(result, 0), cost=max(-result, 0))
 
 
 def _house_loss(regime, asked, salary, loan_interest):
@@ -39,7 +39,7 @@ def _across(regime, loss_from, income_from):
     elif income_from == "crypto":
         facts["crypto_sales"] = [dict(sale_price=INCOME)]
     else:
-        sales.append(sale("other_asset", INCOME, bought_on="2015-05-01" if income_from == "long_term_gold" else "2025-05-01"))
+        sales.append(sale("other_asset", INCOME, bought_on="2015-05-01" if income_from == "long_term_gold" else Fixed("2025-05-01")))
     return sum(itr2(regime, sales=sales, other_sources=sources, **facts)["losses_set_off"].values()) > 0
 
 

@@ -1,0 +1,279 @@
+{
+ "id": "unused_exemption",
+ "status": "clear",
+ "rule": "Tax on the gain: s.196 20%; s.197 12.5%; s.198 12.5% of the gain above 1,25,000. For a resident individual only, if the income other than the gain is below the basic exemption (4,00,000 new regime; 2,50,000 old regime under 60), the gain is first reduced by the shortfall. For s.198 the 1,25,000 then comes off the balance as well.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) income-tax calculated on such short-term capital gains at the rate of\n           20%;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) income-tax calculated on such long-term capital gains at the rate of\n           12.5%."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) income-tax calculated on such long-term capital gains exceeding\n           ` 125000 at the rate of 12.5%; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) In the case of an individual or a Hindu undivided family, being a resident, where\nthe total income, as reduced by short-term capital gains computed under sub-section"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) such short-term capital gains shall be reduced by the amount by which\n           the total income as so reduced falls short of the maximum amount which"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) such long-term capital gains shall be reduced by the amount by which\n           the total income as so reduced falls short of the maximum amount which"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "4.        Assessee whose income is chargeable to tax                ₹ 400000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(i) Every individual other than the individual           ₹ 250000."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000   "
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 400000,
+    "gain_kind": "short_term_shares",
+    "gain": 100000
+   },
+   "expected": 20000,
+   "why": "unused exemption taken from gain 0; taxed 100000 at 20%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 399990,
+    "gain_kind": "short_term_shares",
+    "gain": 100000
+   },
+   "expected": 19998,
+   "why": "unused exemption taken from gain 10; taxed 99990 at 20%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 300000,
+    "gain_kind": "short_term_shares",
+    "gain": 250000
+   },
+   "expected": 30000,
+   "why": "unused exemption taken from gain 100000; taxed 150000 at 20%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 300000,
+    "gain_kind": "short_term_shares",
+    "gain": 100000
+   },
+   "expected": 0,
+   "why": "unused exemption taken from gain 100000; taxed 0 at 20%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": false,
+    "interest_income": 300000,
+    "gain_kind": "short_term_shares",
+    "gain": 250000
+   },
+   "expected": 50000,
+   "why": "unused exemption taken from gain 0 (non-resident: none); taxed 250000 at 20%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 300000,
+    "gain_kind": "long_term_gold",
+    "gain": 250000
+   },
+   "expected": 18750,
+   "why": "unused exemption taken from gain 100000; taxed 150000 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": false,
+    "interest_income": 300000,
+    "gain_kind": "long_term_gold",
+    "gain": 250000
+   },
+   "expected": 31250,
+   "why": "unused exemption taken from gain 0 (non-resident: none); taxed 250000 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 300000,
+    "gain_kind": "long_term_shares",
+    "gain": 225000
+   },
+   "expected": 0,
+   "why": "unused exemption taken from gain 100000; less 125000; taxed 0 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 300000,
+    "gain_kind": "long_term_shares",
+    "gain": 225010
+   },
+   "expected": 1,
+   "why": "unused exemption taken from gain 100000; less 125000; taxed 10 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 300000,
+    "gain_kind": "long_term_shares",
+    "gain": 400000
+   },
+   "expected": 21875,
+   "why": "unused exemption taken from gain 100000; less 125000; taxed 175000 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": false,
+    "interest_income": 300000,
+    "gain_kind": "long_term_shares",
+    "gain": 400000
+   },
+   "expected": 34375,
+   "why": "unused exemption taken from gain 0 (non-resident: none); less 125000; taxed 275000 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 900000,
+    "gain_kind": "long_term_shares",
+    "gain": 125000
+   },
+   "expected": 0,
+   "why": "unused exemption taken from gain 0; less 125000; taxed 0 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "resident": true,
+    "interest_income": 900000,
+    "gain_kind": "long_term_shares",
+    "gain": 132000
+   },
+   "expected": 875,
+   "why": "unused exemption taken from gain 0; less 125000; taxed 7000 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": true,
+    "interest_income": 250000,
+    "gain_kind": "long_term_gold",
+    "gain": 200000
+   },
+   "expected": 25000,
+   "why": "unused exemption taken from gain 0; taxed 200000 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": true,
+    "interest_income": 200000,
+    "gain_kind": "long_term_gold",
+    "gain": 200000
+   },
+   "expected": 18750,
+   "why": "unused exemption taken from gain 50000; taxed 150000 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": true,
+    "interest_income": 257000,
+    "gain_kind": "long_term_gold",
+    "gain": 200000
+   },
+   "expected": 25000,
+   "why": "unused exemption taken from gain 0; taxed 200000 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": true,
+    "interest_income": 300000,
+    "gain_kind": "long_term_gold",
+    "gain": 200000
+   },
+   "expected": 25000,
+   "why": "unused exemption taken from gain 0; taxed 200000 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": true,
+    "interest_income": 100000,
+    "gain_kind": "long_term_shares",
+    "gain": 400000
+   },
+   "expected": 15625,
+   "why": "unused exemption taken from gain 150000; less 125000; taxed 125000 at 12.50%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": true,
+    "interest_income": 0,
+    "gain_kind": "short_term_shares",
+    "gain": 250000
+   },
+   "expected": 0,
+   "why": "unused exemption taken from gain 250000; taxed 0 at 20%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": true,
+    "interest_income": 0,
+    "gain_kind": "short_term_shares",
+    "gain": 257000
+   },
+   "expected": 1400,
+   "why": "unused exemption taken from gain 250000; taxed 7000 at 20%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "resident": false,
+    "interest_income": 0,
+    "gain_kind": "short_term_shares",
+    "gain": 257000
+   },
+   "expected": 51400,
+   "why": "unused exemption taken from gain 0 (non-resident: none); taxed 257000 at 20%"
+  }
+ ],
+ "notes": [
+  "s.198(3)(b) taxes the balance 'at the rate as referred to in sub-section (2)', which taxes only gains exceeding 1,25,000. So the shortfall and the 1,25,000 are both given, shortfall first."
+ ]
+}

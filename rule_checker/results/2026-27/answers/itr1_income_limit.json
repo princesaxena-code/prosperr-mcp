@@ -1,0 +1,116 @@
+{
+ "id": "itr1_income_limit",
+ "status": "clear",
+ "rule": "ITR-1 is closed to a person whose total income exceeds 50 lakh (rule 164(3)(k)). A long-term gain under section 198 is part of total income: section 198 only leaves the first 1,25,000 out of the 12.5% tax, not out of total income. So interest plus the gain must not exceed 50,00,000, and the gain must not exceed 1,25,000.",
+ "quotes": [
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(k)     has total income, exceeding fifty lakh rupees; or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(d)     \"Capital gains\", where assessee has only long-term capital gains under section 198 not exceeding Rs. 125000 and does not have any brought forward"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) the total income includes any income chargeable under the head “Capital\n           gains”;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) income-tax calculated on such long-term capital gains exceeding\n           ` 125000 at the rate of 12.5%; and"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "other_income": 4999990,
+    "gain_112a": 0
+   },
+   "expected": true,
+   "why": "Total income 4999990+0 = 4999990. Below 50 lakh"
+  },
+  {
+   "inputs": {
+    "other_income": 5000000,
+    "gain_112a": 0
+   },
+   "expected": true,
+   "why": "Total income 5000000+0 = 5000000. Exactly 50 lakh does not exceed it"
+  },
+  {
+   "inputs": {
+    "other_income": 5000010,
+    "gain_112a": 0
+   },
+   "expected": false,
+   "why": "Total income 5000010+0 = 5000010. Above 50 lakh"
+  },
+  {
+   "inputs": {
+    "other_income": 4875000,
+    "gain_112a": 125000
+   },
+   "expected": true,
+   "why": "Total income 4875000+125000 = 5000000. Exactly 50 lakh with the gain"
+  },
+  {
+   "inputs": {
+    "other_income": 4875010,
+    "gain_112a": 125000
+   },
+   "expected": false,
+   "why": "Total income 4875010+125000 = 5000010. Above: the gain counts though no tax is due on it"
+  },
+  {
+   "inputs": {
+    "other_income": 4900000,
+    "gain_112a": 125000
+   },
+   "expected": false,
+   "why": "Total income 4900000+125000 = 5025000. Above, though interest alone is below"
+  },
+  {
+   "inputs": {
+    "other_income": 5000000,
+    "gain_112a": 10
+   },
+   "expected": false,
+   "why": "Total income 5000000+10 = 5000010. Above by the gain"
+  },
+  {
+   "inputs": {
+    "other_income": 5000000,
+    "gain_112a": 125000
+   },
+   "expected": false,
+   "why": "Total income 5000000+125000 = 5125000. Above; the rule does not leave the gain out of the 50 lakh"
+  },
+  {
+   "inputs": {
+    "other_income": 4990000,
+    "gain_112a": 10000
+   },
+   "expected": true,
+   "why": "Total income 4990000+10000 = 5000000. Exactly 50 lakh"
+  },
+  {
+   "inputs": {
+    "other_income": 5050000,
+    "gain_112a": 0
+   },
+   "expected": false,
+   "why": "Total income 5050000+0 = 5050000. Well above"
+  },
+  {
+   "inputs": {
+    "other_income": 1000000,
+    "gain_112a": 125000
+   },
+   "expected": true,
+   "why": "Total income 1000000+125000 = 1125000. Well below; gain is at its own limit"
+  }
+ ],
+ "notes": [
+  "Rule 164 does not say that the gain is left out when the 50 lakh is measured. The form itself and its instructions are not in the folder."
+ ]
+}

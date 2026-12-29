@@ -1,0 +1,222 @@
+{
+ "id": "instalments_with_gain",
+ "status": "unclear",
+ "rule": "Tax on interest of 24,00,000 under section 202 is 3,00,000, with 4% cess 3,12,000. The gain is taxed at 20%, with cess 20.8%. Total income stays below 50 lakh. Section 425 interest is worked out as for ordinary income on the whole tax, but a shortfall caused by not foreseeing the capital gain bears no interest if the tax on the gain was paid in full in any of the remaining instalments or by 31 March 2027. If it was not paid in full, that relief is lost.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000                                                              Nil"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) income-tax calculated on such short-term capital gains at the rate of\n           20%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "income-tax”, calculated at the rate of 4% of such income-tax and surcharge so as"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(4) No interest shall be payable under sub-section (1) or (3) in respect of shortfall\nin the payment of tax due on returned income, where,—\n       (a) the shortfall is on account of under estimation of, or failure to estimate\n           the following income:—\n             (i) capital gains;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the assessee has paid in full, the tax payable on the said income had such\n             income been part of total income, in any of the remaining instalments\n             of advance tax, if any, or by the 31st day of March of the tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.    15th day of   15% of the tax due on       Shortfall till 15th         3%\n       June          returned income.              day of June"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.    15th day of 45% of the tax due on         Shortfall till 15th         3%\n       September. returned income.               day of September"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.    15th day of 75% of the tax due on         Shortfall till 15th         3%\n       December.   returned income.              day of December"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.    15th day of 100% of the tax due           Shortfall till 15th         1%.\n       March.      on returned income.            day of March"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The assessee shall not be liable to pay any interest under sub-section (1), if the\nadvance tax paid by the assessee on the current income,—\n       (a) on or before the 15th day of June is 12% or more of the tax due on the\n           returned income;\n       (b) on or before the 15th day of September is 36% or more of the tax due\n           on the returned income."
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(c)     the amount of tax, penalty or other sum, in respect of which such interest is to be calculated, shall be rounded off to the nearest multiple of Rs. 100 and\n        for this purpose any fraction of Rs. 100 shall be ignored"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gain": 0,
+    "gain_on": "2026-07-20",
+    "paid_10_june": 0,
+    "paid_10_september": 0,
+    "paid_10_december": 0,
+    "paid_10_march": 0
+   },
+   "expected": 15756,
+   "why": "No gain, nothing paid. Tax due 312000. June 46800 x 3% = 1404; Sept 140400 x 3% = 4212; Dec 234000 x 3% = 7020; March 312000 x 1% = 3120. Total 15756"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2026-04-10",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 93600,
+    "paid_10_march": 78000
+   },
+   "expected": 10504,
+   "why": "Gain tax 208,000 never paid, so no relief. Tax due 520000. June 31200 x 3% = 936; Sept 93600 x 3% = 2808; Dec 156000 x 3% = 4680; March 208000 x 1% = 2080. Total 10504"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2026-04-10",
+    "paid_10_june": 78000,
+    "paid_10_september": 156000,
+    "paid_10_december": 156000,
+    "paid_10_march": 130000
+   },
+   "expected": 0,
+   "why": "Total tax 520,000, paid 15%, 45%, 75%, 100% in time"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2026-07-20",
+    "paid_10_june": 46800,
+    "paid_10_september": 301600,
+    "paid_10_december": 93600,
+    "paid_10_march": 78000
+   },
+   "expected": 0,
+   "why": "Gain tax 208,000 paid in full in September; June shortfall is only due to the gain"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2026-07-20",
+    "paid_10_june": 46800,
+    "paid_10_september": 187200,
+    "paid_10_december": 156000,
+    "paid_10_march": 130000
+   },
+   "expected": 0,
+   "why": "June shortfall is due to the gain; later cumulative payments 45%, 75%, 100% of 520,000"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2026-07-20",
+    "paid_10_june": 0,
+    "paid_10_september": 348400,
+    "paid_10_december": 93600,
+    "paid_10_march": 78000
+   },
+   "expected": 1404,
+   "why": "Gain tax paid in September. June shortfall on interest income: 15% of 312,000 = 46,800 x 3% = 1404"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2026-10-05",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 301600,
+    "paid_10_march": 78000
+   },
+   "expected": 0,
+   "why": "Gain tax paid in full in December; earlier shortfalls are due to the gain"
+  },
+  {
+   "inputs": {
+    "gain": 2000000,
+    "gain_on": "2027-01-10",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 93600,
+    "paid_10_march": 494000
+   },
+   "expected": 0,
+   "why": "Gain tax 416,000 paid in full in March; earlier shortfalls are due to the gain"
+  },
+  {
+   "inputs": {
+    "gain": 100000,
+    "gain_on": "2026-04-10",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 93600,
+    "paid_10_march": 78000
+   },
+   "expected": 676,
+   "why": "Gain tax 20,800 unpaid; June 14.06% and September 42.19% meet the 12% and 36% margins. Tax due 332800. June 0; Sept 0; Dec 15600 x 3% = 468; March 20800 x 1% = 208. Total 676"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2026-07-20",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 93600,
+    "paid_10_march": 286000
+   },
+   "expected": 0,
+   "why": "DOUBTFUL: gain tax paid in full in March, one of the remaining instalments"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2026-07-20",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 93600,
+    "paid_10_march": 78000
+   },
+   "expected": 10504,
+   "why": "DOUBTFUL: gain tax not paid by 31 March, so no relief for any date. Tax due 520000. June 31200 x 3% = 936; Sept 93600 x 3% = 2808; Dec 156000 x 3% = 4680; March 208000 x 1% = 2080. Total 10504"
+  },
+  {
+   "inputs": {
+    "gain": 1000000,
+    "gain_on": "2027-03-20",
+    "paid_10_june": 46800,
+    "paid_10_september": 93600,
+    "paid_10_december": 93600,
+    "paid_10_march": 78000
+   },
+   "expected": 10504,
+   "why": "DOUBTFUL: gain tax not paid by 31 March, so no relief for any date. Tax due 520000. June 31200 x 3% = 936; Sept 93600 x 3% = 2808; Dec 156000 x 3% = 4680; March 208000 x 1% = 2080. Total 10504"
+  }
+ ],
+ "notes": [
+  "UNCLEAR: section 425(4) can be read word for word (relief for every date if the gain tax is paid in full in any remaining instalment or by 31 March; no relief at all if it is not), or as counting the gain only from the first instalment after it arose. The cases use the words of the Act. On the other reading the three cases marked DOUBTFUL give 7488 (2808 + 4680), 9568 (2808 + 4680 + 2080) and 0. The other nine agree on both readings.",
+  "Section 425(2) is read as freeing only the date it names, as in the question 'instalments'.",
+  "Interest is given before rounding under section 516 (nearest Rs 10), which acts on the total amount payable, not on one interest component."
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "id": "family_pension",
+ "status": "clear",
+ "rule": "Family pension is income from other sources. Section 93(1)(d) deducts the lower of one-third of it and a limit: Rs 25,000 where tax is computed under section 202(1), Rs 15,000 in any other case.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) an amount equal to one-third of such income or ` 25000, whichever\n                   is less, where income-tax is computed under section 202(1); and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) an amount equal to one-third of such income or ` 15000, whichever\n                   is less, in any other case;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(d) for income in the nature of family pension (a regular monthly amount\n             payable by the employer to a family member of an employee upon the\n             death of such employee),"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "family_pension": 74400
+   },
+   "expected": 24800,
+   "why": "Lower of one-third 24800 and 25000 = 24800."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "family_pension": 75000
+   },
+   "expected": 25000,
+   "why": "Lower of one-third 25000 and 25000 = 25000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "family_pension": 75600
+   },
+   "expected": 25000,
+   "why": "Lower of one-third 25200 and 25000 = 25000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "family_pension": 90000
+   },
+   "expected": 25000,
+   "why": "Lower of one-third 30000 and 25000 = 25000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "family_pension": 45000
+   },
+   "expected": 15000,
+   "why": "Lower of one-third 15000 and 25000 = 15000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "family_pension": 600000
+   },
+   "expected": 25000,
+   "why": "Lower of one-third 200000 and 25000 = 25000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "family_pension": 44400
+   },
+   "expected": 14800,
+   "why": "Lower of one-third 14800 and 15000 = 14800."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "family_pension": 45000
+   },
+   "expected": 15000,
+   "why": "Lower of one-third 15000 and 15000 = 15000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "family_pension": 45600
+   },
+   "expected": 15000,
+   "why": "Lower of one-third 15200 and 15000 = 15000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "family_pension": 60000
+   },
+   "expected": 15000,
+   "why": "Lower of one-third 20000 and 15000 = 15000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "family_pension": 75000
+   },
+   "expected": 15000,
+   "why": "Lower of one-third 25000 and 15000 = 15000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "family_pension": 600000
+   },
+   "expected": 15000,
+   "why": "Lower of one-third 200000 and 15000 = 15000."
+  }
+ ],
+ "notes": [
+  "The full exemptions for family pension in Schedule III (Table: Sl. Nos. 15 and 16) are for families of gallantry award winners and of armed forces members who died on operational duty. The question states neither, so they are not applied."
+ ]
+}

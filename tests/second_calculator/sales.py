@@ -33,7 +33,7 @@ def _allowed(x: dict, s: dict, long_term: bool) -> bool:
         return long_term and land and sold <= on <= months_on(sold, 6)
     if x["section"] == "54B":
         return s["farm_land_used_two_years"] and sold <= on <= months_on(sold, 24)
-    in_time = on <= months_on(sold, 36) if x["constructed"] else months_on(sold, -12) <= on <= months_on(sold, 24)
+    in_time = sold < on <= months_on(sold, 36) if x["constructed"] else months_on(sold, -12) <= on <= months_on(sold, 24)
     if x["section"] == "54":
         return long_term and s["residential_house"] and in_time
     return long_term and not s["residential_house"] and not x["owned_more_than_one_house"] and in_time

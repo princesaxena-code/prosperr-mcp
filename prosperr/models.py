@@ -115,7 +115,8 @@ class Deductions(Base):
     preventive_checkup_parents: Rupees = 0
     medical_expense_parents_senior: Rupees = Field(0, description="Medical expenses of senior citizen parents who have no health insurance.")
     parents_senior: bool = False
-    section_80dd: Disability = Field("none", description="Dependant with a disability. Flat amount.")
+    section_80dd: Disability = Field("none", description="Dependant with a disability. A flat amount for income_year 2025-26.")
+    section_80dd_spent: Rupees = Field(0, description="Spent in the year on that dependant's treatment, training or care, or paid into an approved scheme for them. For income_year 2026-27 the deduction is this amount, up to the limit (s.127).")
     section_80u: Disability = Field("none", description="Taxpayer's own disability. Flat amount.")
     section_80ddb: Rupees = Field(0, description="Specified disease treatment cost, less any insurance or employer reimbursement.")
     section_80ddb_patient_senior: bool = False

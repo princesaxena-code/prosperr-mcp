@@ -1,0 +1,133 @@
+{
+ "id": "sale_value",
+ "status": "clear",
+ "rule": "Land: if the price is less than the stamp duty value, the stamp value is taken; but if the stamp value is not more than 110% of the price, the price is taken (section 78(1)). Shares other than quoted shares: if the price is less than the fair market value under the Rules, that value is taken, with no 10% margin (section 79). Otherwise the price is taken.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "78. (1) If the consideration received or accruing from the transfer of a capital\n\t\t asset, being land or building or both, is less than the stamp duty value, then,\nfor the purposes of section 72, the stamp duty value shall be deemed to be the full\nvalue of the consideration received or accruing as a result of such transfer, subject\nto the following:—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) if the stamp duty value does not exceed 110% of the consideration recei-\n           ved or accruing from such transfer, such consideration shall be\n           deemed to be the full value of the consideration for section 72."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "79. (1) If the consideration received or accruing from the transfer of a capital\n\t\t\t asset, being share of a company other than a quoted share, is less than the fair\nmarket value of such share determined in the manner as may be prescribed, the\nvalue so determined shall be deemed to be the full value of consideration received\nor accruing as a result of such transfer for the purposes of section 72."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 5490000
+   },
+   "expected": 5000000,
+   "why": "Stamp value 5490000 is not above 110% of price (5500000); price counts"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 5500000
+   },
+   "expected": 5000000,
+   "why": "Stamp value 5500000 is not above 110% of price (5500000); price counts"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 5500010
+   },
+   "expected": 5500010,
+   "why": "Stamp value 5500010 is above 110% of price (5500000); stamp value counts"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 5600000
+   },
+   "expected": 5600000,
+   "why": "Stamp value 5600000 is above 110% of price (5500000); stamp value counts"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 4000000
+   },
+   "expected": 5000000,
+   "why": "Stamp value 4000000 is not above 110% of price (5500000); price counts"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 5000000
+   },
+   "expected": 5000000,
+   "why": "Stamp value 5000000 is not above 110% of price (5500000); price counts"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "price": 5000000,
+    "official_value": 9000000
+   },
+   "expected": 9000000,
+   "why": "Stamp value 9000000 is above 110% of price (5500000); stamp value counts"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_shares",
+    "price": 1000000,
+    "official_value": 1050000
+   },
+   "expected": 1050000,
+   "why": "Price below the fair market value 1050000; section 79 has no 10% margin"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_shares",
+    "price": 1000000,
+    "official_value": 1100000
+   },
+   "expected": 1100000,
+   "why": "Price below the fair market value 1100000; section 79 has no 10% margin"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_shares",
+    "price": 1000000,
+    "official_value": 1000000
+   },
+   "expected": 1000000,
+   "why": "Price is not below the fair market value; price counts"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_shares",
+    "price": 1000000,
+    "official_value": 800000
+   },
+   "expected": 1000000,
+   "why": "Price is not below the fair market value; price counts"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_shares",
+    "price": 1000000,
+    "official_value": 2500000
+   },
+   "expected": 2500000,
+   "why": "Price below the fair market value 2500000; section 79 has no 10% margin"
+  }
+ ],
+ "notes": [
+  "Assumes no reference to a Valuation Officer (section 78(2)) and that the seller is not in a class excepted under section 79(2) and rule 58(2) (shares under a Tribunal-approved resolution plan).",
+  "Agreement and transfer on the same day, so the stamp value on an earlier agreement date does not arise."
+ ]
+}

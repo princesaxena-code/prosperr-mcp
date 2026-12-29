@@ -1,0 +1,365 @@
+{
+ "id": "residence",
+ "status": "unclear",
+ "rule": "Resident with 182 days or more in the year, or 60 days or more and 365 or more in the four years before (6(2)). The second test falls away for a citizen who leaves India for a job abroad, and for a citizen or person of Indian origin who lives abroad and visits; for such a visitor with total income except foreign sources above 15 lakh it applies with 120 days instead of 60 (6(3) to (5)). A citizen not otherwise resident, not liable to tax in another country, with such income above 15 lakh is deemed resident (6(7), (8)). A resident is not ordinarily resident if non-resident in nine or more of the ten years before, or in India 729 days or less in the seven years before, or a visitor of 6(5) with 120 to 181 days, or deemed resident under 6(7) (6(13)).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) is in India for a total period of one hundred and eighty-two days or more\n           in that tax year; or\n\f       (b) is in India cumulatively for sixty days or more during that year and has\n           been in India cumulatively for three hundred and sixty-five days or more\n           in the four years preceding such tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) The provisions of sub-section (2)(b) shall not apply in the case of an individual\nwho is a citizen of India and leaves India in any tax year—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) for the purposes of employment outside India."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) who being outside India, comes on a visit to India in any tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(5) Where the person referred to in sub-section (4) has a total income exceeding\nfifteen lakh rupees during the tax year referred therein (other than the income from\nforeign sources), sub-section (2)(b) shall apply as if the words “sixty days” had been\nsubstituted with “one hundred and twenty days”."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) is not liable to tax in any other country or territory due to his domicile,\n           residence, or similar criteria; and\n       (c) has total income exceeding fifteen lakh rupees during such tax year (other\n           than the income from foreign sources)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) a non-resident in India in nine out of the ten tax years preceding\n                  that year; or\n             (ii) in India cumulatively for seven hundred and twenty-nine days or\n                  less in seven tax years preceding that year; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) who has been in India cumulatively for one hundred and twenty\n                  days or more but less than one hundred and eighty-two days during\n                  the tax year; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(c) a citizen of India who is deemed to be resident in India under sub-section\n           (7)."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "days_this_year": 182,
+    "days_in_last_4_years": 300,
+    "days_in_last_7_years": 800,
+    "non_resident_years_in_last_10": 5,
+    "nationality": "other",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": false,
+    "income_except_foreign": 500000,
+    "taxed_in_another_country": false
+   },
+   "expected": "resident",
+   "why": "182 days is enough, 6(2)(a); 800 days in 7 years and 5 non-resident years, so ordinarily resident"
+  },
+  {
+   "inputs": {
+    "days_this_year": 181,
+    "days_in_last_4_years": 364,
+    "days_in_last_7_years": 800,
+    "non_resident_years_in_last_10": 5,
+    "nationality": "other",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": false,
+    "income_except_foreign": 500000,
+    "taxed_in_another_country": false
+   },
+   "expected": "non_resident",
+   "why": "Not 182 days, and 364 days in 4 years is below 365"
+  },
+  {
+   "inputs": {
+    "days_this_year": 60,
+    "days_in_last_4_years": 365,
+    "days_in_last_7_years": 730,
+    "non_resident_years_in_last_10": 8,
+    "nationality": "other",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": false,
+    "income_except_foreign": 500000,
+    "taxed_in_another_country": false
+   },
+   "expected": "resident",
+   "why": "60 days and 365 days; 730 days and 8 non-resident years are just enough to be ordinarily resident"
+  },
+  {
+   "inputs": {
+    "days_this_year": 59,
+    "days_in_last_4_years": 1000,
+    "days_in_last_7_years": 1500,
+    "non_resident_years_in_last_10": 2,
+    "nationality": "other",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": false,
+    "income_except_foreign": 500000,
+    "taxed_in_another_country": false
+   },
+   "expected": "non_resident",
+   "why": "59 days is below 60"
+  },
+  {
+   "inputs": {
+    "days_this_year": 60,
+    "days_in_last_4_years": 365,
+    "days_in_last_7_years": 729,
+    "non_resident_years_in_last_10": 8,
+    "nationality": "other",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": false,
+    "income_except_foreign": 500000,
+    "taxed_in_another_country": false
+   },
+   "expected": "not_ordinarily_resident",
+   "why": "Resident by 60 and 365 days; 729 days or less in 7 years, 13(a)(ii)"
+  },
+  {
+   "inputs": {
+    "days_this_year": 200,
+    "days_in_last_4_years": 365,
+    "days_in_last_7_years": 730,
+    "non_resident_years_in_last_10": 9,
+    "nationality": "other",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": false,
+    "income_except_foreign": 500000,
+    "taxed_in_another_country": false
+   },
+   "expected": "not_ordinarily_resident",
+   "why": "Resident by 182 days; non-resident in 9 of 10 years, 13(a)(i)"
+  },
+  {
+   "inputs": {
+    "days_this_year": 181,
+    "days_in_last_4_years": 1300,
+    "days_in_last_7_years": 2300,
+    "non_resident_years_in_last_10": 0,
+    "nationality": "citizen",
+    "left_for_work_abroad": true,
+    "lives_abroad_and_visited": false,
+    "income_except_foreign": 500000,
+    "taxed_in_another_country": true
+   },
+   "expected": "non_resident",
+   "why": "Left for a job abroad: only the 182-day test, 6(3)(b)"
+  },
+  {
+   "inputs": {
+    "days_this_year": 182,
+    "days_in_last_4_years": 1300,
+    "days_in_last_7_years": 2300,
+    "non_resident_years_in_last_10": 0,
+    "nationality": "citizen",
+    "left_for_work_abroad": true,
+    "lives_abroad_and_visited": false,
+    "income_except_foreign": 500000,
+    "taxed_in_another_country": true
+   },
+   "expected": "resident",
+   "why": "182 days makes a leaver resident; long stay before, so ordinarily resident"
+  },
+  {
+   "inputs": {
+    "days_this_year": 150,
+    "days_in_last_4_years": 1300,
+    "days_in_last_7_years": 2300,
+    "non_resident_years_in_last_10": 0,
+    "nationality": "citizen",
+    "left_for_work_abroad": true,
+    "lives_abroad_and_visited": false,
+    "income_except_foreign": 2000000,
+    "taxed_in_another_country": true
+   },
+   "expected": "non_resident",
+   "why": "The 120-day test of 6(5) is for visitors under 6(4), not for those who left for a job; taxed abroad, so 6(7) does not apply"
+  },
+  {
+   "inputs": {
+    "days_this_year": 150,
+    "days_in_last_4_years": 1300,
+    "days_in_last_7_years": 2300,
+    "non_resident_years_in_last_10": 0,
+    "nationality": "citizen",
+    "left_for_work_abroad": true,
+    "lives_abroad_and_visited": false,
+    "income_except_foreign": 2000000,
+    "taxed_in_another_country": false
+   },
+   "expected": "not_ordinarily_resident",
+   "why": "Not resident under 6(2) as in the case before, but a citizen taxed nowhere with income above 15 lakh: deemed resident, 6(7), so not ordinarily, 13(c)"
+  },
+  {
+   "inputs": {
+    "days_this_year": 181,
+    "days_in_last_4_years": 400,
+    "days_in_last_7_years": 800,
+    "non_resident_years_in_last_10": 5,
+    "nationality": "citizen",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": true,
+    "income_except_foreign": 1500000,
+    "taxed_in_another_country": true
+   },
+   "expected": "non_resident",
+   "why": "Visitor with income not above 15 lakh: only the 182-day test"
+  },
+  {
+   "inputs": {
+    "days_this_year": 120,
+    "days_in_last_4_years": 400,
+    "days_in_last_7_years": 800,
+    "non_resident_years_in_last_10": 5,
+    "nationality": "citizen",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": true,
+    "income_except_foreign": 1500001,
+    "taxed_in_another_country": true
+   },
+   "expected": "not_ordinarily_resident",
+   "why": "Income above 15 lakh: 120 days and 365 days make a resident, 6(5); 120 to 181 days, so not ordinarily, 13(b)"
+  },
+  {
+   "inputs": {
+    "days_this_year": 119,
+    "days_in_last_4_years": 400,
+    "days_in_last_7_years": 800,
+    "non_resident_years_in_last_10": 5,
+    "nationality": "citizen",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": true,
+    "income_except_foreign": 1600000,
+    "taxed_in_another_country": true
+   },
+   "expected": "non_resident",
+   "why": "119 days is below 120; taxed abroad, so not deemed resident"
+  },
+  {
+   "inputs": {
+    "days_this_year": 181,
+    "days_in_last_4_years": 400,
+    "days_in_last_7_years": 800,
+    "non_resident_years_in_last_10": 5,
+    "nationality": "indian_origin",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": true,
+    "income_except_foreign": 1600000,
+    "taxed_in_another_country": true
+   },
+   "expected": "not_ordinarily_resident",
+   "why": "The 120-day test also holds for a person of Indian origin; 13(b)"
+  },
+  {
+   "inputs": {
+    "days_this_year": 182,
+    "days_in_last_4_years": 400,
+    "days_in_last_7_years": 800,
+    "non_resident_years_in_last_10": 5,
+    "nationality": "citizen",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": true,
+    "income_except_foreign": 1600000,
+    "taxed_in_another_country": true
+   },
+   "expected": "resident",
+   "why": "182 days: 6(2)(a), and 13(b) stops below 182 days"
+  },
+  {
+   "inputs": {
+    "days_this_year": 130,
+    "days_in_last_4_years": 364,
+    "days_in_last_7_years": 800,
+    "non_resident_years_in_last_10": 5,
+    "nationality": "citizen",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": true,
+    "income_except_foreign": 1600000,
+    "taxed_in_another_country": true
+   },
+   "expected": "non_resident",
+   "why": "120 days, but only 364 days in 4 years"
+  },
+  {
+   "inputs": {
+    "days_this_year": 20,
+    "days_in_last_4_years": 60,
+    "days_in_last_7_years": 120,
+    "non_resident_years_in_last_10": 10,
+    "nationality": "citizen",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": true,
+    "income_except_foreign": 1600000,
+    "taxed_in_another_country": false
+   },
+   "expected": "not_ordinarily_resident",
+   "why": "Citizen taxed nowhere with income above 15 lakh: deemed resident, 6(7), and not ordinarily, 13(c)"
+  },
+  {
+   "inputs": {
+    "days_this_year": 20,
+    "days_in_last_4_years": 60,
+    "days_in_last_7_years": 120,
+    "non_resident_years_in_last_10": 10,
+    "nationality": "citizen",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": true,
+    "income_except_foreign": 1500000,
+    "taxed_in_another_country": false
+   },
+   "expected": "non_resident",
+   "why": "Exactly 15 lakh does not exceed it: not deemed resident"
+  },
+  {
+   "inputs": {
+    "days_this_year": 20,
+    "days_in_last_4_years": 60,
+    "days_in_last_7_years": 120,
+    "non_resident_years_in_last_10": 10,
+    "nationality": "indian_origin",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": true,
+    "income_except_foreign": 1600000,
+    "taxed_in_another_country": false
+   },
+   "expected": "non_resident",
+   "why": "6(7) is only for citizens of India"
+  },
+  {
+   "inputs": {
+    "days_this_year": 100,
+    "days_in_last_4_years": 400,
+    "days_in_last_7_years": 800,
+    "non_resident_years_in_last_10": 5,
+    "nationality": "other",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": true,
+    "income_except_foreign": 500000,
+    "taxed_in_another_country": true
+   },
+   "expected": "resident",
+   "why": "The relief for visitors is not for foreigners: 60 and 365 days are enough"
+  },
+  {
+   "inputs": {
+    "days_this_year": 100,
+    "days_in_last_4_years": 1300,
+    "days_in_last_7_years": 2300,
+    "non_resident_years_in_last_10": 0,
+    "nationality": "citizen",
+    "left_for_work_abroad": false,
+    "lives_abroad_and_visited": false,
+    "income_except_foreign": 500000,
+    "taxed_in_another_country": false
+   },
+   "expected": "resident",
+   "why": "Citizen who neither left for a job nor lives abroad: 60 and 365 days are enough"
+  }
+ ],
+ "notes": [
+  "Unclear on one point only: a citizen or person of Indian origin who neither lives abroad nor left for a job, with income above 15 lakh, 120 to 181 days this year and 365 or more in the last four years. Read alone, 6(13)(b) makes them not ordinarily resident; read with its words 'as mentioned in sub-section (5)', it is only for visitors, and they are ordinarily resident. I think the second is meant, but the text allows both. No case is given for it.",
+  "Non-resident in all ten years is read as meeting 'nine out of the ten'.",
+  "The question's inputs do not cover ship's crew (6(3)(a), 6(6))."
+ ]
+}

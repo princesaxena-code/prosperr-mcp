@@ -1,0 +1,116 @@
+{
+ "id": "nps_no_job",
+ "status": "clear",
+ "rule": "For an individual who is not an employee, own contribution to the notified pension scheme qualifies under Schedule XV paragraph 1(y)(ii) up to 20% of gross total income of the year, and section 123 allows at most Rs 1,50,000. So the deduction is the lowest of the contribution, 20% of gross total income and Rs 1,50,000.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "123.\t\tAn individual or a Hindu undivided family, shall be allowed a deduction\n\t\t\t\tof the whole of the amount paid or deposited in the tax year, being the aggre-\ngate of the sums enumerated in Schedule XV, as does not exceed ` 150000, while\ncomputing the total income for that year, subject to the conditions specified in that\nSchedule."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(y) contribution made by an individual to a pension scheme notified by the\n            Central Government, to the extent of––"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) 20% of gross total income during the tax year in the case of any\n                  other individual;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(10) For the purposes of this Chapter, the expression “gross total income” means the\ntotal income computed as per the provisions of this Act, before making deduction\nunder this Chapter."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gross_total_income": 300000,
+    "own_nps": 20000
+   },
+   "expected": 20000,
+   "why": "20% = 60,000; the contribution is lower."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 500000,
+    "own_nps": 99000
+   },
+   "expected": 99000,
+   "why": "20% = 1,00,000; 99,000 is within it."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 500000,
+    "own_nps": 100000
+   },
+   "expected": 100000,
+   "why": "Exactly 20% of 5,00,000 (10% would give 50,000)."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 500000,
+    "own_nps": 101000
+   },
+   "expected": 100000,
+   "why": "Limited to 20% = 1,00,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 500000,
+    "own_nps": 140000
+   },
+   "expected": 100000,
+   "why": "Limited to 20% = 1,00,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 740000,
+    "own_nps": 150000
+   },
+   "expected": 148000,
+   "why": "20% of 7,40,000 = 1,48,000, below 1,50,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 750000,
+    "own_nps": 150000
+   },
+   "expected": 150000,
+   "why": "20% = 1,50,000, equal to the limit of section 123."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 760000,
+    "own_nps": 155000
+   },
+   "expected": 150000,
+   "why": "20% = 1,52,000; section 123 limits it to 1,50,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "own_nps": 149000
+   },
+   "expected": 149000,
+   "why": "Within 20% (2,00,000) and within 1,50,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1000000,
+    "own_nps": 151000
+   },
+   "expected": 150000,
+   "why": "Within 20%, limited to 1,50,000."
+  },
+  {
+   "inputs": {
+    "gross_total_income": 1500000,
+    "own_nps": 220000
+   },
+   "expected": 150000,
+   "why": "20% = 3,00,000; limited to 1,50,000, and the extra Rs 50,000 of section 124 is left out as asked."
+  }
+ ],
+ "notes": [
+  "The further deduction of up to Rs 50,000 under section 124(3) is left out, as the question asks."
+ ]
+}

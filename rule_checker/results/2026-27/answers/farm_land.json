@@ -1,0 +1,154 @@
+{
+ "id": "farm_land",
+ "status": "clear",
+ "rule": "Section 83: the gain on land that the person or a parent used for farming in the two years before the sale is exempt up to the cost of other land bought for farming within two years after the sale. A purchase before the sale does not count. There is no upper limit in rupees. Money not used before the return must be deposited in the notified scheme by the due date to count.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) has capital gains arising from the transfer of a capital asset, being land,\n           which was used by the assessee or his parent, or the Hindu undivided\n           family for agricultural purposes (original asset), in two years immediately\n           preceding the date of transfer; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) has, within two years after that date, purchased any other land for being\n           used for agricultural purposes (new asset),"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) if the capital gains exceed the cost of the new asset, such excess shall be\n           charged under section 67, and for computing any capital gains arising\n           from the transfer of the new asset within three years of its purchase, the\n           cost shall be nil; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) If the capital gains referred to in sub-section (1) is not utilised by the assessee to\npurchase the new asset before filing the return of income under section 263, then—\n       (a) the unutilised amount shall be deposited in a specified bank or institution\n           and utilised as per the scheme notified by the Central Government;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(iii) agricultural land in India, not being a land situated—\n          (A) in any area comprised within the jurisdiction of a municipality"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2027-02-01",
+    "spent": 3000000
+   },
+   "expected": 3000000,
+   "why": "Exempt = lower of gain 5000000 and cost of new land 3000000"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2027-02-01",
+    "spent": 4999000
+   },
+   "expected": 4999000,
+   "why": "Exempt = lower of gain 5000000 and cost of new land 4999000"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2027-02-01",
+    "spent": 5000000
+   },
+   "expected": 5000000,
+   "why": "Exempt = lower of gain 5000000 and cost of new land 5000000"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2027-02-01",
+    "spent": 5010000
+   },
+   "expected": 5000000,
+   "why": "Exempt = lower of gain 5000000 and cost of new land 5010000"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2027-02-01",
+    "spent": 8000000
+   },
+   "expected": 5000000,
+   "why": "Exempt = lower of gain 5000000 and cost of new land 8000000"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": false,
+    "land_bought_on": "2027-02-01",
+    "spent": 5000000
+   },
+   "expected": 0,
+   "why": "The land sold was not farmed in the two years before the sale"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2026-07-31",
+    "spent": 5000000
+   },
+   "expected": 0,
+   "why": "Land bought before the sale; section 83 counts only a purchase after it"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2026-08-02",
+    "spent": 4000000
+   },
+   "expected": 4000000,
+   "why": "Exempt = lower of gain 5000000 and cost of new land 4000000"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2028-08-02",
+    "spent": 5000000
+   },
+   "expected": 0,
+   "why": "Bought more than two years after the sale of 1 August 2026"
+  },
+  {
+   "inputs": {
+    "gain": 150000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2027-06-30",
+    "spent": 140000000
+   },
+   "expected": 140000000,
+   "why": "Exempt = lower of gain 150000000 and cost of new land 140000000"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2025-12-01",
+    "spent": 3000000
+   },
+   "expected": 0,
+   "why": "Land bought before the sale; section 83 counts only a purchase after it"
+  },
+  {
+   "inputs": {
+    "gain": 5000000,
+    "used_for_farming_two_years": true,
+    "land_bought_on": "2027-07-01",
+    "spent": 2500000
+   },
+   "expected": 2500000,
+   "why": "Exempt = lower of gain 5000000 and cost of new land 2500000"
+  }
+ ],
+ "notes": [
+  "Land bought from 2028-07-02 to 2028-08-01 is within the two years but after the return; the amount would count only if deposited in the scheme by the due date, and the question does not say. No case is given for those days.",
+  "Whether a purchase on the day of the sale itself is 'after that date' is not settled by the text; no case is given.",
+  "The return is assumed to be filed after the new land was bought. Land inside a city is assumed to be a capital asset (municipality of 10,000 people or more)."
+ ]
+}

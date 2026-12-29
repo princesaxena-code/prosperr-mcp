@@ -1,0 +1,220 @@
+{
+ "id": "surcharge",
+ "status": "clear",
+ "rule": "New regime (Finance Act 2026 s.3(4)(b) Table Sl. No. 10): 10% of tax if total income is over 50 lakh, 15% if over 1 crore, 25% if over 2 crore; no 37% rate. Marginal relief, s.3(5): tax plus surcharge may not exceed tax plus surcharge on the limit just passed (50 lakh, 1 crore, 2 crore) plus the income above that limit.",
+ "quotes": [
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "for the tax       Income-tax\n year commencing on the 1st day of April, 2026, income-tax shall be charged under"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "companies       as      its      (ii) where the total income"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "incorporated or not; or      exceeds ₹ 10000000 but does"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceeds ₹ 20000000, at the\n                                                      rate of 25%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "persons, except in a case     exceeds ₹ 5000000 but does"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "an association of          not exceed ₹ 10000000, at the"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(v) every artificial      rate of 15%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "persons consisting of only    rate of 10%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Rn = the total amount payable as income-tax and surcharge,\n            if applicable, on an amount as specified in column C of the Table\n            below; and"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "6.        Persons specified against Sl. Nos.     ₹ 5000000.       ₹ 10000000."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000   "
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "total_income": 4999000
+   },
+   "expected": 0,
+   "why": "tax 1079700; 0% = 0"
+  },
+  {
+   "inputs": {
+    "total_income": 5000000
+   },
+   "expected": 0,
+   "why": "tax 1080000; 0% = 0"
+  },
+  {
+   "inputs": {
+    "total_income": 5001000
+   },
+   "expected": 700,
+   "why": "tax 1080300; 10% = 108030; marginal relief cuts it to 700"
+  },
+  {
+   "inputs": {
+    "total_income": 5100000
+   },
+   "expected": 70000,
+   "why": "tax 1110000; 10% = 111000; marginal relief cuts it to 70000"
+  },
+  {
+   "inputs": {
+    "total_income": 5150000
+   },
+   "expected": 105000,
+   "why": "tax 1125000; 10% = 112500; marginal relief cuts it to 105000"
+  },
+  {
+   "inputs": {
+    "total_income": 5170000
+   },
+   "expected": 113100,
+   "why": "tax 1131000; 10% = 113100; no relief"
+  },
+  {
+   "inputs": {
+    "total_income": 9999000
+   },
+   "expected": 257970,
+   "why": "tax 2579700; 10% = 257970; no relief"
+  },
+  {
+   "inputs": {
+    "total_income": 10000000
+   },
+   "expected": 258000,
+   "why": "tax 2580000; 10% = 258000; no relief"
+  },
+  {
+   "inputs": {
+    "total_income": 10001000
+   },
+   "expected": 258700,
+   "why": "tax 2580300; 15% = 387045; marginal relief cuts it to 258700"
+  },
+  {
+   "inputs": {
+    "total_income": 10200000
+   },
+   "expected": 396000,
+   "why": "tax 2640000; 15% = 396000; no relief"
+  },
+  {
+   "inputs": {
+    "total_income": 10300000
+   },
+   "expected": 400500,
+   "why": "tax 2670000; 15% = 400500; no relief"
+  },
+  {
+   "inputs": {
+    "total_income": 19999000
+   },
+   "expected": 836955,
+   "why": "tax 5579700; 15% = 836955; no relief"
+  },
+  {
+   "inputs": {
+    "total_income": 20000000
+   },
+   "expected": 837000,
+   "why": "tax 5580000; 15% = 837000; no relief"
+  },
+  {
+   "inputs": {
+    "total_income": 20001000
+   },
+   "expected": 837700,
+   "why": "tax 5580300; 25% = 1395075; marginal relief cuts it to 837700"
+  },
+  {
+   "inputs": {
+    "total_income": 20500000
+   },
+   "expected": 1187000,
+   "why": "tax 5730000; 25% = 1432500; marginal relief cuts it to 1187000"
+  },
+  {
+   "inputs": {
+    "total_income": 21000000
+   },
+   "expected": 1470000,
+   "why": "tax 5880000; 25% = 1470000; no relief"
+  },
+  {
+   "inputs": {
+    "total_income": 22000000
+   },
+   "expected": 1545000,
+   "why": "tax 6180000; 25% = 1545000; no relief"
+  },
+  {
+   "inputs": {
+    "total_income": 50000000
+   },
+   "expected": 3645000,
+   "why": "tax 14580000; 25% = 3645000; no relief"
+  },
+  {
+   "inputs": {
+    "total_income": 50001000
+   },
+   "expected": 3645075,
+   "why": "tax 14580300; 25% = 3645075; no relief"
+  },
+  {
+   "inputs": {
+    "total_income": 60000000
+   },
+   "expected": 4395000,
+   "why": "tax 17580000; 25% = 4395000; no relief"
+  }
+ ],
+ "notes": [
+  "The surcharge on the limit itself is at the rate of the band below: none at 50 lakh, 10% at 1 crore, 15% at 2 crore."
+ ]
+}

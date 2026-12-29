@@ -1,0 +1,133 @@
+{
+ "id": "rent_without_hra",
+ "status": "clear",
+ "rule": "Section 134: the deduction is the lowest of (a) rent paid less 10% of total income, (b) Rs 5,000 for each month for which rent was paid, and (c) 25% of total income of the year; nothing if the rent does not exceed 10% of total income. Total income is the income before this deduction. The 10% and 25% are taken on the income of the whole year even when rent was paid for some months only.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "134.\t\t\t(1) In computing the total income of an assessee, subject to other provisions\n\t\t\t\t\t\tof this section, there shall be deducted any expenditure incurred by him\ntowards payment of rent (by whatever name called) in respect of any furnished or\nunfurnished accommodation occupied by him for the purposes of his own residence."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The deduction under sub-section (1) shall be allowable on payment of such rent\nexceeding 10% of his total income, subject to a maximum of ` 5000 per month, or\n25% of total income for tax year, whichever is less."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(5) For the purposes of this section, the expressions “10% of his total income” and\n“25% of his total income” shall mean 10% or 25%, as the case may be, of the total\nincome of the assessee before allowing deduction for any expenditure under this\nsection."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "rent_paid": 99000,
+    "months": 12,
+    "income": 1000000
+   },
+   "expected": 0,
+   "why": "Rent is below 10% of income (1,00,000)."
+  },
+  {
+   "inputs": {
+    "rent_paid": 100000,
+    "months": 12,
+    "income": 1000000
+   },
+   "expected": 0,
+   "why": "Rent equals 10% of income; it must exceed it."
+  },
+  {
+   "inputs": {
+    "rent_paid": 105000,
+    "months": 12,
+    "income": 1000000
+   },
+   "expected": 5000,
+   "why": "1,05,000 - 1,00,000 = 5,000; others 60,000 and 2,50,000."
+  },
+  {
+   "inputs": {
+    "rent_paid": 159000,
+    "months": 12,
+    "income": 1000000
+   },
+   "expected": 59000,
+   "why": "59,000, just below 5,000 x 12 = 60,000."
+  },
+  {
+   "inputs": {
+    "rent_paid": 160000,
+    "months": 12,
+    "income": 1000000
+   },
+   "expected": 60000,
+   "why": "60,000, equal to 5,000 x 12."
+  },
+  {
+   "inputs": {
+    "rent_paid": 161000,
+    "months": 12,
+    "income": 1000000
+   },
+   "expected": 60000,
+   "why": "61,000 limited to 60,000."
+  },
+  {
+   "inputs": {
+    "rent_paid": 240000,
+    "months": 12,
+    "income": 1000000
+   },
+   "expected": 60000,
+   "why": "1,40,000 limited to 60,000 (5,000 a month, not 2,000)."
+  },
+  {
+   "inputs": {
+    "rent_paid": 69000,
+    "months": 12,
+    "income": 200000
+   },
+   "expected": 49000,
+   "why": "69,000 - 20,000 = 49,000; 25% of income = 50,000."
+  },
+  {
+   "inputs": {
+    "rent_paid": 71000,
+    "months": 12,
+    "income": 200000
+   },
+   "expected": 50000,
+   "why": "51,000 limited to 25% of income = 50,000."
+  },
+  {
+   "inputs": {
+    "rent_paid": 90000,
+    "months": 12,
+    "income": 200000
+   },
+   "expected": 50000,
+   "why": "70,000 and 60,000 are higher than 25% of income = 50,000."
+  },
+  {
+   "inputs": {
+    "rent_paid": 90000,
+    "months": 6,
+    "income": 500000
+   },
+   "expected": 30000,
+   "why": "Six months: 5,000 x 6 = 30,000; 90,000 - 50,000 = 40,000; 25% = 1,25,000."
+  },
+  {
+   "inputs": {
+    "rent_paid": 60000,
+    "months": 1,
+    "income": 300000
+   },
+   "expected": 5000,
+   "why": "One month: 5,000; 60,000 - 30,000 = 30,000."
+  }
+ ],
+ "notes": [
+  "The limit is worded 'Rs 5000 per month'; it is counted for the months for which rent was paid, as the home was occupied only then.",
+  "A declaration in Form No. 31 is needed (rule 65); it is taken as filed."
+ ]
+}

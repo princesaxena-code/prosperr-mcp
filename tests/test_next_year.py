@@ -25,6 +25,13 @@ def two(gross=0, salary=None, **kw): return compute_itr2(tp2(gross, salary, **NE
 def said(result) -> str: return str(result["new_regime"]["warnings"] + result["old_regime"]["warnings"])
 
 
+@pytest.mark.parametrize("kind, spent, new, before", [("disability", 20000, 20000, 75000), ("disability", 75001, 75000, 75000), ("severe", 90000, 90000, 125000), ("severe", 200000, 125000, 125000), ("none", 20000, 0, 0)])
+def test_care_of_a_dependant_is_deducted_as_spent(kind, spent, new, before):
+    facts = dict(salary={"gross_salary": 1500000}, deductions=dict(section_80dd=kind, section_80dd_spent=spent, section_80u="disability"))
+    assert one(**facts)["old_regime"]["deductions_chapter_via"]["total_allowed"] == new + 75000  # s.127 "up to Rs 75000"; s.154 "a deduction of Rs 75000"
+    assert compute_itr1(tp(**facts))["old_regime"]["deductions_chapter_via"]["total_allowed"] == before + 75000
+
+
 def test_the_result_names_its_year_and_act():
     r = one(1500000)
     assert (r["income_year"], r["tax_year"], "assessment_year" in r) == ("2026-27", "2026-27", False)
@@ -170,3 +177,20 @@ def test_the_departments_formulas_where_the_law_is_the_same(make, form, compute)
         assert not found, (found, t.model_dump_json(exclude_defaults=True))
         whole += not known
     assert whole > 100
+
+
+def test_earlier_minimum_tax_credit_is_used_in_the_new_regime_too():
+    facts = dict(minimum_tax_credits=[dict(assessment_year="2025-26", amount=500000)], other_sources={"other": 3000000})
+    r = two(**facts)["new_regime"]
+    # Slabs: 3,00,000 up to Rs 24 lakh and 30% of Rs 6 lakh = 4,80,000. Minimum tax: 18.5% of Rs 30 lakh = 5,55,000, so there is no room
+    assert r["minimum_tax_credit_used"] == 0
+    r = two(**facts | {"other_sources": {"other": 5000000}})["new_regime"]
+    assert r["tax_at_slab_rates"] == 1080000 and r["minimum_tax_credit_used"] == (1080000 - 925000) * 104 // 100 and "s.206(2)(i)" in said({"new_regime": r, "old_regime": r})
+    assert compute_itr2(tp2(**facts | {"other_sources": {"other": 5000000}}))["new_regime"]["minimum_tax_credit_used"] == 0
+
+
+@pytest.mark.parametrize("year, under_2013_act, taxed", [("2026-27", False, 200000), ("2026-27", True, 0), ("2025-26", True, 200000)])
+def test_interest_on_an_award_for_land(year, under_2013_act, taxed):
+    sources = dict(compensation_interest=400000, compensation_under_2013_act=under_2013_act)
+    r = (two if year == "2026-27" else lambda **kw: compute_itr2(tp2(**kw)))(other_sources=sources)["new_regime"]
+    assert r["other_sources"]["income_from_other_sources"] == taxed

@@ -133,7 +133,7 @@ def test_new_house():
 
 
 @pytest.mark.parametrize("change, why", [
-    (dict(bought_on="2024-07-31"), "within the time"), (dict(section="54F"), "use section 54"),
+    (dict(bought_on="2024-07-31"), "within the time"), (dict(constructed=True, bought_on="2025-07-01"), "built before the sale"), (dict(section="54F"), "use section 54"),
     (dict(section="54B"), "farm land"), (dict(two_houses=True), None)])
 def test_house_exemption_conditions(change, why):
     amount, warnings = exempt(dict(section="54", spent=4500000, bought_on="2026-02-01") | change)

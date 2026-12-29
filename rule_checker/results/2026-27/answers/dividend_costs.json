@@ -1,0 +1,122 @@
+{
+ "id": "dividend_costs",
+ "status": "clear",
+ "rule": "A dividend is income from other sources (section 92(2)(a)). From 1 April 2026 section 93(2), as substituted by the Finance Act, 2026, allows no deduction at all against dividend income, irrespective of section 93(1). So neither loan interest (earlier allowed up to 20% of the dividend) nor adviser's or other costs reduce it. The whole dividend is taxed.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "[(2) Irrespective of anything contained in sub-section (1), in respect of any dividend"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2002), no deduction shall be allowed.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "10c. Substituted by the Finance Act, 2026, w.e.f. 1-4-2026."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "allowed shall be interest expense which, for any tax year, shall be limited to 20% of"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(a) sections 2 to 129, clause (b) of section 152 and section 156 shall come into\n     force on the 1st day of April, 2026;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 0,
+    "other_expenses": 0
+   },
+   "expected": 100000,
+   "why": "No costs; whole dividend taxed."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 10000,
+    "other_expenses": 0
+   },
+   "expected": 100000,
+   "why": "Interest below 20% (old cap 20,000) is no longer allowed; the 2025-26 rule would give 90,000."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 19999,
+    "other_expenses": 0
+   },
+   "expected": 100000,
+   "why": "Just below the old 20% cap; nothing allowed."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 20000,
+    "other_expenses": 0
+   },
+   "expected": 100000,
+   "why": "At the old 20% cap; nothing allowed (old rule 80,000)."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 20001,
+    "other_expenses": 0
+   },
+   "expected": 100000,
+   "why": "Just above the old cap; nothing allowed."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 45000,
+    "other_expenses": 0
+   },
+   "expected": 100000,
+   "why": "Well above the old cap; nothing allowed (old rule 80,000)."
+  },
+  {
+   "inputs": {
+    "dividend": 100000,
+    "loan_interest": 0,
+    "other_expenses": 8000
+   },
+   "expected": 100000,
+   "why": "Adviser's fees are not allowed: section 93(2) overrides 93(1)(e)."
+  },
+  {
+   "inputs": {
+    "dividend": 250000,
+    "loan_interest": 30000,
+    "other_expenses": 5000
+   },
+   "expected": 250000,
+   "why": "Neither interest nor other costs allowed."
+  },
+  {
+   "inputs": {
+    "dividend": 50000,
+    "loan_interest": 70000,
+    "other_expenses": 10000
+   },
+   "expected": 50000,
+   "why": "Costs exceed the dividend; still no deduction and no loss."
+  },
+  {
+   "inputs": {
+    "dividend": 0,
+    "loan_interest": 15000,
+    "other_expenses": 2000
+   },
+   "expected": 0,
+   "why": "No dividend: nothing taxed and no loss from the costs."
+  }
+ ],
+ "notes": [
+  "Before 1 April 2026 section 93(2) allowed interest up to 20% of the dividend, and section 93(1)(a) a commission for realising dividends. Both are gone for dividends."
+ ]
+}

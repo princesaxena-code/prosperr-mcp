@@ -1,0 +1,162 @@
+{
+ "id": "holding_period",
+ "status": "clear",
+ "rule": "Section 2(101): an asset held for not more than 24 months immediately before the transfer date is short-term; the limit is 12 months for a security listed in India (shares and bonds), equity-oriented fund units and zero-coupon bonds. For an asset received as a gift, the giver's period is included (section 73(1), Sl. No. 1). Section 76 overrides this: a fund with more than 65% in debt acquired on or after 1 April 2023, and an unlisted bond transferred on or after 23 July 2024, always give a short-term gain. Section 77: an undertaking in a slump sale is short-term if held 36 months or less.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "“short-term capital asset” means a capital asset held by an assessee\n               for not more than twenty-four months immediately preceding the\n               date of its transfer; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "security listed in a recognised stock exchange in India; or\n                (ii) unit of the Unit Trust of India; or\n                (iii) unit of an equity-oriented fund; or\n                (iv) zero-coupon bond,"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "the provisions of sub-clause (a) shall have effect, as if for the words\n   “twenty-four months”, the words “twelve months” had been substi-"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(I) the asset was held by the previous owner referred to in\n                          section 73(1)(Table: Sl. No. 1), for a capital asset which\n                          becomes the property of the assessee in the circum-\n                          stances mentioned in the said section;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) a unit of a Specified Mutual Fund acquired on or after the 1st April, 2023\n           or a Market Linked Debenture; or\n\f       (b) an unlisted bond or an unlisted debenture which is transferred or\n           redeemed or matures on or after the 23rd July, 2024."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "called, which invests more than 65% of its total proceeds in debt and\n           money market instruments or a fund which invests 65% or more of its\n           total proceeds in units of such Mutual Fund"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The profits and gains arising from a slump sale involving the transfer of a capital\nasset, being one or more undertakings or divisions owned and held by an assessee\nfor thirty-six months or less, immediately before the date of its transfer, shall be\ntreated as short-term capital gains."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "asset": "listed_shares",
+    "bought_on": "2025-08-10",
+    "sold_on": "2026-08-10",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "Exactly 12 months before the transfer date; 'not more than twelve months' is short"
+  },
+  {
+   "inputs": {
+    "asset": "listed_shares",
+    "bought_on": "2025-08-10",
+    "sold_on": "2026-08-11",
+    "donor_bought_on": null
+   },
+   "expected": "long",
+   "why": "12 months and a day; the 12-month limit for listed securities is passed"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "bought_on": "2024-08-10",
+    "sold_on": "2026-08-10",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "Exactly 24 months is 'not more than twenty-four months'"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "bought_on": "2024-08-10",
+    "sold_on": "2026-08-11",
+    "donor_bought_on": null
+   },
+   "expected": "long",
+   "why": "24 months and a day"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_shares",
+    "bought_on": "2025-02-01",
+    "sold_on": "2026-08-10",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "18 months; unlisted, so the 24-month limit applies, not 12"
+  },
+  {
+   "inputs": {
+    "asset": "gold",
+    "bought_on": "2024-05-01",
+    "sold_on": "2026-08-10",
+    "donor_bought_on": null
+   },
+   "expected": "long",
+   "why": "27 months, over 24; the old 36-month limit is gone"
+  },
+  {
+   "inputs": {
+    "asset": "listed_bonds",
+    "bought_on": "2025-06-01",
+    "sold_on": "2026-08-10",
+    "donor_bought_on": null
+   },
+   "expected": "long",
+   "why": "14 months; a listed security has the 12-month limit"
+  },
+  {
+   "inputs": {
+    "asset": "unlisted_bonds",
+    "bought_on": "2015-06-01",
+    "sold_on": "2026-08-10",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "Section 76: unlisted bond transferred after 23 July 2024 is short-term however long held"
+  },
+  {
+   "inputs": {
+    "asset": "debt_fund",
+    "bought_on": "2023-04-03",
+    "sold_on": "2027-03-30",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "Section 76: fund over 65% in debt, acquired after 1 April 2023, short-term after any period"
+  },
+  {
+   "inputs": {
+    "asset": "business_undertaking",
+    "bought_on": "2023-08-10",
+    "sold_on": "2026-08-10",
+    "donor_bought_on": null
+   },
+   "expected": "short",
+   "why": "Section 77(2): exactly 36 months is '36 months or less'"
+  },
+  {
+   "inputs": {
+    "asset": "business_undertaking",
+    "bought_on": "2023-08-10",
+    "sold_on": "2026-08-11",
+    "donor_bought_on": null
+   },
+   "expected": "long",
+   "why": "36 months and a day, over the limit of section 77(2)"
+  },
+  {
+   "inputs": {
+    "asset": "land",
+    "bought_on": "2026-01-15",
+    "sold_on": "2026-08-10",
+    "donor_bought_on": "2010-05-01"
+   },
+   "expected": "long",
+   "why": "The giver's period from 2010 is included, so far over 24 months"
+  }
+ ],
+ "notes": [
+  "The day count at the limit: the holding runs from the purchase day to the day before the transfer, so a sale on the same calendar day 12, 24 or 36 months later is short and the next day is long. The Act gives no worked count.",
+  "For debt funds and unlisted bonds section 76 treats the gain as short-term; it does not rename the asset. The answer is short in effect.",
+  "Section 77(2) says 'owned and held by an assessee' and does not itself mention the previous owner; no case with an undertaking received as a gift is given because of that."
+ ]
+}

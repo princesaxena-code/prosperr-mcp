@@ -27,10 +27,10 @@ def _texts():
 
 
 def test_no_old_section_is_left():
-    left = []  # Schedule 5A is a part of the return form, and s.46A is named for 2025-26
+    left = []  # Schedules III and VI are of the new Act, Schedule 5A is a part of the return form, and s.46A is named for 2025-26
     with in_year("2026-27"):
         for where, text in _texts():
-            shown = re.sub(r"\(earlier [^)]*\)+|, earlier [^)]*\)|\b(?:54|54B|54EC|54F|115\w+): |special_section \w+|Schedule 5A|\(s\.46A\)", "", cite(text))
+            shown = re.sub(r"\(earlier [^)]*\)+|, earlier [^)]*\)|\b(?:54|54B|54EC|54F|115\w+): |special_section \w+|Schedule 5A|Schedule (?:III|VI), no. \d+[A-Z]|\(s\.46A\)", "", cite(text))
             left += [(where, x, text[:80]) for x in OLD.findall(shown)]
     assert not left, left
 

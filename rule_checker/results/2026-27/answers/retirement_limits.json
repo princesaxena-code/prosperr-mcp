@@ -1,0 +1,203 @@
+{
+ "id": "retirement_limits",
+ "status": "clear",
+ "rule": "Section 19(1), Table. Gratuity outside the Payment of Gratuity Act (Sl. No. 6) is deducted up to the notified Rs 20,00,000 and leave encashment of a non-Government employee (Sl. No. 14) up to the notified Rs 25,00,000. Each limit is reduced by what was exempt or deducted for the same kind of payment in earlier years (section 19(2)(a) and (f)), not below nil. Voluntary retirement compensation (Sl. No. 12) is deducted up to Rs 5,00,000. Section 202(2) bars only Sl. No. 1 of the Table, so all three are available in the new regime. The limits notified under the 1961 Act continue under section 536(2)(j).",
+ "quotes": [
+  {
+   "file": "notifications/gratuity_limit_so_1213_2019.txt",
+   "text": "hereby specifies twenty lakh rupees as the limit for the purposes of the\nsaid sub-clause"
+  },
+  {
+   "file": "notifications/leave_encashment_limit_press_release_2023.txt",
+   "text": "the Central Government has notified the increased limit for tax exemption on leave\nencashment on retirement or otherwise of non-government salaried employees to Rs.\n25 lakh w.e.f. 01.04.2023."
+  },
+  {
+   "file": "notifications/leave_encashment_limit_press_release_2023.txt",
+   "text": "Act shall not exceed the limit of Rs. 25 lakh as reduced by the tax exemption already\nallowed in the total income of the employee under section 10(10AA)(ii) of any previous\nyear or years."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "on voluntary retirement or         (a) compensation received; and\n      termination of service under a\n      scheme or schemes of voluntary     (b) ` 500000."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "B = the aggregate amount of gratuity or gratuities which was or were\n           received in any one or more earlier tax years and allowed as an exemption\n           or a deduction (whether whole or part) from the total income of any such\n           tax year or years;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "B = the aggregate amount of payment or payments which was\n            received in any one or more earlier tax years and allowed as an ex-\n            emption or a deduction (whether whole or part) from total income\n            of any such tax year or years;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "any agreement entered into, appointment made, approval given, rec-\n            ognition granted, circular, direction, instruction, notification, order or\n            rule or any scheme framed therein issued under any provision of the\n            repealed Income-tax Act shall, so far as"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "corresponding provisions of this Act, be deemed to have been entered\n            into, made, granted, given or issued under the corresponding provision\n            of this Act and shall continue in force accordingly;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(iv) section 19(1) (Table: Sl. No. 1);"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 1999000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 1999000,
+   "why": "Limit 2000000 - 0 exempt earlier = 2000000; lower of that and 1999000 = 1999000."
+  },
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 2000000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2000000,
+   "why": "Limit 2000000 - 0 exempt earlier = 2000000; lower of that and 2000000 = 2000000."
+  },
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 2001000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2000000,
+   "why": "Limit 2000000 - 0 exempt earlier = 2000000; lower of that and 2001000 = 2000000."
+  },
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 2500000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2000000,
+   "why": "Limit 2000000 - 0 exempt earlier = 2000000; lower of that and 2500000 = 2000000."
+  },
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 800000,
+    "exempt_in_earlier_years": 1500000
+   },
+   "expected": 500000,
+   "why": "Limit 2000000 - 1500000 exempt earlier = 500000; lower of that and 800000 = 500000."
+  },
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 300000,
+    "exempt_in_earlier_years": 1500000
+   },
+   "expected": 300000,
+   "why": "Limit 2000000 - 1500000 exempt earlier = 500000; lower of that and 300000 = 300000."
+  },
+  {
+   "inputs": {
+    "kind": "gratuity",
+    "amount": 500000,
+    "exempt_in_earlier_years": 2000000
+   },
+   "expected": 0,
+   "why": "Limit 2000000 - 2000000 exempt earlier = 0; lower of that and 500000 = 0. Limit already used up."
+  },
+  {
+   "inputs": {
+    "kind": "leave_encashment",
+    "amount": 2499000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2499000,
+   "why": "Limit 2500000 - 0 exempt earlier = 2500000; lower of that and 2499000 = 2499000."
+  },
+  {
+   "inputs": {
+    "kind": "leave_encashment",
+    "amount": 2500000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2500000,
+   "why": "Limit 2500000 - 0 exempt earlier = 2500000; lower of that and 2500000 = 2500000."
+  },
+  {
+   "inputs": {
+    "kind": "leave_encashment",
+    "amount": 2501000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2500000,
+   "why": "Limit 2500000 - 0 exempt earlier = 2500000; lower of that and 2501000 = 2500000."
+  },
+  {
+   "inputs": {
+    "kind": "leave_encashment",
+    "amount": 2600000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 2500000,
+   "why": "Limit 2500000 - 0 exempt earlier = 2500000; lower of that and 2600000 = 2500000."
+  },
+  {
+   "inputs": {
+    "kind": "leave_encashment",
+    "amount": 1000000,
+    "exempt_in_earlier_years": 2000000
+   },
+   "expected": 500000,
+   "why": "Limit 2500000 - 2000000 exempt earlier = 500000; lower of that and 1000000 = 500000."
+  },
+  {
+   "inputs": {
+    "kind": "leave_encashment",
+    "amount": 500000,
+    "exempt_in_earlier_years": 2500000
+   },
+   "expected": 0,
+   "why": "Limit 2500000 - 2500000 exempt earlier = 0; lower of that and 500000 = 0. Limit already used up."
+  },
+  {
+   "inputs": {
+    "kind": "voluntary_retirement",
+    "amount": 499000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 499000,
+   "why": "Limit 500000 - 0 exempt earlier = 500000; lower of that and 499000 = 499000."
+  },
+  {
+   "inputs": {
+    "kind": "voluntary_retirement",
+    "amount": 500000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 500000,
+   "why": "Limit 500000 - 0 exempt earlier = 500000; lower of that and 500000 = 500000."
+  },
+  {
+   "inputs": {
+    "kind": "voluntary_retirement",
+    "amount": 501000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 500000,
+   "why": "Limit 500000 - 0 exempt earlier = 500000; lower of that and 501000 = 500000."
+  },
+  {
+   "inputs": {
+    "kind": "voluntary_retirement",
+    "amount": 600000,
+    "exempt_in_earlier_years": 0
+   },
+   "expected": 500000,
+   "why": "Limit 500000 - 0 exempt earlier = 500000; lower of that and 600000 = 500000."
+  }
+ ],
+ "notes": [
+  "The folder has no notification made under section 19 of the 2025 Act. The limits come from papers under section 10(10)(iii) and 10(10AA)(ii) of the 1961 Act, carried over by section 536(2)(j).",
+  "For leave encashment the folder has the press release of 25 May 2023, not the text of Notification No. 31/2023.",
+  "Under the 2025 Act these are deductions from salary under section 19, not exemptions. The amount is the same."
+ ]
+}

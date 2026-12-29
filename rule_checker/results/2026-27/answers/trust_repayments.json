@@ -1,0 +1,131 @@
+{
+ "id": "trust_repayments",
+ "status": "clear",
+ "rule": "Section 92(2)(k): income of the year = A - B - C, zero if B + C exceed A. A = all sums distributed on the units in this and earlier years (also to earlier holders) that are not interest, dividend or rent within Schedule V Sl. 3 or 4 and not chargeable under section 223(2). B = the price at which the trust issued the units. C = the amount taxed under this clause in earlier years. Repayments up to the issue price are not income; they reduce the cost of the units (section 72(4)).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "specified sum = A – B – C (which shall be deemed to be zero, if the\n   sum of B and C is greater than A), where—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "A = aggregate of the sum distributed by the business trust\n   with respect to such unit, during the tax year or during any"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "B = amount at which such unit was issued by the business"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "C = amount charged to tax under this clause in any earlier tax"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) such amount shall be reduced from the cost of acquisition of such unit;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "repaid_in_all": 60000,
+    "issue_price": 100000,
+    "taxed_earlier": 0
+   },
+   "expected": 0,
+   "why": "Within the issue price."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 99999,
+    "issue_price": 100000,
+    "taxed_earlier": 0
+   },
+   "expected": 0,
+   "why": "Just below the issue price."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 100000,
+    "issue_price": 100000,
+    "taxed_earlier": 0
+   },
+   "expected": 0,
+   "why": "Exactly the issue price."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 100001,
+    "issue_price": 100000,
+    "taxed_earlier": 0
+   },
+   "expected": 1,
+   "why": "1 above."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 130000,
+    "issue_price": 100000,
+    "taxed_earlier": 0
+   },
+   "expected": 30000,
+   "why": "130,000 - 100,000."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 130000,
+    "issue_price": 100000,
+    "taxed_earlier": 20000
+   },
+   "expected": 10000,
+   "why": "130,000 - 100,000 - 20,000; ignoring C would give 30,000."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 130000,
+    "issue_price": 100000,
+    "taxed_earlier": 29999
+   },
+   "expected": 1,
+   "why": "B + C one below A."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 130000,
+    "issue_price": 100000,
+    "taxed_earlier": 30000
+   },
+   "expected": 0,
+   "why": "All of the excess already taxed."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 130000,
+    "issue_price": 100000,
+    "taxed_earlier": 30001
+   },
+   "expected": 0,
+   "why": "B + C greater than A: deemed zero, never negative."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 250000,
+    "issue_price": 100000,
+    "taxed_earlier": 90000
+   },
+   "expected": 60000,
+   "why": "250,000 - 190,000."
+  },
+  {
+   "inputs": {
+    "repaid_in_all": 0,
+    "issue_price": 100000,
+    "taxed_earlier": 0
+   },
+   "expected": 0,
+   "why": "Nothing distributed."
+  }
+ ],
+ "notes": [
+  "C is the amount taxed 'under this clause'. Years before 1 April 2026 were charged under the repealed Act; the question's figure is taken as C. On the bare words such charges could be argued to fall outside C, but that would tax the same sum twice."
+ ]
+}

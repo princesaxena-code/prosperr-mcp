@@ -1,0 +1,145 @@
+{
+ "id": "house_interest",
+ "status": "clear",
+ "rule": "Both houses have a nil annual value under section 21(6) and (7) (two houses at most). Interest on the loan to buy the first house, completed within five years of the end of the year of borrowing, is allowed up to Rs 2,00,000 (section 22(2)(a)). Interest on the repair loan is 'any other case', allowed up to Rs 30,000 (section 22(2)(b)). The two together cannot exceed Rs 2,00,000 (section 22(5)).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) In case of property or properties referred to in section 21(6), the aggregate amount\nof deduction under 6[sub-section (1)(b) and (c)] shall not exceed—\n       (a) ` 200000, subject to the following conditions:—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) the property has been acquired or constructed with borrowed capital\n                  and such acquisition or construction is completed within five years\n                  from the end of tax year in which capital was borrowed;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "` 30000 in any other case."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(5) The aggregate of the amounts of deduction under sub-section (2) in respect\nof properties of the nature referred to in section 21(6) shall not exceed ` 200000."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) shall apply only in respect of two of such houses as specified by the\n           assessee in this behalf;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "interest_purchase": 199000,
+    "interest_repairs": 0
+   },
+   "expected": 199000,
+   "why": "Purchase: lower of 199000 and 200000 = 199000. Repairs: lower of 0 and 30000 = 0. Total 199000, capped at 200000 = 199000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 200000,
+    "interest_repairs": 0
+   },
+   "expected": 200000,
+   "why": "Purchase: lower of 200000 and 200000 = 200000. Repairs: lower of 0 and 30000 = 0. Total 200000, capped at 200000 = 200000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 201000,
+    "interest_repairs": 0
+   },
+   "expected": 200000,
+   "why": "Purchase: lower of 201000 and 200000 = 200000. Repairs: lower of 0 and 30000 = 0. Total 200000, capped at 200000 = 200000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 215000,
+    "interest_repairs": 0
+   },
+   "expected": 200000,
+   "why": "Purchase: lower of 215000 and 200000 = 200000. Repairs: lower of 0 and 30000 = 0. Total 200000, capped at 200000 = 200000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 0,
+    "interest_repairs": 29000
+   },
+   "expected": 29000,
+   "why": "Purchase: lower of 0 and 200000 = 0. Repairs: lower of 29000 and 30000 = 29000. Total 29000, capped at 200000 = 29000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 0,
+    "interest_repairs": 30000
+   },
+   "expected": 30000,
+   "why": "Purchase: lower of 0 and 200000 = 0. Repairs: lower of 30000 and 30000 = 30000. Total 30000, capped at 200000 = 30000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 0,
+    "interest_repairs": 31000
+   },
+   "expected": 30000,
+   "why": "Purchase: lower of 0 and 200000 = 0. Repairs: lower of 31000 and 30000 = 30000. Total 30000, capped at 200000 = 30000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 0,
+    "interest_repairs": 40000
+   },
+   "expected": 30000,
+   "why": "Purchase: lower of 0 and 200000 = 0. Repairs: lower of 40000 and 30000 = 30000. Total 30000, capped at 200000 = 30000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 100000,
+    "interest_repairs": 50000
+   },
+   "expected": 130000,
+   "why": "Purchase: lower of 100000 and 200000 = 100000. Repairs: lower of 50000 and 30000 = 30000. Total 130000, capped at 200000 = 130000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 169000,
+    "interest_repairs": 30000
+   },
+   "expected": 199000,
+   "why": "Purchase: lower of 169000 and 200000 = 169000. Repairs: lower of 30000 and 30000 = 30000. Total 199000, capped at 200000 = 199000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 170000,
+    "interest_repairs": 30000
+   },
+   "expected": 200000,
+   "why": "Purchase: lower of 170000 and 200000 = 170000. Repairs: lower of 30000 and 30000 = 30000. Total 200000, capped at 200000 = 200000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 171000,
+    "interest_repairs": 30000
+   },
+   "expected": 200000,
+   "why": "Purchase: lower of 171000 and 200000 = 171000. Repairs: lower of 30000 and 30000 = 30000. Total 201000, capped at 200000 = 200000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 190000,
+    "interest_repairs": 40000
+   },
+   "expected": 200000,
+   "why": "Purchase: lower of 190000 and 200000 = 190000. Repairs: lower of 40000 and 30000 = 30000. Total 220000, capped at 200000 = 200000."
+  },
+  {
+   "inputs": {
+    "interest_purchase": 250000,
+    "interest_repairs": 50000
+   },
+   "expected": 200000,
+   "why": "Purchase: lower of 250000 and 200000 = 200000. Repairs: lower of 50000 and 30000 = 30000. Total 230000, capped at 200000 = 200000."
+  }
+ ],
+ "notes": [
+  "The cases take the lender's certificate under section 22(2)(a)(ii) as furnished; the question does not mention it.",
+  "Section 22(2) opens with 'the aggregate amount of deduction'. It is read as a limit for each kind of loan, because section 22(5) then caps 'the aggregate of the amounts of deduction under sub-section (2)', which would have no work to do otherwise."
+ ]
+}

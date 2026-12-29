@@ -1,0 +1,166 @@
+{
+ "id": "minimum_tax",
+ "status": "clear",
+ "rule": "Section 206(2) applies to an individual outside section 202(1) who claimed a deduction under Chapter VIII-C (section 151 is one), if adjusted total income exceeds 20 lakh. Adjusted total income is total income plus that deduction (the lower of the royalty and Rs 3,00,000), which here equals interest plus the whole royalty. The tax is 18.5% of it. Surcharge: 10% above 50 lakh, 15% above 1 crore, 25% above 2 crore, 37% above 5 crore, limited so that tax and surcharge do not exceed those at the threshold plus the income above it. Then 4% cess.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(III) in any other case, at a rate of 18.5%;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "clause (a), as increased by deductions claimed, if any, under—\n            (I) any section (other than section 149) included in Chapter VIII-C;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(c) The provisions of this sub-section shall apply to a person who has claimed any\ndeduction under any section (other than section 14992) included in Chapter VIII-C\nor section 46."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "referred to in section 2(77)(g), if the adjusted total income\n             of such person does not exceed twenty lakh rupees; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) a person, whose income-tax payable in respect of the total income of\n           such person is computed under section 202(1);"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The deduction under this section shall be equal to the whole of such income\nreferred to in sub-section (1), or an amount of ` 300000, whichever is less."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) the adjusted total income shall be deemed to be the total income of that\n           person for such tax year; and"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceeds ₹ 5000000 but does\n               207, 208,     (ii) Hindu undivided         not exceed ₹ 10000000, at the\n               209, 210,  family; or                      rate of 10%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceeds ₹ 10000000 but does\n                          of an association of            not exceed ₹ 20000000, at the\n                          persons consisting of only      rate of 15%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(iii) where the total income\n                          incorporated or not; or         exceeds ₹ 20000000 but does\n                                                          not exceed ₹ 50000000, at the\n                               (iv)      body       of    rate of 25%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceeds ₹ 50000000, at the\n                               (v) every artificial       rate of 37%."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Sn = the total income – amount as specified in column C of the\n            said Table."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "section 202, 206(1) or 206(2) of the said Act, as the case may be, and such income\n exceeds the amount as specified in column C of the said Table but does not exceed\n the amount specified in column D thereof"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "calculated at the rate of 4% of such income-tax and surcharge"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "interest_income": 1700000,
+    "book_royalty": 300000
+   },
+   "expected": 0,
+   "why": "Adjusted total income 2000000 does not exceed 20 lakh, so no alternate minimum tax."
+  },
+  {
+   "inputs": {
+    "interest_income": 1700050,
+    "book_royalty": 300000
+   },
+   "expected": 384810,
+   "why": "Total income 1700050 + deduction 300000 = 2000050; 18.5% = 370009; with surcharge 370009; lower 370009; plus 4% cess."
+  },
+  {
+   "inputs": {
+    "interest_income": 3000000,
+    "book_royalty": 0
+   },
+   "expected": 0,
+   "why": "No deduction under Chapter VIII-C is claimed, so section 206(2) does not apply (206(2)(c))."
+  },
+  {
+   "inputs": {
+    "interest_income": 1600000,
+    "book_royalty": 500000
+   },
+   "expected": 404040,
+   "why": "Total income 1800000 + deduction 300000 = 2100000; 18.5% = 388500; with surcharge 388500; lower 388500; plus 4% cess."
+  },
+  {
+   "inputs": {
+    "interest_income": 4700000,
+    "book_royalty": 300000
+   },
+   "expected": 962000,
+   "why": "Total income 4700000 + deduction 300000 = 5000000; 18.5% = 925000; with surcharge 925000; lower 925000; plus 4% cess."
+  },
+  {
+   "inputs": {
+    "interest_income": 4700250,
+    "book_royalty": 300000
+   },
+   "expected": 962260,
+   "why": "Total income 4700250 + deduction 300000 = 5000250; 18.5% = 925046; with surcharge 1017551, limit 925250; lower 925250; plus 4% cess."
+  },
+  {
+   "inputs": {
+    "interest_income": 4800000,
+    "book_royalty": 300000
+   },
+   "expected": 1066000,
+   "why": "Total income 4800000 + deduction 300000 = 5100000; 18.5% = 943500; with surcharge 1037850, limit 1025000; lower 1025000; plus 4% cess."
+  },
+  {
+   "inputs": {
+    "interest_income": 4950000,
+    "book_royalty": 300000
+   },
+   "expected": 1111110,
+   "why": "Total income 4950000 + deduction 300000 = 5250000; 18.5% = 971250; with surcharge 1068375, limit 1175000; lower 1068375; plus 4% cess."
+  },
+  {
+   "inputs": {
+    "interest_income": 9700000,
+    "book_royalty": 300000
+   },
+   "expected": 2116400,
+   "why": "Total income 9700000 + deduction 300000 = 10000000; 18.5% = 1850000; with surcharge 2035000, limit 5925000; lower 2035000; plus 4% cess."
+  },
+  {
+   "inputs": {
+    "interest_income": 9800000,
+    "book_royalty": 300000
+   },
+   "expected": 2220400,
+   "why": "Total income 9800000 + deduction 300000 = 10100000; 18.5% = 1868500; with surcharge 2148775, limit 2135000; lower 2135000; plus 4% cess."
+  },
+  {
+   "inputs": {
+    "interest_income": 20700000,
+    "book_royalty": 300000
+   },
+   "expected": 5050500,
+   "why": "Total income 20700000 + deduction 300000 = 21000000; 18.5% = 3885000; with surcharge 4856250, limit 5255000; lower 4856250; plus 4% cess."
+  },
+  {
+   "inputs": {
+    "interest_income": 59700000,
+    "book_royalty": 300000
+   },
+   "expected": 15815280,
+   "why": "Total income 59700000 + deduction 300000 = 60000000; 18.5% = 11100000; with surcharge 15207000, limit 21562500; lower 15207000; plus 4% cess."
+  }
+ ],
+ "notes": [
+  "Amounts are not rounded to the nearest Rs 10 (section 516); rounding would move a result by up to Rs 5.",
+  "Surcharge thresholds are tested on adjusted total income, which section 206(2)(a)(i) makes the total income.",
+  "The question says to work out the tax even if ordinary income-tax is higher; in law it is payable only if ordinary tax is lower."
+ ]
+}

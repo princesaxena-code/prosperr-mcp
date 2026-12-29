@@ -1,0 +1,317 @@
+{
+ "id": "who_can_claim",
+ "status": "clear",
+ "rule": "Sections 123 and 126 are for an individual or HUF of any residence; 124(3) and 129 for an individual of any residence; 133 for any assessee; 127 and 128 for a resident individual or resident HUF; 153 gives the savings interest deduction to an individual who is not a senior citizen and to a HUF, and the larger one only to a senior citizen, who by definition is a resident individual; 154 and the rebate of 156 are for a resident individual; the larger basic exemption is for a resident individual of 60 or more.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "123.\t\tAn individual or a Hindu undivided family, shall be allowed a deduction"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) An assessee referred to in sub-section (1), or any other assessee, being an indi-\nvidual, shall be allowed a deduction not exceeding ` 50000"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "126.\t\t(1) An assessee, being an individual or a Hindu undivided family, shall be"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "127.\t\t(1) An assessee being an individual or a Hindu undivided family, who is a\n\t\t\t\t\tresident in India, shall be allowed a deduction up to ` 75000"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "128.\t\t(1) An assessee who is resident in India, shall be allowed a deduction of the"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "129.\t\t(1) An assessee, being an individual, shall be allowed a deduction of amount"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "133.\t\t\t(1) In computing the total income of an assessee, there shall be deducted,"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) an individual, not being a senior citizen; or\n       (b) an individual, being a senior citizen; or\n       (c) a Hindu undivided family,"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "“senior citizen” means an individual resident in India who is of the age\n         of sixty years or more at any time during the relevant tax year;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(1) An individual, being resident in India, who is certified by a medical"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "156.\t\t(1) An assessee, being an individual resident in India, shall be entitled to a\n\t\t\t\t\t deduction of 100% of income-tax payable or ` 12500, whichever is less,\nfrom the income-tax (computed before allowing the deduction under this section)\nchargeable on the total income for any tax year if such total income does not exceed\n` 500000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(II) In the case of every individual, being a resident in India, who is of the age\n of sixty years or more but less than eighty years at any time during the tax year,—"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(1) where the total income does not                        Nil;\n  exceed ₹ 300000"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(1) where the total income does not                        Nil;\n                   exceed ₹ 250000"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80C"
+   },
+   "expected": true,
+   "why": "123: any individual or HUF, residence not needed"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80CCD(1B)"
+   },
+   "expected": true,
+   "why": "124(3): any individual, residence not needed"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80D"
+   },
+   "expected": true,
+   "why": "126: any individual or HUF"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80DD"
+   },
+   "expected": false,
+   "why": "127 needs a resident in India"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80DDB"
+   },
+   "expected": false,
+   "why": "128 needs a resident in India"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80E"
+   },
+   "expected": true,
+   "why": "129: any individual"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80G"
+   },
+   "expected": true,
+   "why": "133: any assessee"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80TTA"
+   },
+   "expected": true,
+   "why": "153(1)(a): an individual who is not a senior citizen, residence not needed"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80TTB"
+   },
+   "expected": false,
+   "why": "Senior citizen means a resident, so 153(1)(b) is closed"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "80U"
+   },
+   "expected": false,
+   "why": "154 needs an individual resident in India"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "87A"
+   },
+   "expected": false,
+   "why": "156 needs an individual resident in India"
+  },
+  {
+   "inputs": {
+    "who": "non_resident",
+    "benefit": "higher_exemption"
+   },
+   "expected": false,
+   "why": "The larger exemption is for a resident individual of 60 or more"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80C"
+   },
+   "expected": true,
+   "why": "123 names the HUF"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80CCD(1B)"
+   },
+   "expected": false,
+   "why": "124(3) is for an individual"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80D"
+   },
+   "expected": true,
+   "why": "126 names the HUF"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80DD"
+   },
+   "expected": true,
+   "why": "127 names the HUF resident in India"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80DDB"
+   },
+   "expected": true,
+   "why": "128(1)(b): a resident HUF, for its member"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80E"
+   },
+   "expected": false,
+   "why": "129 is for an individual"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80G"
+   },
+   "expected": true,
+   "why": "133: any assessee"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80TTA"
+   },
+   "expected": true,
+   "why": "153(1)(c) and (2)(a) name the HUF"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80TTB"
+   },
+   "expected": false,
+   "why": "153(1)(b) is for an individual who is a senior citizen; a HUF gets only (2)(a)"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "80U"
+   },
+   "expected": false,
+   "why": "154 is for an individual"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "87A"
+   },
+   "expected": false,
+   "why": "156 is for an individual"
+  },
+  {
+   "inputs": {
+    "who": "family",
+    "benefit": "higher_exemption"
+   },
+   "expected": false,
+   "why": "Only individuals; a HUF is in item (I) with 2,50,000"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80DD"
+   },
+   "expected": true,
+   "why": "Resident individual, 127"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80DDB"
+   },
+   "expected": true,
+   "why": "Resident individual, 128"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80E"
+   },
+   "expected": true,
+   "why": "Individual, 129"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80TTB"
+   },
+   "expected": true,
+   "why": "Resident of 70 is a senior citizen, 153(1)(b)"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "80U"
+   },
+   "expected": true,
+   "why": "Resident individual, 154"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "87A"
+   },
+   "expected": true,
+   "why": "Resident individual, total income 3,00,000 is not above 5,00,000, 156(1)"
+  },
+  {
+   "inputs": {
+    "who": "resident",
+    "benefit": "higher_exemption"
+   },
+   "expected": true,
+   "why": "Resident of 70: nil up to 3,00,000 instead of 2,50,000"
+  }
+ ],
+ "notes": [
+  "80TTB is taken as the larger deduction for senior citizens (153(2)(b)). A non-resident of 70 is not a senior citizen as defined and so falls in 153(1)(a), with the smaller deduction on savings interest.",
+  "For 80G a few funds are open only to some donors (Clean Ganga Fund: residents; sports bodies: companies). The section as a whole is open to all."
+ ]
+}

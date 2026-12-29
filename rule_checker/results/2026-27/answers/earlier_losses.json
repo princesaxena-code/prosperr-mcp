@@ -1,0 +1,254 @@
+{
+ "id": "earlier_losses",
+ "status": "unclear",
+ "rule": "Section 536(2)(m) and (n) keep losses of years before 1 April 2026 alive in the manner of the repealed Act. Tax year 2026-27 follows assessment year 2026-27, so it stands where assessment year 2027-28 would. House loss: only against house income, for 8 years after the loss year, so from assessment year 2019-20 on; it survives a late return. Capital loss: 8 years; short-term against any capital gain, long-term only against long-term gain; only if that year's return was in time. Race horse loss: only against race horse income, for 4 years, so from assessment year 2023-24 on; return in time. No earlier loss goes against salary. Arrears of rent are house income after a 30% deduction. Set-off is the lower of the loss and the matching income; the Rs 200,000 limit is only for set-off against other heads.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "forward for the tax year beginning before the 1st April, 2026 had the\n         Income-tax Act, 1961 (43 of 1961) not been repealed, shall be set off\n         and carried forward against the income computed under this Act, in the"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "Act for any tax year beginning on or after the 1st April, 2026 upto eight\n     financial years immediately succeeding the financial year in which such\n     loss was first computed under the repealed Income-tax Act;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.    Income from house property.                    71B."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "Activity of owning and maintaining 74A.\n                  race horses."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) be set off only against the income from house property, if any, assessable\n           for that tax year; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) No loss shall be carried forward under this section for more than eight tax years\nimmediately succeeding the tax year for which the loss was first computed."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) if such loss relates to a short-term capital asset, it shall be set off only\n           against the income under the head “Capital gains”, if any, assessable for\n           that tax year in respect of any other capital asset;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) if such loss relates to a long-term capital asset, it shall be set off only\n            against the income under the head “Capital gains”, if any, assessable for\n            that tax year in respect of any other long-term capital asset; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) No loss shall be carried forward under this section for more than four tax years\nimmediately succeeding the tax year for which the loss was first computed."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "determined in pursuance of a return filed under section 263(1), shall be\ncarried forward and set off under section 111(1) or 112(1) or 113(2) or 114(2) or\n115(2)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) A sum equal to 30% of the arrears of rent or the unrealised rent referred to in\nsub-section (1) shall be allowed as deduction."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "be set off only against income from specified activity."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "loss_from": "house_property",
+    "assessment_year": "2018-19",
+    "that_return_on_time": true,
+    "loss": 100000,
+    "income_from": "house",
+    "income": 200000
+   },
+   "expected": 0,
+   "why": "Eighth year was assessment year 2026-27: lapsed."
+  },
+  {
+   "inputs": {
+    "loss_from": "house_property",
+    "assessment_year": "2019-20",
+    "that_return_on_time": true,
+    "loss": 100000,
+    "income_from": "house",
+    "income": 200000
+   },
+   "expected": 100000,
+   "why": "Eighth and last year; house income 140,000 covers the loss."
+  },
+  {
+   "inputs": {
+    "loss_from": "house_property",
+    "assessment_year": "2019-20",
+    "that_return_on_time": true,
+    "loss": 300000,
+    "income_from": "house",
+    "income": 300000
+   },
+   "expected": 210000,
+   "why": "House income 300,000 less 30% = 210,000; lower than the loss."
+  },
+  {
+   "inputs": {
+    "loss_from": "house_property",
+    "assessment_year": "2024-25",
+    "that_return_on_time": false,
+    "loss": 100000,
+    "income_from": "house",
+    "income": 200000
+   },
+   "expected": 100000,
+   "why": "Late return does not matter for a house loss: section 121 does not name section 110."
+  },
+  {
+   "inputs": {
+    "loss_from": "house_property",
+    "assessment_year": "2022-23",
+    "that_return_on_time": true,
+    "loss": 500000,
+    "income_from": "house",
+    "income": 800000
+   },
+   "expected": 500000,
+   "why": "House income 560,000; no 200,000 limit against house income."
+  },
+  {
+   "inputs": {
+    "loss_from": "house_property",
+    "assessment_year": "2026-27",
+    "that_return_on_time": true,
+    "loss": 150000,
+    "income_from": "salary",
+    "income": 1000000
+   },
+   "expected": 0,
+   "why": "An earlier house loss is not set off against salary."
+  },
+  {
+   "inputs": {
+    "loss_from": "short_term",
+    "assessment_year": "2018-19",
+    "that_return_on_time": true,
+    "loss": 80000,
+    "income_from": "short_term_shares",
+    "income": 200000
+   },
+   "expected": 0,
+   "why": "Older than eight years: lapsed."
+  },
+  {
+   "inputs": {
+    "loss_from": "short_term",
+    "assessment_year": "2019-20",
+    "that_return_on_time": true,
+    "loss": 80000,
+    "income_from": "long_term_shares",
+    "income": 200000
+   },
+   "expected": 80000,
+   "why": "Last year; a short-term loss goes against a long-term gain too."
+  },
+  {
+   "inputs": {
+    "loss_from": "short_term",
+    "assessment_year": "2026-27",
+    "that_return_on_time": false,
+    "loss": 80000,
+    "income_from": "short_term_shares",
+    "income": 200000
+   },
+   "expected": 0,
+   "why": "That return was late: nothing carried forward."
+  },
+  {
+   "inputs": {
+    "loss_from": "short_term",
+    "assessment_year": "2025-26",
+    "that_return_on_time": true,
+    "loss": 80000,
+    "income_from": "salary",
+    "income": 900000
+   },
+   "expected": 0,
+   "why": "A capital loss goes only against capital gains."
+  },
+  {
+   "inputs": {
+    "loss_from": "long_term",
+    "assessment_year": "2021-22",
+    "that_return_on_time": true,
+    "loss": 150000,
+    "income_from": "short_term_shares",
+    "income": 200000
+   },
+   "expected": 0,
+   "why": "A long-term loss goes only against a long-term gain; the repeal does not relax this."
+  },
+  {
+   "inputs": {
+    "loss_from": "long_term",
+    "assessment_year": "2019-20",
+    "that_return_on_time": true,
+    "loss": 150000,
+    "income_from": "long_term_shares",
+    "income": 100000
+   },
+   "expected": 100000,
+   "why": "Limited to the gain; used even though a gain up to 125,000 bears no tax."
+  },
+  {
+   "inputs": {
+    "loss_from": "race_horses",
+    "assessment_year": "2022-23",
+    "that_return_on_time": true,
+    "loss": 60000,
+    "income_from": "race_horses",
+    "income": 90000
+   },
+   "expected": 0,
+   "why": "Fourth year was assessment year 2026-27: lapsed."
+  },
+  {
+   "inputs": {
+    "loss_from": "race_horses",
+    "assessment_year": "2023-24",
+    "that_return_on_time": true,
+    "loss": 60000,
+    "income_from": "race_horses",
+    "income": 50000
+   },
+   "expected": 50000,
+   "why": "Fourth and last year; limited to the profit of 50,000."
+  },
+  {
+   "inputs": {
+    "loss_from": "race_horses",
+    "assessment_year": "2025-26",
+    "that_return_on_time": false,
+    "loss": 60000,
+    "income_from": "race_horses",
+    "income": 90000
+   },
+   "expected": 0,
+   "why": "That return was late."
+  },
+  {
+   "inputs": {
+    "loss_from": "race_horses",
+    "assessment_year": "2026-27",
+    "that_return_on_time": true,
+    "loss": 60000,
+    "income_from": "salary",
+    "income": 900000
+   },
+   "expected": 0,
+   "why": "Only against race horse income."
+  }
+ ],
+ "notes": [
+  "Unclear only because a text is missing: section 536(2)(m) and (n) send these losses to sections 71B, 74 and 74A of the Income-tax Act, 1961, whose text is not in the folder; nor is the 1961 Act's own condition about a return in time. The rules used are those of the matching new sections 110, 111, 115 and 121, assumed to be the same. Section 536(2)(n) itself gives the eight years for capital losses.",
+  "Most dependent on that assumption: the four years for race horses, the eight years for house losses, and that a late return does not lose a house loss.",
+  "'Unused loss' is taken as the amount still lawfully open, after any set-off that was due in the years between."
+ ]
+}

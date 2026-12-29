@@ -1,0 +1,140 @@
+{
+ "id": "interest_received",
+ "status": "clear",
+ "rule": "Section 153: a resident who is a senior citizen (60 or more at any time in the tax year) deducts interest on bank deposits of every kind, savings and fixed deposits together, up to Rs 50,000. Any other individual deducts only interest on savings accounts, up to Rs 10,000, and nothing for fixed deposits. A senior citizen does not get the Rs 10,000 in addition.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "153.\t\t(1) An assessee who is—\n       (a) an individual, not being a senior citizen; or\n       (b) an individual, being a senior citizen; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) in case of an assessee mentioned in sub-section (1)(a) or (c), the whole of\n           the interest up to a maximum amount of ` 10000 on deposits in a savings\n           account, excluding time deposits;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) in case of an assessee mentioned in sub-section (1)(b), the whole of the\n           interest up to a maximum amount of ` 50000 on deposits in any account,\n           including time deposits."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(5) For the purposes of this section, the expression “time deposits” means the\ndeposits repayable on expiry of fixed periods."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(100) “senior citizen” means an individual resident in India who is of the age\n         of sixty years or more at any time during the relevant tax year;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "age": 35,
+    "savings_interest": 9000,
+    "deposit_interest": 40000
+   },
+   "expected": 9000,
+   "why": "Savings interest below 10,000; fixed deposits do not count."
+  },
+  {
+   "inputs": {
+    "age": 35,
+    "savings_interest": 10000,
+    "deposit_interest": 0
+   },
+   "expected": 10000,
+   "why": "Exactly 10,000."
+  },
+  {
+   "inputs": {
+    "age": 35,
+    "savings_interest": 11000,
+    "deposit_interest": 0
+   },
+   "expected": 10000,
+   "why": "Limited to 10,000."
+  },
+  {
+   "inputs": {
+    "age": 35,
+    "savings_interest": 16000,
+    "deposit_interest": 5000
+   },
+   "expected": 10000,
+   "why": "Limited to 10,000."
+  },
+  {
+   "inputs": {
+    "age": 35,
+    "savings_interest": 0,
+    "deposit_interest": 30000
+   },
+   "expected": 0,
+   "why": "Only fixed deposits: nothing."
+  },
+  {
+   "inputs": {
+    "age": 59,
+    "savings_interest": 12000,
+    "deposit_interest": 60000
+   },
+   "expected": 10000,
+   "why": "59 is not a senior citizen: savings only, limited to 10,000."
+  },
+  {
+   "inputs": {
+    "age": 60,
+    "savings_interest": 12000,
+    "deposit_interest": 30000
+   },
+   "expected": 42000,
+   "why": "Senior at 60: all interest, 42,000, below 50,000."
+  },
+  {
+   "inputs": {
+    "age": 60,
+    "savings_interest": 5000,
+    "deposit_interest": 44000
+   },
+   "expected": 49000,
+   "why": "49,000, just below 50,000."
+  },
+  {
+   "inputs": {
+    "age": 70,
+    "savings_interest": 10000,
+    "deposit_interest": 40000
+   },
+   "expected": 50000,
+   "why": "Exactly 50,000."
+  },
+  {
+   "inputs": {
+    "age": 70,
+    "savings_interest": 11000,
+    "deposit_interest": 40000
+   },
+   "expected": 50000,
+   "why": "51,000 limited to 50,000."
+  },
+  {
+   "inputs": {
+    "age": 65,
+    "savings_interest": 12000,
+    "deposit_interest": 60000
+   },
+   "expected": 50000,
+   "why": "72,000 limited to 50,000; no further 10,000 for savings interest."
+  },
+  {
+   "inputs": {
+    "age": 82,
+    "savings_interest": 58000,
+    "deposit_interest": 0
+   },
+   "expected": 50000,
+   "why": "Savings interest alone counts up to 50,000."
+  }
+ ],
+ "notes": [
+  "Age at the end of the year decides: section 2(100) asks for 60 'at any time during' the year, which is the same test."
+ ]
+}

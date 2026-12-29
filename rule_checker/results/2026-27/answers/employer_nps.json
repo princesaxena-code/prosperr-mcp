@@ -1,0 +1,163 @@
+{
+ "id": "employer_nps",
+ "status": "clear",
+ "rule": "Section 124(1): the employer's contribution to the notified pension scheme is deductible up to 14% of salary if the employer is the Central or a State Government, and up to 10% for any other employer. Section 124(2): when the person is taxed under section 202(1), 14% replaces the 10%. Salary is basic pay with dearness allowance if the terms of employment so provide. The deduction is the lower of the contribution and that percentage. There is no limit in rupees.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "124.\t\t(1) Where in the case of an assessee, being an individual employed by any\n\t\t\t\t\temployer, if the employer makes any contribution in his account under a\npension scheme notified by the Central Government, the assessee shall be allowed\na deduction in the computation of his total income, of the whole of the amount\ncontributed by such employer as does not exceed—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) 14%, where such contribution is made by the employer being the Central\n           Government or the State Government; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) 10%, where such contribution is made by an employer other than an\n           employer referred to in clause (a),\nof his salary in the tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) Where the total income of the assessee is chargeable to tax under section 202(1),\nthe provisions of sub-section (1) shall have effect as if for “10%” referred to in clause\n(b) of that sub-section, “14%” had been substituted."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) “salary” includes dearness allowance, if the terms of employment so\n           provide, but excludes all other allowances and perquisites."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "basic_and_da": 1000000,
+    "contribution": 139000
+   },
+   "expected": 139000,
+   "why": "14% = 1,40,000; contribution lower."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "basic_and_da": 1000000,
+    "contribution": 140000
+   },
+   "expected": 140000,
+   "why": "Exactly 14%."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "basic_and_da": 1000000,
+    "contribution": 141000
+   },
+   "expected": 140000,
+   "why": "Limited to 14% = 1,40,000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "basic_and_da": 1000000,
+    "contribution": 170000
+   },
+   "expected": 140000,
+   "why": "Limited to 14% = 1,40,000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "basic_and_da": 1000000,
+    "contribution": 99000
+   },
+   "expected": 99000,
+   "why": "10% = 1,00,000; contribution lower."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "basic_and_da": 1000000,
+    "contribution": 100000
+   },
+   "expected": 100000,
+   "why": "Exactly 10%."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "basic_and_da": 1000000,
+    "contribution": 101000
+   },
+   "expected": 100000,
+   "why": "Limited to 10% = 1,00,000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "other",
+    "basic_and_da": 1000000,
+    "contribution": 140000
+   },
+   "expected": 100000,
+   "why": "The 14% for private employers holds only under section 202(1); 10% = 1,00,000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "central_government",
+    "basic_and_da": 1000000,
+    "contribution": 150000
+   },
+   "expected": 140000,
+   "why": "Government employer: 14% in the old regime too."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "state_government",
+    "basic_and_da": 800000,
+    "contribution": 112000
+   },
+   "expected": 112000,
+   "why": "State Government: 14% of 8,00,000 = 1,12,000, exactly the limit."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "employer": "state_government",
+    "basic_and_da": 800000,
+    "contribution": 120000
+   },
+   "expected": 112000,
+   "why": "State Government: limited to 14% = 1,12,000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "central_government",
+    "basic_and_da": 900000,
+    "contribution": 130000
+   },
+   "expected": 126000,
+   "why": "14% of 9,00,000 = 1,26,000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "employer": "other",
+    "basic_and_da": 6000000,
+    "contribution": 900000
+   },
+   "expected": 840000,
+   "why": "14% of 60,00,000 = 8,40,000. The Rs 7,50,000 in section 17(1)(h) concerns a taxable perquisite and does not limit this deduction."
+  }
+ ],
+ "notes": [
+  "Dearness allowance is taken to count for salary under the terms of employment.",
+  "Contributions above Rs 7,50,000 in a year (with provident and superannuation funds) are a perquisite under section 17(1)(h); that changes the salary income, not the deduction under section 124."
+ ]
+}

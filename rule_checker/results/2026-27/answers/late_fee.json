@@ -1,0 +1,129 @@
+{
+ "id": "late_fee",
+ "status": "clear",
+ "rule": "With no business income the due date is 31 July 2027. A return is compulsory if total income (before the listed deductions) exceeds the maximum not chargeable, Rs 4,00,000 under section 202. If it is compulsory and filed after 31 July 2027, the fee is Rs 1,000 where total income is up to Rs 5,00,000 and Rs 5,000 above that. If it is not compulsory, or is filed by the due date, no fee.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "   4.       Any other assessee.                                    31st July.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "XVII-B or provisions of Schedule VIII (Table: Sl. No. 1) or deductions\n             allowable under section 82 or 83 or 84 or 85 or 86 or 87 or 88 of Chapter\n             IV-E or Chapter VIII, as the case may be, exceeded the maximum amount\n             which is not chargeable to income-tax;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000                                                              Nil"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) required to furnish a return of income under section 263, fails to do so\n            within the due date, as specified under sub-section (1) of the said section,\n            he shall be liable to pay by way of fee,—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) a sum of ` 1000, if the total income of such person does not exceed\n                   ` 500000; and\n              (ii) a sum of ` 5000, in any other case;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "filed_on": "2027-07-31",
+    "total_income": 1200000
+   },
+   "expected": 0,
+   "why": "Filed on the due date"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-08-01",
+    "total_income": 1200000
+   },
+   "expected": 5000,
+   "why": "One day late, income above 5 lakh; the section 156 rebate does not matter"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-08-31",
+    "total_income": 900000
+   },
+   "expected": 5000,
+   "why": "31 August is only for business income or partners; 31 July applies"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-10-15",
+    "total_income": 399990
+   },
+   "expected": 0,
+   "why": "Below 4,00,000: return not compulsory"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-10-15",
+    "total_income": 400000
+   },
+   "expected": 0,
+   "why": "Does not exceed 4,00,000: return not compulsory"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-10-15",
+    "total_income": 400010
+   },
+   "expected": 1000,
+   "why": "Exceeds 4,00,000; up to 5 lakh"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-12-31",
+    "total_income": 407000
+   },
+   "expected": 1000,
+   "why": "Exceeds 4,00,000; up to 5 lakh"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-12-31",
+    "total_income": 500000
+   },
+   "expected": 1000,
+   "why": "Does not exceed 5,00,000"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-12-31",
+    "total_income": 500010
+   },
+   "expected": 5000,
+   "why": "Exceeds 5,00,000"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-09-01",
+    "total_income": 508000
+   },
+   "expected": 5000,
+   "why": "Exceeds 5,00,000"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-12-31",
+    "total_income": 5000000
+   },
+   "expected": 5000,
+   "why": "Fixed amount, no rise with income or delay"
+  },
+  {
+   "inputs": {
+    "filed_on": "2027-06-01",
+    "total_income": 300000
+   },
+   "expected": 0,
+   "why": "In time and not compulsory"
+  }
+ ],
+ "notes": [
+  "Income before Chapter VIII deductions is taken to equal total income, as the question gives no deductions.",
+  "Section 428 was substituted by the Finance Act, 2026 from 1-4-2026; the fee is now fixed at Rs 1,000, no longer 'not exceeding'."
+ ]
+}

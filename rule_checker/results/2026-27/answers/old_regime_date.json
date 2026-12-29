@@ -1,0 +1,140 @@
+{
+ "id": "old_regime_date",
+ "status": "unclear",
+ "rule": "Without business income the option out of section 202 is exercised along with (in) the return to be furnished under section 263(1), that is by 31 July 2027. A first return after that is under section 263(4) and cannot use the old regime. A revised return keeps the old regime if the first return, filed in time, chose it. If the first return used the new regime, a revised return after 31 July 2027 cannot change to the old one.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) in case of a person not having income from business or profession, along\n           with the return of income to be furnished under section 263(1) for the\n           tax year."
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "136. The option to be exercised or withdrawn under the provisions specified in column B of the following Table, by a person specified in column C thereof,\nfor any tax year shall be in the return of income to be furnished under section 263(1) for such tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "   4.       Any other assessee.                                    31st July.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(4) Any person who has not furnished a return within the time allowed to him\nunder sub-section (1), may furnish the return for any tax year at any time within\nnine months from the end of the relevant tax year, or before the completion of the\nassessment, whichever is earlier."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "[(5) If any person, having furnished a return under sub-section (1) or (4), discovers\nany omission or any wrong statement therein, he may, subject to the provisions of sec-"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "first",
+    "original_regime": "old",
+    "filed_on": "2027-06-01"
+   },
+   "expected": true,
+   "why": "Return under section 263(1)"
+  },
+  {
+   "inputs": {
+    "kind": "first",
+    "original_regime": "old",
+    "filed_on": "2027-07-31"
+   },
+   "expected": true,
+   "why": "On the due date"
+  },
+  {
+   "inputs": {
+    "kind": "first",
+    "original_regime": "old",
+    "filed_on": "2027-08-01"
+   },
+   "expected": false,
+   "why": "Late return under section 263(4)"
+  },
+  {
+   "inputs": {
+    "kind": "first",
+    "original_regime": "old",
+    "filed_on": "2027-08-31"
+   },
+   "expected": false,
+   "why": "31 August is not the due date without business income"
+  },
+  {
+   "inputs": {
+    "kind": "first",
+    "original_regime": "old",
+    "filed_on": "2027-12-31"
+   },
+   "expected": false,
+   "why": "Late return"
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "old",
+    "filed_on": "2027-07-25"
+   },
+   "expected": true,
+   "why": "Option already exercised in the return of 20 July"
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "old",
+    "filed_on": "2027-08-01"
+   },
+   "expected": true,
+   "why": "Option already exercised in time"
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "old",
+    "filed_on": "2027-12-31"
+   },
+   "expected": true,
+   "why": "Option already exercised in time"
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "new",
+    "filed_on": "2027-08-01"
+   },
+   "expected": false,
+   "why": "Option not exercised in a return within the due date"
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "new",
+    "filed_on": "2027-12-31"
+   },
+   "expected": false,
+   "why": "Option not exercised in a return within the due date"
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "new",
+    "filed_on": "2027-07-25"
+   },
+   "expected": true,
+   "why": "DOUBTFUL: revised return within the due date replaces the first"
+  },
+  {
+   "inputs": {
+    "kind": "revised",
+    "original_regime": "new",
+    "filed_on": "2027-07-31"
+   },
+   "expected": true,
+   "why": "DOUBTFUL: revised return on the due date replaces the first"
+  }
+ ],
+ "notes": [
+  "UNCLEAR for a change from new to old in a revised return filed by 31 July 2027. A revised return is furnished under section 263(5), and the option must be in the return under section 263(1), so strictly the answer is false. But it takes the place of the first return while the due date is still open, and nothing says the choice is final before then; the cases give true. The folder has no ruling on this. The other ten cases are not affected."
+ ]
+}

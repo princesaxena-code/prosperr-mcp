@@ -1,0 +1,334 @@
+{
+ "id": "surcharge_on_gains",
+ "status": "unclear",
+ "rule": "Total income with dividend and gains over 50 lakh: 10%; over 1 crore: 15%. The 25% rate (over 2 crore) and, in the old regime only, 37% (over 5 crore) apply only if the income without dividend and s.196, 197 and 198 gains passes that limit; otherwise the rate stays 15%. The rate on the tax on dividend and those gains is never above 15%. Gains are taxed at their own rates (s.198 above 1,25,000), after any unused basic exemption; dividend at slab rates.",
+ "quotes": [
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "for the tax       Income-tax\n year commencing on the 1st day of April, 2026, income-tax shall be charged under"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "companies       as      its      (ii) where the total income"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "incorporated or not; or      exceeds ₹ 10000000 but does"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceeds ₹ 20000000, at the\n                                                      rate of 25%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "persons, except in a case     exceeds ₹ 5000000 but does"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "an association of          not exceed ₹ 10000000, at the"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(v) every artificial      rate of 15%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "persons consisting of only    rate of 10%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Rn = the total amount payable as income-tax and surcharge,\n            if applicable, on an amount as specified in column C of the Table\n            below; and"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(excluding dividend income\n                                                      or capital gains under the"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "rate of surcharge on the\n                                                      income-tax in respect of that\n                                                      part of income shall not"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Act, the rate of surcharge on the amount of\n                                 income-tax computed in respect of that part of\n                                 income shall not exceed 15% and the provisions"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceed     15%     and       the\n"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceeds\n                undivided              ₹ 5000000 but does not exceed ₹ 10000000, at the\n                family; or             rate of 10%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 10000000 but does not exceed ₹ 20000000, at"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "persons consisting     the rate of 15%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Act) exceeds ₹ 20000000 but does not exceed"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 50000000, at the rate of 25%;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 50000000, at the rate of 37%;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) income-tax calculated on such short-term capital gains at the rate of\n           20%;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) income-tax calculated on such long-term capital gains at the rate of\n           12.5%."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) income-tax calculated on such long-term capital gains exceeding\n           ` 125000 at the rate of 12.5%; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) In the case of an individual or a Hindu undivided family, being a resident, where\nthe total income, as reduced by short-term capital gains computed under sub-section"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) such short-term capital gains shall be reduced by the amount by which\n           the total income as so reduced falls short of the maximum amount which"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) such long-term capital gains shall be reduced by the amount by which\n           the total income as so reduced falls short of the maximum amount which"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "4.        Assessee whose income is chargeable to tax                ₹ 400000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(i) Every individual other than the individual           ₹ 250000."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000   "
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(1) where the total income does not                        Nil;\n                   exceed ₹ 250000"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "5% of the amount by which the total\n                   ₹ 250000 but does not exceed ₹ 500000    income exceeds ₹ 250000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 12500 plus 20% of the amount by"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 112500 plus 30% of the amount by"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 6000000,
+    "other_kind": "short_term_shares",
+    "other_amount": 1000000
+   },
+   "expected": 158000,
+   "why": "total 7000000, without the other income 6000000; tax on interest 1380000 at 10%, on the other income 200000 at 10%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 3000000,
+    "other_kind": "short_term_shares",
+    "other_amount": 3000000
+   },
+   "expected": 108000,
+   "why": "total 6000000, without the other income 3000000; tax on interest 480000 at 10%, on the other income 600000 at 10%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 3000000,
+    "other_kind": "dividend",
+    "other_amount": 3000000
+   },
+   "expected": 138000,
+   "why": "total 6000000, without the other income 3000000; tax on interest 690000 at 10%, on the other income 690000 at 10%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 2000000,
+    "other_kind": "long_term_shares",
+    "other_amount": 2000000
+   },
+   "expected": 0,
+   "why": "total 4000000, without the other income 2000000; tax on interest 200000 at 0%, on the other income 234375 at 0%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 9000000,
+    "other_kind": "long_term_gold",
+    "other_amount": 3000000
+   },
+   "expected": 398250,
+   "why": "total 12000000, without the other income 9000000; tax on interest 2280000 at 15%, on the other income 375000 at 15%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 18000000,
+    "other_kind": "long_term_gold",
+    "other_amount": 6000000
+   },
+   "expected": 859500,
+   "why": "total 24000000, without the other income 18000000; tax on interest 4980000 at 15%, on the other income 750000 at 15%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 23000000,
+    "other_kind": "short_term_shares",
+    "other_amount": 10000000
+   },
+   "expected": 1920000,
+   "why": "total 33000000, without the other income 23000000; tax on interest 6480000 at 25%, on the other income 2000000 at 15%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 30000000,
+    "other_kind": "long_term_shares",
+    "other_amount": 5000000
+   },
+   "expected": 2236406,
+   "why": "total 35000000, without the other income 30000000; tax on interest 8580000 at 25%, on the other income 609375 at 15%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 60000000,
+    "other_kind": "long_term_gold",
+    "other_amount": 10000000
+   },
+   "expected": 4582500,
+   "why": "total 70000000, without the other income 60000000; tax on interest 17580000 at 25%, on the other income 1250000 at 15%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 30000000,
+    "other_kind": "dividend",
+    "other_amount": 5000000
+   },
+   "expected": 2376000,
+   "why": "total 35000000, without the other income 30000000; tax on interest 8640000 at 25%, on the other income 1440000 at 15% (tax split in proportion: disputed)"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 18000000,
+    "other_kind": "dividend",
+    "other_amount": 6000000
+   },
+   "expected": 1017000,
+   "why": "total 24000000, without the other income 18000000; tax on interest 5085000 at 15%, on the other income 1695000 at 15%"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "interest_income": 200000,
+    "other_kind": "long_term_gold",
+    "other_amount": 6000000
+   },
+   "expected": 72500,
+   "why": "total 6200000, without the other income 200000; tax on interest 0 at 10%, on the other income 725000 at 10%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 15000000,
+    "other_kind": "long_term_shares",
+    "other_amount": 50000000
+   },
+   "expected": 1582031,
+   "why": "total 65000000, without the other income 15000000; tax on interest 4312500 at 15%, on the other income 6234375 at 15%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 45000000,
+    "other_kind": "long_term_gold",
+    "other_amount": 10000000
+   },
+   "expected": 3515625,
+   "why": "total 55000000, without the other income 45000000; tax on interest 13312500 at 25%, on the other income 1250000 at 15%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 30000000,
+    "other_kind": "short_term_shares",
+    "other_amount": 10000000
+   },
+   "expected": 2503125,
+   "why": "total 40000000, without the other income 30000000; tax on interest 8812500 at 25%, on the other income 2000000 at 15%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 60000000,
+    "other_kind": "short_term_shares",
+    "other_amount": 10000000
+   },
+   "expected": 6890625,
+   "why": "total 70000000, without the other income 60000000; tax on interest 17812500 at 37%, on the other income 2000000 at 15%"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "interest_income": 60000000,
+    "other_kind": "dividend",
+    "other_amount": 10000000
+   },
+   "expected": 7046518,
+   "why": "total 70000000, without the other income 60000000; tax on interest 17839285.71 at 37%, on the other income 2973214.29 at 15% (tax split in proportion: disputed)"
+  }
+ ],
+ "notes": [
+  "Unclear only for a dividend when the other income is over 2 crore. The law caps the surcharge on the tax 'in respect of that part of income' but does not say how much of the slab tax belongs to the dividend. I split the tax in proportion to income. Treating the dividend as the top slice (30%) gives less surcharge: Rs 6,000 less in the new-regime case below (interest 3 crore, dividend 50 lakh). The old-regime case with interest 6 crore and dividend 1 crore rests on the same split."
+ ]
+}

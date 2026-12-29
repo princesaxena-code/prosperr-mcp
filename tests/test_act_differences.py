@@ -9,7 +9,7 @@ from prosperr.act_differences import ROUNDING
 from prosperr.basis import as_on_portal
 from prosperr.engine import compute_itr1, compute_itr2, compute_updated_return
 from prosperr.models import EarlierReturn, UpdatedReturn
-from rule_checker.__main__ import HERE
+from rule_checker.__main__ import RESULTS
 from rule_checker.compare import read
 from rule_checker.rules import BY_ID
 from rule_checker.rules.base import interest, itr1, itr2, sale
@@ -95,7 +95,7 @@ def test_updated_return_with_no_tax_before_or_after(before, now):
                                   "instalments_with_gain", "losses_across", "updated_allowed"])
 def test_every_case_of_the_law_reading_agent(rule):
     from rule_checker.compare import run
-    outcomes = run(BY_ID[rule], read(HERE / "answers", BY_ID[rule]))
+    outcomes = run(BY_ID[rule], read(RESULTS / "2025-26/answers", BY_ID[rule]))
     # Rupees with paise cannot be typed in, so one case of `final_amount` does not run.
     assert not [o for o in outcomes if not o.agrees and not o.problem]
 

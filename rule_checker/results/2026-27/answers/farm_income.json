@@ -1,0 +1,356 @@
+{
+ "id": "farm_income",
+ "status": "clear",
+ "rule": "Finance Act 2026 s.3(2): if net agricultural income is over 5,000 and total income is over the basic exemption (new regime 4,00,000 at any age; old regime 2,50,000, or 3,00,000 at 60 to 79, or 5,00,000 at 80 or more), tax = slab tax on (total income + farm income) less slab tax on (farm income + basic exemption). Otherwise the ordinary slab tax on total income.",
+ "quotes": [
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "for the tax       Income-tax\n year commencing on the 1st day of April, 2026, income-tax shall be charged under"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "the tax year, any agricultural net income exceeding ₹ 5000, in addition to the total\n income, and the total income exceeds the maximum amount not chargeable to"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Yn = the amount of income-tax determined in respect of the net\n               agricultural income increased by a sum as specified in column C of the"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Aggregate Income (AIn) = Total income + Net agricultural income."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "2.         Every individual, being a resident in India, who         ₹ 300000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "3.         Every individual, being a resident in India, who         ₹ 500000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "4.        Assessee whose income is chargeable to tax                ₹ 400000."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(i) Every individual other than the individual           ₹ 250000."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.        Upto ` 400000   "
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.        From ` 400001 to ` 800000                                                  5%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.        From ` 800001 to ` 1200000                                                10%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.        From ` 1200001 to ` 1600000                                               15%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.        From ` 1600001 to ` 2000000                                               20%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.        From ` 2000001 to ` 2400000                                               25%"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7.        Above ` 2400000                                                           30%"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(1) where the total income does not                        Nil;\n                   exceed ₹ 250000"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "5% of the amount by which the total\n                   ₹ 250000 but does not exceed ₹ 500000    income exceeds ₹ 250000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 12500 plus 20% of the amount by"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 112500 plus 30% of the amount by"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "of sixty years or more but less than eighty years at any time during the tax year,—"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 300000 but does not exceed income exceeds ₹ 300000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 10000 plus 20% of the amount by"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 110000 plus 30% of the amount by"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "age of eighty years or more at any time during the tax year,—"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "exceeds ₹ 500000 but does not             income exceeds ₹ 500000;"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "₹ 100000 plus 30% of the amount by"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "other_income": 390000,
+    "farm_income": 500000
+   },
+   "expected": 0,
+   "why": "total income not above 400000; slab tax on 390000 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "other_income": 400000,
+    "farm_income": 500000
+   },
+   "expected": 0,
+   "why": "total income not above 400000; slab tax on 400000 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "other_income": 400010,
+    "farm_income": 1000000
+   },
+   "expected": 2,
+   "why": "tax on 1400010 = 90001.50, less tax on 1400000 = 90000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "other_income": 407000,
+    "farm_income": 1000000
+   },
+   "expected": 1050,
+   "why": "tax on 1407000 = 91050, less tax on 1400000 = 90000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "other_income": 1000000,
+    "farm_income": 4990
+   },
+   "expected": 40000,
+   "why": "farm income not above 5000; slab tax on 1000000 = 40000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "other_income": 1000000,
+    "farm_income": 5000
+   },
+   "expected": 40000,
+   "why": "farm income not above 5000; slab tax on 1000000 = 40000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "other_income": 1000000,
+    "farm_income": 5010
+   },
+   "expected": 40251,
+   "why": "tax on 1005010 = 40501, less tax on 405010 = 250.50"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "other_income": 1000000,
+    "farm_income": 12000
+   },
+   "expected": 40600,
+   "why": "tax on 1012000 = 41200, less tax on 412000 = 600"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "other_income": 1000000,
+    "farm_income": 600000
+   },
+   "expected": 80000,
+   "why": "tax on 1600000 = 120000, less tax on 1000000 = 40000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 85,
+    "other_income": 1000000,
+    "farm_income": 600000
+   },
+   "expected": 80000,
+   "why": "tax on 1600000 = 120000, less tax on 1000000 = 40000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "age": 35,
+    "other_income": 2500000,
+    "farm_income": 3000000
+   },
+   "expected": 630000,
+   "why": "tax on 5500000 = 1230000, less tax on 3400000 = 600000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "other_income": 250000,
+    "farm_income": 500000
+   },
+   "expected": 0,
+   "why": "total income not above 250000; slab tax on 250000 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "other_income": 257000,
+    "farm_income": 500000
+   },
+   "expected": 1400,
+   "why": "tax on 757000 = 63900, less tax on 750000 = 62500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "other_income": 800000,
+    "farm_income": 5000
+   },
+   "expected": 72500,
+   "why": "farm income not above 5000; slab tax on 800000 = 72500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "other_income": 800000,
+    "farm_income": 5010
+   },
+   "expected": 73252,
+   "why": "tax on 805010 = 73502, less tax on 255010 = 250.50"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 35,
+    "other_income": 800000,
+    "farm_income": 300000
+   },
+   "expected": 120000,
+   "why": "tax on 1100000 = 142500, less tax on 550000 = 22500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 59,
+    "other_income": 800000,
+    "farm_income": 300000
+   },
+   "expected": 120000,
+   "why": "tax on 1100000 = 142500, less tax on 550000 = 22500"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 60,
+    "other_income": 800000,
+    "farm_income": 300000
+   },
+   "expected": 110000,
+   "why": "tax on 1100000 = 140000, less tax on 600000 = 30000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 79,
+    "other_income": 800000,
+    "farm_income": 300000
+   },
+   "expected": 110000,
+   "why": "tax on 1100000 = 140000, less tax on 600000 = 30000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 80,
+    "other_income": 800000,
+    "farm_income": 300000
+   },
+   "expected": 70000,
+   "why": "tax on 1100000 = 130000, less tax on 800000 = 60000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "other_income": 300000,
+    "farm_income": 900000
+   },
+   "expected": 0,
+   "why": "total income not above 300000; slab tax on 300000 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 65,
+    "other_income": 307000,
+    "farm_income": 900000
+   },
+   "expected": 2100,
+   "why": "tax on 1207000 = 172100, less tax on 1200000 = 170000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "other_income": 500000,
+    "farm_income": 900000
+   },
+   "expected": 0,
+   "why": "total income not above 500000; slab tax on 500000 = 0"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "age": 85,
+    "other_income": 507000,
+    "farm_income": 900000
+   },
+   "expected": 2100,
+   "why": "tax on 1407000 = 222100, less tax on 1400000 = 220000"
+  }
+ ],
+ "notes": [
+  "Net agricultural income is itself rounded to a multiple of 10 (Part IV-B, Rule 10 with s.516 of the Act). The cases use multiples of 10."
+ ]
+}
