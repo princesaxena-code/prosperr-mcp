@@ -38,7 +38,10 @@ Advance tax: 15 Jun, 15 Sep and 15 Dec 2026, 15 Mar 2027.
 1. **Official text.** Each rule was read in the Act, the Rules of 2026 or the Finance Act 2026. `sources` in the rules file gives the place.
 2. **By hand.** `tests/test_next_year.py` has a case for nearly every change above, worked out by hand.
 3. **Second calculator.** `tests/test_second_calculator.py` runs for both years.
-4. **The department's formulas.** There is no utility for this year yet. So invented people go into the formulas for 2025-26, and the engine works out the same
+4. **ITR-2 calculator.** `tests/second_calculator/itr2.py` works out the tax of random people with mixed income a second time. Planted mistakes
+   show that it notices a wrong rule (`tests/test_next_year_itr2.py`). It leaves out mixed income just above a surcharge limit.
+5. **At the limits.** `tests/test_next_year_limits.py` tries a rupee or a day either side of each limit, wrong years and odd mixes.
+6. **The department's formulas.** There is no utility for this year yet. So invented people go into the formulas for 2025-26, and the engine works out the same
    people a year later. The tax must be equal, as the test leaves out what the law changed.
 
 ## Still open
@@ -48,4 +51,5 @@ Advance tax: 15 Jun, 15 Sep and 15 Dec 2026, 15 Mar 2027.
 - **Form 130 and Form 168** (the new Form 16 and 26AS). Nobody has a real one yet, so the readers were not tested on them. Typing the figures works.
 - **Extra tax of promoters on a buy-back (s.69(2)).** Not built. The engine stops and says so.
 - **Losses against winnings.** Ask a chartered accountant whether they read s.194(1) as we do.
+- **Surcharge on unexplained income, old regime, total income up to Rs 5 lakh.** We charge the 25% before the rebate is taken off. Ask a chartered accountant.
 - **The rule checker** (`rule_checker/`) covers 2025-26 only.
