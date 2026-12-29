@@ -1,5 +1,5 @@
 """Chapter VI-A for ITR-2: the shared deductions, less those that a non-resident or a family cannot claim, plus royalties."""
-from ..common import RULES, to_date
+from ..common import RULES, in_words, to_date
 from ..deductions import chapter_via_deductions
 from .models import Itr2Taxpayer
 
@@ -29,7 +29,8 @@ def deductions(t: Itr2Taxpayer, regime: str, age: int, income: int, warnings: li
     if regime == "new" or not any(royalty.values()):
         return out, 0
     if t.filing_date > to_date(RULES["due_date"]):
-        warnings.append("80QQB and 80RRB not allowed: the return is after 31 Jul 2026 (s.80AC). Only royalty that is income of a profession has until 31 Aug 2026, and that needs ITR-3")
+        warnings.append(f"80QQB and 80RRB not allowed: the return is after {in_words(RULES['due_date'])} (s.80AC). Only royalty that is income of a profession "
+                        f"has until {in_words(RULES['due_date_profession'])}, and that needs ITR-3")
         return out, 0
     if sum(royalty.values()) > t.other_sources.other:  # VR 337
         warnings.append("80QQB and 80RRB are limited to the royalty in `other` income: include it there")

@@ -1,8 +1,9 @@
 # Prosperr
 
-Computes ITR-1 and ITR-2 for AY 2026-27 (FY 2025-26) under both regimes: original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. All tax maths is in `prosperr/`; the upload app in `app/` and `ui/` uses it.
+Computes ITR-1 and ITR-2 for the income of 2025-26 (AY 2026-27) and of 2026-27 (tax year 2026-27, Income-tax Act, 2025) under both regimes: original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. All tax maths is in `prosperr/`; the upload app in `app/` and `ui/` uses it.
 
-- `prosperr/rules/ay_2026_27.json`: slabs, limits and dates
+- `prosperr/rules/`: slabs, limits and dates, one file for each year. `prosperr/years.py` picks the file by the input's `income_year`, and `prosperr/sections.py` gives the new Act's
+  section numbers. `docs/tax_year_2026_27.md` says what changed, how it was checked and what is still open. The section numbers and dates below are those of 2025-26
 - `prosperr/models.py`: taxpayer input
 - `prosperr/engine.py`: the public functions; import from here
   - `original.py`, `revised.py`, `updated.py`, `special.py`: one file per kind of return

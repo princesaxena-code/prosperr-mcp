@@ -3,7 +3,7 @@ from fractions import Fraction
 from typing import NamedTuple
 
 from ..basis import on_portal, percent_of, rupees
-from ..common import RULES, round10, to_date
+from ..common import RULES, round10, year_number
 from .models import Itr2Taxpayer
 from .tax import Income
 
@@ -46,7 +46,7 @@ def room_for_credit(tax_with_cess, total_income: int, royalty_deduction: int, re
 def use_credits(t: Itr2Taxpayer, room, warnings: list) -> tuple[int, dict[str, int]]:
     """(credit used, credit left by year), oldest first, up to `room`. Credit lasts for fifteen assessment years."""
     used, left = 0, {}
-    this_year = to_date(RULES["fy_start"]).year + 1
+    this_year = year_number()
     for credit in sorted(t.minimum_tax_credits, key=lambda c: c.assessment_year):
         take = min(credit.amount, max(0, room - used))
         used += take

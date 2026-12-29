@@ -8,6 +8,8 @@ ROUNDING = 10  # rupees
 
 def warn_portal_total(t: CommonFacts, ours: dict, portal: dict) -> None:
     """Both are one regime of the same return: `portal` was worked out inside basis.as_on_portal()."""
+    if not RULES["portal_is_known"]:  # nobody can say yet how the portal will work out this year
+        return
     total = "total_payable" if "total_payable" in ours else "total_liability"
     if total not in ours or total not in portal or abs(ours[total] - portal[total]) <= ROUNDING:
         return

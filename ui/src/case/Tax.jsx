@@ -71,9 +71,9 @@ const Working = ({ name, w }) => (
 
 function Inputs({ id, state, act }) {
   const [path, setPath] = useState("");
-  const schema = useSchema(state.form.form);
+  const schema = useSchema(state.form.form, state.income_year);
   if (!schema) return null;
-  const names = Object.keys(schema.properties).filter((n) => !["confirmed", "date_of_birth", "filing_date"].includes(n));
+  const names = Object.keys(schema.properties).filter((n) => !["confirmed", "income_year", "date_of_birth", "filing_date"].includes(n));
   const save = (value) => act(() => post(`/cases/${id}/edits`, [{ path, value }]));
   const node = path && plain(schema, schema.properties[path]);
   return (

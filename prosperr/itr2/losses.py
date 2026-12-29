@@ -7,7 +7,7 @@ from fractions import Fraction
 from itertools import permutations
 from typing import Literal, NamedTuple
 
-from ..common import RULES, to_date
+from ..common import RULES, in_words, year_number
 from .loss_models import EarlierLoss
 
 SLAB_POOLS = ("other_heads", "short_term_slab")  # taxed together at slab rates
@@ -82,7 +82,7 @@ def plans(rates: dict[str, Fraction], slab_steps: list[int], first_from_112a: It
 
 
 def in_time(earlier: EarlierLoss, kind: str) -> bool:
-    age = to_date(RULES["fy_start"]).year + 1 - int(earlier.assessment_year[:4])
+    age = year_number() - int(earlier.assessment_year[:4])
     return age <= RULES["losses"]["years_forward"][kind]
 
 
@@ -103,7 +103,7 @@ def _use_earlier(losses: list[EarlierLoss], kind: str, regime: str, against, war
             rest = against(amount)
             set_off += amount - rest
             # The last year of a loss is the one eight (or four) assessment years on.
-            age = to_date(RULES["fy_start"]).year + 1 - int(earlier.assessment_year[:4])
+            age = year_number() - int(earlier.assessment_year[:4])
             if rest and age < RULES["losses"]["years_forward"][kind]:
                 left[earlier.assessment_year] = rest
     return set_off, left
@@ -169,6 +169,6 @@ def set_off_losses(house: int, other: int, other_loss: int, race_horses: int, ga
         for kind in ("short_term", "long_term", "race_horses"):
             if carried[kind]:
                 warnings.append(f"This year's {kind.replace('_', ' ')} loss of Rs {carried[kind]} cannot be carried forward, as the "
-                                "return is after 31 Jul 2026 (s.80)")
+                                f"return is after {in_words(RULES['due_date'])} (s.80)")
                 carried[kind] = 0
     return Result(state.pools, house_left, used, state.against, carried, {k: v for k, v in by_year.items() if v})

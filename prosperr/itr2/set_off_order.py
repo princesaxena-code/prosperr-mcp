@@ -8,7 +8,7 @@ from .heads import Heads
 from .losses import SLAB_POOLS, Plan, Result, Turns, plans, set_off_losses
 from .minimum_tax import MinimumTax, minimum_tax
 from .models import Itr2Taxpayer
-from .rates import RATES, percent, special
+from .rates import has_rate, percent, special
 from .tax import Income, Person, tax_lines
 
 
@@ -30,7 +30,7 @@ class Outcome(NamedTuple):
 
 def _special_lines(heads: Heads, pools: dict[str, int], regime: str) -> tuple:
     gains = [special(pool, amount, regime, heads.treaty_rates.get(pool)) for pool, amount in pools.items()
-             if amount and pool not in heads.winnings() and (pool in heads.treaty_rates or pool in RATES)]
+             if amount and pool not in heads.winnings() and (pool in heads.treaty_rates or has_rate(pool))]
     return (*gains, *(line._replace(amount=pools.get(line.name, line.amount)) for line, _ in heads.flat if pools.get(line.name, line.amount)))
 
 
@@ -101,7 +101,7 @@ def cheapest(t: Itr2Taxpayer, heads: Heads, regime: str, person: Person) -> Outc
     other = slab - first.income.dividend + sum(line.amount for line in first.income.special if not line.capped)
     steps |= {other - floor + 10 for floor, rate in RULES[regime]["surcharge"]
               if rate > RULES["surcharge_limit_on_dividends_and_gains"] and other > floor}
-    above_free = max(0, heads.gains.get("long_term_112A", 0) - RATES["long_term_112A"]["free"])
+    above_free = max(0, heads.gains.get("long_term_112A", 0) - RULES["special_rates"]["long_term_112A"]["free"])
     tax_free = [above_free] if above_free else []
     outcomes = [outcome(t, heads, regime, person, plan) for plan in plans(rates, sorted(steps), tax_free)]
     if above_free and regime == "old" and first.income.total <= RULES[regime]["rebate_income_limit"]:

@@ -4,21 +4,23 @@ from typing import Literal, NamedTuple
 from pydantic import Field, model_validator
 
 from ..common import RULES
-from ..models import Base, Rupees
+from ..models import Base, IncomeYear, Rupees
+from ..years import FIRST, official_name
 from .source_models import ANYONE, RESIDENT_ONLY
 
-DAYS_THIS_YEAR = 365  # 1 Apr 2025 to 31 Mar 2026
+DAYS_THIS_YEAR = 365  # in both years; 366 from 1 Apr 2027
 
 
 class Stay(Base):
     """Days in India. Count the day of arrival and the day of departure. For a citizen in the crew of a ship on an international
     voyage, leave out the days between joining and signing off in the Continuous Discharge Certificate (Rule 126). For a Hindu
     undivided family, the days and years are those of its manager."""
+    income_year: IncomeYear = Field(FIRST, description="The year for which the status is needed: 2025-26 is Apr 2025 to Mar 2026.")
     status: Literal["individual", "huf"] = "individual"
-    days_this_year: int = Field(ge=0, le=DAYS_THIS_YEAR, description="Days in India from 1 Apr 2025 to 31 Mar 2026.")
-    days_in_last_4_years: int = Field(ge=0, le=1461, description="Total from 1 Apr 2021 to 31 Mar 2025.")
-    days_in_last_7_years: int = Field(ge=0, le=2557, description="Total from 1 Apr 2018 to 31 Mar 2025.")
-    non_resident_years_in_last_10: int = Field(ge=0, le=10, description="In how many of the ten years before 1 Apr 2025 the person was a non-resident.")
+    days_this_year: int = Field(ge=0, le=DAYS_THIS_YEAR, description="Days in India in the income year, 1 Apr to 31 Mar.")
+    days_in_last_4_years: int = Field(ge=0, le=1461, description="Total of the 4 income years before it.")
+    days_in_last_7_years: int = Field(ge=0, le=2557, description="Total of the 7 income years before it.")
+    non_resident_years_in_last_10: int = Field(ge=0, le=10, description="In how many of the ten years before the income year the person was a non-resident.")
     nationality: Literal["citizen", "indian_origin", "other"] = Field(description="indian_origin: not a citizen, but the person, a parent or a grandparent was born in undivided India.")
     left_for_work_abroad: bool = Field(False, description="Citizen who left India during the year for a job abroad, or as crew of an Indian ship.")
     lives_abroad_and_visited: bool = Field(False, description="Lives outside India and only came on visits during the year.")
@@ -107,5 +109,5 @@ def wrong_for_residence(t) -> list[str]:
 
 def residential_status(stay: Stay) -> dict:
     status = _status(stay)
-    return {"assessment_year": RULES["assessment_year"], "residence": status.residence, "reason": status.reason,
+    return {**official_name(), "residence": status.residence, "reason": status.reason,
             "taxed_in_india": WHAT_IS_TAXED[status.residence]}

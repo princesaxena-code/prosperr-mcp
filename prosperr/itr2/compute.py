@@ -34,6 +34,8 @@ def itr2_issues(t: Itr2Taxpayer) -> list[str]:
         (t.status == "huf" and (any(x.kind in INDIVIDUAL_ONLY for x in t.other_sources.flat_rate_income)
                                 or any(s.special_section in ("115ACA", "115AD", "115E") for s in t.sales)),
          "A Hindu undivided family cannot have income that sections 115ACA, 115AD, 115BBA, 115BBF or 115E give to individuals"),
+        (RULES["buyback"] == "capital_gain" and any(s.bought_back and s.promoter for s in t.sales),
+         "Shares bought back from a promoter bear extra tax (s.69(2) of the new Act), which is not worked out here: compute it by hand"),
         (t.spouse_income_5a is not None and t.residence == "non_resident" and bool(t.pass_through),
          "Portuguese Civil Code income together with pass-through income of a non-resident is not supported"),
     ]

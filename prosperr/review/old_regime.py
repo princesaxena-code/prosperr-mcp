@@ -24,6 +24,7 @@ def questions(case: Case) -> Iterator[Ask]:
     if not case.old_matters:
         return
     t, d, caps = case.t, case.t.deductions, RULES["deductions"]
+    cities = RULES["hra_50_percent_cities"]
     why = "The old regime allows it, so it can change which regime is cheaper"
     missing = {what: names for what, names in DEDUCTIONS.items()
                if len(not_given(d, *names)) == len(names) and not (case.is_family and what in NOT_FOR_FAMILIES)}
@@ -38,7 +39,7 @@ def questions(case: Case) -> Iterator[Ask]:
             yield Ask(f"rent:{i}", f"HRA of {rupees(s.hra_received)} was received. How much rent was paid?", "Without rent, all of the HRA is taxed",
                       [at + "rent_paid"])
         elif s.hra_received and s.rent_paid and not_given(s, "metro"):
-            yield Ask(f"city:{i}", "Is the rented home in Mumbai, Delhi, Kolkata or Chennai?", "The HRA limit is 50% of basic pay there and 40% elsewhere",
+            yield Ask(f"city:{i}", f"Is the rented home in {', '.join(cities[:-1])} or {cities[-1]}?", "The HRA limit is 50% of basic pay there and 40% elsewhere",
                       [at + "metro"])
     cap = RULES["house_property"]["self_occupied_interest_cap_repairs_or_old_loan"]
     for i, h in enumerate(t.house_properties, 1):

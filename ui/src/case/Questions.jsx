@@ -62,7 +62,7 @@ function Question({ q, answer, skip, close }) {
 }
 
 function Engine({ id, state, act }) {
-  const schema = useSchema(state.form.form);
+  const schema = useSchema(state.form.form, state.income_year);
   const [most, setMost] = useState(0);
   if (state.errors.length) return <ul className="alert">{state.errors.map((e) => <li key={e}>{e}</li>)}</ul>;
   if (!state.result || !schema) return null;

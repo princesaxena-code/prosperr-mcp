@@ -9,8 +9,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 from sqlalchemy.orm import Session
 
-from ..config import ASSESSMENT_YEAR, FINANCIAL_YEAR, secret
+from ..config import secret
 from ..db import Document, DocumentText, Event, ExtractedValue, SessionMaker, TaxCase
+from ..engine import current_year, in_year
 from ..logs.record import write
 from ..readers import NAMES, READERS, ais, form16, form26as, prefill
 from ..readers.found import Check
@@ -67,7 +68,8 @@ def run(document_id: int, data: bytes, password: str = "", maker=None, name: str
             return
         timeline, started, reason, error = _Timeline(s, document), time.monotonic(), None, None
         try:
-            _process(s, document, data, password, timeline)
+            with in_year(s.get(TaxCase, document.case_id).income_year):
+                _process(s, document, data, password, timeline)
         except plumber.NeedsPassword:
             document.status, document.problem = "needs_password", "That password did not open the file" if password else "This file is locked"
             timeline.add("open", "problem", document.problem)
@@ -100,9 +102,10 @@ def _process(s: Session, document: Document, data: bytes, password: str, timelin
         kind, pan, year, compared, checks, lines, pages = _portal_file(document, data, password, timeline)
     document.kind, document.pages, document.reader_version = kind, pages, READER_VERSION
     timeline.full |= {"pan": pan, "year": year, "compared": [c.found._asdict() | {"status": c.status, "readings": c.readings, "note": c.note} for c in compared]}
-    if year and year != ASSESSMENT_YEAR:
+    ours = int(current_year()[:4])
+    if year and income_from(year) != ours:
         raise Problem("other_year", f"This {NAMES[kind]} is for {year if year.startswith('tax') else f'assessment year {year}'}, the income of {_months(income_from(year))}. "
-                      f"This return is for {_months(income_from(ASSESSMENT_YEAR))}. On the portal, choose financial year {FINANCIAL_YEAR}")
+                      f"This return is for {_months(ours)}. On the portal, choose {'financial' if ours < 2026 else 'tax'} year {current_year()}")
     if kind in READERS:
         _same_person(s, document, pan, timeline)
     if kind == "form16":

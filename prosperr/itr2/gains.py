@@ -4,12 +4,10 @@ from typing import NamedTuple
 
 from ..common import RULES
 from .periods import NONE, Periods, add, in_period
-from .rates import RATES, percent
+from .rates import has_rate, percent
 from .sale_models import CryptoSale, Sale, WithdrawnExemption
 from .sales import gain_on
 from .treaties import treaty_rate
-
-R = RULES["capital_gains"]
 
 
 class Gains(NamedTuple):
@@ -26,7 +24,7 @@ def capital_gains(sales: list[Sale], withdrawn: list[WithdrawnExemption], crypto
                   warnings: list) -> Gains:
     periods: dict[str, Periods] = {}
     treaty_rates: dict[str, Fraction] = {}
-    lines, ignore, bonds_left, buyback = [], 0, R["bonds_54ec_cap"], NONE
+    lines, ignore, bonds_left, buyback = [], 0, RULES["capital_gains"]["bonds_54ec_cap"], NONE
 
     def put(pool: str, amounts: Periods) -> None:
         periods[pool] = add(periods.get(pool, NONE), amounts)
@@ -34,14 +32,14 @@ def capital_gains(sales: list[Sale], withdrawn: list[WithdrawnExemption], crypto
         g = gain_on(s, resident, bonds_left, warnings)
         bonds_left -= g.bonds
         ignore += g.tax_to_ignore
-        pool, act_rate = g.pool, percent(g.pool) if g.pool in RATES else Fraction(30)
+        pool, act_rate = g.pool, percent(g.pool) if has_rate(g.pool) else Fraction(30)
         rate = treaty_rate(s.treaty, act_rate, resident, warnings)
         if rate is not None and g.amount > 0:
             pool = f"{g.pool}_treaty_{float(rate):g}"
             treaty_rates[pool] = rate
         put(pool, g.periods)
         lines.append(g.lines)
-        if s.bought_back:  # s.2(22)(f)
+        if s.bought_back and RULES["buyback"] == "dividend":  # s.2(22)(f)
             buyback = add(buyback, in_period(s.sale_price, s.sold_on))
     for w in withdrawn:
         put("long_term_112" if w.term == "long" else "short_term_slab", in_period(w.amount, w.taxable_on))

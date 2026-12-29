@@ -15,7 +15,7 @@ def add(client, sample: Sample) -> dict:
         if r.status_code != 200:
             raise RuntimeError(f"{sample.label}: {method} {path}: {r.text}")
         return r.json()
-    case = f"/{call('POST', json={'label': sample.label})['id']}"
+    case = f"/{call('POST', json={'label': sample.label, 'income_year': sample.income_year})['id']}"
     for name, content, password in sample.files:
         call("POST", f"{case}/documents", files={"file": (name, content)}, data={"password": password})
     state = call("GET", case)

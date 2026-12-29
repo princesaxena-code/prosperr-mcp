@@ -2,7 +2,7 @@
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
@@ -14,7 +14,8 @@ from starlette.formparsers import MultiPartParser
 
 from ..config import MAX_FILE_BYTES, ROOT
 from ..db import Answer, Document, Event, LogDetail, TaxCase, session
-from ..engine import MODELS, version
+from ..engine import FIRST, MODELS, YEARS, in_words_of_the_act, in_year, version
+from ..engine import schema as schema_of
 from ..intake.checklist import AddedFile, checklist
 from ..intake.build import known, none_value
 from ..intake.questions import BY_ID
@@ -69,6 +70,10 @@ class Label(BaseModel):
     label: str = Field(min_length=1, max_length=60)
 
 
+class NewCase(Label):
+    income_year: Literal[YEARS]  # there is no default: the user has to choose
+
+
 class ValueChange(BaseModel):
     ids: list[int]
     confirmed: bool = True
@@ -94,14 +99,14 @@ def cases(s: Session = Depends(session)) -> list[dict]:
     out = []
     for c in s.scalars(select(TaxCase).order_by(TaxCase.id.desc())):
         run = c.runs[-1] if c.runs else None
-        out.append({"id": c.id, "label": c.label, "documents": len(c.documents), "form": c.form_checks[-1].form if c.form_checks else (work(c)["form"] or {}).get("form"), "typed": bool(c.edits),
+        out.append({"id": c.id, "label": c.label, "income_year": c.income_year, "documents": len(c.documents), "form": c.form_checks[-1].form if c.form_checks else (work(c)["form"] or {}).get("form"), "typed": bool(c.edits),
                     "final": bool(run and run.result.get("final")), "winman": len(c.winman), "feedback": len(c.feedback), "created_at": c.created_at.isoformat()})
     return out
 
 
 @app.post("/api/cases")
-def new_case(body: Label, request: Request, s: Session = Depends(session)) -> dict:
-    case = TaxCase(label=_label(body), edits=[], confirmed=[])
+def new_case(body: NewCase, request: Request, s: Session = Depends(session)) -> dict:
+    case = TaxCase(label=_label(body), income_year=body.income_year, edits=[], confirmed=[])
     s.add(case)
     s.commit()
     request.state.case_id = case.id
@@ -135,8 +140,12 @@ def delete_case(case_id: int, s: Session = Depends(session)) -> dict:
 def state(case_id: int, s: Session = Depends(session)) -> dict:
     case = _case(s, case_id)
     current = work(case)
-    return {"id": case.id, "label": case.label, "engine_version": version(), "documents": [_document(d) for d in case.documents], **current,
-            "checklist": checklist([_file(d) for d in case.documents], current), "comparison": comparisons(case, current), "winman": {w.regime: {"lines": w.lines, "winman_version": w.winman_version} for w in case.winman},
+    files = [_document(d) for d in case.documents]
+    with in_year(case.income_year):
+        todo = in_words_of_the_act(checklist([_file(d) for d in case.documents], current))
+        current["notes"] = in_words_of_the_act(current["notes"])
+    return {"id": case.id, "label": case.label, "income_year": case.income_year, "engine_version": version(), "documents": files, **current, "checklist": todo,
+            "comparison": comparisons(case, current), "winman": {w.regime: {"lines": w.lines, "winman_version": w.winman_version} for w in case.winman},
             "feedback": len(case.feedback)}
 
 
@@ -250,7 +259,7 @@ def edit(case_id: int, body: list[Edit], s: Session = Depends(session)) -> dict:
     form = form if form in MODELS else "ITR-2"
     edits = list(case.edits)
     for e in body:
-        if e.path == "confirmed" or not known(form, e.path):
+        if e.path in ("confirmed", "income_year") or not known(form, e.path):
             raise HTTPException(422, f"Unknown field {e.path}")
         try:
             value = none_value(form, e.path) if e.none else e.value
@@ -277,10 +286,11 @@ def confirm(case_id: int, body: Settle, s: Session = Depends(session)) -> dict:
 
 
 @app.get("/api/schema/{form}")
-def schema(form: str) -> dict:
+def schema(form: str, income_year: Literal[YEARS] = FIRST) -> dict:
     if form not in MODELS:
         raise HTTPException(404, "No such form")
-    return MODELS[form].model_json_schema()
+    with in_year(income_year):
+        return schema_of(form)
 
 
 SCREENS = ROOT / "ui" / "dist"

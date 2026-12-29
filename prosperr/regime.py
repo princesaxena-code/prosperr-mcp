@@ -3,10 +3,11 @@ from datetime import date
 
 from .act_differences import warn_portal_total
 from .basis import as_on_portal, on_portal, shown
-from .common import RULES, round10, to_date
+from .common import RULES, in_words, round10, to_date
 from .forms import form_of
 from .interest import TaxPosition, interest_and_fee, warn_dividend
 from .models import CommonFacts
+from .years import official_name
 
 
 def income_and_tax(t: CommonFacts, regime: str) -> tuple[dict, TaxPosition | None]:
@@ -14,7 +15,7 @@ def income_and_tax(t: CommonFacts, regime: str) -> tuple[dict, TaxPosition | Non
     rupees; the tax in the second part keeps its paise."""
     result, position = form_of(t).income_and_tax(t, regime)
     if regime == "old" and t.filing_date > to_date(RULES["due_date"]):
-        result["issues"].insert(0, "Old regime is not available in a belated return (it must be opted for by 31 Jul 2026)")
+        result["issues"].insert(0, f"Old regime is not available in a belated return (it must be opted for by {in_words(RULES['due_date'])})")
         result["usable"] = False
     return shown(result), position
 
@@ -57,7 +58,7 @@ def both_regimes(t: CommonFacts, refiled_on: date | None = None, barred: dict[st
             r["usable"] = False
     usable = [r for r in (new, old) if r["usable"]]
     best = min(usable, key=lambda r: r["total_liability"])["regime"] if usable else None
-    return {"assessment_year": RULES["assessment_year"], "eligible": bool(usable), "issues": [],
+    return {**official_name(), "eligible": bool(usable), "issues": [],
             "lower_tax_regime": best, "new_regime": new, "old_regime": old}
 
 
@@ -71,4 +72,4 @@ def adjust_for_refund_received(r: dict, received: int) -> None:
 
 
 def refused(issues: list) -> dict:
-    return {"assessment_year": RULES["assessment_year"], "eligible": False, "issues": issues}
+    return {**official_name(), "eligible": False, "issues": issues}

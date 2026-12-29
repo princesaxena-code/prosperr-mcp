@@ -1,17 +1,18 @@
 """Updated return (ITR-U) u/s 139(8A), with tax u/s 140B."""
 from .act_differences import warn_portal_total
 from .basis import as_on_portal, percent_of, shown
-from .common import RULES, month_number, one_percent, round10, to_date
+from .common import RULES, in_words, month_number, one_percent, round10, to_date
 from .eligibility import eligibility_issues
 from .interest import TaxPosition, instalment_interest, interest_and_fee, must_pay_advance_tax, warn_dividend
 from .models import CommonFacts, EarlierReturn, UpdatedReturn
 from .regime import income_and_tax, refused
+from .years import official_name
 
 
 def updated_return_issues(t: CommonFacts, upd: UpdatedReturn) -> list[str]:
     rules, e = RULES["updated_return"], upd.earlier_return
     checks = [
-        (upd.filing_date > to_date(rules["additional_tax"][-1][0]), "Updated returns close on 31 Mar 2031"),
+        (upd.filing_date > to_date(rules["additional_tax"][-1][0]), f"Updated returns close on {in_words(rules['additional_tax'][-1][0])}"),
         (upd.updated_return_already_filed, "Only one updated return is allowed for a year"),
         (upd.search_survey_or_seizure, "Updated return is barred after a search, survey or seizure"),
         (upd.assessment_pending_or_completed, "Updated return is barred: assessment is pending or completed"),
@@ -23,16 +24,16 @@ def updated_return_issues(t: CommonFacts, upd: UpdatedReturn) -> list[str]:
     if e is None:
         checks += [
             (upd.filing_date < to_date(rules["opens_if_no_return_filed"]),
-             "A belated return can still be filed until 31 Dec 2026, without additional tax"),
+             f"A belated return can still be filed until {in_words(RULES['belated_last_date'])}, without additional tax"),
             (t.filing_date != upd.filing_date, "With no earlier return, both filing dates must be the date of the updated return"),
             (bool(t.self_assessment_tax), "With no earlier return, self-assessment tax already paid cannot be credited here: work it out by hand"),
         ]
     else:
         checks += [
             (upd.filing_date < to_date(rules["opens_if_return_filed"]),
-             "A revised return is possible until 31 Mar 2027 without additional tax: use compute_revised_return"),
+             f"A revised return is possible until {in_words(RULES['revised_return']['last_date'])} without additional tax: use compute_revised_return"),
             (e.filing_date < t.filing_date, "The last valid return cannot be dated before the original return"),
-            (e.filing_date > to_date(RULES["revised_return"]["last_date"]), "The last valid return must be dated by 31 Mar 2027"),
+            (e.filing_date > to_date(RULES["revised_return"]["last_date"]), f"The last valid return must be dated by {in_words(RULES['revised_return']['last_date'])}"),
             (_self_assessment_split(t, upd) < 0,
              "Interest and fees paid with the earlier return are more than its self-assessment tax: check the figures"),
         ]
@@ -93,7 +94,7 @@ def _compute(t: CommonFacts, upd: UpdatedReturn) -> dict:
     additional = percent_of(aggregate, percent)
     result.update({"tds_tcs": t.tds_tcs, "tax_and_interest_due": shown(aggregate), "additional_tax_percent": percent,
                    "additional_tax": shown(additional), "total_payable": round10(aggregate + lines["fee_234F"] + additional)})
-    return {"assessment_year": RULES["assessment_year"], "return_type": "updated", "eligible": True, "issues": [],
+    return {**official_name(), "return_type": "updated", "eligible": True, "issues": [],
             "computation": result}
 
 

@@ -8,7 +8,6 @@ from .exemptions import add_months, exemption
 from .periods import Periods, in_period
 from .sale_models import SHARES, Sale
 
-R = RULES["capital_gains"]
 START_2001 = date(2001, 4, 1)
 
 
@@ -23,7 +22,7 @@ class Gain(NamedTuple):
 
 def _index(d: date) -> int:
     year = d.year if d.month > 3 else d.year - 1
-    return R["cost_inflation_index"][str(max(2001, year))]
+    return RULES["capital_gains"]["cost_inflation_index"][str(max(2001, year))]
 
 
 def is_long_term(s: Sale) -> bool:
@@ -33,14 +32,19 @@ def is_long_term(s: Sale) -> bool:
     if s.term:
         return s.term == "long"
     held_from = s.previous_owner_bought_on or s.bought_on
-    return s.sold_on > add_months(held_from, R["months_for_long_term"][s.kind])
+    return s.sold_on > add_months(held_from, RULES["capital_gains"]["months_for_long_term"][s.kind])
+
+
+def _taxed_as_dividend(s: Sale) -> bool:
+    """A buy-back before April 2026: the price is dividend and the cost a capital loss. Later ones are ordinary capital gains (s.69 of the new Act)."""
+    return s.bought_back and RULES["buyback"] == "dividend"
 
 
 def _price(s: Sale) -> int:
     """Full value of consideration, with the values the Act puts in its place."""
-    if s.bought_back:
+    if _taxed_as_dividend(s):
         return 0  # s.46A proviso
-    if s.kind == "land_or_building" and s.stamp_value * 100 > s.sale_price * R["stamp_value_tolerance_percent"]:
+    if s.kind == "land_or_building" and s.stamp_value * 100 > s.sale_price * RULES["capital_gains"]["stamp_value_tolerance_percent"]:
         return s.stamp_value  # s.50C
     return max(s.sale_price, s.fair_value)  # s.50CA
 
@@ -50,7 +54,7 @@ def _cost(s: Sale, price: int, long_term: bool) -> int:
     cost = max(0, s.cost - s.exempt_gain_taken_off_cost)
     if got and got < START_2001:
         cost = max(cost, s.fair_value_2001)  # s.55(2)(b)
-    if long_term and s.fair_value_2018 and (got is None or got < to_date(R["fair_value_2018_if_acquired_before"])):
+    if long_term and s.fair_value_2018 and (got is None or got < to_date(RULES["capital_gains"]["fair_value_2018_if_acquired_before"])):
         cost = max(cost, min(s.fair_value_2018, price))  # s.55(2)(ac)
     return cost
 
@@ -72,7 +76,7 @@ def _in_foreign_currency(s: Sale, price: int, cost: int) -> int:
 
 
 def _pool(s: Sale, long_term: bool) -> str:
-    if s.bought_back:  # always a loss, kept apart so that it can go against any gain
+    if _taxed_as_dividend(s):  # always a loss, kept apart so that it can go against any gain
         return "long_term_buyback" if long_term else "short_term_buyback"
     if long_term and s.special_section in ("115AC", "115ACA", "115E"):
         return f"long_term_{s.special_section}"
@@ -99,14 +103,14 @@ def gain_on(s: Sale, resident: bool, bonds_left: int, warnings: list) -> Gain:
 
     ignore, lines = 0, {}
     got = s.previous_owner_bought_on or s.bought_on
-    if (resident and long_term and s.kind == "land_or_building" and got < to_date(R["old_land_acquired_before"])):
+    if (resident and long_term and s.kind == "land_or_building" and got < to_date(RULES["capital_gains"]["old_land_acquired_before"])):
         now = _index(s.sold_on)
         indexed_cost = nearest(Fraction(cost * now, _index(got)))
         indexed_improvements = sum(nearest(Fraction(i.amount * now, _index(i.spent_on))) for i in s.improvements)
         indexed = max(0, price - s.transfer_expenses - indexed_cost - indexed_improvements - sum(exempt.values()))
         # Whole rupees, as the return has them (Schedule CG, B1ei).
-        new_tax = nearest(max(0, taxable) * Fraction(str(R["long_term_percent"])) / 100)
-        ignore = max(0, new_tax - nearest(Fraction(indexed * R["old_land_percent"], 100)))
+        new_tax = nearest(max(0, taxable) * Fraction(str(RULES["capital_gains"]["long_term_percent"])) / 100)
+        ignore = max(0, new_tax - nearest(Fraction(indexed * RULES["capital_gains"]["old_land_percent"], 100)))
         lines = {"indexed_cost": indexed_cost + indexed_improvements, "indexed_gain": indexed, "tax_ignored": ignore}
     lines = {"kind": s.kind, "term": "long" if long_term else "short", "sale_value": price, "cost": cost + improvements,
              **lines, "gain": gain, "exemptions": exempt, "taxable_gain": taxable}

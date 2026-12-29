@@ -61,7 +61,7 @@ def income_and_tax(t: Taxpayer, regime: str) -> tuple[dict, TaxPosition | None]:
         with_gain = ", counting LTCG u/s 112A" if taxable <= RULES["itr1_income_limit"] else ""
         issues.append(f"Total income is above Rs 50 lakh{with_gain}: use ITR-2 (surcharge is not computed here)")
 
-    if ltcg:
+    if ltcg and not RULES["itr1_rule_names_112a_gain"]:
         warnings.append("Form: ITR-1 has a place for this gain on listed shares, but Rule 12(1)(a) names only salary, house property and other sources. "
                         "ITR-2 is right by both. The tax is the same")
 

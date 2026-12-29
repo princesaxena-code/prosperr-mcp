@@ -1,11 +1,12 @@
 """Input for minimum tax credit, foreign income, start-up shares, TDS details and disclosures."""
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
+from ..common import check_earlier
 from ..models import Base, Deductions, Rupees
 
-CREDIT_YEARS = tuple(f"{y}-{(y + 1) % 100:02d}" for y in range(2012, 2026))
+CREDIT_YEARS = tuple(f"{y}-{(y + 1) % 100:02d}" for y in range(2012, 2027))
 
 
 class Itr2Deductions(Deductions):
@@ -18,6 +19,11 @@ class MinimumTaxCredit(Base):
     """Credit for alternate minimum tax paid in an earlier year and not used yet (Schedule AMTC)."""
     assessment_year: Literal[*CREDIT_YEARS]
     amount: Rupees
+
+    @field_validator("assessment_year")
+    @classmethod
+    def _earlier(cls, year: str) -> str:
+        return check_earlier(year)
 
 
 class ForeignIncome(Base):
@@ -71,4 +77,4 @@ class Disclosures(Base):
     """Facts the return must state. They do not change the tax."""
     director_in_company: bool = False
     held_unlisted_shares: bool = False
-    has_foreign_assets: bool = Field(False, description="Assets, bank accounts, signing authority or employer shares abroad at any time in the calendar year 2025.")
+    has_foreign_assets: bool = Field(False, description="Assets, bank accounts, signing authority or employer shares abroad at any time in the calendar year in which the income year starts.")

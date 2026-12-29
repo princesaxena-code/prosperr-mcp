@@ -15,6 +15,7 @@ class Sample(NamedTuple):
     typed: dict = {}
     files: tuple = ()  # name, content, password
     finished: bool = True
+    income_year: str = "2025-26"
 
 
 def files(sale: int = 0) -> tuple:

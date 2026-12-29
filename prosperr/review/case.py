@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from ..itr2.models import Itr2Taxpayer
 from ..models import CommonFacts, RevisedReturn, SpecialReturn, UpdatedReturn
+from ..years import FIRST
 
 DETAILS = {RevisedReturn: "revised.", SpecialReturn: "special.", UpdatedReturn: "updated."}  # where their fields are in the input
 
@@ -30,8 +31,9 @@ class Case:
         self.is_family = self.is_itr2 and t.status == "huf"
 
     def mark(self, fields: list[str]) -> str:
-        """Six characters that change when any of these figures does. A field of one entry in a list stands for the whole entry."""
-        about = [self._value(f) for f in fields] if fields else [_plain(self.t, {"confirmed"}), _plain(self.details)]
+        """Six characters that change when any of these figures does. A field of one entry in a list stands for the whole entry.
+        The first year is left out, so that approvals given before there was a choice of year still hold."""
+        about = [self._value(f) for f in fields] if fields else [_plain(self.t, {"confirmed", *([] if self.t.income_year != FIRST else ["income_year"])}), _plain(self.details)]
         return hashlib.sha256(json.dumps(about, default=str, sort_keys=True).encode()).hexdigest()[:6]
 
     def _value(self, field: str):

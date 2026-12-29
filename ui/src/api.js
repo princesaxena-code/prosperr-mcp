@@ -19,3 +19,7 @@ export const shown = (value, kind) => (kind === "amount" ? rupees(Number(value))
 export const date = (iso) => (iso ? new Date(`${iso.slice(0, 10)}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
 export const words = (name) => { const s = name.replaceAll("_", " "); return s.charAt(0).toUpperCase() + s.slice(1); };
 export const wholeRupees = (text) => { const t = String(text).replace(/[₹,\s]/g, ""); return /^-?\d+$/.test(t) ? Number(t) : null; };
+
+// Named by when the income was earned: assessment year 2026-27 and tax year 2026-27 look the same but are different years.
+export const YEARS = [["2025-26", "April 2025 to March 2026", "Assessment year 2026-27. Filed in 2026"], ["2026-27", "April 2026 to March 2027", "Tax year 2026-27, new Act. Filed in 2027"]];
+export const yearName = (key) => { const y = YEARS.find(([k]) => k === key); return y ? y[1].replace("April", "Apr").replace("March", "Mar") : key; };

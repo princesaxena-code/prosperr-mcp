@@ -1,7 +1,7 @@
 """Facts nobody gave, common to both forms and regimes. Only what can change this person's tax or form is asked."""
 from collections.abc import Iterator
 
-from ..common import RULES, to_date
+from ..common import RULES, after_the_year, in_words, to_date, year_in_words, year_number
 from .case import Ask, Case, not_given, rupees
 
 FORM_FACTS = {
@@ -28,16 +28,19 @@ def questions(case: Case) -> Iterator[Ask]:
 
 def _form(case: Case) -> Iterator[Ask]:
     t = case.t
+    if not_given(t, "income_year"):
+        yield Ask("year", f"Is this return for income earned from {year_in_words()}?",
+                  "Each year has its own rules, so the wrong year gives the wrong tax. Enter income_year", ["income_year"])
     if not case.is_itr2:
         if not_given(t, "resident_ordinarily"):
             yield Ask("residence", "Has the person lived in India in this and recent years, or was any long time spent abroad?",
                       "The result assumes a resident and ordinarily resident person. Anyone else needs ITR-2", ["resident_ordinarily"])
         if missing := not_given(t, *FORM_FACTS):
-            yield Ask("form", "Yes or no for each, for the year Apr 2025 to Mar 2026: " + "; ".join(FORM_FACTS[m] for m in missing) + "?",
+            yield Ask("form", f"Yes or no for each, for the year {year_in_words()}: " + "; ".join(FORM_FACTS[m] for m in missing) + "?",
                       "With any one of these, ITR-1 cannot be used", missing)
         return
     if not_given(t, "residence"):
-        yield Ask("residence", "How many days was the person in India from Apr 2025 to Mar 2026, and in the years before?",
+        yield Ask("residence", f"How many days was the person in India from {year_in_words()}, and in the years before?",
                   "The result assumes a resident. Use residential_status if any time was spent abroad", ["residence"])
     if not_given(t, "has_business_income"):
         yield Ask("business", "Any business, freelance or professional income, or trading in F&O?", "ITR-2 cannot be used with it",
@@ -46,7 +49,7 @@ def _form(case: Case) -> Iterator[Ask]:
     if missing:
         yield Ask("disclosures", "Yes or no for each: " + "; ".join({
             "director_in_company": "director of a company", "held_unlisted_shares": "held shares of an unlisted company",
-            "has_foreign_assets": "any asset, bank account, signing authority or employer shares abroad in 2025"}[m] for m in missing) + "?",
+            "has_foreign_assets": f"any asset, bank account, signing authority or employer shares abroad in {year_number() - 1}"}[m] for m in missing) + "?",
             "The return must state these. Leaving out a foreign asset can bring a penalty under the Black Money Act",
             [f"disclosures.{m}" for m in missing])
     if t.is_resident and t.disclosures.has_foreign_assets and not_given(t, "foreign_income"):
@@ -66,7 +69,8 @@ def _income(case: Case) -> Iterator[Ask]:
                   "Rent is taxable, and home loan interest can lower the tax", ["house_properties"])
     if case.is_itr2:
         if missing := not_given(t, "sales", "crypto_sales"):
-            what = {"sales": "shares, mutual funds, property, gold or bonds", "crypto_sales": "crypto"}
+            what = {"sales": "shares, mutual funds, property, gold or bonds" + (
+                "" if RULES["buyback"] == "dividend" else " (also gold bonds redeemed by RBI, unless held since they were issued)"), "crypto_sales": "crypto"}
             yield Ask("sales", f"Was anything sold in the year: {' or '.join(what[m] for m in missing)}?", "Gains are taxed, and losses can be carried forward",
                       missing)
         missing = [*not_given(t.other_sources, "gifts", "flat_rate_income"), *([] if case.is_family else not_given(t, "income_of_others"))]
@@ -89,8 +93,8 @@ def _tax_paid(case: Case) -> Iterator[Ask]:
     t = case.t
     missing = not_given(t, *(["tds_tcs"] if not (case.is_itr2 and t.tds_details) else []), "advance_tax", "self_assessment_tax")
     if missing:
-        what = {"tds_tcs": "TDS and TCS (Form 26AS)", "advance_tax": "advance tax paid by 31 Mar 2026, with dates",
-                "self_assessment_tax": "tax paid by challan from 1 Apr 2026, with dates"}
+        what = {"tds_tcs": "TDS and TCS (Form 26AS)", "advance_tax": f"advance tax paid by {in_words(RULES['fy_end'])}, with dates",
+                "self_assessment_tax": f"tax paid by challan from {after_the_year()}, with dates"}
         yield Ask("tax_paid", "How much tax was already paid: " + "; ".join(what[m] for m in missing) + "?",
                   "The refund, the balance to pay and the interest all depend on it", missing)
     if (t.filing_date > to_date(RULES["due_date"]) and not_given(t, "meets_other_filing_condition")

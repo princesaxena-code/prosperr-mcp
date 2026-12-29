@@ -6,7 +6,6 @@ from prosperr.common import RULES
 
 from .itr1 import rupee
 
-INDEX = RULES["capital_gains"]["cost_inflation_index"]  # the notified table itself, not a calculation
 MONTHS = {"listed_equity": 12, "listed_security": 12, "land_or_building": 24, "unlisted_shares": 24, "other_asset": 24}
 START_2001, NEW_RATES = date(2001, 4, 1), date(2024, 7, 23)
 EDGES = [START_2001 - timedelta(days=1), START_2001, date(2018, 1, 31), date(2018, 2, 1), NEW_RATES - timedelta(days=1), NEW_RATES]
@@ -19,7 +18,7 @@ def months_on(d: date, months: int) -> date:
 
 
 def _index(d: date) -> int:
-    return INDEX[str(max(2001, d.year - (d.month < 4)))]
+    return RULES["capital_gains"]["cost_inflation_index"][str(max(2001, d.year - (d.month < 4)))]  # the notified table itself
 
 
 def _reinvestment(rng, section: str, sold: date) -> dict:
@@ -40,9 +39,9 @@ def _allowed(x: dict, s: dict, long_term: bool) -> bool:
     return long_term and not s["residential_house"] and not x["owned_more_than_one_house"] and in_time
 
 
-def random_sale(rng) -> tuple[dict, str, int, int]:
+def random_sale(rng, year: int = 2025) -> tuple[dict, str, int, int]:
     """(sale, rate it falls under, taxable gain, tax on old land to be ignored)"""
-    kind, sold, price = rng.choice(list(MONTHS)), date(2025, 4, 1) + timedelta(days=rng.randrange(365)), rng.randrange(1, 9000000)
+    kind, sold, price = rng.choice(list(MONTHS)), date(year, 4, 1) + timedelta(days=rng.randrange(365)), rng.randrange(1, 9000000)
     limit = months_on(sold, -MONTHS[kind])
     got = rng.choice([sold - timedelta(days=rng.randrange(1, 12000)), limit + timedelta(days=rng.randrange(-1, 2)), rng.choice(EDGES)])
     s = dict(kind=kind, sold_on=sold, sale_price=price, cost=rng.randrange(6000000) // rng.choice([1, 3, 10]), transfer_expenses=rng.choice([0, rng.randrange(90000)]),

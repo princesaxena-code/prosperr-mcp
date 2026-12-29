@@ -38,7 +38,9 @@ def other_sources(t: CommonFacts, o: Itr2OtherSources, regime: str, buyback: Per
     dividend = o.dividend if resident else 0
     interest = min(o.interest_paid_to_earn_dividend, pct(dividend, RULES["dividend_interest_percent"]))  # s.57 proviso
     if interest < o.interest_paid_to_earn_dividend:
-        warnings.append(f"Interest on the loan for shares was limited to 20% of the dividend: Rs {interest}")
+        percent = RULES["dividend_interest_percent"]
+        warnings.append(f"Interest on the loan for shares was limited to {percent}% of the dividend: Rs {interest}" if percent else
+                        "Interest on the loan for shares was not deducted: nothing can be deducted from dividends (s.93(2) of the new Act)")
     more = {
         "machinery_rent": o.machinery_rent - o.machinery_rent_expenses,
         "compensation_interest": o.compensation_interest - o.compensation_interest // 2,  # s.57(iv)

@@ -1,6 +1,8 @@
 """Random ITR-1 taxpayers as plain values, many of them at a limit: incomes near a slab, payments on an instalment date, birthdays on 1 April."""
 from datetime import date, timedelta
 
+from tests.next_year import move
+
 INSTALMENT_DAYS = [date(2025, 6, 15), date(2025, 6, 16), date(2025, 6, 17), date(2025, 9, 15), date(2025, 9, 16), date(2025, 12, 15), date(2025, 12, 16),
                    date(2026, 3, 15), date(2026, 3, 16), date(2026, 3, 17), date(2026, 3, 31)]
 FILING_DAYS = [date(2026, 7, 31), date(2026, 8, 1), date(2026, 8, 31), date(2026, 9, 1), date(2026, 12, 31)]
@@ -13,7 +15,12 @@ DONATIONS = {"donations_80g_100_no_limit": 50000, "donations_80g_50_no_limit": 5
              "donations_80g_50_with_limit": 200000}
 
 
-def itr1_person(rng) -> dict:
+def itr1_person(rng, income_year: str = "2025-26") -> dict:
+    p = _person(rng) | {"income_year": income_year}
+    return p if income_year == "2025-26" else move(p)
+
+
+def _person(rng) -> dict:
     def some(limit, chance=0.5):
         return rng.randrange(limit) if rng.random() < chance else 0
 

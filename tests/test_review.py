@@ -15,12 +15,12 @@ SALARY = dict(employer_category="other", hra_received=0, employer_nps_80ccd2=0, 
               other_exempt_allowances_old_regime_only=0)
 NO_DEDUCTIONS = dict(section_80c=0, section_80ccd1b=0, section_80d_self_family=0, section_80d_parents=0, section_80e=0, donations_80g_50_with_limit=0,
                      section_80dd="none", section_80u="none", section_80ddb=0)
-ITR1 = dict(resident_ordinarily=True, has_foreign_assets_or_income=False, is_company_director=False, held_unlisted_shares=False, has_business_income=False,
+ITR1 = dict(income_year="2025-26", resident_ordinarily=True, has_foreign_assets_or_income=False, is_company_director=False, held_unlisted_shares=False, has_business_income=False,
             has_other_capital_gains_or_losses=False, has_brought_forward_loss=False, has_lottery_or_other_special_rate_income=False,
             has_section_5a_or_89a_income=False, has_tds_194n_or_deferred_esop_tax=False, ltcg_112a=0, agricultural_income=0,
             house_properties=[], other_sources=dict(savings_interest=0, deposit_interest=0, dividend=0, family_pension=0, other=0),
             deductions=NO_DEDUCTIONS, tds_tcs=97500, advance_tax=[], self_assessment_tax=[])
-ITR2 = dict(residence="resident", has_business_income=False, sales=[], crypto_sales=[], losses_brought_forward=[], minimum_tax_credits=[], income_of_others=[], agricultural_income=0,
+ITR2 = dict(income_year="2025-26", residence="resident", has_business_income=False, sales=[], crypto_sales=[], losses_brought_forward=[], minimum_tax_credits=[], income_of_others=[], agricultural_income=0,
             disclosures=dict(director_in_company=False, held_unlisted_shares=False, has_foreign_assets=False), house_properties=[],
             other_sources=dict(savings_interest=0, deposit_interest=0, dividend=0, family_pension=0, other=0, gifts=[], flat_rate_income=[]),
             deductions=NO_DEDUCTIONS, tds_tcs=97500, advance_tax=[], self_assessment_tax=[])
@@ -63,8 +63,8 @@ def test_complete_facts_give_a_final_result():
 def test_bare_facts_give_a_draft_with_questions():
     r = compute_itr1(tp(1500000))
     assert not r["final"] and r["new_regime"]["net_tax"] == 97500
-    assert ids(r) == {"residence", "form", "other_income", "house", "exempt_income", "tax_paid", "deductions", "hra:1", "form_16:1"}
-    assert asked(tp2(1500000)) == {"residence", "business", "disclosures", "other_income", "house", "sales", "special_income", "losses", "farm_income",
+    assert ids(r) == {"year", "residence", "form", "other_income", "house", "exempt_income", "tax_paid", "deductions", "hra:1", "form_16:1"}
+    assert asked(tp2(1500000)) == {"year", "residence", "business", "disclosures", "other_income", "house", "sales", "special_income", "losses", "farm_income",
                                    "tax_paid", "deductions", "hra:1", "form_16:1"}
 
 
@@ -327,7 +327,7 @@ def test_review_adds_questions_and_changes_nothing(kind):
         t = MAKERS[kind](rng)
         itr2 = hasattr(t, "sales")
         plain, r = (original.compute_itr2, original.compute_itr1)[not itr2](t), (compute_itr2 if itr2 else compute_itr1)(t)
-        assert {k: v for k, v in r.items() if k not in ("final", "questions", "doubts", "facts")} == plain
+        assert {k: v for k, v in r.items() if k not in ("income_year", "final", "questions", "doubts", "facts")} == plain
         asks = r["questions"] + r["doubts"]
         assert len({x["id"] for x in asks}) == len(asks) and all(x["ask"].endswith(("?", ".")) and x["why"] for x in asks)
         done = (compute_itr2 if itr2 else compute_itr1)(t := t.model_copy(update={"confirmed": [x["id"] for x in asks]}))

@@ -5,7 +5,6 @@ from datetime import date
 from ..common import RULES
 from .sale_models import Reinvestment, Sale
 
-R = RULES["capital_gains"]
 
 
 def add_months(d: date, months: int) -> date:
@@ -32,7 +31,7 @@ def _why_not(s: Sale, x: Reinvestment, gain: int, long_term: bool) -> str | None
         return "the asset sold was not farm land in use for two years"
     if x.section == "54EC" and not land:
         return "only gains on land or buildings qualify"
-    if x.two_houses and gain > R["two_houses_gain_limit"]:
+    if x.two_houses and gain > RULES["capital_gains"]["two_houses_gain_limit"]:
         return "two houses are allowed only for a gain up to Rs 2 crore"
     if x.bought_on:
         first = add_months(s.sold_on, -12) if x.section in ("54", "54F") and not x.constructed else s.sold_on
@@ -44,7 +43,7 @@ def _why_not(s: Sale, x: Reinvestment, gain: int, long_term: bool) -> str | None
 
 def exemption(s: Sale, gain: int, net_price: int, long_term: bool, bonds_left: int, warnings: list) -> tuple[dict, int]:
     """({section: exempt amount}, amount put in 54EC bonds). `bonds_left` is what remains of the Rs 50 lakh limit on bonds."""
-    out, bonds, house_left = {}, 0, R["new_house_cost_cap"]  # one limit for all that is spent and deposited
+    out, bonds, house_left = {}, 0, RULES["capital_gains"]["new_house_cost_cap"]  # one limit for all that is spent and deposited
     for x in s.reinvestments:
         reason = _why_not(s, x, gain, long_term)
         if reason:

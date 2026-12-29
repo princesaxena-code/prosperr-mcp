@@ -1,11 +1,14 @@
 """Taxpayer input. All amounts are whole rupees. No name or PAN is ever needed."""
 from datetime import date
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ModelWrapValidatorHandler, model_validator
+
+from .years import FILES, FIRST, in_year
 
 Rupees = Annotated[int, Field(ge=0)]
 Disability = Literal["none", "disability", "severe"]
+IncomeYear = Literal[*FILES]
 
 
 class Base(BaseModel):
@@ -35,13 +38,13 @@ class Salary(Base):
     basic_plus_da: Rupees = Field(0, description="Basic + DA forming part of retirement benefits. Needed for HRA and the NPS percentage limits.")
     hra_received: Rupees = Field(0, description="HRA received, included in gross_salary. The engine works out the exemption.")
     rent_paid: Rupees = Field(0, description="Rent paid for the same period.")
-    metro: bool = Field(False, description="Home is in Mumbai, Delhi, Kolkata or Chennai.")
+    metro: bool = Field(False, description="Home is in Mumbai, Delhi, Kolkata or Chennai. For income_year 2026-27 also Hyderabad, Pune, Ahmedabad or Bengaluru (Rule 279).")
     other_exempt_allowances_old_regime_only: Rupees = Field(0, description="Exempt amount of LTA and other s.10(14) allowances. Not HRA, unless only the final exempt HRA is known.")
     exempt_allowances_both_regimes: Rupees = Field(0, description="Exempt u/s 10 in both regimes. Enter the exempt part only. Limits: gratuity Rs 20 lakh (Rs 25 lakh for government), leave encashment on retirement Rs 25 lakh for non-government, voluntary retirement Rs 5 lakh.")
     retirement_pay: RetirementPay | None = Field(None, description="The retirement payments inside exempt_allowances_both_regimes. Needed if that is above Rs 5 lakh, so that the limits can be applied.")
     professional_tax: Rupees = Field(0, description="Professional tax paid. Old regime only.")
     employer_nps_80ccd2: Rupees = Field(0, description="Employer NPS contribution, also included in gross_salary.")
-    entertainment_allowance: Rupees = Field(0, description="Included in gross_salary. Deductible only for central and state government employees, old regime (s.16(ii)).")
+    entertainment_allowance: Rupees = Field(0, description="Included in gross_salary. Deductible only for central and state government employees, old regime (s.16(ii)), and not for income_year 2026-27.")
 
     @model_validator(mode="after")
     def _check_salary(self):
@@ -147,6 +150,7 @@ class TaxPayment(Base):
 
 class CommonFacts(Base):
     """What every return form needs."""
+    income_year: IncomeYear = Field(FIRST, description="The year the income was earned. 2025-26: Apr 2025 to Mar 2026, assessment year 2026-27, Income-tax Act 1961. 2026-27: Apr 2026 to Mar 2027, tax year 2026-27, Income-tax Act 2025. Never mix the two in one return.")
     date_of_birth: date
     filing_date: date = Field(description="Date the original (first) return was or will be filed. For an updated or special return with no earlier return, the date of that return.")
     salaries: list[Salary] = Field(default_factory=list)
@@ -156,10 +160,18 @@ class CommonFacts(Base):
     deductions: Deductions = Field(default_factory=Deductions)
     meets_other_filing_condition: bool = Field(False, description="Must file even with income below the exemption limit (s.139(1) seventh proviso, Rule 12AB): in the year, deposited over Rs 1 crore in current accounts or Rs 50 lakh or more in savings accounts, or spent over Rs 2 lakh on foreign travel or over Rs 1 lakh on electricity. Affects only the late fee. The TDS/TCS condition is checked automatically.")
     tds_tcs: Rupees = Field(0, description="Total TDS + TCS claimed (salary and other).")
-    advance_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid 1 Apr 2025 to 31 Mar 2026.")
-    self_assessment_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid from 1 Apr 2026 up to filing. For a revised return, include those paid with the original. For an updated return, only those claimed in the earlier return; never the tax now due u/s 140B.")
+    advance_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid within the year, 1 Apr to 31 Mar.")
+    self_assessment_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid after the year, from 1 Apr up to filing. For a revised return, include those paid with the original. For an updated return, only those claimed in the earlier return; never the tax now due u/s 140B.")
     relief_section_89: Rupees = Field(0, description="Arrears relief from Form 10E.")
     confirmed: list[str] = Field(default_factory=list, description="Ids from `questions` and `doubts` of an earlier result that the user has answered with 'none' or 'it is correct as entered'. Add an id only after the user has said so. Copy it from the latest result: it ends when the figures it is about change.")
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _read_in_its_year(cls, data: Any, handler: ModelWrapValidatorHandler):
+        """The dates inside sales and the like are checked against the year of this return."""
+        year = data.get("income_year", FIRST) if isinstance(data, dict) else getattr(data, "income_year", FIRST)
+        with in_year(year if year in FILES else FIRST):
+            return handler(data)
 
 
 class Taxpayer(CommonFacts):
@@ -193,7 +205,7 @@ class SpecialReturn(Base):
     """Return filed in reply to a notice, or after the last date with the department's permission. `Taxpayer` holds the
     corrected figures for the whole year. If a return was filed before, `Taxpayer.filing_date` is the date of the first one;
     otherwise it is the date of this return. In self_assessment_tax, leave out any s.234-I fee paid earlier."""
-    filed_under: Literal["142(1)", "148", "139(9)", "119(2)(b)"] = Field(description="142(1): no return was filed and the officer asked for one. 148: the officer says income escaped tax. 139(9): the return was defective and is being corrected (if the defective return was itself a revised return or ITR-U, use that tool instead). 119(2)(b): first return, filed after 31 Dec 2026 with an order allowing the delay.")
+    filed_under: Literal["142(1)", "148", "139(9)", "119(2)(b)"] = Field(description="142(1): no return was filed and the officer asked for one. 148: the officer says income escaped tax. 139(9): the return was defective and is being corrected (if the defective return was itself a revised return or ITR-U, use that tool instead). 119(2)(b): first return, filed after the last date for a belated return (31 Dec) with an order allowing the delay.")
     filing_date: date = Field(description="Date this return was or will be filed.")
     notice_or_order_date: date = Field(description="Date of the notice, or of the order allowing the delay.")
     reply_by: date | None = Field(None, description="Last date the notice allows, including any extra time granted. Required for a notice; for an order, only if it sets a date.")

@@ -1,5 +1,5 @@
 """Revised return u/s 139(5)."""
-from .common import RULES, to_date
+from .common import RULES, in_words, to_date
 from .eligibility import eligibility_issues
 from .models import CommonFacts, RevisedReturn
 from .regime import adjust_for_refund_received, both_regimes, refused
@@ -9,7 +9,7 @@ def revised_return_issues(t: CommonFacts, rev: RevisedReturn) -> list[str]:
     checks = [
         (rev.filing_date < t.filing_date, "Revised return cannot be dated before the original return"),
         (rev.filing_date > to_date(RULES["revised_return"]["last_date"]),
-         "Revised returns close on 31 Mar 2027: use compute_updated_return"),
+         f"Revised returns close on {in_words(RULES['revised_return']['last_date'])}: use compute_updated_return"),
         (rev.assessment_completed, "A return cannot be revised after the assessment is completed"),
     ]
     return eligibility_issues(t, rev.filing_date) + [message for failed, message in checks if failed]
@@ -22,7 +22,7 @@ def compute_revised_return(t: CommonFacts, rev: RevisedReturn) -> dict:
         return refused(issues)
     # s.115BAC(6)(ii): the old regime is opted for along with the return due by 31 July; VR 190.
     too_late = rev.original_regime == "new" and rev.filing_date > to_date(RULES["due_date"])
-    barred = {"old": "The original return used the new regime, and the old regime cannot be opted for after 31 Jul 2026"}
+    barred = {"old": f"The original return used the new regime, and the old regime cannot be opted for after {in_words(RULES['due_date'])}"}
     result = both_regimes(t, rev.filing_date, barred if too_late else None, revised=True)
     for r in (result["new_regime"], result["old_regime"]):
         if r["usable"] and r["regime"] != rev.original_regime:

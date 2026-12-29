@@ -21,6 +21,7 @@ class TaxCase(Table):
     __tablename__ = "cases"
     id: Mapped[int] = mapped_column(primary_key=True)
     label: Mapped[str]
+    income_year: Mapped[str] = mapped_column(default="2025-26")  # chosen when the case is made and never changed; older cases are all of this year
     created_at: Mapped[datetime] = mapped_column(default=now)
     pan_mark: Mapped[str | None]  # keyed fingerprint, only to check that files belong together
     edits: Mapped[list] = mapped_column(default=list)  # [path, value] typed by the user, on top of documents and answers

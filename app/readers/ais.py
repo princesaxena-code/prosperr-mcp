@@ -1,7 +1,7 @@
 """Annual Information Statement (PDF). Its summary rows give a code, a source and an amount; the rows below them give the details."""
 import re
 
-from ..config import FINANCIAL_YEAR
+from ..engine import current_year
 from ..reading.rows import Reading, Row, amount, amounts, day
 from .ais_sales import SALE, Sales
 from .found import Check, Extract, Found
@@ -112,6 +112,6 @@ def _tax_paid(row: Row) -> Found | None:
     total = next((v for i, v in enumerate(values) if i and v == sum(values[:i])), max(values[:-1]))
     name = "Advance tax" if field == "advance_tax" else "Self-assessment tax"
     year = next((f"{y[1]}-{y[2]}" for c in row.cells[:4] if (y := re.fullmatch(YEAR, c.strip()))), None)
-    if year and year != FINANCIAL_YEAR:
+    if year and year != current_year():
         return Found("tax_of_other_year", f"{name} for {year}, paid on {when:%d %b %Y}", total, row.page, row.text, f"{year} {when.isoformat()}")
     return Found(field, f"{name} paid on {when:%d %b %Y}", total, row.page, row.text, when.isoformat(), note="" if year else "The year this tax is for could not be read")

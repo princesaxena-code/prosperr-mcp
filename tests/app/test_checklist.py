@@ -1,7 +1,6 @@
 """Whether the required information is there, and what the user is told if it is not."""
 import pytest
 
-from app.config import FINANCIAL_YEAR
 from app.intake.checklist import AddedFile, checklist
 
 from . import documents as d
@@ -68,7 +67,7 @@ def test_papers_to_compare_with():
     inputs = {"house_properties": [{"loan_interest": 9}], "salaries": [{"rent_paid": 9}]}
     found = checklist(ALL, state(inputs=inputs, answers={"sold": "other", "foreign": True}))
     papers = [i for i in found["items"] if i["state"] == "paper"]
-    assert len(papers) == 4 and FINANCIAL_YEAR in papers[0]["why"] and found["ready"]
+    assert len(papers) == 4 and "2025-26" in papers[0]["why"] and found["ready"]
 
 
 def test_a_case_from_empty_to_ready(client):  # noqa: F811

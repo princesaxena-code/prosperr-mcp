@@ -2,7 +2,7 @@
 `needed`: the tax cannot be relied on without it. `advised`: worth adding, but it can also be typed or may not apply. `paper`: to compare figures with."""
 from typing import NamedTuple
 
-from ..config import FINANCIAL_YEAR
+from ..engine import current_year
 
 ONLY_FORM16 = "Tax deducted is from Form 16 only"  # said here by the missing 26AS
 
@@ -97,10 +97,10 @@ def _papers(state: dict):
     """Documents the app does not read. Their figures are typed, so it can only say what to compare."""
     inputs, answers = state.get("inputs") or {}, state["answers"]
     if any(h.get("loan_interest") for h in inputs.get("house_properties") or []):
-        yield Item("paper", "Home loan interest certificate", f"It must be for {FINANCIAL_YEAR}. If the loan is joint, only this person's share counts")
+        yield Item("paper", "Home loan interest certificate", f"It must be for {current_year()}. If the loan is joint, only this person's share counts")
     if any(s.get("rent_paid") for s in inputs.get("salaries") or []):
         yield Item("paper", "Rent receipts and the landlord's PAN", "The rent must be for the months worked with that employer")
     if answers.get("sold") in ("only_112a", "other"):
-        yield Item("paper", "Capital gains statement of every broker and fund house", f"For {FINANCIAL_YEAR}. The AIS can miss sales or have the cost wrong")
+        yield Item("paper", "Capital gains statement of every broker and fund house", f"For {current_year()}. The AIS can miss sales or have the cost wrong")
     if answers.get("foreign"):
         yield Item("paper", "Papers for income and assets abroad", "Payslips, bank and share statements, and proof of tax paid abroad")

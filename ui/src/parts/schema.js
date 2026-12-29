@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { get, words } from "../api.js";
 
-export function useSchema(form) {
+export function useSchema(form, year) {
   const [schema, setSchema] = useState(null);
-  useEffect(() => { if (form) get(`/schema/${form}`).then(setSchema, () => setSchema(null)); }, [form]);
+  useEffect(() => { if (form) get(`/schema/${form}?income_year=${year}`).then(setSchema, () => setSchema(null)); }, [form, year]);
   return schema;
 }
 

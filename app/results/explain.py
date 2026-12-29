@@ -2,23 +2,25 @@
 `adds_up` says whether they do; the tests require it for every line that has steps."""
 from datetime import date
 
-from prosperr.common import RULES, month_number, one_percent, pct, to_date
+from prosperr.common import RULES, in_words, month_number, one_percent, pct, to_date
 from prosperr.income import hra_exemption, self_occupied_interest
+from prosperr.sections import cite, in_words_of_the_act
 from prosperr.tax import age_during_year, slabs_for
+from prosperr.years import FIRST, in_year
 
 from ..engine import MODELS
 from .lines import LABELS, lines
 
-SOURCES = RULES["sources"]
 RULE = {
     "gross_salary": "s.17(1), 17(2) and 17(3)", "income_from_salary": "s.10, s.16", "income_from_house_property": "s.22 to 25A", "income_from_other_sources": "s.56, 57",
     "short_term_gains": "s.45, 48, 111A", "long_term_gains": "s.45, 48, 112, 112A", "crypto_gains": "s.115BBH", "losses_set_off": "s.70, 71, 74",
     "gross_total_income": "s.14, 80B(5)", "total_deductions": "Chapter VI-A (80C to 80U)", "total_income": "s.2(45), rounded to ₹10 by s.288A",
-    "tax_at_special_rates": SOURCES["special_rates"].split(";")[0], "rebate_87A": "s.87A", "surcharge": SOURCES["surcharge"], "cess": SOURCES["cess_percent"],
-    "relief_89": "s.89", "foreign_tax_relief": "s.90, 90A, 91", "net_tax": "FA 2026 s.2", "interest_234A": "s.234A, Rule 119A", "interest_234B": "s.234B, Rule 119A",
+    "rebate_87A": "s.87A",
+    "relief_89": "s.89", "foreign_tax_relief": "s.90, 90A, 91", "interest_234A": "s.234A, Rule 119A", "interest_234B": "s.234B, Rule 119A",
     "interest_234C": "s.234C, Rule 119A", "fee_234F": "s.234F", "total_liability": "s.140A", "tds_tcs": "s.199, 206C(4)", "advance_tax": "s.208 to 211",
     "self_assessment_tax": "s.140A", "tax_payable": "s.140A, rounded to ₹10 by s.288B", "refund": "s.237, rounded to ₹10 by s.288B",
 }
+FROM_THE_RULES = {"tax_at_special_rates": "special_rates", "surcharge": "surcharge", "cess": "cess_percent", "net_tax": "cess_percent"}  # already in the words of the year's Act
 WITH_PAISE = {"tax_at_slab_rates", "tax_at_special_rates", "surcharge", "cess", "foreign_tax_relief", "net_tax"}
 POOLS = {"short_term_slab": "Short-term, at slab rates", "short_term_111A": "Short-term on listed shares", "long_term_112": "Long-term, 12.5%",
          "long_term_112A": "Long-term on listed shares", "crypto": "Crypto", "lottery": "Winnings", "other_heads": "Other income"}
@@ -52,7 +54,12 @@ class _Explain:
         half = self.itr2 and self.t.spouse_income_5a is not None  # shared income can have half a rupee in every line
         # The first are rounded to Rs 10 by law. Tax keeps its paise until then (s.288B), but each line is shown in whole rupees.
         close = 5 if name in ("total_income", "tax_payable", "refund") else 3 if name in WITH_PAISE or half else 0
-        rule = f"s.115BAC(1A)" if name == "tax_at_slab_rates" and self.regime == "new" else "FA 2026, First Schedule" if name == "tax_at_slab_rates" else RULE.get(name, "")
+        if name in FROM_THE_RULES:
+            rule = RULES["sources"][FROM_THE_RULES[name]].split(";" if name == "tax_at_special_rates" else "\n")[0]
+        elif name == "tax_at_slab_rates":
+            rule = cite("s.115BAC(1A)") if self.regime == "new" else "FA 2026, First Schedule"
+        else:
+            rule = cite(RULE.get(name, ""))
         return {"line": name, "label": LABELS[name], "value": value, "steps": steps, "text": text, "rule": rule,
                 "adds_up": abs(total - value) <= close if steps else None}
 
@@ -215,12 +222,17 @@ class _Explain:
     def assessed(self) -> int:
         return max(0, self.all["net_tax"] - self.all["tds_tcs"])
 
+    @property
+    def after(self) -> int:
+        """The calendar year in which the year ends."""
+        return to_date(RULES["fy_end"]).year
+
     def _interest_234A(self):
         if not self.all["interest_234A"]:
             return [("Filed by the due date, or no tax left to pay", 0)], ""
         months = month_number(self.t.filing_date) - month_number(to_date(RULES["due_date"]))
         steps = [(f"1% of {money(self._short // 100 * 100)} × {months} months", one_percent(self._short) * months)]
-        return self._if_right(steps, "interest_234A", "1% for each month after 31 Jul 2026, on tax unpaid. Tax paid after that date does not reduce it")
+        return self._if_right(steps, "interest_234A", f"1% for each month after {in_words(RULES['due_date'])}, on tax unpaid. Tax paid after that date does not reduce it")
 
     @property
     def _short(self) -> int:
@@ -230,8 +242,8 @@ class _Explain:
         if not self.all["interest_234B"]:
             return [("90% of the tax was paid in time, or less than ₹10,000 was due", 0)], ""
         months = month_number(self.t.filing_date) - month_number(to_date(RULES["fy_end"]))
-        steps = [(f"1% of {money(self._short // 100 * 100)} × {months} months from April 2026", one_percent(self._short) * months)]
-        return self._if_right(steps, "interest_234B", "1% a month from April 2026, as under 90% of the tax was paid in advance. Part payments reduce it month by month")
+        steps = [(f"1% of {money(self._short // 100 * 100)} × {months} months from April {self.after}", one_percent(self._short) * months)]
+        return self._if_right(steps, "interest_234B", f"1% a month from April {self.after}, as under 90% of the tax was paid in advance. Part payments reduce it month by month")
 
     def _interest_234C(self):
         if not self.all["interest_234C"]:
@@ -242,14 +254,15 @@ class _Explain:
             if paid * 100 < self.assessed * q["safe_percent"]:
                 short = self.assessed * q["required_percent"] // 100 - paid
                 steps.append((f"By {date.fromisoformat(q['pay_by']):%d %b %Y}: {money(short)} short of {q['required_percent']}%, 1% × {q['months']}", one_percent(short) * q["months"]))
-        return self._if_right(steps, "interest_234C", "1% a month on each advance tax instalment that fell short. Gains and dividends count only after they arose, if all the tax on them was paid by 31 Mar 2026")
+        return self._if_right(steps, "interest_234C", "1% a month on each advance tax instalment that fell short. Gains and dividends count only after they arose, if all the tax on them was "
+                              f"paid by {in_words(RULES['fy_end'])}")
 
     def _if_right(self, steps, name: str, text: str):
         """Part payments and dated income need the engine's month-by-month working, so simple steps are shown only if they give its figure."""
         return (steps, text) if sum(a for _, a in steps) == self.all[name] else ([], text)
 
     def _fee_234F(self):
-        return [("Fee for filing after 31 Jul 2026" if self.all["fee_234F"] else "Filed in time, or not required to file", self.all["fee_234F"])], \
+        return [(f"Fee for filing after {in_words(RULES['due_date'])}" if self.all["fee_234F"] else "Filed in time, or not required to file", self.all["fee_234F"])], \
             "₹1,000 if total income is up to ₹5 lakh, otherwise ₹5,000" if self.all["fee_234F"] else ""
 
     def _total_liability(self):
@@ -292,5 +305,6 @@ def explain(form: str, inputs: dict, regime_result: dict) -> list[dict]:
     """Every line of one regime. Empty if the engine could not compute the tax."""
     if "net_tax" not in regime_result or "refund" not in regime_result:
         return []
-    e = _Explain(form, inputs, regime_result)
-    return [e.line(name) for name in e.all]
+    with in_year(inputs.get("income_year", FIRST)):
+        e = _Explain(form, inputs, regime_result)
+        return [{**x, "label": cite(x["label"]), "text": cite(x["text"]), "steps": in_words_of_the_act(x["steps"])} for x in map(e.line, e.all)]

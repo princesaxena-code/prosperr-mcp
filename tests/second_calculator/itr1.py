@@ -3,10 +3,12 @@ from datetime import date, timedelta
 from fractions import Fraction as F
 
 NEW_BANDS = [(400000, 800000, 5), (800000, 1200000, 10), (1200000, 1600000, 15), (1600000, 2000000, 20), (2000000, 2400000, 25), (2400000, None, 30)]
-DUE, YEAR_END = date(2026, 7, 31), date(2026, 3, 31)
 GOVERNMENT = ("central_government", "state_government")
 FLAT = {"none": 0, "disability": 75000, "severe": 125000}
-INSTALMENTS = [(date(2025, 6, 16), 15, 12, 3), (date(2025, 9, 15), 45, 36, 3), (date(2025, 12, 15), 75, 75, 3), (date(2026, 3, 16), 100, 100, 1)]
+# What differs between the years: 31 March, instalments (15 Jun 2025 and 15 Mar 2026 were Sundays), family pension limit in the new regime, entertainment allowance limit
+YEARS = {"2025-26": dict(end=date(2026, 3, 31), days=[date(2025, 6, 16), date(2025, 9, 15), date(2025, 12, 15), date(2026, 3, 16)], pension=15000, entertainment=5000),
+         "2026-27": dict(end=date(2027, 3, 31), days=[date(2026, 6, 15), date(2026, 9, 15), date(2026, 12, 15), date(2027, 3, 15)], pension=25000, entertainment=0)}
+INSTALMENTS = [(15, 12, 3), (45, 36, 3), (75, 75, 3), (100, 100, 1)]
 
 
 def rupee(x) -> int:
@@ -17,10 +19,10 @@ def ten(x: int) -> int:
     return (abs(x) + 5) // 10 * 10 * (1 if x >= 0 else -1)
 
 
-def has_turned(born: date, age: int) -> bool:
-    """By 31 March 2026. Someone born on 1 April turns a year older on 31 March (CBDT Circular 28/2016)."""
+def has_turned(born: date, age: int, year_end: date) -> bool:
+    """By 31 March. Someone born on 1 April turns a year older on 31 March (CBDT Circular 28/2016)."""
     birthday = date(born.year + age, 3, 1) - timedelta(days=1) if (born.month, born.day) == (2, 29) else born.replace(year=born.year + age)
-    return birthday - timedelta(days=(born.month, born.day) == (4, 1)) <= YEAR_END
+    return birthday - timedelta(days=(born.month, born.day) == (4, 1)) <= year_end
 
 
 def slab_tax(income: int, regime: str, exemption: int) -> F:
@@ -58,7 +60,7 @@ def salary(p: dict, old: bool) -> int:
     left = max(0, sum(s["gross_salary"] for s in p["salaries"]) - exempt)
     left = max(0, left - (50000 if old else 75000))
     if old:
-        left = max(0, left - min(5000, entertainment))
+        left = max(0, left - min(YEARS[p["income_year"]]["entertainment"], entertainment))
         left = max(0, left - sum(s["professional_tax"] for s in p["salaries"]))
     return left
 
@@ -112,9 +114,11 @@ def deductions(p: dict, old: bool, age: int, gti: int) -> F:
 
 
 def interest_and_fee(p: dict, regime: str, age: int, exemption: int, tax: F, relief: int, gti: int, taxable: int, total: int) -> dict:
+    year = YEARS[p["income_year"]]
+    due_date = date(year["end"].year, 7, 31)
     filed, tds, paid = p["filing_date"], p["tds_tcs"], sum(x["amount"] for x in p["advance_tax"])
     must_file = gti > exemption or tds >= (50000 if age >= 60 else 25000) or p["meets_other_filing_condition"]
-    fee = (1000 if total <= 500000 else 5000) if filed > DUE and must_file else 0
+    fee = (1000 if total <= 500000 else 5000) if filed > due_date and must_file else 0
     due, late_instalments = max(0, tax - tds), 0
     liable = age < 60 and due >= 10000
     # s.234C: dividend that came later is left out of an instalment only if all the tax on it was paid in the instalments after that, or by
@@ -122,32 +126,33 @@ def interest_and_fee(p: dict, regime: str, age: int, exemption: int, tax: F, rel
     def came_by(i: int) -> F:
         later = sum((p["other_sources"]["dividend_by_period"] or [])[i + 1:])
         return max(F(0), sum(tax_on(max(0, taxable - later), max(0, total - later), regime, exemption)) - relief - tds)
-    by = [sum(x["amount"] for x in p["advance_tax"] if x["paid_on"] <= day) for day, *_ in INSTALMENTS]
+    by = [sum(x["amount"] for x in p["advance_tax"] if x["paid_on"] <= day) for day in year["days"]]
     unpaid_later = [due - came_by(i) - (paid - by[i]) - max(0, by[i] - came_by(i)) for i in range(4)]
-    for i, (_, percent, enough, months) in enumerate(INSTALMENTS if liable else []):
+    for i, (percent, enough, months) in enumerate(INSTALMENTS if liable else []):
         base = came_by(i) if max(unpaid_later[i:]) < 100 else due
         if by[i] < base * enough / 100:
             late_instalments += max(0, base * percent / 100 - by[i]) // 100 * months
     # A month at a time. Each challan pays the fee and interest due so far, and only then tax. Tax paid after the
     # due date does not reduce s.234A, which names only advance tax and TDS.
     unpaid, a, b, used, to_tax, in_time = max(0, due - paid), 0, 0, 0, 0, 0
-    for year, month in [(2026, m) for m in range(4, filed.month + 1)]:
+    for year, month in [(due_date.year, m) for m in range(4, filed.month + 1)]:
         b += max(0, unpaid - to_tax) // 100 if liable and paid * 10 < due * 9 else 0
         a += max(0, unpaid - in_time) // 100 if month > 7 else 0
         for x in sorted(p["self_assessment_tax"], key=lambda x: x["paid_on"]):
             if (x["paid_on"].year, x["paid_on"].month) == (year, month):
-                charges = min(x["amount"], max(0, (fee if x["paid_on"] > DUE else 0) + a + b + late_instalments - used))
+                charges = min(x["amount"], max(0, (fee if x["paid_on"] > due_date else 0) + a + b + late_instalments - used))
                 used, to_tax = used + charges, to_tax + x["amount"] - charges
-                in_time = to_tax if x["paid_on"] <= DUE else in_time
+                in_time = to_tax if x["paid_on"] <= due_date else in_time
     return {"interest_234A": a, "interest_234B": b, "interest_234C": int(late_instalments), "fee_234F": fee}
 
 
 def compute(p: dict, regime: str) -> dict:
     """The same names as the engine's lines. Without `net_tax` if the income is too high for ITR-1."""
     old, o = regime == "old", p["other_sources"]
-    age = next((a for a in (80, 60) if has_turned(p["date_of_birth"], a)), 0)
+    year = YEARS[p["income_year"]]
+    age = next((a for a in (80, 60) if has_turned(p["date_of_birth"], a, year["end"])), 0)
     exemption = {0: 250000, 60: 300000, 80: 500000}[age] if old else 400000
-    pension = o["family_pension"] - min(rupee(F(o["family_pension"], 3)), 15000)
+    pension = o["family_pension"] - min(rupee(F(o["family_pension"], 3)), 15000 if old else year["pension"])
     pay, other = salary(p, old), o["savings_interest"] + o["deposit_interest"] + o["dividend"] + o["other"] + pension
     home = house(p, old)
     set_off = max(home, -200000, -(pay + other)) if old else max(home, 0)

@@ -54,11 +54,11 @@ def test_the_folder_shows_nothing_of_ours(tmp_path):
 
 
 def test_every_rule_has_a_planted_mistake_and_the_engine_is_put_back():
-    before = json.dumps(RULES)
+    before = json.dumps(dict(RULES))
     assert {m.rule for m in MISTAKES} == set(BY_ID)
     for m in MISTAKES:
         caught(m, read(HERE / "answers", BY_ID[m.rule]))
-    assert json.dumps(RULES) == before
+    assert json.dumps(dict(RULES)) == before
 
 
 def test_a_mistake_no_case_reaches_is_missed():

@@ -26,7 +26,7 @@ class Reinvestment(Base):
     """Money put into a new asset to save tax on the gain."""
     section: Literal["54", "54B", "54EC", "54F", "115F"] = Field(description="54: a house sold, another house in India. 54B: farm land. 54EC: NHAI, REC or other notified bonds, for land or buildings. 54F: any other long-term asset sold, a house in India. 115F: non-resident Indian's foreign exchange asset, sold under special_section 115E.")
     spent: Rupees = Field(0, description="Spent on the new asset up to the filing date.")
-    deposited: Rupees = Field(0, description="Put in the Capital Gains Account Scheme before filing and by 31 Jul 2026 (54, 54B, 54F). A later deposit does not count.")
+    deposited: Rupees = Field(0, description="Put in the Capital Gains Account Scheme before filing and by the due date, 31 Jul (54, 54B, 54F). A later deposit does not count.")
     bought_on: date | None = Field(None, description="Date the new asset was bought or the bonds were allotted. Leave empty if only a deposit was made.")
     constructed: bool = Field(False, description="The new house is built, not bought: 3 years allowed instead of 2.")
     two_houses: bool = Field(False, description="s.54 only: two houses bought. Allowed once in a lifetime, for a gain up to Rs 2 crore.")
@@ -64,7 +64,7 @@ class Sale(Base):
         "other_asset: gold, jewellery, foreign shares, gold and overseas funds, debt funds bought before 1 Apr 2023, and the rest. "
         "business_undertaking: slump sale (s.50B); sale_price is the fair value and cost the net worth. "
         "depreciated_asset: asset on which depreciation was claimed (s.50); cost is the written down value. "
-        "Leave out gold bonds redeemed by RBI and city farm land acquired by the government, s.10(37): not taxed."))
+        "Leave out gold bonds redeemed by RBI (for income_year 2026-27, only if held by the first buyer from issue to maturity) and city farm land acquired by the government, s.10(37): not taxed."))
     sold_on: date | None = Field(None, description="Sale date. For insurance money on a destroyed asset, the date it was received; for a joint development agreement, the date of the completion certificate (s.45(5A)). Leave empty only with `term`.")
     bought_on: date | None = Field(None, description="Date the taxpayer got the asset; allotment date for bonus and rights shares.")
     previous_owner_bought_on: date | None = Field(None, description="For a gift, inheritance or other case in s.49(1): when the previous owner bought it.")
@@ -78,7 +78,8 @@ class Sale(Base):
     improvements: list[Improvement] = Field(default_factory=list)
     fair_value_2001: Rupees = Field(0, description="Got before 1 Apr 2001, by the taxpayer or previous owner: fair value on that date. For land or building, not above its stamp value then.")
     fair_value_2018: Rupees = Field(0, description="listed_equity got before 1 Feb 2018: highest price on 31 Jan 2018, for the quantity sold.")
-    bought_back: bool = Field(False, description="Shares bought back by the company (s.46A). sale_price is added to dividends and the cost becomes a capital loss.")
+    bought_back: bool = Field(False, description="Shares bought back by the company. For income_year 2025-26, sale_price is added to dividends and the cost becomes a capital loss (s.46A). For 2026-27, it is an ordinary capital gain (s.69).")
+    promoter: bool = Field(False, description="bought_back in income_year 2026-27 only: the taxpayer is a promoter of the company, or of an unlisted one holds over 10% of the shares. Extra tax then applies (s.69(2)).")
     enhanced_compensation: bool = Field(False, description="Extra compensation ordered by a court for land acquired earlier (s.45(5)(b)). The cost is nil.")
     residential_house: bool = Field(False, description="The building was a residential house.")
     farm_land_used_two_years: bool = Field(False, description="Used for farming by the taxpayer or a parent for the 2 years before sale (s.54B).")

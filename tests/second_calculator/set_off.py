@@ -5,7 +5,7 @@ from prosperr.common import round10
 from prosperr.itr2.rates import special
 from prosperr.itr2.tax import Income, Person, tax_lines
 
-SOLD_AS = {"short_term_slab": ("other_asset", "2025-07-01"), "short_term_111A": ("listed_equity", "2025-07-01"),
+SOLD_AS = {"short_term_slab": ("other_asset", None), "short_term_111A": ("listed_equity", None),
            "long_term_112": ("other_asset", "2020-01-01"), "long_term_112A": ("listed_equity", "2020-01-01")}
 ALLOWED = {"house": ("salary", *SOLD_AS), "short_term": tuple(SOLD_AS), "long_term": ("long_term_112", "long_term_112A")}
 AGE_35 = Person(35)
@@ -41,12 +41,12 @@ def random_case(rng) -> dict:
     return rng.choice([_any_case, _near_the_new_rebate_limit, _below_the_old_rebate_limit])(rng)
 
 
-def taxpayer(case: dict) -> dict:
+def taxpayer(case: dict, income_year: str = "2025-26") -> dict:
     """The same facts as the engine takes them, apart from the date of birth and the filing date."""
-    sales = [dict(kind=kind, bought_on=bought, sold_on="2025-08-01", sale_price=case["incomes"][pool], cost=0, fair_value_2018=0)
+    sales = [dict(kind=kind, bought_on=bought or f"{income_year[:4]}-07-01", sold_on=f"{income_year[:4]}-08-01", sale_price=case["incomes"][pool], cost=0, fair_value_2018=0)
              for pool, (kind, bought) in SOLD_AS.items() if case["incomes"][pool]]
     house, standard_deduction = case["losses"]["house"], 75000 if case["regime"] == "new" else 50000
-    return dict(gross=case["incomes"]["salary"] + standard_deduction, sales=sales, agricultural_income=case["farm"],
+    return dict(income_year=income_year, filing_date=f"{int(income_year[:4]) + 1}-07-20", gross=case["incomes"]["salary"] + standard_deduction, sales=sales, agricultural_income=case["farm"],
                 house_properties=[dict(kind="self_occupied", loan_interest=house)] if house else [],
                 losses_brought_forward=[dict(assessment_year="2024-25", return_filed_on_time=True, short_term=case["losses"]["short_term"],
                                              long_term=case["losses"]["long_term"])])

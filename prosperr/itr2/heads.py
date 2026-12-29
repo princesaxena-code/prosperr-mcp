@@ -38,8 +38,11 @@ class Heads(NamedTuple):
     def winnings(self) -> dict[str, Special]:
         """Income at a flat rate that a house or other-source loss can be set against. s.70 and 71 allow it and s.58(4) bars only expenditure and
         allowances from winnings u/s 115BB. s.115BBE and 115BBH bar it, and s.115BBJ taxes net online winnings whatever the rest of the
-        Act says. The portal has no place for it."""
-        return {} if on_portal() else {line.name: line for line, _ in self.flat if line.name.startswith("lottery")}
+        Act says. The portal has no place for it. From April 2026, s.194(1) of the new Act taxes all winnings irrespective of its
+        other provisions, so it is barred for them too."""
+        if on_portal() or not RULES["losses"]["against_winnings"]:
+            return {}
+        return {line.name: line for line, _ in self.flat if line.name.startswith("lottery")}
 
 
 class _Totals:

@@ -22,7 +22,7 @@ QUESTIONS = [
     Question("fno", "Any trading in futures and options, or intraday trading?", "The tax law treats both as business"),
     Question("presumptive", "Was the profit declared as a fixed share of the receipts, without keeping books?",
              "Say yes if ITR-4 was or will be filed. It means at least half of professional fees (44ADA), 6% or 8% of business sales (44AD), or a fixed sum per goods vehicle (44AE)", only_if=("business", True)),
-    Question("sold", "Any shares, mutual funds, property, gold or bonds sold?", "From April 2025 to March 2026", "choice",
+    Question("sold", "Any shares, mutual funds, property, gold or bonds sold?", "{year}", "choice",
              (("none", "Nothing sold"), ("only_112a", "Only shares or equity funds held over a year, with no loss"), ("other", "Something else, or a loss"))),
     Question("more_sales", "Were any shares or funds sold that the AIS doesn't list?",
              "The AIS can miss whole sales, for example from a second demat account or a fund house. Compare it with the capital gains statement of every broker and fund house", "choice",

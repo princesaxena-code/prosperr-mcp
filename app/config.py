@@ -7,7 +7,6 @@ ROOT = Path(__file__).parent.parent
 DATA = Path(os.environ.get("PROSPERR_DATA", ROOT / "data"))
 DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{DATA / 'prosperr.db'}")
 
-ASSESSMENT_YEAR, FINANCIAL_YEAR = "2026-27", "2025-26"
 MAX_FILE_BYTES = 25 * 1024 * 1024
 
 

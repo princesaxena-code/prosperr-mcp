@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { get, patch } from "../api.js";
+import { get, patch, yearName } from "../api.js";
 import { Icon } from "../parts/Icon.jsx";
 import { RenameButton, RenameForm } from "../parts/Rename.jsx";
 import Shell from "../parts/Shell.jsx";
@@ -45,6 +45,7 @@ export default function Case({ id, step }) {
     <nav aria-label="Steps" className="steps">
       {renaming ? <RenameForm label={state.label} save={(label) => act(() => patch(`/cases/${id}`, { label }))} close={() => setRenaming(false)} />
         : <p><strong>{state.label}</strong><RenameButton label={state.label} open={() => setRenaming(true)} />{state.form && <span className="tag">{state.form.form}</span>}</p>}
+      <p className="year">{yearName(state.income_year)}</p>
       <ol>{steps.map(([key, name, about, done]) => (
         <li key={key} className={done ? "done" : ""}><a href={`#/case/${id}/${key}`} aria-current={step === key ? "step" : undefined}><i>{done && <Icon name="check" />}</i><span>{name}<small>{about}</small></span></a></li>
       ))}</ol>

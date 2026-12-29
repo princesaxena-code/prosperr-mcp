@@ -1,5 +1,5 @@
 """Returns filed in reply to a notice (s.142(1), s.148, s.139(9)) or late with permission (s.119(2)(b))."""
-from .common import RULES, to_date
+from .common import RULES, in_words, to_date
 from .eligibility import eligibility_issues
 from .models import CommonFacts, SpecialReturn
 from .regime import adjust_for_refund_received, both_regimes, refused
@@ -20,9 +20,9 @@ def special_return_issues(t: CommonFacts, s: SpecialReturn) -> list[str]:
         (s.reply_by is not None and s.filing_date > s.reply_by, TIME_PASSED[s.filed_under]),
         (earlier and noticed < t.filing_date, "The notice cannot be dated before the earlier return"),
         (not earlier and t.filing_date != s.filing_date, "With no earlier return, both filing dates must be the date of this return"),
-        (s.filed_under == "142(1)" and noticed <= due, "A s.142(1) notice can ask for a return only after 31 Jul 2026"),
+        (s.filed_under == "142(1)" and noticed <= due, f"A s.142(1) notice can ask for a return only after {in_words(due)}"),
         (s.filed_under == "119(2)(b)" and s.filing_date <= belated_last,
-         "No permission is needed until 31 Dec 2026: file a belated return instead"),
+         f"No permission is needed until {in_words(belated_last)}: file a belated return instead"),
     ]
     return (eligibility_issues(t, s.filing_date, late_first_return_allowed=not earlier)
             + [message for failed, message in checks if failed])
@@ -47,7 +47,7 @@ def _barred_regimes(s: SpecialReturn) -> dict[str, str]:
         other = "old" if s.earlier_regime == "new" else "new"
         return {other: "A corrected return must use the same regime as the defective return (VR 219)"}
     if s.filed_under == "148" and s.earlier_regime == "new":
-        return {"old": "The earlier return used the new regime, and the old regime cannot be opted for after 31 Jul 2026"}
+        return {"old": f"The earlier return used the new regime, and the old regime cannot be opted for after {in_words(RULES['due_date'])}"}
     return {}
 
 

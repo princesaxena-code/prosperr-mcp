@@ -1,4 +1,4 @@
-"""Which ITR form, by Rule 12(1) as it stands for assessment year 2026-27. Business income is looked at first."""
+"""Which ITR form, by Rule 12(1) of the 1962 Rules, and from tax year 2026-27 by Rule 164 of the 2026 Rules, which draws the same lines. Business income is looked at first."""
 from typing import NamedTuple
 
 from ..engine import RULES

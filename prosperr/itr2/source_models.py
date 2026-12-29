@@ -91,7 +91,7 @@ class EarlyProvidentFund(Base):
 
 
 class Itr2OtherSources(OtherSources):
-    interest_paid_to_earn_dividend: Rupees = Field(0, description="Interest on a loan used to buy the shares or units. Allowed up to 20% of the dividend.")
+    interest_paid_to_earn_dividend: Rupees = Field(0, description="Interest on a loan used to buy the shares or units. Allowed up to 20% of the dividend for income_year 2025-26, and not at all for 2026-27.")
     other_expenses: Rupees = Field(0, description="Expenses spent only to earn the interest or `other` income, such as collection charges.")
     machinery_rent: Rupees = Field(0, description="Rent from machinery, plant or furniture, or from a building let together with them.")
     machinery_rent_expenses: Rupees = Field(0, description="Repairs, insurance and depreciation on them.")

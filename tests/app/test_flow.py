@@ -21,8 +21,8 @@ def client():
     return TestClient(app)
 
 
-def new_case(client, label="Case 1") -> int:
-    return client.post("/api/cases", json={"label": label}).json()["id"]
+def new_case(client, label="Case 1", year="2025-26") -> int:
+    return client.post("/api/cases", json={"label": label, "income_year": year}).json()["id"]
 
 
 def upload(client, case, data, **form):

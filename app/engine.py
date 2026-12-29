@@ -5,10 +5,13 @@ from prosperr.common import RULES
 from prosperr.engine import compute_itr1, compute_itr2
 from prosperr.itr2.models import Itr2Taxpayer
 from prosperr.models import Taxpayer
+from prosperr.sections import cite, in_words_of_the_act
+from prosperr.years import FILES, FIRST, current_year, in_year
 
 from .config import ROOT
 
 MODELS = {"ITR-1": Taxpayer, "ITR-2": Itr2Taxpayer}
+YEARS = tuple(FILES)
 _COMPUTE = {"ITR-1": compute_itr1, "ITR-2": compute_itr2}
 
 
@@ -23,4 +26,9 @@ def version() -> str:
     return (git("rev-parse", "--short", "HEAD") or "unknown") + ("+" if git("status", "--porcelain", "prosperr") else "")
 
 
-__all__ = ["MODELS", "RULES", "compute", "version"]
+def schema(form: str) -> dict:
+    """What the form's input looks like, in the words of the current year's Act."""
+    return in_words_of_the_act(MODELS[form].model_json_schema())
+
+
+__all__ = ["FIRST", "MODELS", "RULES", "YEARS", "cite", "compute", "current_year", "in_words_of_the_act", "in_year", "schema", "version"]

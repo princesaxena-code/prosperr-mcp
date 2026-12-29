@@ -5,8 +5,10 @@ import json
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
+from prosperr.common import year_in_words
+
 from ..db import FormCheck, Run, TaxCase
-from ..engine import compute, version
+from ..engine import cite, compute, in_words_of_the_act, in_year, version
 from ..intake import questions as q
 from ..intake.build import build, can_be_none, field_of
 from ..intake.form_choice import choose
@@ -40,6 +42,13 @@ def answers_of(case: TaxCase, found: Merged | None = None) -> dict:
 
 
 def work(case: TaxCase) -> dict:
+    """The case by the rules of its own year, and no other."""
+    with in_year(case.income_year):
+        state = _work(case)
+        return {**state, **{k: in_words_of_the_act(state[k]) for k in ("questions", "errors", "form")}}
+
+
+def _work(case: TaxCase) -> dict:
     found = merged(case)
     answers = answers_of(case, found)
     open_questions = q.unanswered(answers, found.signals)
@@ -72,7 +81,7 @@ def work(case: TaxCase) -> dict:
 
 def _compute(form: str, from_documents: dict, answers: dict, case: TaxCase) -> tuple[dict, dict | None, list[str]]:
     inputs = build(form, from_documents, answers, case.edits)
-    inputs["confirmed"] = list(case.confirmed)
+    inputs |= {"confirmed": list(case.confirmed), "income_year": case.income_year}
     try:
         return inputs, compute(form, inputs), []
     except ValidationError as e:
@@ -94,7 +103,7 @@ def _question(x: q.Question, found: Merged, answers: dict) -> dict:
     hints = list(found.signals.get(x.id, []))
     if x.id == "sold":
         hints += found.signals.get("sold_property", [])
-    return {"id": x.id, "ask": x.ask, "help": x.help, "kind": x.kind, "choices": x.choices, "hints": hints, "answer": answers.get(x.id), "answered": x.id in answers}
+    return {"id": x.id, "ask": x.ask, "help": x.help.format(year=year_in_words()), "kind": x.kind, "choices": x.choices, "hints": hints, "answer": answers.get(x.id), "answered": x.id in answers}
 
 
 def _with_fields(form: str, ask: dict) -> dict:
@@ -104,7 +113,7 @@ def _with_fields(form: str, ask: dict) -> dict:
         field = field_of(form, path) or {}
         kind = {"integer": "amount", "number": "number", "boolean": "yesno", "array": "list"}.get(field.get("type"), "text")
         kind = "choice" if field.get("enum") else "date" if field.get("format") == "date" else "group" if field.get("properties") else kind
-        fields.append({"path": path, "kind": kind, "choices": field.get("enum"), "help": field.get("description", ""), "can_be_none": can_be_none(form, path)})
+        fields.append({"path": path, "kind": kind, "choices": field.get("enum"), "help": cite(field.get("description", "")), "can_be_none": can_be_none(form, path)})
     return {**ask, "inputs": fields}
 
 
