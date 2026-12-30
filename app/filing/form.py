@@ -31,8 +31,13 @@ class Place(NamedTuple):
     most: float | None
 
 
+LEFT_OUT = ("SWCreatedBy", "JSONCreatedBy")  # who made the file: this app does not file returns
+
+
 class Format:
     def __init__(self, form: str, schema: dict):
+        made_by = schema["definitions"]["CreationInfo"]
+        made_by["required"] = [x for x in made_by["required"] if x not in LEFT_OUT]
         self.root, self.schema, self.validator = form.replace("-", ""), schema, Validator(schema)
 
     def _node(self, node: dict) -> dict:

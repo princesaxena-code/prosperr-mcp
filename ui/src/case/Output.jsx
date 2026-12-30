@@ -56,7 +56,7 @@ function ReturnFile({ id, regime, form, act }) {
   const groups = [...new Set(asked.map((q) => q.group))];
   return (
     <form className="card output" onSubmit={check}>
-      <h2>Return file for {form}</h2><p>The JSON file to upload on the e-filing portal. The portal's prefilled file fills in most of the personal details; the rest is asked here. It makes a first return, not a revised or updated one.</p>
+      <h2>Return file for {form}</h2><p>The return in the department's JSON format, for checking. The portal does not accept it for filing. The portal's prefilled file fills in most of the personal details; the rest is asked here. It makes a first return, not a revised or updated one.</p>
       <div className="field"><label htmlFor="prefilled">The portal's prefilled file (JSON)</label><input id="prefilled" type="file" accept=".json,application/json" onChange={(e) => { setPrefilled(e.target.files[0] || null); setChanged(true); }} /></div>
       {made && <>
         <Points title="This app cannot make the file for" points={made.cannot} />

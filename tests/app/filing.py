@@ -4,7 +4,6 @@ import re
 
 from app.filing.make import Made, make
 
-SOFTWARE = "SW00000000"  # not a real ID; the department gives those
 WORDS = {"PAN": "ABCPE1234F", "TAN": "DELA12345B", "IFSC": "SBIN0001234", "Aadhaar": "", "PIN": "110001", "Mobile number": "9876543210", "country code": "91", "Email": "test@example.com", "BSR": "1234567", "serial": "12345", "vehicle": "DL01AB1234", "ISIN": "INE001A01036"}
 
 

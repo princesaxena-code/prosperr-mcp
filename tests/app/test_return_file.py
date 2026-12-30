@@ -12,16 +12,11 @@ from prosperr.itr2.models import Itr2Taxpayer
 from tests.invented import itr1_taxpayer
 from tests.invented_gains import with_everything, with_gains, with_minimum_tax
 
-from .filing import SOFTWARE, answered, supported
+from .filing import answered, supported
 
 PEOPLE = 25
 KINDS = {"ITR-1": ("ITR-1", itr1_taxpayer, dict), "salary in ITR-2": ("ITR-2", itr1_taxpayer, lambda x: {k: v for k, v in x.items() if k in Itr2Taxpayer.model_fields}), "gains": ("ITR-2", with_gains, supported), "everything": ("ITR-2", with_everything, supported)}
 EXPECTED = ("The old regime cannot be chosen", "A house property loss above")  # the only reasons to refuse these people
-
-
-@pytest.fixture(autouse=True)
-def software(monkeypatch):
-    monkeypatch.setenv("SOFTWARE_ID", SOFTWARE)
 
 
 def person(kind: str, rng: random.Random) -> tuple[str, dict]:
@@ -67,10 +62,9 @@ def test_foreign_assets_and_a_draft_are_refused():
     assert not make("ITR-2", SIMPLE | {"income_year": "2026-27"}, "new", None, typed, True).ready
 
 
-def test_a_real_software_id_is_needed(monkeypatch):
-    monkeypatch.setenv("SOFTWARE_ID", "")
+def test_the_file_does_not_say_who_made_it():
     made, _ = answered("ITR-1", SIMPLE, "new")
-    assert not made.ready and any("software ID" in x for x in made.case)
+    assert made.ready and not {"SWCreatedBy", "JSONCreatedBy"} & set(made.file["ITR"]["ITR1"]["CreationInfo"])
 
 
 def test_what_was_typed_comes_back_and_mistakes_are_named():

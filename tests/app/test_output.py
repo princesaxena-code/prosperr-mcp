@@ -8,7 +8,7 @@ from app.api import output
 from app.api.main import app
 from app.db import Log, LogDetail, SessionMaker
 
-from .filing import SOFTWARE, answer
+from .filing import answer
 from .test_flow import ANSWERS, answer as answer_question, new_case
 
 PAN, NAME = "ABCPE1234F", "Invented Person"
@@ -17,7 +17,6 @@ FIGURES = [{"path": "other_sources", "value": {"deposit_interest": 900000}}, {"p
 
 @pytest.fixture
 def case(monkeypatch):
-    monkeypatch.setenv("SOFTWARE_ID", SOFTWARE)
     monkeypatch.setenv("LOG_DETAILS", "on")
     client = TestClient(app, raise_server_exceptions=False)
     number = new_case(client)

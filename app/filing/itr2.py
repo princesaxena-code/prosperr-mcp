@@ -30,7 +30,7 @@ def build(n: Needs, p: Portal, t: Itr2Taxpayer, inputs: dict, r: dict, regime: s
     credit = taxes.credits(n, p, t.tds_tcs, PLACES)
     deductions, schedules = claims(n, t, r["deductions_chapter_via"], old, "80TTB" in r["deductions_chapter_via"] or t.date_of_birth.isoformat() <= "1966-04-01", "ScheduleVIA")
     return {
-        "CreationInfo": person.creation(n), "Form_ITR2": {"FormName": "ITR-2", "Description": "For Individuals and HUFs not having income from profits and gains of business or profession", "AssessmentYear": "2026", "SchemaVer": "Ver1.0", "FormVer": "Ver1.0"},
+        "CreationInfo": person.creation(), "Form_ITR2": {"FormName": "ITR-2", "Description": "For Individuals and HUFs not having income from profits and gains of business or profession", "AssessmentYear": "2026", "SchemaVer": "Ver1.0", "FormVer": "Ver1.0"},
         "PartA_GEN1": {"PersonalInfo": who, "FilingStatus": {**person.filing(n, inputs, regime, r["gross_total_income"]), "ResidentialStatus": "RES", "ConditionsResStatus": _why_resident(n), "BenefitUs115HFlg": "N", "PortugeseCC5A": _shares_income(n, who), "FiiFpiFlag": "N", **director_and_shares(n, t)}},
         "ScheduleS": pay, "ScheduleHP": {"PropertyDetails": homes, "TotalIncomeChargeableUnHP": r["income_from_house_property"]} if homes else None,
         **with_tables(sold.schedules, off, spread(crypto, crypto_periods(t))), "ScheduleOS": schedule_os(n, t, r), **off.schedules, "ScheduleVIA": deductions, **schedules,

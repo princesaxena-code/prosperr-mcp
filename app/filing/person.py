@@ -4,21 +4,15 @@ from datetime import date
 from prosperr.common import RULES, to_date
 from prosperr.tax import age_during_year, slabs_for
 
-from ..config import setting
 from .needs import Needs
 from .portal import Portal
 
 GROUP, BANK, SIGN = "About the person", "Bank accounts", "Declaration"
-SOFTWARE = "SOFTWARE_ID"
 
 
-def creation(n: Needs, at: str = "CreationInfo") -> dict:
-    """The department gives each maker of return software an ID, and refuses files without a real one."""
-    software = setting(SOFTWARE)
-    if n.form.place(f"{at}.SWCreatedBy").pattern and not (len(software) == 10 and software[:2] == "SW" and software[2:].isdigit()):
-        n.case.append(f"The department's software ID is not set. Prosperr gets it by registering as a software provider on the e-filing portal; then add {SOFTWARE}=SW and its 8 digits to data/settings.env")
-        software = None
-    return {"SWVersionNo": "1.0", "SWCreatedBy": software, "JSONCreatedBy": software, "JSONCreationDate": date.today().isoformat(), "IntermediaryCity": "Delhi", "Digest": "-"}
+def creation() -> dict:
+    """Who made the file is left out, so the portal does not take it for filing: it is for checking the return."""
+    return {"SWVersionNo": "1.0", "JSONCreationDate": date.today().isoformat(), "IntermediaryCity": "Delhi", "Digest": "-"}
 
 
 def personal(n: Needs, p: Portal, at: str, inputs: dict, last: dict) -> dict:

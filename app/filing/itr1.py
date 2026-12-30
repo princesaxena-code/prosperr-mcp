@@ -31,7 +31,7 @@ def build(n: Needs, p: Portal, t: Taxpayer, inputs: dict, result: dict, regime: 
     income, schedules = _income(n, p, t, r, old)
     credit = taxes.credits(n, p, t.tds_tcs, PLACES)
     return {
-        "CreationInfo": person.creation(n), "Form_ITR1": {"FormName": "ITR-1", "Description": "For individuals being a resident (other than not ordinarily resident)", "AssessmentYear": "2026", "SchemaVer": "Ver1.0", "FormVer": "Ver1.0"},
+        "CreationInfo": person.creation(), "Form_ITR1": {"FormName": "ITR-1", "Description": "For individuals being a resident (other than not ordinarily resident)", "AssessmentYear": "2026", "SchemaVer": "Ver1.0", "FormVer": "Ver1.0"},
         "PersonalInfo": who, "FilingStatus": person.filing(n, inputs, regime, r["gross_total_income"]), INCOME: income, "ITR1_TaxComputation": _tax(r), "TaxPaid": _paid(r, credit), "Refund": person.refund(n, p, "Refund", r["refund"], {}),
         **schedules, **_credit_schedules(credit), "TaxPayments": _challans(n, p, inputs), "LTCG112A": gain if t.ltcg_112a else None, "Verification": person.verification(n, p, who["PAN"])}
 

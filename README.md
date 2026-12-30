@@ -103,7 +103,7 @@ cd ui && npm install && npm run build && cd ..
 | `app/intake/` | Matching across documents, the form questions, the choice of ITR form, the engine's input |
 | `app/results/` | The working for each line, the comparison with Winman |
 | `app/output/` | The computation sheet (PDF) |
-| `app/filing/` | The return file (JSON) for the e-filing portal |
+| `app/filing/` | The return as a file (JSON) in the department's format |
 | `app/logs/` | The logs, and their copy to an online database |
 | `app/api/` | The server |
 | `ui/` | The screens |
@@ -116,7 +116,7 @@ cd ui && npm install && npm run build && cd ..
 - **Return file:** a first return, on time or late, for ITR-1 and ITR-2 of 2025-26. The user gives the portal's prefilled file and types what is still missing; nothing is guessed. The file is offered only if it fits the department's
   format (`reference/cbdt/schemas`) and passes a second set of sums written from its validation rules (`app/filing/checks*.py`). It uses the portal's figures, and says where the sheet, which follows the Act, differs.
   It refuses what it does not cover: foreign assets and income (Schedules FA, FSI, TR), minimum tax, start-up shares, income of others, funds and trusts, Schedule 5A, families, non-residents, revised and updated returns.
-  It needs the ID that the department gives to makers of return software: `SOFTWARE_ID=SW` and 8 digits in `data/settings.env`. No file has been uploaded to the portal yet.
+  It is for checking the return, not for filing: it does not say which software made it, and the portal refuses such a file.
 - **Forms:** the app recognises ITR-1 to ITR-4 and computes ITR-1 and ITR-2.
 - **Privacy:** uploaded files stay in memory and are dropped after reading. PAN, names and addresses are not stored. The database is `data/prosperr.db`, which git ignores.
 - **AIS:** as the PDF, or as the portal's encrypted JSON file. Both open with the PAN in small letters and the date of birth. Sales of listed shares and equity funds are read with price, cost, term and date; other sales are entered by hand.
