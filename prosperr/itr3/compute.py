@@ -24,7 +24,8 @@ def itr3_issues(t: Itr3Taxpayer) -> list[str]:
         (office_abroad, "head_office_expenses are for a non-resident only (s.44C)"),
         (t.royalty_in_business_income > 0 and not t.businesses, "royalty_in_business_income needs the profession in businesses"),
     ]
-    claims_part_c = bool(t.sez_units or t.unit_profits or t.new_employees or t.royalty_in_business_income)
+    d = t.deductions
+    claims_part_c = bool(t.sez_units or t.unit_profits or t.new_employees or d.section_80qqb or d.section_80rrb)
     return ([message for failed, message in checks if failed] + itr2.shared_issues(t)
             + presumptive_issues(t.presumptive, t.status, t.is_resident, claims_part_c))
 

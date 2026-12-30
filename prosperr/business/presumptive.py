@@ -74,11 +74,11 @@ def presumptive_issues(p: Presumptive, who: Who, resident: bool, claims_part_c: 
         (ad and ada, "s.44AD is not open to a person who also carries on a profession of s.44AA(1) (s.44AD(6)): the business needs its profit from the books (ITR-3)"),
         (ad and p.earns_commission_or_brokerage, "s.44AD is not open to a person who earns commission or brokerage (s.44AD(6)). " + books),
         (ad and p.runs_an_agency, "s.44AD is not open to a person who runs an agency business (s.44AD(6)). " + books),
-        (ad and claims_part_c, "s.44AD is not open to a person who claims a deduction u/s 10AA or for profits of certain units (s.80-IA to 80LA). " + books),
+        (ad and claims_part_c, "s.44AD is not open to a person who claims a deduction u/s 10AA or 80-IA to 80RRB, royalty on books and patents included. Leave the deduction out, or: " + books),
         (ae and len(p.goods_carriages) > most and p.most_carriages_at_a_time is None,
          "More than ten goods carriages are listed: give most_carriages_at_a_time, the most that were owned on any one day"),
         (ae and (p.most_carriages_at_a_time or 0) > most, "s.44AE is only for an owner of up to ten goods carriages at any time. " + books),
-        (ae and sum(v.months_owned for v in p.goods_carriages) > most * 12, "The months of all goods carriages add up to more than ten vehicles for a year. " + books),
+        (ae and sum(v.months_owned == 12 for v in p.goods_carriages) > most, "More than ten goods carriages were owned all year. s.44AE is for up to ten. " + books),
         (who != "firm" and p.partners_pay != PartnersPay(), "Only a firm pays partners: leave out partners_pay"),
     ]
     return [message for failed, message in checks if failed]

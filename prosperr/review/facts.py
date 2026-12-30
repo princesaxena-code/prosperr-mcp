@@ -14,9 +14,11 @@ FORM_FACTS = {
     "has_lottery_or_other_special_rate_income": "winnings from a lottery, game show, betting or online games",
     "has_section_5a_or_89a_income": "income shared with a spouse under the Goa civil code, or a retirement account abroad",
     "has_tds_194n_or_deferred_esop_tax": "TDS on cash withdrawals (194N), or start-up shares with tax put off",
+    "has_income_with_tds_in_another_name": "income to show on which tax was deducted in another person's name, such as a minor child's or a joint deposit's",
 }
 ITR4_FACTS = {"has_other_business": "a business that is not presumptive, such as F&O or share trading, or being a partner in a firm",
-              "has_foreign_tax_relief": "relief for tax paid abroad"}
+              "has_foreign_tax_relief": "relief for tax paid abroad", "has_deferred_esop_tax": "start-up shares with tax put off"}
+NOT_ASKED_IN_ITR4 = ("has_business_income", "has_tds_194n_or_deferred_esop_tax")
 OTHER_INCOME = {"savings_interest": "savings interest", "deposit_interest": "FD and RD interest", "dividend": "dividends",
                 "family_pension": "family pension", "other": "other income, such as interest on a tax refund"}
 
@@ -37,7 +39,7 @@ def _form(case: Case) -> Iterator[Ask]:
         if not_given(t, "resident_ordinarily"):
             yield Ask("residence", "Has the person lived in India in this and recent years, or was any long time spent abroad?",
                       "The result assumes a resident and ordinarily resident person. Anyone else needs ITR-2", ["resident_ordinarily"])
-        facts = {k: v for k, v in (FORM_FACTS | ITR4_FACTS).items() if k != "has_business_income"} if case.is_itr4 else FORM_FACTS
+        facts = {k: v for k, v in (FORM_FACTS | ITR4_FACTS).items() if k not in NOT_ASKED_IN_ITR4} if case.is_itr4 else FORM_FACTS
         if missing := not_given(t, *facts):
             yield Ask("form", f"Yes or no for each, for the year {year_in_words()}: " + "; ".join(facts[m] for m in missing) + "?",
                       f"With any one of these, {'ITR-4' if case.is_itr4 else 'ITR-1'} cannot be used", missing)

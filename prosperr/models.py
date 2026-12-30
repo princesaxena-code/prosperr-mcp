@@ -217,6 +217,7 @@ class Taxpayer(CommonFacts):
     has_section_5a_or_89a_income: bool = Field(False, description="Income shared with a spouse under the Portuguese Civil Code (s.5A), or income or relief from a foreign retirement account (s.89A).")
     has_lottery_or_other_special_rate_income: bool = False
     has_tds_194n_or_deferred_esop_tax: bool = False
+    has_income_with_tds_in_another_name: bool = Field(False, description="Has to show income on which tax was deducted in another person's name, such as interest of a minor child or a joint deposit.")
 
 
 Regime = Literal["new", "old"]

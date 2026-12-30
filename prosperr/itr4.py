@@ -32,7 +32,8 @@ def itr4_issues(t: Itr4Taxpayer) -> list[str]:
         (t.has_brought_forward_loss, f"A loss brought forward or to be carried forward: use {form}"),
         (t.has_section_5a_or_89a_income, f"Income under s.5A or a foreign retirement account (s.89A): use {form}"),
         (t.has_lottery_or_other_special_rate_income, f"Special-rate income such as lottery or crypto: use {form}"),
-        (t.has_tds_194n_or_deferred_esop_tax, f"TDS u/s 194N or deferred ESOP tax: use {form}"),
+        (t.has_deferred_esop_tax, f"Tax on start-up shares that was put off: use {form}"),
+        (t.has_income_with_tds_in_another_name, f"Income on which tax was deducted in another person's name (Rule 12): use {form}"),
         (len(t.house_properties) > 2, f"More than two house properties: use {form}"),
         (any(h.kind == "unsold_stock" for h in t.house_properties), f"Unsold houses held for sale (s.23(5)) have no place in ITR-4: use {form}"),
         (t.status == "firm" and any(h.kind == "self_occupied" for h in t.house_properties),
@@ -88,6 +89,8 @@ def income_and_tax(t: Itr4Taxpayer, regime: str) -> tuple[dict, TaxPosition | No
     age = age_during_year(t.date_of_birth) if t.status == "individual" else 0
     result, position = small_return(facts, regime, age, FIRM_WORDS if firm else WORDS, business.total, _tax_of(t.status), t.first_business_started_on, business.due_in_march)
     result["warnings"] = notes + result["warnings"]
+    if sum(v.months_owned for v in p.goods_carriages) > 12 * RULES["presumptive"]["goods_carriages"]["most_vehicles"]:
+        result["warnings"].append(f"The months of all goods carriages add up to more than 120. The Act allows it when one replaced another in the same month, but the portal refuses it in ITR-4 (VR 141): use {_larger_form(t)}")
     if firm:
         result["taxed_as_a_firm"] = True
         result["warnings"].append("A firm pays one rate of tax on its whole income. It has no choice of regime")

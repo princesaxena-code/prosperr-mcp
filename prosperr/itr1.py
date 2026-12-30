@@ -26,6 +26,7 @@ def itr1_issues(t: Taxpayer) -> list[str]:
         (t.has_section_5a_or_89a_income, "Income under s.5A or a foreign retirement account (s.89A): use ITR-2"),
         (t.has_lottery_or_other_special_rate_income, "Special-rate income such as lottery: use ITR-2"),
         (t.has_tds_194n_or_deferred_esop_tax, "TDS u/s 194N or deferred ESOP tax: use ITR-2"),
+        (t.has_income_with_tds_in_another_name, "Income on which tax was deducted in another person's name (Rule 12): use ITR-2"),
         (len(t.house_properties) > 2, "More than two house properties: use ITR-2"),
         (any(h.kind == "unsold_stock" for h in t.house_properties), "Unsold houses held for sale belong to a business: use ITR-3"),
         (t.agricultural_income > RULES["agricultural_income_limit"], "Agricultural income above Rs 5,000: use ITR-2"),

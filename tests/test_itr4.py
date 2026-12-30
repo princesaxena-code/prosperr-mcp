@@ -1,10 +1,12 @@
 """ITR-4: figures worked out by hand from s.44AD, 44ADA, 44AE and Rule 12(1)(ca)."""
 import pytest
 
-from prosperr.engine import compute_itr4, compute_revised_return, compute_updated_return
+from prosperr.engine import compute_itr1, compute_itr3, compute_itr4, compute_revised_return, compute_updated_return
+from prosperr.itr3.models import Itr3Taxpayer
 from prosperr.itr4 import must_file_for_receipts
 from prosperr.models import RevisedReturn, UpdatedReturn
 from tests.business_helpers import NEXT, issues4, new4, old4, small, t4, warned
+from tests.helpers import tp
 
 
 def ad(*businesses, **kw): return {"presumptive": {"businesses": list(businesses), **kw}}
@@ -48,7 +50,7 @@ def test_44ae_ten_vehicles():
     assert "give most_carriages_at_a_time" in issues4(presumptive={"goods_carriages": eleven})
     assert issues4(presumptive={"goods_carriages": eleven, "most_carriages_at_a_time": 10}) == ""
     assert "up to ten" in issues4(presumptive={"goods_carriages": eleven, "most_carriages_at_a_time": 11})
-    assert "more than ten vehicles for a year" in issues4(presumptive={"goods_carriages": [lorry(5000, 12, str(i)) for i in range(11)], "most_carriages_at_a_time": 10})
+    assert "owned all year" in issues4(presumptive={"goods_carriages": [lorry(5000, 12, str(i)) for i in range(11)], "most_carriages_at_a_time": 10})
 
 
 @pytest.mark.parametrize("facts, message", [
@@ -59,9 +61,22 @@ def test_44ae_ten_vehicles():
     (dict(ad(small(100000)), has_foreign_tax_relief=True), "paid abroad"), (dict(ad(small(100000)), agricultural_income=5001), "Agricultural"),
     (dict(ad(small(100000)), has_other_business=True), "not presumptive"), (dict(ad(small(100000)), is_company_director=True), "director"),
     (dict(ad(small(100000)), has_brought_forward_loss=True), "loss"), (dict(), "No presumptive income"),
+    (dict(ad(small(100000)), has_deferred_esop_tax=True), "put off"), (dict(ad(small(100000)), has_income_with_tds_in_another_name=True), "another person's name"),
     ({"presumptive": {"businesses": [small(100000)], "professions": [{"name": "x", "receipts": 1, "received_in_cash": 0}]}}, "s.44AD(6)")])
 def test_who_cannot_use_it(facts, message):
     assert message in issues4(**facts)
+
+
+def test_tds_on_cash_withdrawals_does_not_rule_it_out():
+    """Rule 12(1)(ca) and Rule 164(6) of 2026 do not name s.194N. For ITR-1, Rule 12(1)(a)(VII) does."""
+    assert issues4(**ad(small(100000)), has_tds_194n_or_deferred_esop_tax=True) == ""
+
+
+def test_a_lorry_replaced_in_the_same_month():
+    """Never more than ten at a time, but 121 months: 9 x 12, then April to June and June to March."""
+    lorries = [lorry(5000, 12, str(i)) for i in range(9)] + [lorry(5000, 3, "old"), lorry(5000, 10, "new")]
+    r = new4(presumptive={"goods_carriages": lorries, "most_carriages_at_a_time": 10})
+    assert r["business"]["income_44AE"] == 121 * 7500 and any("VR 141" in w for w in r["warnings"])
 
 
 def test_income_above_50_lakh():
@@ -193,3 +208,14 @@ def test_revised_return_after_the_due_date():
     details = RevisedReturn(filing_date="2026-10-01", original_regime="new")
     assert not compute_revised_return(t4(**facts), details)["old_regime"]["usable"]
     assert compute_revised_return(t4(**facts, regime_option={"filed_on": "2026-08-15"}), details)["old_regime"]["usable"]
+
+
+def test_a_royalty_deduction_closes_44ad_but_not_44ada():
+    """80QQB is in Part C of Chapter VI-A. s.44AD, Explanation (a)(ii), bars it; s.44ADA has no such condition."""
+    facts = dict(date_of_birth="1980-01-01", filing_date="2026-07-20", other_sources=dict(other=200000), deductions=dict(section_80qqb=200000))
+    issues = lambda p: " ".join(compute_itr3(Itr3Taxpayer(**facts, **p))["issues"])
+    assert "80-IA to 80RRB" in issues(ad(small(100000))) and "80-IA" not in issues(ada(100000))
+
+
+def test_itr1_is_closed_by_tds_in_another_name():
+    assert "another person's name" in compute_itr1(tp(1000000, has_income_with_tds_in_another_name=True))["issues"][0]

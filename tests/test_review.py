@@ -17,7 +17,7 @@ NO_DEDUCTIONS = dict(section_80c=0, section_80ccd1b=0, section_80d_self_family=0
                      section_80dd="none", section_80u="none", section_80ddb=0)
 ITR1 = dict(income_year="2025-26", resident_ordinarily=True, has_foreign_assets_or_income=False, is_company_director=False, held_unlisted_shares=False, has_business_income=False,
             has_other_capital_gains_or_losses=False, has_brought_forward_loss=False, has_lottery_or_other_special_rate_income=False,
-            has_section_5a_or_89a_income=False, has_tds_194n_or_deferred_esop_tax=False, ltcg_112a=0, agricultural_income=0,
+            has_section_5a_or_89a_income=False, has_tds_194n_or_deferred_esop_tax=False, has_income_with_tds_in_another_name=False, ltcg_112a=0, agricultural_income=0,
             house_properties=[], other_sources=dict(savings_interest=0, deposit_interest=0, dividend=0, family_pension=0, other=0),
             deductions=NO_DEDUCTIONS, tds_tcs=97500, advance_tax=[], self_assessment_tax=[])
 ITR2 = dict(income_year="2025-26", residence="resident", has_business_income=False, sales=[], crypto_sales=[], losses_brought_forward=[], minimum_tax_credits=[], income_of_others=[], agricultural_income=0,

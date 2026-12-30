@@ -31,7 +31,7 @@ allowed under each section, and the profit of each unit. Those rest on the hand-
 | 3 | Goods carriages: by weight and month, up to ten at a time | s.44AE |
 | 4 | A firm's interest and pay to partners, off goods carriage income only | s.40(b), 44AE(3) |
 | 5 | Firms: 30% from the first rupee, no choice of regime, only donations as deductions | FA 2026, VR 230, 235 |
-| 6 | Who cannot use the form: income above Rs 50 lakh, directors, other gains, losses, foreign assets, agents, commission | Rule 12(1)(ca), s.44AD(4), (6) |
+| 6 | Who cannot use the form: income above Rs 50 lakh, directors, other gains, losses, foreign assets, tax deducted in another person's name, agents, commission, royalty or unit deductions | Rule 12(1)(ca), s.44AD(4), (6); Rule 164(6) of 2026 |
 | 7 | Salary, up to two houses, other income and share gains up to Rs 1.25 lakh beside the business | as ITR-1 |
 | 8 | Advance tax in one instalment by 15 March, seniors included | s.211(1)(b), 207(2) |
 

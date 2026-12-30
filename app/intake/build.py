@@ -22,7 +22,8 @@ def build(form: str, from_documents: dict, answers: dict, edits: list) -> dict:
         if "residence" in answers:
             out["resident_ordinarily"] = answers["residence"] == "resident"
         if "rare" in answers:
-            out |= {"has_section_5a_or_89a_income": bool(answers["rare"]), "has_tds_194n_or_deferred_esop_tax": bool(answers["rare"])}
+            out |= {"has_section_5a_or_89a_income": bool(answers["rare"]), "has_tds_194n_or_deferred_esop_tax": bool(answers["rare"]),
+                    "has_income_with_tds_in_another_name": bool(answers["rare"])}
         if "sold" in answers and "crypto" in answers:
             out["has_other_capital_gains_or_losses"] = answers["sold"] == "other" or bool(answers["crypto"])
             out["ltcg_112a"] = answers.get("gain_112a", 0) if answers["sold"] == "only_112a" else 0

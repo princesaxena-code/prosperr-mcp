@@ -36,7 +36,7 @@ QUESTIONS = [
     Question("losses", "Any loss brought forward from an earlier year, or a loss this year?", "Schedule CFL of last year's return shows it"),
     Question("farm", "Income from farming?", "Exempt, but above ₹5,000 it changes the form. Enter 0 if none", "amount"),
     Question("special", "Any lottery, betting, game show or online game winnings?"),
-    Question("rare", "Any of these: income shared under the Goa civil code, a retirement account abroad, TDS on cash withdrawals, or start-up shares with tax put off?"),
+    Question("rare", "Any of these: income shared under the Goa civil code, a retirement account abroad, TDS on cash withdrawals, start-up shares with tax put off, or income on which tax was deducted in another person's name?"),
 ]
 BY_ID = {q.id: q for q in QUESTIONS}
 
