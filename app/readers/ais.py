@@ -14,6 +14,8 @@ LABELS = {"SFT-016(SB)": "Savings interest", "SFT-016(TD)": "Fixed deposit inter
           "SFT-016(OTHERS)": "Other interest", "SFT-015": "Dividend", "TDS-192": "Salary", "TDS-ANN.II-SAL": "Salary, employer's yearly statement", "TDS-194A": "Interest with TDS", "TDS-194": "Dividend with TDS",
           "TDS-194K": "Fund income with TDS", "TDS-ANN.II-HRA": "Rent a tenant told their employer about", "EXC-GSTR1": "Sales in GST return 1",
           "EXC-GSTR3B": "Sales in GST return 3B", "EXC-GSTR1(P)": "Purchases in sellers' GST returns"}
+COUNT_AND_AMOUNT = re.compile(r"(?:^|\s)\d{1,5}\s+([\d,]+(?:\.\d{1,2})?)$")  # what a summary row ends with
+NUMBERS = re.compile(r"[\d,. ]+")
 ADVANCE, SELF = re.compile(r"advance tax|\(?\b0?100\b\)?", re.I), re.compile(r"self[- ]assessment|\(?\b0?300\b\)?", re.I)
 
 
@@ -37,7 +39,15 @@ def code_in(row: Row) -> str | None:
 
 
 def _is_summary(row: Row) -> bool:
-    return len(row.cells) >= 4 and code_in(row) is not None and bool(amounts(row))
+    return code_in(row) is not None and (len(row.cells) >= 4 and bool(amounts(row)) or bool(COUNT_AND_AMOUNT.search(row.text)))
+
+
+def _stated(row: Row, below: Row | None) -> int:
+    """The amount of a summary row. Its cells can be joined, and the amount can slip into the row below."""
+    if match := COUNT_AND_AMOUNT.search(row.text):
+        return amount(match[1])
+    slipped = amounts(below) if below and not below.cells[0] and code_in(below) is None else []
+    return slipped[0] if len(slipped) == 1 else amounts(row)[-1]
 
 
 def read(reading: Reading) -> Extract:
@@ -52,14 +62,14 @@ def read(reading: Reading) -> Extract:
         if current and entries:
             checks.append(Check(f"Entries of {current.label} add up", abs(details - int(current.value)) <= max(2, entries // 2), (current.field,), current.group))
 
-    for row in reading.rows:
+    for row, below in zip(reading.rows, [*reading.rows[1:], None]):
         heads = [re.sub(r"\bSTATU\s?S\b", "STATUS", c.upper()) for c in row.cells]  # a narrow column breaks the word
         if _is_summary(row):
             finish()
-            code, value = code_in(row), amounts(row)[-1]
-            sales.section(code, value)
+            code, value = code_in(row), _stated(row, below)
+            sales.section(code, value, row.cells[0])
             at = next((i for i, c in enumerate(row.cells) if CODE.search(c)), 1)
-            texts = [c for c in row.cells[at + 1:] if c and amount(c) is None]
+            texts = [c for c in row.cells[at + 1:] if c and not NUMBERS.fullmatch(c)]
             source = texts[-1] if len(texts) > 1 else ""
             source = PAN.sub("", source).replace("()", "").strip(" .")[:60] or f"unnamed, row {row.cells[0] or len(found) + 1}"  # two rows without a name are not one bank
             label = LABELS.get(code) or (f"Sale: {texts[0]}" if SALE.match(code) and texts else texts[0] if texts else code)
@@ -69,9 +79,14 @@ def read(reading: Reading) -> Extract:
             found[current.key] = current
             details, entries, detail_columns, own = 0, 0, None, value
             current = current._replace(value=own)
+        elif any("STATUS" == h for h in heads) and SALE.match(code_in(row) or ""):  # the summary row ran into the headings below it
+            finish()
+            current, details, entries, detail_columns = None, 0, 0, None
+            sales.section(code_in(row), None)
+            sales.heading(row)
         elif sales.heading(row) or sales.add(row):
             detail_columns = None
-        elif any("STATUS" == h for h in heads) and any("AMOUNT" in h or "CONSIDERATION" in h or h in ("GROSS SALARY", "RENT/HRA CLAIMED", "PURCHASE FROM SUPPLIER") for h in heads):
+        elif not sales.rows and any("STATUS" == h for h in heads) and any("AMOUNT" in h or "CONSIDERATION" in h or h in ("GROSS SALARY", "RENT/HRA CLAIMED", "PURCHASE FROM SUPPLIER") for h in heads):
             wanted = [i for i, h in enumerate(heads) if re.search(r"GROSS AMOUNT RECEIVED|^AMOUNT PAID|CONSIDERATION|DIVIDEND AMOUNT|INTEREST AMOUNT|^AMOUNT$|^GROSS SALARY$|^RENT/HRA CLAIMED$|^PURCHASE FROM SUPPLIER$|AMOUNT PAID/CREDITED", h)]
             detail_columns = [wanted[0], heads.index("STATUS")] if wanted else None
         elif current and detail_columns and max(detail_columns) < len(row.cells) and row.cells[detail_columns[1]].lower() == "active":

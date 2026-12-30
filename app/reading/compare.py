@@ -16,7 +16,8 @@ def compare(extracts: dict[str, Extract]) -> tuple[list[Compared], list[Check]]:
     main = next(iter(extracts))
     by_reader = {name: {f.key: f for f in e.found} for name, e in extracts.items()}
     for name in list(extracts)[1:]:
-        by_reader[name] = _aligned(by_reader[main], by_reader[name])
+        by_reader[name], renamed = _aligned(by_reader[main], by_reader[name])
+        extracts = extracts | {name: extracts[name]._replace(checks=[_renamed(c, renamed) for c in extracts[name].checks])}
     keys = list(dict.fromkeys(f.key for found in by_reader.values() for f in found.values()))
     checks = _merge_checks(extracts)
     out = []
@@ -41,10 +42,10 @@ def compare(extracts: dict[str, Extract]) -> tuple[list[Compared], list[Check]]:
     return out, checks
 
 
-def _aligned(main: dict, other: dict) -> dict:
-    """The other reader's figures under the main reader's names. A bank's name can come out broken, so a figure whose name has no
-    partner is matched by its field and amount, or by being the only one of its field left on both sides."""
-    out = {k: f for k, f in other.items() if k in main}
+def _aligned(main: dict, other: dict) -> tuple[dict, dict]:
+    """The other reader's figures under the main reader's names, and which name became which. A bank's name can come out broken, so a
+    figure whose name has no partner is matched by its field and amount, or by being the only one of its field left on both sides."""
+    out, renamed = {k: f for k, f in other.items() if k in main}, {}
     for key, f in other.items():
         if key in main:
             continue
@@ -52,14 +53,28 @@ def _aligned(main: dict, other: dict) -> dict:
         alone = len(free) == 1 and sum(k[0] == f.field and k not in main for k in other) == 1
         twin = next((k for k in free if main[k].value == f.value), free[0] if alone else None)
         out[twin or key] = f._replace(group=twin[1]) if twin else f
-    return out
+        if twin:
+            renamed[key] = twin
+    return out, renamed
+
+
+def _renamed(check: Check, renamed: dict) -> Check:
+    """A sum about one figure follows that figure to its new name."""
+    twin = renamed.get((check.fields[0], check.group)) if len(check.fields) == 1 else None
+    return check._replace(group=twin[1]) if twin else check
 
 
 def _merge_checks(extracts: dict[str, Extract]) -> list[Check]:
-    """A sum holds if it held for any reader: the other one's slip shows up as a difference anyway."""
+    """A sum holds if it held for any reader: the other one's slip shows up as a difference anyway. Within one reader it must hold
+    each time, as two sections can have the same name."""
     merged: dict[tuple, Check] = {}
     for e in extracts.values():
+        mine: dict[tuple, Check] = {}
         for c in e.checks:
-            old = merged.get((c.text, c.group))
-            merged[c.text, c.group] = c if old is None or not old.passed else old
+            key = (c.fields if len(c.fields) == 1 and c.group else c.text, c.group)  # the label in the text can come out broken
+            if key not in mine or mine[key].passed:
+                mine[key] = c
+        for key, c in mine.items():
+            if key not in merged or not merged[key].passed:
+                merged[key] = c if c.passed or key not in merged else merged[key]
     return list(merged.values())

@@ -107,7 +107,8 @@ cd ui && npm install && npm run build && cd ..
 | `ui/` | The screens |
 
 - **Reading:** a figure counts as agreed only if both readers saw the same amount and the document's own totals add up. Scans always need a check. Nothing is used until the user accepts it.
-- **Tested only on made-up documents** in the official layouts (`tests/app/documents.py`). Real files may need changes in `app/readers/`.
+- **Tests use only made-up documents** in the official layouts (`tests/app/documents.py`), and rows broken the way the PDF readers break real ones (`tests/app/test_broken_tables.py`).
+- **Scans:** one that lies on its side or upside down is turned before it is read (`app/reading/turned.py`).
 - **Checklist:** one screen says whether everything the tax needs is there: what is needed before the tax is final, what is worth adding, and which papers to compare with (`app/intake/checklist.py`).
 - **Forms:** the app recognises ITR-1 to ITR-4 and computes ITR-1 and ITR-2.
 - **Privacy:** uploaded files stay in memory and are dropped after reading. PAN, names and addresses are not stored. The database is `data/prosperr.db`, which git ignores.

@@ -20,8 +20,9 @@ from . import ais_file, docling_reader, plumber
 from .compare import Compared, compare
 from .redact import hide, redact
 from .rows import Reading
+from .turned import TURNS, turned, words_first
 
-READER_VERSION = "1"
+READER_VERSION = "2"
 _files = ThreadPoolExecutor(max_workers=3, thread_name_prefix="file")
 _readers = ThreadPoolExecutor(max_workers=6, thread_name_prefix="reader")
 _pan_lock = threading.Lock()
@@ -161,7 +162,7 @@ def _pdf(document: Document, data: bytes, password: str, timeline: _Timeline):
             raise Problem("bad_scan", "This scan could not be read. Enter its figures by hand") from None
         timeline.add("docling", "problem", "Could not read this file, so every figure needs your check")
     if scanned and second:
-        kind = _kind(second.text)
+        kind, second = _upright(data, password, second, timeline)
         document.kind = kind
         timeline.add("recognise", "done", NAMES[kind], kind=kind)
         if kind not in READERS:
@@ -178,6 +179,26 @@ def _pdf(document: Document, data: bytes, password: str, timeline: _Timeline):
     reader = READERS[kind]
     pan = reader.pan(main) or (reader.pan(second) if second else None)
     return kind, pan, year, compared, checks, _stored([main]), first.pages
+
+
+def _upright(data: bytes, password: str, reading: Reading, timeline: _Timeline) -> tuple[str, Reading]:
+    """A scan that gives no sum to check, or has its amounts before their names, may not be the right way up. The way that gives the most is."""
+    def seen(r: Reading) -> tuple[int, int, str, Reading]:
+        kind = _kind(r.text)
+        extract = READERS[kind].read(r) if kind in READERS else None
+        return sum(c.passed for c in extract.checks) if extract and words_first(r) else 0, len(extract.found) if extract else 0, kind, r
+
+    best = seen(reading)
+    if best[0]:
+        return best[2], reading
+    timeline.add("docling", "started", "Little could be read, so trying the pages turned")
+    for degrees in TURNS:
+        now = seen(docling_reader.read(turned(data, password, degrees), "", True))
+        best = max(best, now, key=lambda x: x[:2])
+        if now[0]:
+            break
+    timeline.keep("docling", best[3])
+    return best[2], best[3]
 
 
 def _portal_file(document: Document, data: bytes, password: str, timeline: _Timeline):

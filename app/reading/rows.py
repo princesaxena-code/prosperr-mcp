@@ -48,10 +48,15 @@ def amount(cell: str) -> int | None:
     return -value if negative else value
 
 
+def money(text: str) -> list[int]:
+    """Figures with paise anywhere in a text."""
+    return [v for x in MONEY_AT_END.findall(text) if (v := amount(x)) is not None]
+
+
 def amounts(row: Row) -> list[int]:
     """Amounts in a row, left to right. A line of plain text counts only figures with paise, as section numbers have none."""
     if len(row.cells) == 1:
-        return [v for x in MONEY_AT_END.findall(row.cells[0]) if (v := amount(x)) is not None]
+        return money(row.cells[0])
     return [v for c in row.cells if (v := amount(c)) is not None]
 
 

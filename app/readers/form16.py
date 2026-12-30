@@ -1,7 +1,7 @@
 """Form 16: Part A (tax deducted, by quarter) and Part B (salary, exemptions and deductions), in the layout TRACES gives."""
 import re
 
-from ..reading.rows import Reading, Row, amounts
+from ..reading.rows import Reading, Row, amounts, money
 from .found import Check, Extract, Found
 
 # field, label, what the row says, which amount in the row. Chapter VI-A rows show the amount paid first and the amount allowed after it.
@@ -10,7 +10,7 @@ FIELDS = [
     ("salary_17_1", "Salary u/s 17(1)", r"salary as per provisions.*17\(1\)", LAST),
     ("perquisites_17_2", "Perquisites u/s 17(2)", r"value of perquisites.*17\(2\)", LAST),
     ("profits_17_3", "Profits in lieu of salary u/s 17(3)", r"profits? in lieu.*17\(3\)", LAST),
-    ("gross_salary", "Gross salary", r"^\W*\(?d\)?\W*total\b(?!.*(deduction|80c|exempt))", LAST),
+    ("gross_salary", "Gross salary", r"^\W*\(?d\)?\W*total\b(?!.*(deduction|80c|exempt))|^\W*\([a-z]\)\W*total\W*[\d,. ]+$", LAST),
     ("other_employer_salary", "Salary from other employers", r"reported total amount of salary received from other employer", LAST),
     ("exempt_travel", "Travel concession, s.10(5)", r"travel concession.*10\(5\)", LAST),
     ("exempt_gratuity", "Gratuity, s.10(10)", r"gratuity.*10\(10\)", LAST),
@@ -101,13 +101,16 @@ def read(reading: Reading) -> Extract:
 def _tax_deducted(reading: Reading) -> tuple[list, tuple[Row, int] | None]:
     """Part A: (row, tax deducted) for each quarter and for the total. Columns: amount paid, tax deducted, tax deposited."""
     for source in (reading.rows, reading.lines):
-        quarters, total = [], None
+        quarters, total, paid = [], None, 0
         for row in source:
-            text, values = row.text, amounts(row)
+            text, values = row.text, max(amounts(row), money(row.text), key=len)  # words of the next line can end up in the same cell
             if len(values) < 3 and not (len(values) == 2 and values[0] == values[1]):  # a scan can spoil a cell: deducted = deposited still tells
                 continue
-            if re.match(r"^\W*Q[1-4]\b", text):
+            if re.match(r"^\W*Q[1-4Il]\b", text):  # a scan can give QI for Q1
                 quarters.append((row, values[-2]))
+                paid += values[0]
+            elif len(quarters) > 1 and not total and values[0] == paid and values[-2] == sum(q[1] for q in quarters):
+                total = (row, values[-2])  # a scan can lose the word Total: both sums tell
             elif re.match(r"^\W*total\W*(\(?rs\.?\)?)?", text, re.I) and quarters and not total:
                 total = (row, values[-2])
         if total:
