@@ -17,7 +17,7 @@ OLD = re.compile(r"\b\d{1,3}(?:-I|[A-Z]{1,4})\b(?:\(\w+\))*")  # only the 1961 A
 def _texts():
     for path in [*sorted((ROOT / "prosperr").rglob("*.py")), *sorted((ROOT / "app").rglob("*.py"))]:
         name = str(path.relative_to(ROOT))
-        if name in NOT_SHOWN:
+        if name in NOT_SHOWN or name.startswith("app/filing/"):  # the return file exists for 2025-26 only
             continue
         tree = ast.parse(path.read_text())
         code = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef)) and n.body and isinstance(n.body[0], ast.Expr)}

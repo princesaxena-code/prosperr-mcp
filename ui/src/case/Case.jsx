@@ -6,6 +6,7 @@ import Shell from "../parts/Shell.jsx";
 import Check from "./Check.jsx";
 import Checklist from "./Checklist.jsx";
 import Documents from "./Documents.jsx";
+import Output from "./Output.jsx";
 import Questions from "./Questions.jsx";
 import Tax from "./Tax.jsx";
 import Winman from "./Winman.jsx";
@@ -38,9 +39,10 @@ export default function Case({ id, step }) {
     ["questions", "Questions", asks ? `${asks} left` : final ? "All answered" : "", final],
     ["checklist", "Checklist", needed ? `${needed} needed` : ready ? "Nothing missing" : "", ready],
     ["tax", "Tax", final ? "Final" : state.result ? "Draft" : "", final],
+    ["output", "Sheet and return", final ? "Ready to make" : state.result ? "Draft only" : "", false],
     ["winman", "Compare", compared ? "Winman entered" : "With Winman", compared],
   ];
-  const Screen = { check: Check, questions: Questions, checklist: Checklist, tax: Tax, winman: Winman }[step] || Documents;
+  const Screen = { check: Check, questions: Questions, checklist: Checklist, tax: Tax, output: Output, winman: Winman }[step] || Documents;
   const rail = (
     <nav aria-label="Steps" className="steps">
       {renaming ? <RenameForm label={state.label} save={(label) => act(() => patch(`/cases/${id}`, { label }))} close={() => setRenaming(false)} />

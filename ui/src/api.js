@@ -7,6 +7,17 @@ async function call(method, path, body) {
   if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That did not work. Check what you entered");
   return data;
 }
+// Sends details as a form, which the logs never keep, and saves the file that comes back.
+export async function download(path, body, name) {
+  const r = await fetch(`/api${path}`, { method: "POST", body }).catch(() => { throw new Error("The app is not running. Start it again and retry"); });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "That did not work");
+  save(await r.blob(), name);
+}
+export function save(blob, name) {
+  const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
 export const get = (path) => call("GET", path);
 export const post = (path, body = {}) => call("POST", path, body);
 export const put = (path, body) => call("PUT", path, body);

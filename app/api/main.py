@@ -24,7 +24,7 @@ from ..readers import NAMES
 from ..reading.rows import day
 from ..logs import online
 from ..logs.record import write
-from . import logs
+from . import logs, output
 from .feedback import PERSONAL, _case, comparisons, router
 from .work import record, work
 
@@ -52,6 +52,7 @@ def _warm_up() -> None:
 app = FastAPI(title="Prosperr", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(router)
 app.include_router(logs.router)
+app.include_router(output.router)
 app.middleware("http")(logs.log_requests)
 
 
