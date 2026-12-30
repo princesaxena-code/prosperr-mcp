@@ -98,7 +98,8 @@ def test_a_file_without_a_year_or_with_changed_amounts_is_checked(client):  # no
 @pytest.mark.parametrize("text, expected", [
     ("Financial Year Assessment Year 2025-2026 2026-2027", "2026-27"), ("Financial Year 2025-26 Assessment Year 2026-27", "2026-27"),
     ("Assessment Year | From | To The Commissioner 2026-27", "2026-27"), ("Financial Year 2024-25", "2025-26"), ("Tax Year (T.Y.) 2026-27", "tax year 2026-27"),
-    ("Tax Year 2026-2027 Financial Year", "tax year 2026-27"), ("Assessment Year 2026-29", None), ("no year", None)])
+    ("Tax Year 2026-2027 Financial Year", "tax year 2026-27"), ("Form 16 : 2026-27 Assessment Year : 2025-26 Financial Year : A NAME", "2026-27"),
+    ("Form 16 : 2025-26 Assessment Year : 2024-25 Financial Year : A NAME", "2025-26"), ("Assessment Year : 2026-27 Financial Year : 2025-26", "2026-27"), ("Assessment Year 2026-29", None), ("no year", None)])
 def test_years(text, expected):
     assert year_of(text) == expected
 

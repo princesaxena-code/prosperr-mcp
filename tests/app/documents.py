@@ -109,7 +109,12 @@ ENTRIES = [(TAN, "192", [("30-Jun-2025", 375000, 30000, "F"), ("30-Sep-2025", 37
            (TAN2, "194A", [("31-Mar-2026", 62000, 6200, "F")])]
 
 
-def form26as_text(entries=ENTRIES, tcs=(), pan=PAN, year="2026-27") -> str:
+# Part IV and Part VIII: acknowledgement, the other person's PAN, section, amount of the deal, [(day, tax, status)]
+SOLD_HOUSE = ("AB12345678", "ZZZPZ9999Z", "194IA", 6000000, [("06-Nov-2025", 40000, "F"), ("08-Dec-2025", 20000, "F")])
+BOUGHT_HOUSE = ("CD87654321", "YYYPY8888Y", "194IA", 5100000, [("27-Apr-2026", 51000, "F")])
+
+
+def form26as_text(entries=ENTRIES, tcs=(), pan=PAN, year="2026-27", sold=(), bought=()) -> str:
     out = ["^Annual Tax Statement^", "",
            "File Creation Date^Permanent Account Number (PAN)^Current Status of PAN^Financial Year^Assessment Year^Name of Assessee^Address Line 1",
            f"20-Jul-2026^{pan}^Active^{int(year[:4]) - 1}-{year[:4]}^{year[:4]}-20{year[-2:]}^{NAME.upper()}^2 SAMPLE STREET", "", "^PART-I - Details of Tax Deducted at Source^"]
@@ -122,12 +127,24 @@ def form26as_text(entries=ENTRIES, tcs=(), pan=PAN, year="2026-27") -> str:
             out.append("^Sr. No.^Section^Transaction Date^Status of Booking^Date of Booking^Remarks^Amount Paid / Credited(Rs.)^Tax Deducted(Rs.)^TDS Deposited(Rs.)")
             out.extend(f"^{n}^{section}^{when}^{status}^{when}^-^{amount}.00^{tds}.00^{tds}.00^" for n, (when, amount, tds, status) in enumerate(items, 1))
     block(entries)
-    out += ["", "^PART-II - Details of Tax Deducted at Source for 15G / 15H^", "^^^No Transactions Present^", "", "^PART-VI - Details of Tax Collected at Source^"]
+    out += ["", "^PART-II - Details of Tax Deducted at Source for 15G / 15H^", "^^^No Transactions Present^", "", "^PART-IV - Details of Tax Deducted at Source  u/s 194IA/ 194IB (For Seller/Landlord of Property)^"]
+    for i, (number, who, section, paid, payments) in enumerate(sold, 1):
+        out += ["Sr. No.^Acknowledgement Number^Name of Deductor^PAN of Deductor^Transaction Date^Total Transaction Amount(Rs.)^Total TDS Deposited(Rs.)",
+                f"{i}^{number}^INVENTED BUYER^{who}^06-Sep-2025^{paid}.00^{sum(p[1] for p in payments)}.00",
+                "^Sr. No.^TDS Certificate Number^Section^Date of Deposit^Status of Booking^Date of Booking^Demand Payment^TDS Deposited(Rs.)",
+                *(f"^{n}^HCABCDE^{section}^{when}^{status}^{when}^No^{tax}.00" for n, (when, tax, status) in enumerate(payments, 1))]
+    out += ["", "^PART-VI - Details of Tax Collected at Source^"]
     block(tcs)
-    return "\r\n".join([*out, "", "^PART-VII - Details of Paid Refund^", "^^^No Transactions Present^"])
+    out += ["", "^PART-VII - Details of Paid Refund^", "^^^No Transactions Present^", "", "^PART-VIII - Details of Tax Deducted at Source  u/s 194IA/ 194IB (For Buyer/Tenant of Property)^"]
+    for i, (number, who, section, paid, payments) in enumerate(bought, 1):
+        out += ["Sr. No.^Acknowledgement Number^Name of Deductee^PAN of Deductee^Transaction Date^Total Transaction Amount(Rs.)^Total TDS Deposited(Rs.)^Total Amount Deposited other than TDS(Rs.)",
+                f"{i}^{number}^INVENTED SELLER^{who}^31-Mar-2026^{paid}.00^{sum(p[1] for p in payments)}.00^0.00",
+                "^Sr. No.^TDS Certificate Number^Section^Date of Deposit^Status of Booking^Date of Booking^Demand Payment^TDS Deposited(Rs.)^Total Amount Deposited other than TDS(Rs.)",
+                *(f"^{n}^HBABCDE^{section}^{when}^{status}^{when}^No^{tax}.00^0.00" for n, (when, tax, status) in enumerate(payments, 1))]
+    return "\r\n".join(out)
 
 
-def form26as_pdf(entries=ENTRIES, tcs=(), collector="TAN of Collector") -> bytes:
+def form26as_pdf(entries=ENTRIES, tcs=(), collector="TAN of Collector", sold=(), bought=()) -> bytes:
     """The part headings are outside the tables, as in the portal's PDF."""
     w = [30, 150, 80, 70, 60, 65, 90, 90, 90]
     story = []
@@ -141,6 +158,15 @@ def form26as_pdf(entries=ENTRIES, tcs=(), collector="TAN of Collector") -> bytes
         rows.append(["Sr. No.", "Section", "Transaction Date", "Status of Booking", "Date of Booking", "Remarks", "Amount Paid / Credited", "Tax Deducted", "TDS Deposited"])
         rows += [[n, section, when, status, when, "-", money(a), money(t), money(t)] for n, (when, a, t, status) in enumerate(items, 1)]
         story += [_table(rows, w), Spacer(1, 10)]
+    for deals, whose in ((sold, "Deductor"), (bought, "Deductee")):
+        more = ["Total Amount ### Deposited other than TDS"] if whose == "Deductee" else []
+        nil = ["0.00"] if more else []
+        for i, (number, who, section, paid, payments) in enumerate(deals, 1):
+            rows = [["Sr. No.", "Acknowledgement Number", f"Name of {whose}", "", f"PAN of {whose}", "Transaction Date", "Total Transaction Amount", "Total TDS Deposited***", *more],
+                    [i, number, "INVENTED PERSON", "", who, "06-Sep-2025", f"{paid}.00", f"{sum(p[1] for p in payments)}.00", *nil],
+                    ["Sr. No.", "TDS Certificate Number", "Section1", "Date of Deposit", "Status of Booking*", "Date of Booking", "Demand Payment", "TDS Deposited***", *more],
+                    *([n, "HCABCDE", section, when, status, when, "No", f"{tax}.00", *nil] for n, (when, tax, status) in enumerate(payments, 1))]
+            story += [_table(rows, [30, 100, 90, 60, 80, 70, 90, 90, *([90] if more else [])]), Spacer(1, 10)]
     return _pdf([Paragraph("Form 26AS", STYLES["Heading3"]), Paragraph("Annual Tax Statement under Section 203AA of the Income Tax Act, 1961", SMALL),
                  _table([["Permanent Account Number (PAN)", PAN, "Financial Year", "2025-26", "Assessment Year", "2026-27"]], [150, 80, 90, 70, 90, 70]),
                  Spacer(1, 8), Paragraph("PART-I - Details of Tax Deducted at Source", SMALL), Spacer(1, 4), *story], landscape(A4))

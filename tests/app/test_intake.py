@@ -49,6 +49,32 @@ def test_two_employers_and_a_missing_form16():
     assert "BBBB22222B is ₹30,000 in Form 16 but ₹25,000" in texts and "no Form 16" in texts
 
 
+def copy(file, values):
+    return [v._replace(file=file) for v in values]
+
+
+def test_the_same_26as_added_twice_counts_once():
+    """The PDF and the text file are different files, so the upload does not refuse the second."""
+    one = [*tds("AAAA11111A", "192", 800000, 20000), *tds("BBBB22222B", "194A", 5000, 500)]
+    m = merge([*copy("1", one), *copy("2", one)])
+    assert m.inputs["tds_tcs"] == 20500 and m.inputs["salaries"] == [{"gross_salary": 800000}]
+    assert [n["level"] for n in m.notes if "copies of the Form 26AS" in n["text"]] == ["info"]
+
+
+@pytest.mark.parametrize("newer_first", [True, False])
+def test_an_older_26as_is_not_added_to_the_newer_one(newer_first):
+    old, new = copy("1", tds("AAAA11111A", "192", 600000, 15000)), copy("2", tds("AAAA11111A", "192", 800000, 20000))
+    m = merge([*new, *old] if newer_first else [*old, *new])
+    assert m.inputs["tds_tcs"] == 20000
+    assert [n["level"] for n in m.notes if "they differ" in n["text"]] == ["mismatch"]
+
+
+def test_the_same_ais_added_twice_counts_once():
+    ais = [Value("ais", "", "SFT-016(SB)", "GOOD BANK", 3000), Value("ais", "", "SFT-015", "CO LTD", 900), Value("ais", "", "advance_tax", "2025-12-12", 9000)]
+    m = merge([*copy("1", ais), *copy("2", ais)])
+    assert m.inputs["other_sources"] == {"savings_interest": 3000, "dividend": 900} and len(m.inputs["advance_tax"]) == 1
+
+
 def test_income_reported_twice_counts_once():
     m = merge([Value("ais", "", "SFT-016(TD)", "GOOD BANK LIMITED", 50000), Value("ais", "", "TDS-194A", "GOOD BANK LTD (DELB54321C)", 50000),
                Value("ais", "", "SFT-016(TD)", "OTHER BANK", 7000), Value("ais", "", "SFT-015", "CO LTD", 900), Value("ais", "", "TDS-194", "CO LIMITED", 900)])

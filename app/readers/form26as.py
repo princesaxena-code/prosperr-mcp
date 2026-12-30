@@ -8,6 +8,7 @@ from .found import Check, Extract, Found
 PAN, TAN = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b"), re.compile(r"\b[A-Z]{4}\d{5}[A-Z]\b")
 SECTION = re.compile(r"^(19[2-6]\w{0,4}|206\w{1,4})\s?(\(\w{1,3}\))*$")  # 194A, 194I(b)
 PART = re.compile(r"PART\s*-?\s*(X|IX|IV|V?I{1,3}|V)\b")
+ACKNOWLEDGEMENT = re.compile(r"\b[A-Z]{1,3}\d{6,}\b")  # of the buyer's or tenant's own form
 OTHER_TABLE = re.compile(r"Sr\. ?No.*(Acknowledgement|Certificate Number|Challan Details|Refund Issued|Short Payment)", re.I)
 BOOKED = {"F": "", "O": "over-booked", "U": "not matched with a payment by the deductor", "P": "provisional"}
 
@@ -38,6 +39,10 @@ def _part_by_columns(text: str) -> str | None:
         return "VI"
     if re.search(r"TAN of Deductor", text, re.I):
         return "I"
+    if re.search(r"PAN of Deductor", text, re.I):
+        return "IV"
+    if re.search(r"TDS Certificate Number", text, re.I) and not re.search(r"other than TDS", text, re.I):
+        return None  # the second heading of the same table
     return "other" if OTHER_TABLE.search(text) else None
 
 
@@ -46,10 +51,32 @@ def _add(total: list[int], amounts: tuple[int, int]) -> None:
     total[1] += amounts[1]
 
 
+def _from_buyers(rows: list[Row]) -> Extract:
+    """Part IV: tax deducted by someone without a TAN, such as the buyer of a house (194IA) or a tenant (194IB). One row for the deal, then one for each payment of tax."""
+    deals: list[tuple[Row, str, list[int], list[tuple[str, int, str]]]] = []  # row, acknowledgement, [paid, tax], [(section, tax, status)]
+    for row in rows:
+        values = amounts(Row(row.page, [c for c in row.cells if not re.fullmatch(r"\d{1,4}", c)]))
+        section = next((c.replace(" ", "") for c in row.cells if SECTION.match(c)), None)
+        if section and values and deals:
+            deals[-1][3].append((section, values[-1], next((c for c in row.cells if c in BOOKED), "F")))
+        elif len(values) >= 2 and (number := ACKNOWLEDGEMENT.search(row.text)):
+            deals.append((row, number[0], values[-2:], []))
+    found, checks = [], []
+    for row, number, (paid, tax), payments in deals:
+        group = f"{number} {payments[0][0] if payments else 'unknown'}"
+        others = [p for p in payments if p[2] != "F"]
+        note = f"Rs {sum(p[1] for p in others)} more is {BOOKED[others[0][2]]} and was left out" if others else ""
+        found.append(Found("paid_tds", f"Amount paid, s.{group.split()[1]}", paid, row.page, row.text, group, note=note))
+        found.append(Found("tds", f"Deducted u/s {group.split()[1]}", sum(p[1] for p in payments if p[2] == "F"), row.page, row.text, group, note=note))
+        checks.append(Check(f"Payments of {number} add up to its total", abs(sum(p[1] for p in payments) - tax) <= 2, ("paid_tds", "tds"), group))
+    return Extract(found, checks)
+
+
 def read(reading: Reading) -> Extract:
     part, deductor, own = "I", "", (0, 0)
     headed = any(PART.search(r.text) for r in reading.rows)
     entries: dict[tuple[str, str, str], list] = defaultdict(list)  # (I or VI, deductor, section) -> (row, paid, tax, status)
+    from_buyers: list[Row] = []
     totals: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])  # paid, tax
     for row in reading.rows:
         if not headed and (named := _part_by_columns(row.text)):
@@ -59,6 +86,9 @@ def read(reading: Reading) -> Extract:
             part = heading[1]
             if not TAN.search(row.text):
                 continue
+        if part == "IV":
+            from_buyers.append(row)
+            continue
         values = amounts(Row(row.page, [c for c in row.cells if not re.fullmatch(r"\d{1,4}", c)]))  # not the serial number
         section = next((c for c in row.cells if SECTION.match(c)), None)
         if part not in ("I", "VI") or len(values) < 3:
@@ -89,4 +119,5 @@ def read(reading: Reading) -> Extract:
         mine = [x for (p, d, _), rows in entries.items() if (p, d) == (part, tan) for x in rows]
         right = abs(sum(x[1] for x in mine) - total[0]) <= 2 and abs(sum(x[2] for x in mine) - total[1]) <= 2
         checks.append(Check(f"Entries of {tan} add up to its totals", right, ("paid_tds", "tds", "paid_tcs", "tcs"), tan))
-    return Extract(found, checks)
+    buyers = _from_buyers(from_buyers)
+    return Extract(found + buyers.found, checks + buyers.checks)

@@ -3,6 +3,7 @@ import re
 from collections import defaultdict
 from typing import NamedTuple
 
+from .copies import one_copy_of_each
 from .money import rupees as _rupees
 from .sales import listed_sales, listed_total, long_term_gain
 
@@ -15,6 +16,7 @@ class Value(NamedTuple):
     field: str
     group: str
     value: int | str
+    file: str = ""  # which upload it came from
 
 
 class Merged(NamedTuple):
@@ -33,11 +35,11 @@ def merge(values: list[Value]) -> Merged:
     origins: dict = {}
     notes: list[dict] = []
     by_doc: dict[str, list[Value]] = defaultdict(list)
-    for v in values:
-        by_doc[v.document].append(v)
 
     def note(level: str, text: str) -> None:
         notes.append({"level": level, "text": text})
+    for v in one_copy_of_each(values, note):
+        by_doc[v.document].append(v)
     credits = _tax_credits(by_doc["form26as"])
     _salaries(by_doc, credits, inputs, origins, note)
     _deductions(by_doc["form16"], inputs, origins, note)

@@ -25,7 +25,7 @@ def merged(case: TaxCase) -> Merged:
             for v in d.values:
                 if v.confirmed:
                     text = v.corrected if v.corrected is not None else v.value
-                    values.append(Value(d.kind, d.source, v.field, v.group, int(text) if v.kind == "amount" else text))
+                    values.append(Value(d.kind, d.source, v.field, v.group, int(text) if v.kind == "amount" else text, str(d.id)))
     return merge(values)
 
 

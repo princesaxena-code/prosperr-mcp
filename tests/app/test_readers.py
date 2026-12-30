@@ -99,6 +99,26 @@ def test_26as_sections_with_brackets_and_tax_collected(make):
     assert not [k for k in got if k[0].endswith("tds") and "206C" in k[1]] and all(c.passed for c in extract.checks), extract.checks
 
 
+@pytest.mark.parametrize("make", [d.form26as_text, d.form26as_pdf])
+def test_26as_tax_from_the_buyer_of_a_house(make):
+    """Part IV is this person's credit. Part VIII is tax they deducted from someone else, so it is not."""
+    without = make()
+    made = make(sold=[d.SOLD_HOUSE], bought=[d.BOUGHT_HOUSE])
+    before, after = (form26as.read(form26as.from_text(m) if isinstance(m, str) else plumber.read(m)) for m in (without, made))
+    new = {k: v for k, v in figures(after).items() if k not in figures(before)}
+    assert new == {("paid_tds", "AB12345678 194IA"): 6000000, ("tds", "AB12345678 194IA"): 60000}
+    assert all(c.passed for c in after.checks), after.checks
+    only_bought = make(bought=[d.BOUGHT_HOUSE])
+    assert figures(form26as.read(form26as.from_text(only_bought) if isinstance(only_bought, str) else plumber.read(only_bought))) == figures(before)
+
+
+def test_unbooked_tax_from_a_buyer_is_left_out_and_marked():
+    house = (*d.SOLD_HOUSE[:4], [("06-Nov-2025", 40000, "F"), ("08-Dec-2025", 20000, "U")])
+    found = {c.found.key: c for c in compare({"text file": form26as.read(form26as.from_text(d.form26as_text(sold=[house])))})[0]}
+    tax = found["tds", "AB12345678 194IA"]
+    assert tax.found.value == 40000 and tax.status == "check" and "20000" in tax.found.note + tax.note
+
+
 def test_tax_collected_is_known_by_its_section_if_the_heading_is_lost():
     extract = form26as.read(plumber.read(d.form26as_pdf(tcs=CAR, collector="TAN of Deductor")))
     assert figures(extract)["tcs", f"{d.TAN} 206CL"] == 12000 and all(c.passed for c in extract.checks), extract.checks
