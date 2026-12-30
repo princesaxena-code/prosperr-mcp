@@ -22,6 +22,11 @@ def test_new_regime_rebate_and_marginal_relief(gross, tax):
     assert new(tp(gross))["net_tax"] == tax
 
 
+def test_tax_with_cess_is_given_as_for_itr2():
+    r = new(tp(1500000))
+    assert r["tax_with_cess"] == r["tax_after_rebate"] + r["cess"] == 97500
+
+
 def test_top_slab_at_50_lakh():
     # 3,00,000 up to 24 lakh + 30% of 26 lakh = 10,80,000; plus 4% cess
     assert new(tp(5075000))["net_tax"] == 1123200

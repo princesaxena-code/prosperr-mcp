@@ -93,6 +93,7 @@ def income_and_tax(t: Taxpayer, regime: str) -> tuple[dict, TaxPosition | None]:
         return max(0, s - rb + c - relief)
 
     result.update({"tax_at_slab_rates": slab, "rebate_87A": rebate, "tax_after_rebate": after_rebate, "cess": cess,
+                   "tax_with_cess": after_rebate + cess,
                    "relief_89": relief, "net_tax": tax})
     return result, TaxPosition(tax=tax, tax_by_instalment=tax_by_instalment, age=age, total_income=total_income,
                                gti=normal_gti + ltcg, exemption=slabs_for(regime, age)[0][0])
