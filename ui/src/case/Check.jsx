@@ -16,16 +16,16 @@ export default function Check({ id, state, act }) {
         : <a className="button dark" href={`#/case/${id}/questions`}>Go to the questions <Icon name="next" /></a>}>{state.to_confirm ? `${state.to_confirm} figures to accept` : "All figures accepted"}</Title>
       <div className="meter" role="img" aria-label={`${all.length - state.to_confirm} of ${all.length} accepted`}><i style={{ width: `${((all.length - state.to_confirm) / all.length) * 100}%` }} /></div>
       {state.notes.length > 0 && <section className="card notes-card"><h2>Across your documents</h2><ul>{state.notes.map((n) => <li key={n.text} className={n.level}>{n.text}</li>)}</ul></section>}
-      {doubtful.length > 0 && <section className="card attention"><h2>Look at these first</h2><ul className="values">{doubtful.map((v) => <Value key={v.id} v={v} group={`${v.from}${v.own || !v.group ? "" : `, ${v.group}`}`} save={save} />)}</ul></section>}
+      {doubtful.length > 0 && <section className="card attention"><h2>Look at these first</h2><ul className="values">{doubtful.map((v) => <Value key={v.id} v={v} group={`${v.from}${v.own || !v.group ? "" : `, ${v.group}`}`} told={state.told} save={save} />)}</ul></section>}
       {documents.map((d) => {
         const rest = d.values.filter((v) => v.confirmed || v.status !== "check");
-        return rest.length > 0 && <section key={d.id} className="card"><h2>{d.name}{d.source && <small>{d.source}</small>}</h2><ul className="values">{rest.map((v) => <Value key={v.id} v={v} group={v.group === d.source ? "" : v.group} save={save} />)}</ul></section>;
+        return rest.length > 0 && <section key={d.id} className="card"><h2>{d.name}{d.source && <small>{d.source}</small>}</h2><ul className="values">{rest.map((v) => <Value key={v.id} v={v} group={v.group === d.source ? "" : v.group} told={state.told} save={save} />)}</ul></section>;
       })}
     </>
   );
 }
 
-function Value({ v, group, save }) {
+function Value({ v, group, told, save }) {
   const [text, setText] = useState(null);
   const [more, setMore] = useState(false);
   const value = v.corrected ?? v.value;
@@ -37,6 +37,7 @@ function Value({ v, group, save }) {
       <button className="tick" aria-pressed={v.confirmed} aria-label={v.confirmed ? `Undo ${v.label}` : `Accept ${v.label}`} onClick={() => save([v.id], { confirmed: !v.confirmed })}><Icon name="check" /></button>
       <div className="what"><strong>{v.label}</strong>{group && <span>{group}</span>}
         {v.status === "check" && v.note && <span className="why">{v.note}{differ ? `: ${Object.entries(v.readings).map(([r, x]) => `${r} ${shown(x, v.kind)}`).join(", ")}` : ""}</span>}
+        {told?.id === v.id && <span className="why" role="status">{told.text}</span>}
         {more && <span className="source">Page {v.page}: {v.text || "no text"}</span>}</div>
       <button className="text" onClick={() => setMore(!more)} aria-expanded={more}>{v.corrected != null ? "Corrected" : v.status === "agreed" ? "Both agree" : v.status === "exact" ? "Exact" : "Source"}</button>
       {text === null ? <button className="amount" onClick={() => setText(value)} aria-label={`Change ${v.label}, ${shown(value, v.kind)}`}>{shown(value, v.kind)}</button>

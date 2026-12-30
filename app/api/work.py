@@ -11,6 +11,7 @@ from ..db import FormCheck, Run, TaxCase
 from ..engine import cite, compute, in_words_of_the_act, in_year, version
 from ..intake import questions as q
 from ..intake.build import build, can_be_none, field_of
+from ..intake.corrections import sources
 from ..intake.form_choice import choose
 from ..intake.merge import Merged, Value, merge
 from ..logs.record import write
@@ -71,6 +72,7 @@ def _work(case: TaxCase) -> dict:
         state["errors"] = errors
     state["form"] = choice._asdict()
     state["inputs"] = inputs
+    state["origins"] = sources(found.origins, found.inputs, inputs)
     if result:
         result = {**result, "final": result["final"] and not state["sales_missing"], "questions": [_with_fields(choice.form, x) for x in result["questions"]], "doubts": [_with_fields(choice.form, x) for x in result["doubts"]]}
         state["result"] = result

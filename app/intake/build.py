@@ -38,7 +38,7 @@ def build(form: str, from_documents: dict, answers: dict, edits: list) -> dict:
                 out[field] = []
     for path, value in edits:
         if known(form, path):
-            put(out, path, value)
+            put(out, path, copy.deepcopy(value))  # a later edit inside it must not change the saved one
     return out
 
 
@@ -63,6 +63,21 @@ def put(target: dict, path: str, value: Any) -> None:
             here[last] = value
     else:
         here[last] = value
+
+
+def value_at(target: Any, path: str) -> Any:
+    """What stands at a path such as salaries[1].rent_paid, or None."""
+    for step in _steps(path):
+        if isinstance(step, int):
+            target = target[step] if isinstance(target, list) and step < len(target) else None
+        else:
+            target = target.get(step) if isinstance(target, dict) else None
+    return target
+
+
+def covers(edited: str, path: str) -> bool:
+    """Whether a typed value at `edited` decides what stands at `path`."""
+    return edited == path or path.startswith((f"{edited}.", f"{edited}["))
 
 
 def field_of(form: str, path: str) -> dict | None:

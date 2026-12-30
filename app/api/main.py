@@ -18,6 +18,7 @@ from ..engine import FIRST, MODELS, YEARS, in_words_of_the_act, in_year, version
 from ..engine import schema as schema_of
 from ..intake.checklist import AddedFile, checklist
 from ..intake.build import known, none_value
+from ..intake.corrections import NO_EFFECT, ROWS_DIFFER, newest_first, with_gross
 from ..intake.questions import BY_ID
 from ..reading import docling_reader, pipeline
 from ..readers import NAMES
@@ -26,7 +27,7 @@ from ..logs import online
 from ..logs.record import write
 from . import logs, output
 from .feedback import PERSONAL, _case, comparisons, router
-from .work import record, work
+from .work import merged, record, work
 
 MultiPartParser.spool_max_size = MAX_FILE_BYTES + 1  # an upload stays in memory; by default a larger one goes to a temporary file
 HOSTS = ("localhost", "127.0.0.1", "testserver")
@@ -227,11 +228,26 @@ def settle_values(case_id: int, body: ValueChange, s: Session = Depends(session)
         corrected = body.corrected.replace(",", "").strip()
         if v.kind == "amount" and not corrected.removeprefix("-").isdigit() or v.kind == "date" and not day(corrected):
             raise HTTPException(422, "Enter whole rupees" if v.kind == "amount" else "Enter a date")
+        old, before = v.corrected if v.corrected is not None else v.value, _facts(case)
         v.corrected = corrected if corrected != v.value else None
+        if v.kind == "amount":
+            with_gross(next(d.values for d in case.documents if v in d.values), v, int(old))
     for i in body.ids:
         values[i].confirmed = body.confirmed
+    told = _latest_counts(case, before) if body.corrected is not None and corrected != old else ""
     s.commit()
-    return state(case_id, s)
+    return {**state(case_id, s), "told": {"id": body.ids[0], "text": told} if told else None}
+
+
+def _facts(case: TaxCase) -> tuple[dict, dict | None]:
+    return merged(case).inputs, work(case).get("inputs")
+
+
+def _latest_counts(case: TaxCase, before: tuple[dict, dict | None]) -> str:
+    """Puts a correction over an older typed value. What to tell the user if the tax does not follow."""
+    case.edits, sure = newest_first(case.edits, before[0], merged(case).inputs)
+    now = work(case).get("inputs")
+    return ROWS_DIFFER if not sure else NO_EFFECT if before[1] is not None and now == before[1] else ""
 
 
 @app.put("/api/cases/{case_id}/answers/{question}")
