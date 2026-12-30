@@ -1,0 +1,138 @@
+{
+ "id": "own_crop",
+ "status": "unclear",
+ "rule": "The whole profit is computed as business income and a fixed part of it is taxed: rubber products named in rule 7A 35%; coffee grown and cured 25% (rule 7B(1)); coffee grown, cured, roasted and ground 40% (rule 7B(1A)); tea grown and manufactured 40% (rule 8). The rest is agricultural income. There is no floor or ceiling.",
+ "quotes": [
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "obtained from rubber plants grown by the seller in India shall be computed as if it were income derived from business, and thirty-five per cent of such income"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "7A. (1) Income derived from the sale of centrifuged latex or cenex or latex based crepes (such as pale latex crepe) or brown crepes (such as estate brown"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "crepe, remilled crepe, smoked blanket crepe or flat bark crepe) or technically specified block rubbers manufactured or processed from field latex or coagulum"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "7B. (1) Income derived from the sale of coffee grown and cured by the seller in India shall be computed as if it were income derived from business, and"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "twenty-five per cent of such income shall be deemed to be income liable to tax."
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(1A) Income derived from the sale of coffee grown, cured, roasted and grounded by the seller in India, with or without mixing chicory or other flavouring"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "ingredients, shall be computed as if it were income derived from business, and forty per cent of such income shall be deemed to be income liable to tax."
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "8. (1) Income derived from the sale of tea grown and manufactured by the seller in India shall be computed as if it were income derived from business, and"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "forty per cent of such income shall be deemed to be income liable to tax."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "crop": "rubber",
+    "profit": 1000
+   },
+   "expected": 350,
+   "why": "Rule 7A: 35% of 1000"
+  },
+  {
+   "inputs": {
+    "crop": "rubber",
+    "profit": 1000000
+   },
+   "expected": 350000,
+   "why": "Rule 7A: 35% of 1000000"
+  },
+  {
+   "inputs": {
+    "crop": "rubber",
+    "profit": 2400000
+   },
+   "expected": 840000,
+   "why": "Rule 7A: 35% of 2400000"
+  },
+  {
+   "inputs": {
+    "crop": "coffee_cured",
+    "profit": 1000
+   },
+   "expected": 250,
+   "why": "Rule 7B(1): 25% of 1000"
+  },
+  {
+   "inputs": {
+    "crop": "coffee_cured",
+    "profit": 1000000
+   },
+   "expected": 250000,
+   "why": "Rule 7B(1): 25% of 1000000"
+  },
+  {
+   "inputs": {
+    "crop": "coffee_cured",
+    "profit": 2400000
+   },
+   "expected": 600000,
+   "why": "Rule 7B(1): 25% of 2400000"
+  },
+  {
+   "inputs": {
+    "crop": "coffee_roasted",
+    "profit": 1000000
+   },
+   "expected": 400000,
+   "why": "Rule 7B(1A): 40% of 1000000"
+  },
+  {
+   "inputs": {
+    "crop": "coffee_roasted",
+    "profit": 2400000
+   },
+   "expected": 960000,
+   "why": "Rule 7B(1A): 40% of 2400000"
+  },
+  {
+   "inputs": {
+    "crop": "tea",
+    "profit": 1000
+   },
+   "expected": 400,
+   "why": "Rule 8: 40% of 1000"
+  },
+  {
+   "inputs": {
+    "crop": "tea",
+    "profit": 1000000
+   },
+   "expected": 400000,
+   "why": "Rule 8: 40% of 1000000"
+  },
+  {
+   "inputs": {
+    "crop": "tea",
+    "profit": 2400000
+   },
+   "expected": 960000,
+   "why": "Rule 8: 40% of 2400000"
+  }
+ ],
+ "notes": [
+  "UNCLEAR ONLY FOR RUBBER SHEETS. Rule 7A lists centrifuged latex, cenex, latex based crepes, brown crepes and technically specified block rubbers. It does not name sheets, which the question includes. For the listed products 35% is certain and the rubber cases assume them. Plain sheets could instead be the ordinary process a grower uses to make the crop fit for market (section 2(1A)), with nothing taxed as business income, or fall under rule 7.",
+  "Tea, cured coffee and roasted coffee are clear.",
+  "The portal rules for ITR-3 (295 to 298) ask for \"minimum\" 35%, 25%, 40% and 40%, the same rates."
+ ]
+}

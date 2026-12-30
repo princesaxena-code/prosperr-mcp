@@ -20,7 +20,7 @@ def _texts():
         if name in NOT_SHOWN or name.startswith("app/filing/"):  # the return file exists for 2025-26 only
             continue
         tree = ast.parse(path.read_text())
-        code = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef)) and n.body and isinstance(n.body[0], ast.Expr)}
+        code = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and n.body and isinstance(n.body[0], ast.Expr)}
         for n in ast.walk(tree):
             if isinstance(n, ast.Constant) and isinstance(n.value, str) and " " in n.value.strip() and id(n) not in code:
                 yield f"{name}:{n.lineno}", n.value

@@ -1,0 +1,108 @@
+{
+ "id": "must_file_receipts",
+ "status": "clear",
+ "rule": "A person other than a company or firm must file a return if the turnover or gross receipts of the business exceed Rs 60 lakh, or the gross receipts of the profession exceed Rs 10 lakh. Exactly at the limit there is no duty.",
+ "quotes": [
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "163. (1) The conditions required to be fulfilled in a tax year for the purposes of furnishing return of income in respect of a person other than a company or firm\nreferred to in section 263(1)(a)(x), shall be the following:—"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(d)     if his total sales, turnover or gross receipts, as the case may be, in the business exceeds sixty lakh rupees; or"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(e)     if his total gross receipts in profession exceeds ten lakh rupees; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(x) a person, other than a company or firm, who during the tax year, fulfils\n            such conditions as may be prescribed;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "business",
+    "receipts": 5995000
+   },
+   "expected": false,
+   "why": "5,995,000 does not exceed the business limit of 6,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "receipts": 6000000
+   },
+   "expected": false,
+   "why": "6,000,000 does not exceed the business limit of 6,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "receipts": 6005000
+   },
+   "expected": true,
+   "why": "6,005,000 exceeds the business limit of 6,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "receipts": 15000000
+   },
+   "expected": true,
+   "why": "15,000,000 exceeds the business limit of 6,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "receipts": 1005000
+   },
+   "expected": false,
+   "why": "1,005,000 does not exceed the business limit of 6,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "receipts": 995000
+   },
+   "expected": false,
+   "why": "995,000 does not exceed the profession limit of 1,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "receipts": 1000000
+   },
+   "expected": false,
+   "why": "1,000,000 does not exceed the profession limit of 1,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "receipts": 1005000
+   },
+   "expected": true,
+   "why": "1,005,000 exceeds the profession limit of 1,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "receipts": 4500000
+   },
+   "expected": true,
+   "why": "4,500,000 exceeds the profession limit of 1,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "receipts": 6005000
+   },
+   "expected": true,
+   "why": "6,005,000 exceeds the profession limit of 1,000,000."
+  }
+ ],
+ "notes": [
+  "Rule 163 of the Income-tax Rules, 2026, made for section 263(1)(a)(x). Being taxed under section 58 makes no difference to it."
+ ]
+}

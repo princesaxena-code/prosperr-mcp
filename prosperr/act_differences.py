@@ -1,6 +1,6 @@
 """One warning where the department's portal works out another total than the Act gives. The result keeps the Act's figures.
 rule_checker/results/2025-26/FINDINGS.md has the passages."""
-from .common import RULES, to_date
+from .common import RULES, in_words, to_date
 from .models import CommonFacts
 
 ROUNDING = 10  # rupees
@@ -34,6 +34,9 @@ def _reasons(t: CommonFacts, ours: dict, portal: dict) -> list[str]:
         (any(pool.startswith("lottery") for taken in ours.get("losses_set_off_against", {}).values() for pool in taken),
          "Losses: a house or other-source loss was set against winnings. s.70 and 71 allow it, but the portal has no place for it and some read s.58(4) "
          "and 115BB against it"),
+        (ours["deductions_chapter_via"]["total_allowed"] > portal["deductions_chapter_via"]["total_allowed"],
+         "Deductions: the portal allows those on the profit of units (s.10AA, 80-IA to 80JJAA) only up to the business profit left after losses, but the Act "
+         "allows them up to the total income (Explanation to s.10AA(1); Supreme Court in Reliance Energy, 2021). It also refuses 80TTA to a non-resident, which s.80TTA does not"),
         *_interest_reasons(t, ours, portal)]
     return [text for applies, text in checks if applies]
 
@@ -42,8 +45,14 @@ def _has_gains_or_flat_rates(r: dict) -> bool:
     return bool(r.get("ltcg_112a_tax_free") or r.get("tax_at_special_rates"))
 
 
+def _presumptive(t: CommonFacts) -> bool:
+    p = getattr(t, "presumptive", None)
+    return bool(p and (p.businesses or p.professions))
+
+
 def _interest_reasons(t: CommonFacts, ours: dict, portal: dict) -> list[tuple[bool, str]]:
     september = next(q for q in RULES["advance_tax"]["instalments"] if "portal_counts_until" in q)
+    due = to_date(ours.get("due_date", RULES["due_date"]))
     first, last = to_date(september["pay_by"]), to_date(september["portal_counts_until"])
     more_234c, less_234c = (a > b for a, b in ((ours["interest_234C"], portal["interest_234C"]), (portal["interest_234C"], ours["interest_234C"])))
     dated = t.other_sources.dividend_by_period or getattr(t, "sales", None) or getattr(t.other_sources, "flat_rate_income", None)
@@ -52,7 +61,9 @@ def _interest_reasons(t: CommonFacts, ours: dict, portal: dict) -> list[tuple[bo
          "Interest u/s 234C: the September instalment was due by 15 Sep 2025, but the portal counts it until 20 Sep 2025"),
         (more_234c and bool(dated),
          "Interest u/s 234C: a gain, dividend or winnings late in the year counts from June unless all the tax on it was paid by 31 Mar 2026"),
+        (less_234c and _presumptive(t), "Interest u/s 234C: with income u/s 44AD or 44ADA, all advance tax is due once, by 15 March (s.211(1)(b)), "
+         "but the portal asks for the tax on the other income in four instalments"),
         (less_234c and bool(dated) and bool(ours.get("surcharge")),
          "Interest u/s 234C: on income that came before an instalment, the portal takes the surcharge rate of the whole year"),
-        (ours["interest_234A"] > portal["interest_234A"] and any(p.paid_on > to_date(RULES["due_date"]) for p in t.self_assessment_tax),
-         "Interest u/s 234A: tax paid after 31 Jul 2026 does not reduce it")]
+        (ours["interest_234A"] > portal["interest_234A"] and any(p.paid_on > due for p in t.self_assessment_tax),
+         f"Interest u/s 234A: tax paid after {in_words(due)} does not reduce it")]

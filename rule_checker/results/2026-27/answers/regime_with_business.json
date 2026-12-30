@@ -1,0 +1,130 @@
+{
+ "id": "regime_with_business",
+ "status": "unclear",
+ "rule": "Section 202 is the default. A person with business income leaves it by an option in the return, on or before its due date (31 August 2027 with no audit). The option then holds for later years without a repeat, and one in force under the 1961 Act counts as made under this Act. It can be withdrawn once, for a year other than the one it was made for; after that the person can never use it again, unless the business income ends.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) on or before the due date specified under section 263(1) for fur-\n                  nishing the returns of income for such tax year15;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) such option, once exercised, shall apply to subsequent tax years;\n            (iii) such option, once exercised, may be withdrawn only once for a tax\n                  year other than the tax year for which it was exercised; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(iv) after such withdrawal, the person shall never be eligible to exercise\n                 the option under this sub-section, except where such person ceases\n                 to have any income from business or profession"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(f) any election or declaration made, or option exercised, by an assessee\n              under any provision of the repealed Income-tax Act and in force imme-\n              diately before the commencement of this Act shall be deemed to have\n              been an election or declaration made, or option exercised, under the\n              corresponding provision of this Act;"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "136. The option to be exercised or withdrawn under the provisions specified in column B of the following Table, by a person specified in column C thereof,\nfor any tax year shall be in the return of income to be furnished under section 263(1) for such tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.           (i) Assessee having income Where the provi- 31st August.\n                     from profits and gains sions of section 172\n                     of business or profession do not apply.\n                     whose accounts are not"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "required to be audited\n              under this Act or under\n              any other law in force;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "chosen_in_earlier_year": false,
+    "given_up": "never",
+    "this_year": "chosen_in_time"
+   },
+   "expected": true,
+   "why": "First option, by 31 August 2027"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": false,
+    "given_up": "never",
+    "this_year": "chosen_late"
+   },
+   "expected": false,
+   "why": "Option after the due date does not count"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": false,
+    "given_up": "never",
+    "this_year": "nothing"
+   },
+   "expected": false,
+   "why": "No option: section 202 is the default"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "never",
+    "this_year": "nothing"
+   },
+   "expected": true,
+   "why": "The earlier option carries on (section 202(4)(a)(ii), section 536(2)(f))"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "never",
+    "this_year": "chosen_in_time"
+   },
+   "expected": true,
+   "why": "The option is already in force"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "never",
+    "this_year": "chosen_late"
+   },
+   "expected": true,
+   "why": "The option is already in force; a late repeat harms nothing"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "this_year",
+    "this_year": "nothing"
+   },
+   "expected": false,
+   "why": "Withdrawn for this year"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "earlier_year",
+    "this_year": "nothing"
+   },
+   "expected": false,
+   "why": "Withdrawn earlier, no option in force"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "earlier_year",
+    "this_year": "chosen_late"
+   },
+   "expected": false,
+   "why": "Withdrawn earlier, and late in any case"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "earlier_year",
+    "this_year": "chosen_in_time"
+   },
+   "expected": false,
+   "why": "After a withdrawal the person can never choose again while there is business income (see notes)"
+  }
+ ],
+ "notes": [
+  "Only one combination is doubtful: given_up = earlier_year with this_year = chosen_in_time. An earlier year's withdrawal was made under the 1961 Act (section 115BAC), whose text is not in the folder. Section 202(4)(a)(iv) bars a new option after 'such withdrawal', meaning one of an option under section 202, and section 536(2)(f) carries over only options still in force. Section 536(2)(a), (b) and (4) (effects of the old Act are kept) support the bar, so false is given as the better reading. A person should confirm it. All other combinations are clear."
+ ]
+}

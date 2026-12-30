@@ -29,10 +29,10 @@ function load(form) {
   }
   return { app, formulas, groups };
 }
-const forms = { itr1: load("itr1"), itr2: load("itr2") };
+const forms = {};
 
 function results({ form, filed, data, want, remembered = {}, fixed = [], only }) {
-  const { app, formulas, groups } = forms[form], known = new Map(), busy = new Set();
+  const { app, formulas, groups } = (forms[form] ??= load(form)), known = new Map(), busy = new Set();
   const calculates = (path) => formulas[generic(path)] && !fixed.includes(path) && (!only || (only.includes(path) && !(path in data)));
   const typed = (path) => {
     if (path in data) return data[path];

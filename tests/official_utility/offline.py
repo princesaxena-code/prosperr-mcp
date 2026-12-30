@@ -6,7 +6,8 @@ from pathlib import Path
 FORMULAS = Path(__file__).parent.parent.parent / "reference/cbdt/utilities/offline_1.2.5"
 LINES = ("234F", "234C", "234B", "234A")
 INTEREST = {form: [start + name for name in ("LateFilingFee234F", "IntrstPayUs234C", "IntrstPayUs234B", "IntrstPayUs234A")] for form, start in
-            (("itr1", "Total_Tax_Liability.Total_Int_fee."), ("itr2", "PartB_TTI.ComputationOfTaxLiability.IntrstPay."))}
+            (("itr1", "Total_Tax_Liability.Total_Int_fee."), ("itr2", "PartB_TTI.ComputationOfTaxLiability.IntrstPay."),
+             ("itr3", "PartB_TTI.ComputationOfTaxLiability.IntrstPay."), ("itr4", "Total_Tax_Liability.Computatin_of_Tax."))}
 PERIODS = ("Upto15Of6", "Upto15Of9", "Up16Of9To15Of12", "Up16Of12To15Of3", "Up16Of3To31Of3")
 
 
@@ -57,7 +58,7 @@ def run(cases: list) -> list[dict]:
 
 
 def interest(cases: list) -> list[dict]:
-    """{"234F": , "234C": , "234B": , "234A": } for each case of itr1() or itr2()."""
+    """{"234F": , "234C": , "234B": , "234A": } for each case of itr1() or itr2(), or an interest_case() of the other forms."""
     fields = [INTEREST[case["form"]] for case in cases]
     results = run([case | {"want": f, "only": f} for case, f in zip(cases, fields)])
     return [{line: u[field] for line, field in zip(LINES, f)} for u, f in zip(results, fields)]

@@ -1,6 +1,6 @@
 # Prosperr
 
-Computes ITR-1 and ITR-2 for the income of 2025-26 (AY 2026-27) and of 2026-27 (tax year 2026-27, Income-tax Act, 2025) under both regimes: original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. All tax maths is in `prosperr/`; the upload app in `app/` and `ui/` uses it.
+Computes ITR-1 to ITR-4 for the income of 2025-26 (AY 2026-27) and of 2026-27 (tax year 2026-27, Income-tax Act, 2025) under both regimes: original, belated, revised and updated (ITR-U) returns, and returns filed in reply to a notice or late with permission. All tax maths is in `prosperr/`; the upload app in `app/` and `ui/` uses it.
 
 - `prosperr/rules/`: slabs, limits and dates, one file for each year. `prosperr/years.py` picks the file by the input's `income_year`, and `prosperr/sections.py` gives the new Act's
   section numbers. `docs/tax_year_2026_27.md` says what changed, how it was checked and what is still open. The section numbers and dates below are those of 2025-26
@@ -14,6 +14,7 @@ Computes ITR-1 and ITR-2 for the income of 2025-26 (AY 2026-27) and of 2026-27 (
     `treaties.py` treaty rates, and `residence.py` residential status
   - `eligibility.py`, `income.py`, `deductions.py`, `tax.py`, `interest.py`, `instalments.py` (s.234C): one step of the computation each
   - `common.py`: rules file, rounding and dates; `basis.py`: by the Act, or as on the portal
+- `docs/itr3_itr4_scenarios.md`: what ITR-3 and ITR-4 cover, and how each was checked
 - `reference/`: the Act, Rules, Finance Acts and CBDT documents for ITR-1 to ITR-4; start with its README
 
 Setup: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`
@@ -22,6 +23,7 @@ Tests: `.venv/bin/python -m pytest`. They include a line-by-line match with the 
 utilities on invented taxpayers; `tests/official_utility/` explains how, and which parts of the utility cannot be read.
 `tests/test_offline_utility.py` does the same with the formulas of the department's offline utility (v1.2.5), which also show the slab tax, the
 80D limits and the order of loss set-off, and lists where it differs from the engine; it needs Node.
+`tests/test_offline_utility_business.py` does so for ITR-4 and `tests/test_offline_utility_itr3.py` for ITR-3, with interest and fees.
 `tests/test_interest_on_portal.py` compares interest and the late fee with the same formulas.
 `tests/test_consistency.py` checks relations between results, such as more income never meaning less tax. For a longer run of it:
 `ROUNDS=600 .venv/bin/python -m pytest tests/test_consistency.py`.
@@ -34,7 +36,8 @@ income: `docs/itr2_scenarios.md` lists all 43 scenarios, and where the engine an
 Chapter VI-A limits. The rules were checked against the Income-tax Act, the Finance Act 2026
 and the CBDT validation rules for ITR-1 (v1.0, 15 May 2026) and ITR-2; `sources` in the rules file gives the section for each.
 
-Entered as final eligible amounts: LTA and similar allowances, gratuity, leave encashment, section 89 relief.
+Entered as final eligible amounts: LTA and similar allowances, and the value of perquisites. Exempt gratuity, leave encashment, commuted pension and relief u/s 89 can be entered as final
+amounts too, or worked out from facts: `retirement.py`, `arrears.py`, and `prepare.py` for rent, interest before completion and large employer contributions.
 
 Revised returns (s.139(5)): until 31 Mar 2027, with the s.234-I fee after 31 Dec 2026. Updated returns (s.139(8A), 140B):
 until 31 Mar 2031, with 25% to 70% additional tax. ITR-U keeps the regime of the earlier return. A revised return

@@ -1,0 +1,89 @@
+{
+ "id": "business_due_dates",
+ "status": "clear",
+ "rule": "Section 139(1) Explanation 2, as replaced with effect from 1-3-2026 and so in force for this return: 30 November if section 92E applies; 31 October if the accounts, or those of the firm in which the person is a partner, must be audited; 31 August if there is business income without audit, or the person is a partner of a firm without audit; 31 July for anyone else. Circular 07/2026 moves the audit group (serial number 2) from 31-10-2026 to 21-11-2026 and nothing else. An old business loss brought forward is not income from business of this year, so 31 July applies.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "1.     Assessee, including the partners of the firm or the spouse of such partner (if section 5A applies to such      Where the provisions of         30th"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) Assessee (other than a company) whose accounts are required to be audited under this Act or section 92E do not apply.                October."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "3.           (i) Assessee having income from profits and gains of business or profession whose accounts are not Where the provisions of               31st August."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) partner of a firm whose accounts are not required to be audited under this Act or under any other"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": " 4.     Any other assessee.                                                                                                                            31st July.]"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "54. Sub. by Act No. 4 of 2026, w.e.f. 1-3-2026."
+  },
+  {
+   "file": "notifications/due_date_audit_cases_circular_07_2026.txt",
+   "text": "Year 2026-27 (Previous Year 2025-26) for the persons referred in sl.no.2 of the table below"
+  },
+  {
+   "file": "notifications/due_date_audit_cases_circular_07_2026.txt",
+   "text": "Explanation 2 to sub-section (1) of section 139 of the Act, from 31.10.2026 to 21.11.2026."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "who": "small_shop"
+   },
+   "expected": "2026-08-31",
+   "why": "Serial 3(i): business, no audit"
+  },
+  {
+   "inputs": {
+    "who": "audited_shop"
+   },
+   "expected": "2026-11-21",
+   "why": "Serial 2(ii): 31 October, moved by Circular 07/2026"
+  },
+  {
+   "inputs": {
+    "who": "partner_of_audited_firm"
+   },
+   "expected": "2026-11-21",
+   "why": "Serial 2(iii): 31 October, moved by Circular 07/2026"
+  },
+  {
+   "inputs": {
+    "who": "partner_of_unaudited_firm"
+   },
+   "expected": "2026-08-31",
+   "why": "Serial 3(ii)"
+  },
+  {
+   "inputs": {
+    "who": "shop_with_report_on_dealings_abroad"
+   },
+   "expected": "2026-11-30",
+   "why": "Serial 1: section 92E applies; the circular covers serial 2 only"
+  },
+  {
+   "inputs": {
+    "who": "salary_only_with_old_business_loss"
+   },
+   "expected": "2026-07-31",
+   "why": "Serial 4: no income from business this year, no audit"
+  }
+ ],
+ "notes": [
+  "None of the dates falls on a Sunday: 31-7-2026 is a Friday, 31-8-2026 and 30-11-2026 are Mondays, 21-11-2026 is a Saturday.",
+  "Only six cases are possible, one for each person named.",
+  "Before 1-3-2026 the Explanation gave 31 July to a shop without audit and to a partner of a firm without audit; last year's version would give 2026-07-31 for them.",
+  "The portal's ITR-3 rules 26 and 27 speak of 31 October and 30 November and do not know the circular's date."
+ ]
+}

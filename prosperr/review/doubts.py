@@ -104,6 +104,11 @@ def _receipts(case: Case) -> int | None:
     total = sum(s.gross_salary for s in t.salaries) + sum(h.annual_rent + h.arrears_of_rent_received for h in t.house_properties)
     o = t.other_sources
     total += o.savings_interest + o.deposit_interest + o.dividend + o.family_pension + o.other
+    if case.is_itr3:
+        return None
+    if case.is_itr4:
+        p = t.presumptive
+        return total + t.ltcg_112a + sum(b.turnover for b in p.businesses) + sum(x.receipts for x in p.professions) if not p.goods_carriages else None
     if not case.is_itr2:
         return total + t.ltcg_112a
     if t.income_of_others or t.pass_through or t.spouse_income_5a or t.tds_details or t.startup_shares.earlier_tax_now_due:

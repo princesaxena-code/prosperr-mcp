@@ -1,0 +1,109 @@
+{
+ "id": "partners_pay",
+ "status": "clear",
+ "rule": "The deduction is the pay, up to a limit: on the first Rs 6,00,000 of book profit, the higher of Rs 3,00,000 and 90% of it; plus 60% of the book profit above Rs 6,00,000. So Rs 3,00,000 is the least limit, even if the book profit is smaller.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(iii) on the aggregate remuneration to all working partners as author-\n               ised by the partnership deed, exceeding the amount computed as"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(A) on the first ` 600000 of the book profit or in case of a loss,\n                   ` 300000 or at the rate of 90% of the book profit, whichever\n                   is higher;\n               (B) on the balance of the book profit, at the rate of 60%; or"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "book_profit": 13000,
+    "pay": 300000
+   },
+   "expected": 300000,
+   "why": "Limit: higher of 300000 and 90% of 13000 (11700), plus 60% of 0 = 300000; pay 300000; the lower counts"
+  },
+  {
+   "inputs": {
+    "book_profit": 100000,
+    "pay": 250000
+   },
+   "expected": 250000,
+   "why": "Limit: higher of 300000 and 90% of 100000 (90000), plus 60% of 0 = 300000; pay 250000; the lower counts"
+  },
+  {
+   "inputs": {
+    "book_profit": 333000,
+    "pay": 320000
+   },
+   "expected": 300000,
+   "why": "Limit: higher of 300000 and 90% of 333000 (299700), plus 60% of 0 = 300000; pay 320000; the lower counts"
+  },
+  {
+   "inputs": {
+    "book_profit": 334000,
+    "pay": 320000
+   },
+   "expected": 300600,
+   "why": "Limit: higher of 300000 and 90% of 334000 (300600), plus 60% of 0 = 300600; pay 320000; the lower counts"
+  },
+  {
+   "inputs": {
+    "book_profit": 340000,
+    "pay": 400000
+   },
+   "expected": 306000,
+   "why": "Limit: higher of 300000 and 90% of 340000 (306000), plus 60% of 0 = 306000; pay 400000; the lower counts"
+  },
+  {
+   "inputs": {
+    "book_profit": 600000,
+    "pay": 600000
+   },
+   "expected": 540000,
+   "why": "Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 0 = 540000; pay 600000; the lower counts"
+  },
+  {
+   "inputs": {
+    "book_profit": 610000,
+    "pay": 600000
+   },
+   "expected": 546000,
+   "why": "Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 10000 = 546000; pay 600000; the lower counts"
+  },
+  {
+   "inputs": {
+    "book_profit": 1000000,
+    "pay": 770000
+   },
+   "expected": 770000,
+   "why": "Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 400000 = 780000; pay 770000; the lower counts"
+  },
+  {
+   "inputs": {
+    "book_profit": 1000000,
+    "pay": 780000
+   },
+   "expected": 780000,
+   "why": "Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 400000 = 780000; pay 780000; the lower counts"
+  },
+  {
+   "inputs": {
+    "book_profit": 1000000,
+    "pay": 790000
+   },
+   "expected": 780000,
+   "why": "Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 400000 = 780000; pay 790000; the lower counts"
+  },
+  {
+   "inputs": {
+    "book_profit": 4000000,
+    "pay": 3000000
+   },
+   "expected": 2580000,
+   "why": "Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 3400000 = 2580000; pay 3000000; the lower counts"
+  }
+ ],
+ "notes": [
+  "Partner's pay above the book profit but within Rs 3,00,000 is allowed by the text, and leaves a loss.",
+  "The firm is taken not to use section 58."
+ ]
+}

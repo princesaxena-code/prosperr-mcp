@@ -1,0 +1,137 @@
+{
+ "id": "new_staff",
+ "status": "clear",
+ "rule": "Section 80JJAA: 30% of the additional employee cost, in each of three assessment years starting with the year the staff joined, only for a person to whom section 44AB applies. Section 115BAC(2) leaves this deduction available in the new regime, so the regime makes no difference.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80JJAA. (1) Where the gross total income of an assessee to whom section 44AB applies, includes any profits and gains derived from business, there shall,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "subject to the conditions specified in sub-section (2), be allowed a deduction of an amount equal to thirty per cent of additional employee cost incurred in"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "the course of such business in the previous year, for three assessment years including the assessment year relevant to the previous year in which such"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "section 35AD or section 35CCC or under any of the provisions of Chapter VI-A other than the provisions of sub-section (2) of section 80CCD or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "sub-section (2) of section 80CCH or section 80JJAA;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "no such deduction shall be allowed to him unless he furnishes a return of his income for such assessment year on or before the due date specified under sub-"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 1000000,
+    "year_number": 1,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "30% of 1000000, year 1 of 3"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 1000000,
+    "year_number": 2,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "30% of 1000000, year 2 of 3"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 1000000,
+    "year_number": 3,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "30% of 1000000, year 3 of 3"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 1000000,
+    "year_number": 1,
+    "accounts_audited": false
+   },
+   "expected": 0,
+   "why": "Section 44AB does not apply, so no deduction"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 1000000,
+    "year_number": 1,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "30% of 1000000, year 1 of 3"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 1000000,
+    "year_number": 2,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "30% of 1000000, year 2 of 3"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 1000000,
+    "year_number": 3,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "30% of 1000000, year 3 of 3"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 1000000,
+    "year_number": 3,
+    "accounts_audited": false
+   },
+   "expected": 0,
+   "why": "Section 44AB does not apply, so no deduction"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 2400000,
+    "year_number": 1,
+    "accounts_audited": true
+   },
+   "expected": 720000,
+   "why": "30% of 2400000, year 1 of 3"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 0,
+    "year_number": 1,
+    "accounts_audited": true
+   },
+   "expected": 0,
+   "why": "30% of 0, year 1 of 3"
+  }
+ ],
+ "notes": [
+  "I assume the return is filed by the due date (section 80AC requires it; the question names only the report) and that the income is large enough for the deduction.",
+  "accounts_audited is taken as the position of this year."
+ ]
+}

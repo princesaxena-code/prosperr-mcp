@@ -1,0 +1,145 @@
+{
+ "id": "regime_with_business",
+ "status": "clear",
+ "rule": "The new regime applies by default. A person with business income leaves it by Form 10-IEA filed on or before the due date of section 139(1). Once made, the option runs on to later years with nothing more to file. It can be withdrawn once, for a year other than the one in which it was made; after that the person can never opt out again while there is business income. So the old regime is open if (a) an earlier option is still running, or (b) no option was made before and one is made in time this year. It is closed if the option was withdrawn for this or an earlier year, or if the first option is late or missing.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) on or before the due date specified under sub-section (1) of section 139 for furnishing the return of income for such assessment year, in case of a"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "person having income from business or profession, and such option once exercised shall apply to subsequent assessment years; or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "it was exercised and thereafter, the person shall never be eligible to exercise the option under this sub-section, except where such person ceases to have any"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that the option under clause (i), once exercised for any previous year can be withdrawn only once for a previous year other than the year in which"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(a) in Form No. 10-IEA on or before the due date specified under sub-section (1) of section 139 for furnishing the return of income for such assessment"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(2) The withdrawal of option under the proviso to sub-section (6) of section 115BAC shall also be in Form No. 10-IEA."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "chosen_in_earlier_year": false,
+    "given_up": "never",
+    "this_year": "nothing"
+   },
+   "expected": false,
+   "why": "New regime by default"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": false,
+    "given_up": "never",
+    "this_year": "chosen_in_time"
+   },
+   "expected": true,
+   "why": "First option, in time"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": false,
+    "given_up": "never",
+    "this_year": "chosen_late"
+   },
+   "expected": false,
+   "why": "First option made after the due date is not valid"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "never",
+    "this_year": "nothing"
+   },
+   "expected": true,
+   "why": "Earlier option still applies"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "never",
+    "this_year": "chosen_in_time"
+   },
+   "expected": true,
+   "why": "Earlier option still applies; the new form adds nothing"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "never",
+    "this_year": "chosen_late"
+   },
+   "expected": true,
+   "why": "Earlier option still applies; the late form does not matter"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "earlier_year",
+    "this_year": "nothing"
+   },
+   "expected": false,
+   "why": "Withdrawn earlier"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "earlier_year",
+    "this_year": "chosen_in_time"
+   },
+   "expected": false,
+   "why": "Withdrawn once, never eligible again while in business"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "earlier_year",
+    "this_year": "chosen_late"
+   },
+   "expected": false,
+   "why": "Withdrawn once, and late as well"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "this_year",
+    "this_year": "nothing"
+   },
+   "expected": false,
+   "why": "Withdrawn for this year, new regime applies"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "this_year",
+    "this_year": "chosen_in_time"
+   },
+   "expected": false,
+   "why": "After withdrawal the person cannot opt out again"
+  },
+  {
+   "inputs": {
+    "chosen_in_earlier_year": true,
+    "given_up": "this_year",
+    "this_year": "chosen_late"
+   },
+   "expected": false,
+   "why": "After withdrawal the person cannot opt out again"
+  }
+ ],
+ "notes": [
+  "The option of section 115BAC(6) began with assessment year 2024-25, so \"earlier year\" means 2024-25 or 2025-26. The earlier option of sub-section (5) was the reverse one, to enter the new regime, and is not counted.",
+  "A withdrawal and a new option for the same year is an odd combination; it is read as closed because the bar applies once the option is withdrawn."
+ ]
+}

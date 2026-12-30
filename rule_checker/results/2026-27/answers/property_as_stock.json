@@ -1,0 +1,100 @@
+{
+ "id": "property_as_stock",
+ "status": "clear",
+ "rule": "For land or a building held as stock, if the price is less than the stamp duty value, that value is the sale price. But if the stamp duty value is not above 110% of the price, the price counts. A price above the stamp duty value always counts.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The provisions of sub-section (1) shall not apply if the stamp duty value does not\nexceed 110% of the consideration received or accrued and in such a case, the con-\nsideration received or accrued shall be deemed to be the full value of consideration."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "less than the stamp duty value, then such stamp duty value for computing profits\nand gains from transfer of such asset shall be deemed to be the full value of con-\nsideration."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "price": 5000000,
+    "stamp_value": 5499000
+   },
+   "expected": 5000000,
+   "why": "110% of price = 5500000; stamp value 5499000 is not above it: price"
+  },
+  {
+   "inputs": {
+    "price": 5000000,
+    "stamp_value": 5500000
+   },
+   "expected": 5000000,
+   "why": "110% of price = 5500000; stamp value 5500000 is not above it: price"
+  },
+  {
+   "inputs": {
+    "price": 5000000,
+    "stamp_value": 5505000
+   },
+   "expected": 5505000,
+   "why": "110% of price = 5500000; stamp value 5505000 is above it: stamp value"
+  },
+  {
+   "inputs": {
+    "price": 5000000,
+    "stamp_value": 6000000
+   },
+   "expected": 6000000,
+   "why": "110% of price = 5500000; stamp value 6000000 is above it: stamp value"
+  },
+  {
+   "inputs": {
+    "price": 5000000,
+    "stamp_value": 5000000
+   },
+   "expected": 5000000,
+   "why": "110% of price = 5500000; stamp value 5000000 is not above it: price"
+  },
+  {
+   "inputs": {
+    "price": 5000000,
+    "stamp_value": 4500000
+   },
+   "expected": 5000000,
+   "why": "110% of price = 5500000; stamp value 4500000 is not above it: price"
+  },
+  {
+   "inputs": {
+    "price": 5000000,
+    "stamp_value": 5250000
+   },
+   "expected": 5000000,
+   "why": "110% of price = 5500000; stamp value 5250000 is not above it: price"
+  },
+  {
+   "inputs": {
+    "price": 10000000,
+    "stamp_value": 11000000
+   },
+   "expected": 10000000,
+   "why": "110% of price = 11000000; stamp value 11000000 is not above it: price"
+  },
+  {
+   "inputs": {
+    "price": 10000000,
+    "stamp_value": 11010000
+   },
+   "expected": 11010000,
+   "why": "110% of price = 11000000; stamp value 11010000 is above it: stamp value"
+  },
+  {
+   "inputs": {
+    "price": 3000000,
+    "stamp_value": 9000000
+   },
+   "expected": 9000000,
+   "why": "110% of price = 3300000; stamp value 9000000 is above it: stamp value"
+  }
+ ],
+ "notes": [
+  "The value on the day of the agreement and of the sale is the same here, so section 53(3) and (4) change nothing."
+ ]
+}

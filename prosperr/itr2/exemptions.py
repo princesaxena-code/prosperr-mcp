@@ -12,8 +12,23 @@ def add_months(d: date, months: int) -> date:
     return date(y, m + 1, min(d.day, calendar.monthrange(y, m + 1)[1]))
 
 
+INDUSTRIAL = {"54D": "acquired_by_law", "54G": "moved_from_city", "54GA": "moved_to_sez"}  # any gain, also on assets with depreciation
+
+
+def _why_not_industrial(s: Sale, x: Reinvestment) -> str | None:
+    """s.54D: bought in the three years after. s.54G and 54GA: from a year before to three years after."""
+    if s.industrial_undertaking != INDUSTRIAL[x.section]:
+        return "the sale is not marked in industrial_undertaking as one of this section"
+    first = s.sold_on if x.section == "54D" else add_months(s.sold_on, -12)
+    if x.bought_on and not first <= x.bought_on <= add_months(s.sold_on, 36):
+        return "the new asset was not bought within the time allowed"
+    return None
+
+
 def _why_not(s: Sale, x: Reinvestment, gain: int, long_term: bool) -> str | None:
     """The first condition of the section that is not met."""
+    if x.section in INDUSTRIAL:
+        return _why_not_industrial(s, x)
     land = s.kind == "land_or_building"
     if x.section != "54B" and not long_term:
         return "the asset sold was not held long enough"

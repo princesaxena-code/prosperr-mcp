@@ -1,7 +1,7 @@
 # What the rule check of 2026-27 found
 
 `REPORT.md` lists every case. This page is about the points where the law-reading agents and our engine differed, or where the Act is not clear. The passages were read again by hand on 29 Dec 2026.
-The agents opened nothing of the project. 74 of the 75 questions were asked: Schedule AL rests on the portal's validation rules, which are not out.
+The agents opened nothing of the project. On the rules of ITR-1 and ITR-2, 74 of the 75 questions were asked: Schedule AL rests on the portal's validation rules, which are not out.
 
 ## Mistakes of ours, now corrected
 
@@ -24,6 +24,20 @@ The first three showed in the agents' cases, the other two in their notes.
 | Royalty deductions in a return of August 2027, 1 case | In time, as professional income | Late, as income from other sources, which is all that ITR-2 can have | As in 2025-26 |
 | Updated return after 36 months in reply to a notice, 1 case | Barred, taking it that a show-cause notice came first | 80%, as the case does not mention one | The same rule: the engine refuses once `notice_148a_after_36_months` is given |
 
+## Business rules (ITR-3 and ITR-4), checked on 30 Dec 2026
+
+27 rules, 285 cases. 9 differ:
+
+| Rule | Agent | Ours | Why |
+|---|---|---|---|
+| Depreciation against interest, rent and gains, 4 cases | Not allowed: s.33(11) says "available profits and gains". Marked doubtful | Allowed, with a warning | The 1961 Act had nearly the same words and allowed it. **Ask a chartered accountant** |
+| Audit with a profit of 60%, 3 cases | None: s.63(2) lifts it for a profit "as per section 58(2)". Marked unclear | Needed, if the profit is from the books | A person who declares under s.58 has no audit in the engine either. The result now points to that |
+| Pay of partners, 2 cases | Up to Rs 3,00,000 | Not more than the income | As in 2025-26 |
+
+**Not checked by the agent this year:** zone units (s.144), and power, food processing and zone developers (s.80-IA, 80-IB, 80-IAB). The new Act sends the reader to
+the 1961 Act for these, which was not in the folder. The same rules matched in 2025-26, but for the case of a zone unit begun in 2020-21.
+Going back to the old regime after giving it up under the 1961 Act is unclear in the new Act; the engine and the agent both refuse it.
+
 ## Ask a chartered accountant
 
 The Act can be read in two ways here, and the agents marked it so. The engine takes the first reading.
@@ -41,7 +55,8 @@ The Act can be read in two ways here, and the agents marked it so. The engine ta
 
 ## Planted mistakes
 
-112 of 114 were noticed. The two that were not:
+139 of 143 were noticed. The four that were not:
 
 - Two new houses for a gain above Rs 2 crore: the agent made no such case, as the Act gives no single figure. `tests/test_itr2_gains.py` covers our reading.
 - Losses against winnings: the agent reads the law the other way, so its cases already differ. `tests/test_next_year_limits.py` covers our reading.
+- Food processing units and zone units, one mistake each: no cases this year, see above. Both were noticed in 2025-26.

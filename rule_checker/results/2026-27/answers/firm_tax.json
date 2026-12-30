@@ -1,0 +1,110 @@
+{
+ "id": "firm_tax",
+ "status": "clear",
+ "rule": "A firm pays 30% on the whole of its total income, with no exempt slab, plus health and education cess of 4%. The surcharge of 12% starts only above Rs 1 crore. The tax payable is rounded to the nearest Rs 10, paise dropped, a last figure of five or more going up.",
+ "quotes": [
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Paragraph C\n          In the case of every firm,—\n                                    Rate of income-tax\n      On the whole of the total income                          30%."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "(15) The amount of income-tax as specified in sub-sections (1) to (5) and as"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "the manner provided therein, shall be further increased by an additional surcharge,\n for the purposes of the Union, to be called the “Health and Education Cess on\n income-tax”, calculated at the rate of 4% of such income-tax and surcharge so as"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "4.      Every firm or          Where the total income exceeds ₹ 10000000, at\n          local authority.       the rate of 12%."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "516.\t\t\tThe amount of total income computed or any amount payable or refundable\n\t\t\t\t\t\t\tunder this Act, shall be rounded off to the nearest multiple of ` 10 ignoring\nany part of a rupee consisting of paise and thereafter if such amount is not a multiple\nof ten, then—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) such amount shall be increased to the next higher amount which is a\n           multiple of ten, if the last figure in that amount is five or more; or\n       (b) such amount shall be reduced to the next lower amount which is a mul-\n           tiple of ten, if the last figure is less than five,"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "3. (1) Subject to the provisions of sub-sections (2), (3), (4) and (5), for the tax       Income-tax\n year commencing on the 1st day of April, 2026, income-tax shall be charged under                under Act 30 of\n                                                                                                 2025."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "total_income": 1200000
+   },
+   "expected": 374400,
+   "why": "1,200,000 x 30% = 360,000; with 4% cess 374,400.00; to the nearest 10 = 374,400."
+  },
+  {
+   "inputs": {
+    "total_income": 1200010
+   },
+   "expected": 374400,
+   "why": "1,200,010 x 30% = 360,003; with 4% cess 374,403.12; to the nearest 10 = 374,400."
+  },
+  {
+   "inputs": {
+    "total_income": 1234560
+   },
+   "expected": 385180,
+   "why": "1,234,560 x 30% = 370,368; with 4% cess 385,182.72; to the nearest 10 = 385,180."
+  },
+  {
+   "inputs": {
+    "total_income": 1234570
+   },
+   "expected": 385190,
+   "why": "1,234,570 x 30% = 370,371; with 4% cess 385,185.84; to the nearest 10 = 385,190."
+  },
+  {
+   "inputs": {
+    "total_income": 1600000
+   },
+   "expected": 499200,
+   "why": "1,600,000 x 30% = 480,000; with 4% cess 499,200.00; to the nearest 10 = 499,200."
+  },
+  {
+   "inputs": {
+    "total_income": 2400000
+   },
+   "expected": 748800,
+   "why": "2,400,000 x 30% = 720,000; with 4% cess 748,800.00; to the nearest 10 = 748,800."
+  },
+  {
+   "inputs": {
+    "total_income": 2500050
+   },
+   "expected": 780020,
+   "why": "2,500,050 x 30% = 750,015; with 4% cess 780,015.60; to the nearest 10 = 780,020."
+  },
+  {
+   "inputs": {
+    "total_income": 3000000
+   },
+   "expected": 936000,
+   "why": "3,000,000 x 30% = 900,000; with 4% cess 936,000.00; to the nearest 10 = 936,000."
+  },
+  {
+   "inputs": {
+    "total_income": 4999990
+   },
+   "expected": 1560000,
+   "why": "4,999,990 x 30% = 1,499,997; with 4% cess 1,559,996.88; to the nearest 10 = 1,560,000."
+  },
+  {
+   "inputs": {
+    "total_income": 5000000
+   },
+   "expected": 1560000,
+   "why": "5,000,000 x 30% = 1,500,000; with 4% cess 1,560,000.00; to the nearest 10 = 1,560,000."
+  }
+ ],
+ "notes": [
+  "Part I-B of the First Schedule to the Finance Act, 2026 is the one for tax year 2026-27 (section 3). The rounding is done once, on the total of tax and cess."
+ ]
+}

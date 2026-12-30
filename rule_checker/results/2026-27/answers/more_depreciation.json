@@ -1,0 +1,127 @@
+{
+ "id": "more_depreciation",
+ "status": "clear",
+ "rule": "Ordinary depreciation is 15% of the cost, or 7.5% if the machine was used for less than 180 days. A manufacturer who opted out of section 202 also gets additional depreciation of 20% of the actual cost, or 10% this year if used for less than 180 days (the other 10% next year). Under section 202 there is no additional depreciation. Both are worked on the full cost.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(4) The deduction under this section shall be restricted to 50% of the prescribed\nrate, if such asset, being asset referred to in sub-sections (2) and (3) is—\n        (a) acquired by the assessee during the tax year; and\n        (b) put to use for the purposes of business or profession for less than one\n            hundred and eighty days in that tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(8) In addition to deduction under sub-section (3), additional deduction in respect\nof depreciation for any new machinery or plant shall be allowed, when—\n       (a) the assessee is engaged in the business of manufacture or production"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(9) The additional deduction in respect of depreciation referred to in sub-section\n(8) shall be—\n       (a) 20% of the actual cost of the new machinery or plant in the tax year when\n           it is acquired and put to use, subject to the provisions of clause (b); or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) 10% of the actual cost, if the new machinery or plant is acquired and\n           put to use for less than one hundred and eighty days in the relevant tax\n           year, and 10% of the actual cost shall be allowed in the immediately\n           succeeding tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(vi) section 33(8);\n             (vii) section 48;"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "1.           Machinery and plant other than those covered by sub-items (2), (3) and (8) below:                                      15"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 1000000,
+    "put_to_use_on": "2026-04-01"
+   },
+   "expected": 350000,
+   "why": "15% + 20% = 35%."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 1000000,
+    "put_to_use_on": "2026-10-02"
+   },
+   "expected": 350000,
+   "why": "181 days: 15% + 20%."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 1000000,
+    "put_to_use_on": "2026-10-03"
+   },
+   "expected": 350000,
+   "why": "180 days with both days counted, not less than 180: 15% + 20%."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 1000000,
+    "put_to_use_on": "2026-10-04"
+   },
+   "expected": 175000,
+   "why": "179 days: 7.5% + 10%. The other 10% comes next year."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 2400000,
+    "put_to_use_on": "2027-03-31"
+   },
+   "expected": 420000,
+   "why": "1 day: 1,80,000 + 2,40,000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "cost": 1000000,
+    "put_to_use_on": "2026-04-01"
+   },
+   "expected": 150000,
+   "why": "Section 33(8) is shut out under section 202: 15% only."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "cost": 1000000,
+    "put_to_use_on": "2026-10-03"
+   },
+   "expected": 150000,
+   "why": "180 days: 15% only."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "cost": 1000000,
+    "put_to_use_on": "2026-10-04"
+   },
+   "expected": 75000,
+   "why": "179 days: 7.5% only."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "cost": 2400000,
+    "put_to_use_on": "2027-03-31"
+   },
+   "expected": 180000,
+   "why": "1 day: 7.5% of 24,00,000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 3456000,
+    "put_to_use_on": "2026-08-15"
+   },
+   "expected": 1209600,
+   "why": "35% of 34,56,000 = 5,18,400 + 6,91,200."
+  }
+ ],
+ "notes": [
+  "The day of putting to use is counted, so 3 October 2026 gives 180 days.",
+  "Depreciation is allowed in the year only as far as there are profits (section 33(11)); the cases assume enough profit."
+ ]
+}

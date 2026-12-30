@@ -17,15 +17,17 @@ class MinimumTax(NamedTuple):
         return self.before_cess + percent_of(self.before_cess, RULES["cess_percent"])
 
 
-def minimum_tax(total_income: int, royalty_deduction: int, regime: str, whoever: bool = False) -> MinimumTax:
-    """s.115JC and 115JEE: only if a royalty deduction was claimed and adjusted income is above Rs 20 lakh. Old regime only.
-    `whoever` leaves these conditions out, for `room_for_credit`: from April 2026 the regime too (s.206(2)(i) of the new Act). As in Schedule AMT, the rate applies to the income before rounding, and the surcharge limits to the rounded income."""
+def minimum_tax(total_income: int, royalty_deduction: int, regime: str, whoever: bool = False, at_lower_rate: int = 0) -> MinimumTax:
+    """s.115JC and 115JEE: only if a deduction that it adds back (`royalty_deduction`) was claimed and adjusted income is above Rs 20 lakh. Old regime only.
+    `whoever` leaves these conditions out, for `room_for_credit`: from April 2026 the regime too (s.206(2)(i) of the new Act). As in Schedule AMT, the rate applies to the income before rounding, and the surcharge limits to the rounded income.
+    `at_lower_rate` is income of a unit in an International Financial Services Centre (s.115JC(4)(i))."""
     r, income = RULES["minimum_tax"], total_income + royalty_deduction
     if regime == "new" and not (whoever and r["credit_in_new_regime"]) or not whoever and (not royalty_deduction or income <= r["income_limit"]):
         return MinimumTax(income, 0)
 
     def tax_on(amount: int) -> int:
-        return rupees(amount * Fraction(str(r["percent"])) / 100)
+        lower = Fraction(min(at_lower_rate, income) * amount, income or 1)
+        return rupees(((amount - lower) * Fraction(str(r["percent"])) + lower * r["ifsc_percent"]) / 100)
     # FA 2026 s.2(4) table row 1 and s.2(5): the surcharge rates and relief of the old regime, on adjusted income.
     rates = [(0, 0), *RULES["old"]["surcharge"]]
     step = max(i for i, (floor, _) in enumerate(rates) if round10(income) > floor or not i)
@@ -37,10 +39,10 @@ def minimum_tax(total_income: int, royalty_deduction: int, regime: str, whoever:
     return MinimumTax(income, due)
 
 
-def room_for_credit(tax_with_cess, total_income: int, royalty_deduction: int, regime: str):
+def room_for_credit(tax_with_cess, total_income: int, royalty_deduction: int, regime: str, at_lower_rate: int = 0):
     """How much earlier credit can be used: normal tax less minimum tax (s.115JD(5)), even if no royalty is claimed now or income is up to
     Rs 20 lakh (s.115JEE(3)). The portal takes the minimum tax as nil then."""
-    return max(0, tax_with_cess - minimum_tax(total_income, royalty_deduction, regime, whoever=not on_portal()).tax)
+    return max(0, tax_with_cess - minimum_tax(total_income, royalty_deduction, regime, whoever=not on_portal(), at_lower_rate=at_lower_rate).tax)
 
 
 def use_credits(t: Itr2Taxpayer, room, warnings: list) -> tuple[int, dict[str, int]]:

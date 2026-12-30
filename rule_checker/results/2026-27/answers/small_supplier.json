@@ -1,0 +1,113 @@
+{
+ "id": "small_supplier",
+ "status": "clear",
+ "rule": "An amount payable to a micro or small enterprise beyond the MSMED Act's time limit is deductible only in the year it is actually paid. If it is paid within the limit, the ordinary rule applies and it is deductible this year, even when the payment falls after 31 March. If paid late, it is deductible this year only when paid by 31 March 2027. The extra time up to the due date of the return is not given for these suppliers.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) In case the amounts specified in sub-section (2), except the sum referred to in\nclause (g) thereof, are paid after the end of the tax year in which the liability was\nincurred, but on or before the due date of filing of return of income under section\n263(1) for such tax year, the deduction towards such sum shall be allowed in such\ntax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "computing the income chargeable under section 26 only in the tax year in which\nsuch sums are actually paid irrespective of"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(g) amount payable by the assessee to a micro or small enterprise beyond\n           the time limit specified in section 15 of the Micro, Small and Medium\n           Enterprises Development Act, 2006 (27 of 2006)."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-08-10",
+    "paid_on": "2026-08-10"
+   },
+   "expected": true,
+   "why": "Paid on the last day: within the limit"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-08-10",
+    "paid_on": "2026-08-09"
+   },
+   "expected": true,
+   "why": "Paid within the limit"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-08-10",
+    "paid_on": "2026-08-11"
+   },
+   "expected": true,
+   "why": "Late, but paid in this year"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-08-10",
+    "paid_on": "2027-03-31"
+   },
+   "expected": true,
+   "why": "Late, but paid on the last day of this year"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-08-10",
+    "paid_on": "2027-04-01"
+   },
+   "expected": false,
+   "why": "Late and paid in the next year: deductible then"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-08-10",
+    "paid_on": "2027-08-20"
+   },
+   "expected": false,
+   "why": "Paid before the return, but section 37(3) leaves out small suppliers"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-08-10",
+    "paid_on": null
+   },
+   "expected": false,
+   "why": "Late and unpaid"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2027-04-30",
+    "paid_on": "2027-04-30"
+   },
+   "expected": true,
+   "why": "Paid next year but within the limit: section 37(2)(g) does not apply"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2027-04-30",
+    "paid_on": "2027-05-01"
+   },
+   "expected": false,
+   "why": "Paid beyond the limit, in the next year"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2027-04-30",
+    "paid_on": null
+   },
+   "expected": false,
+   "why": "Unpaid beyond the limit"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2027-03-31",
+    "paid_on": "2027-04-01"
+   },
+   "expected": false,
+   "why": "One day late, in the next year"
+  }
+ ],
+ "notes": [
+  "When the last day falls after 31 March 2027 the text does not say outright whether lateness is judged at the year end or at payment. It is read as: beyond the limit if not paid by the last day. This decides the cases with a last day in April 2027.",
+  "The MSMED Act is not in the folder; its last day is an input."
+ ]
+}

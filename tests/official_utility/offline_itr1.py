@@ -56,7 +56,8 @@ def _other_sources(o, old: bool) -> list:
 
 
 def _old_regime_deductions(t, allowed: dict) -> dict:
-    d, senior = t.deductions, age_during_year(t.date_of_birth) >= 60
+    d = t.deductions
+    senior = d.self_family_has_senior or getattr(t, "status", "individual") == "individual" and age_during_year(t.date_of_birth) >= 60
     health = VIA + "Sec80D.Schedule80D.Sec80DSelfFamSrCtznHealth."
     gifts = (("100N", d.donations_80g_100_no_limit), ("50N", d.donations_80g_50_no_limit), ("100Y", d.donations_80g_100_with_limit),
              ("50Y", d.donations_80g_50_with_limit))

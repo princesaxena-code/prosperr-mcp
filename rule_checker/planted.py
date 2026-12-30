@@ -1,5 +1,6 @@
 """The mistakes themselves, at least one for each rule. Two of them we really made earlier."""
 from datetime import date
+from fractions import Fraction
 from unittest.mock import patch
 
 from prosperr.common import RULES
@@ -147,6 +148,37 @@ MISTAKES = [
     Mistake("revised_fee", "The same fee for smaller incomes", _rule({"income_limit": 0, "up_to_limit": 1000, "above_limit": 5000}, "revised_return", "fee")),
     Mistake("additional_tax", "Notice makes no difference", facts=lambda f: f | {"in_reply_to_section_148_notice": False}),
     Mistake("updated_allowed", "Bars not looked at", facts=lambda f: f | {"fact": "none"}),
+
+    # Business
+    Mistake("presumptive_shop", "8% on money through the bank too", _rule(8, "presumptive", "business", "percent_through_bank")),
+    Mistake("presumptive_shop", "Limit of Rs 2 crore whatever the cash", _rule(20000000, "presumptive", "business", "turnover_limit_little_cash")),
+    Mistake("presumptive_doctor", "Limit of Rs 50 lakh whatever the cash", _rule(5000000, "presumptive", "profession", "receipts_limit_little_cash")),
+    Mistake("presumptive_lorry", "Rs 7,500 a month for every weight", _rule(100000, "presumptive", "goods_carriages", "heavy_above_kg")),
+    Mistake("partners_pay", "Limits from before April 2024", _rule(300000, "partners_pay", "first_slab")),
+    Mistake("firm_tax", "Rate of 25%, as for companies", _rule(25, "firm", "percent")),
+    Mistake("non_resident_receipts", "Cruise ships like other ships", facts=lambda f: f | {"kind": "ships"} if f["kind"] == "cruise_ships" else f),
+    Mistake("depreciation", "Days of use not looked at", _rule(0, "depreciation", "days_for_full_rate")),
+    Mistake("more_depreciation", "Additional depreciation in the new regime too", facts=lambda f: f | {"regime": "old"}),
+    Mistake("paid_later", "Never allowed when paid after the year", facts=lambda f: f | {"paid_on": None}),
+    Mistake("small_supplier", "Allowed if paid by the date of the return, as for other dues", facts=lambda f: f | {"last_day_for_payment": Fixed("2027-03-31")}),
+    Mistake("staff_fund_share", "Always allowed", facts=lambda f: f | {"credited_on": f["due_under_fund_law"]}),
+    Mistake("no_tax_deducted", "Disallowed in full for residents", _rule(100, "business", "tds_resident_percent")),
+    Mistake("costs_of_exempt_income", "Half a percent of the investments, as before 2016", _rule(Fraction(1, 2), "business", "exempt_income_expense_percent")),
+    Mistake("property_as_stock", "No tolerance", _rule(100, "business", "stamp_value_tolerance_percent")),
+    Mistake("spread_expenses", "Ten years, as before 1998", _rule({"years": 10, "project_cost_percent": 5}, "business", "preliminary_expenses")),
+    Mistake("own_crop", "40% for every crop", facts=lambda f: f | {"crop": "tea"}),
+    Mistake("head_office", "Allowed in full", _rule(100, "business", "head_office_percent")),
+    Mistake("audit_needed", "Rs 1 crore whatever the cash", facts=lambda f: f | {"cash_over_5_percent": True}),
+    Mistake("business_due_dates", "31 July for everyone", _rule(Fixed("2026-07-31"), "due_date_profession")),
+    Mistake("regime_with_business", "Choice made afresh each year", facts=lambda f: f | {"chosen_in_earlier_year": False, "given_up": "never"}),
+    Mistake("business_losses", "Business loss against salary", facts=lambda f: f | {"income_from": "interest"} if f["income_from"] == "salary" else f),
+    Mistake("earlier_business_losses", "A late return makes no difference", facts=lambda f: f | {"that_return_on_time": True}),
+    Mistake("earlier_business_losses", "Eight years for speculation too", _rule(8, "losses", "years_forward", "speculation")),
+    Mistake("unit_profits", "Food processing in full for ten years", _rule([[10, 100]], "units", "years", "food_processing")),
+    Mistake("export_unit", "In full for ten years", _rule([[10, 100], [15, 50]], "units", "sez_years")),
+    Mistake("new_staff", "Audit not looked at", facts=lambda f: f | {"accounts_audited": True}),
+    Mistake("one_instalment", "Four instalments for professionals too", facts=lambda f: f | {"section": "lorries"}),
+    Mistake("must_file_receipts", "Limits of the audit", _rule({"business": 10000000, "profession": 5000000}, "must_file_receipts")),
 ]
 
 # Mistakes that would only be right for 2025-26, and what the new Act changed: each would be last year's rule.

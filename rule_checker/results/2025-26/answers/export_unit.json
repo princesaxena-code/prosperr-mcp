@@ -1,0 +1,134 @@
+{
+ "id": "export_unit",
+ "status": "unclear",
+ "rule": "Section 10AA: profit from exports = 10,00,000 x 80/100 = 8,00,000. Years 1 to 5, counted from the assessment year of the year the unit began: all of it; years 6 to 10: 50%; years 11 to 15: the amount credited to the reserve, at most 50% of the profit; after that nothing. The unit must begin in a year whose assessment year starts before 1-4-2021, that is by 31-3-2020. So for this year: began before 1-4-2011: 0; 1-4-2011 to 31-3-2016: lower of the reserve and 4,00,000; 1-4-2016 to 31-3-2020: 4,00,000; later: 0.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "during the previous year relevant to any assessment year commencing on or after the 1st day of April, 2006, but before the first day of April, 2021, the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) hundred per cent of profits and gains derived from the export, of such articles or things or from services for a period of five consecutive assessment"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "provide services, as the case may be, and fifty per cent of such profits and gains for further five assessment years and thereafter;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) for the next five consecutive assessment years, so much of the amount not exceeding fifty per cent of the profit as is debited to the profit and loss"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "amount which bears to the profits of the business of the undertaking, being the Unit, the same proportion as the export turnover in respect of such articles or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(iv) \"relevant assessment year\" means any assessment year falling within a period of fifteen consecutive assessment years referred to in this section;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "began_on": "2011-03-31",
+    "put_into_reserve": 300000
+   },
+   "expected": 0,
+   "why": "First assessment year 2011-12, this is year 16; the fifteen years are over"
+  },
+  {
+   "inputs": {
+    "began_on": "2011-04-01",
+    "put_into_reserve": 300000
+   },
+   "expected": 300000,
+   "why": "First assessment year 2012-13, this is year 15; reserve 3,00,000 below 4,00,000"
+  },
+  {
+   "inputs": {
+    "began_on": "2013-07-01",
+    "put_into_reserve": 0
+   },
+   "expected": 0,
+   "why": "First assessment year 2014-15, this is year 13; nothing put into the reserve"
+  },
+  {
+   "inputs": {
+    "began_on": "2013-07-01",
+    "put_into_reserve": 390000
+   },
+   "expected": 390000,
+   "why": "First assessment year 2014-15, this is year 13; reserve below 4,00,000"
+  },
+  {
+   "inputs": {
+    "began_on": "2013-07-01",
+    "put_into_reserve": 400000
+   },
+   "expected": 400000,
+   "why": "First assessment year 2014-15, this is year 13; reserve equals 50% of 8,00,000"
+  },
+  {
+   "inputs": {
+    "began_on": "2013-07-01",
+    "put_into_reserve": 450000
+   },
+   "expected": 400000,
+   "why": "First assessment year 2014-15, this is year 13; held to 50% of the export profit; 50% of the whole profit would have let 4,50,000 through"
+  },
+  {
+   "inputs": {
+    "began_on": "2016-03-31",
+    "put_into_reserve": 100000
+   },
+   "expected": 100000,
+   "why": "First assessment year 2016-17, this is year 11; last of the reserve years"
+  },
+  {
+   "inputs": {
+    "began_on": "2016-04-01",
+    "put_into_reserve": 0
+   },
+   "expected": 400000,
+   "why": "First assessment year 2017-18, this is year 10; 50% of 8,00,000, no reserve needed"
+  },
+  {
+   "inputs": {
+    "began_on": "2018-09-10",
+    "put_into_reserve": 0
+   },
+   "expected": 400000,
+   "why": "First assessment year 2019-20, this is year 8; 50% of 8,00,000"
+  },
+  {
+   "inputs": {
+    "began_on": "2020-03-31",
+    "put_into_reserve": 0
+   },
+   "expected": 400000,
+   "why": "First assessment year 2020-21, this is year 7; 50% of 8,00,000, last day to begin"
+  },
+  {
+   "inputs": {
+    "began_on": "2020-04-01",
+    "put_into_reserve": 0
+   },
+   "expected": 0,
+   "why": "First assessment year 2021-22, this is year 6; assessment year 2021-22 does not start before 1-4-2021"
+  },
+  {
+   "inputs": {
+    "began_on": "2021-04-01",
+    "put_into_reserve": 0
+   },
+   "expected": 0,
+   "why": "First assessment year 2022-23, this is year 5; began too late"
+  }
+ ],
+ "notes": [
+  "Unclear point 1, units that began from 1-4-2020 to 31-3-2021: the text of section 10AA ends with units that began by 31-3-2020, and I answer 0. I recall that a relaxation law of 2020 (Taxation and Other Laws (Relaxation and Amendment of Certain Provisions) Act) gave units with an earlier letter of approval more time to begin. That law and any notification under it are not in the folder, so a person must check the 2020-04-01 case; with such relief it would be 4,00,000.",
+  "Unclear point 2, the cap in years 11 to 15: clause (ii) says 'fifty per cent of the profit', not 'of such profits'. I read it as the export profit, since sub-section (7) defines the profit for the whole of sub-section (1): cap 4,00,000. If it meant the whole profit of the unit the cap would be 5,00,000, which changes only the case with a reserve of 4,50,000.",
+  "No unit can still be in its first five years this year, so 100% is never the answer."
+ ]
+}

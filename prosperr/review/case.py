@@ -7,7 +7,10 @@ from typing import NamedTuple
 
 from pydantic import BaseModel
 
+from ..common import RULES, to_date
 from ..itr2.models import Itr2Taxpayer
+from ..itr3.models import Itr3Taxpayer
+from ..itr4_models import Itr4Taxpayer
 from ..models import CommonFacts, RevisedReturn, SpecialReturn, UpdatedReturn
 from ..years import FIRST
 
@@ -28,7 +31,9 @@ class Case:
         self.regimes = [r for r in found if r and "total_income" in r]
         self.usable = [r for r in self.regimes if r["usable"] and "net_tax" in r]
         self.is_itr2 = isinstance(t, Itr2Taxpayer)
-        self.is_family = self.is_itr2 and t.status == "huf"
+        self.is_itr3, self.is_itr4 = isinstance(t, Itr3Taxpayer), isinstance(t, Itr4Taxpayer)  # an ITR-3 is an ITR-2 with a business
+        self.is_family = (self.is_itr2 or self.is_itr4) and t.status != "individual"  # or, in ITR-4, a firm
+        self.due = to_date(next((r["due_date"] for r in self.regimes if "due_date" in r), RULES["due_date"]))
 
     def mark(self, fields: list[str]) -> str:
         """Six characters that change when any of these figures does. A field of one entry in a list stands for the whole entry.

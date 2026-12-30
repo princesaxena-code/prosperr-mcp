@@ -1,0 +1,128 @@
+{
+ "id": "partners_pay",
+ "status": "clear",
+ "rule": "Allowed pay is the lower of the pay and the limit. Limit: on the first Rs 6,00,000 of book profit, Rs 3,00,000 or 90% of the book profit, whichever is more; on the rest, 60%. The figures are 6,00,000 and 3,00,000 from 1 April 2025 (Act 15 of 2024), so they apply to this year.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) on the first [Rs. 6,00,000] of the book-profit or in                    [Rs. 3,00,000] or at the rate of 90 per cent of the book-profit,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) on the balance of the book-profit                                   at the rate of 60 per cent :"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "partnership deed and relates to any period falling after the date of such partnership deed in so far as the amount of such payment to all the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "60. Sub. for “Rs. 3,00,000” by Act No. 15 of 2024, w.e.f. 1-4-2025."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "60a. Sub. for “Rs. 1,50,000” by Act No. 15 of 2024, w.e.f. 1-4-2025."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "book_profit": 13000,
+    "pay": 400000
+   },
+   "expected": 300000,
+   "why": "Limit = higher of 300000 and 90% of 13000 (11700), plus 60% of 0 = 300000; lower of that and pay 400000"
+  },
+  {
+   "inputs": {
+    "book_profit": 13000,
+    "pay": 250000
+   },
+   "expected": 250000,
+   "why": "Limit = higher of 300000 and 90% of 13000 (11700), plus 60% of 0 = 300000; lower of that and pay 250000"
+  },
+  {
+   "inputs": {
+    "book_profit": 330000,
+    "pay": 400000
+   },
+   "expected": 300000,
+   "why": "Limit = higher of 300000 and 90% of 330000 (297000), plus 60% of 0 = 300000; lower of that and pay 400000"
+  },
+  {
+   "inputs": {
+    "book_profit": 340000,
+    "pay": 400000
+   },
+   "expected": 306000,
+   "why": "Limit = higher of 300000 and 90% of 340000 (306000), plus 60% of 0 = 306000; lower of that and pay 400000"
+  },
+  {
+   "inputs": {
+    "book_profit": 500000,
+    "pay": 500000
+   },
+   "expected": 450000,
+   "why": "Limit = higher of 300000 and 90% of 500000 (450000), plus 60% of 0 = 450000; lower of that and pay 500000"
+  },
+  {
+   "inputs": {
+    "book_profit": 599000,
+    "pay": 900000
+   },
+   "expected": 539100,
+   "why": "Limit = higher of 300000 and 90% of 599000 (539100), plus 60% of 0 = 539100; lower of that and pay 900000"
+  },
+  {
+   "inputs": {
+    "book_profit": 600000,
+    "pay": 900000
+   },
+   "expected": 540000,
+   "why": "Limit = higher of 300000 and 90% of 600000 (540000), plus 60% of 0 = 540000; lower of that and pay 900000"
+  },
+  {
+   "inputs": {
+    "book_profit": 601000,
+    "pay": 900000
+   },
+   "expected": 540600,
+   "why": "Limit = higher of 300000 and 90% of 600000 (540000), plus 60% of 1000 = 540600; lower of that and pay 900000"
+  },
+  {
+   "inputs": {
+    "book_profit": 650000,
+    "pay": 900000
+   },
+   "expected": 570000,
+   "why": "Limit = higher of 300000 and 90% of 600000 (540000), plus 60% of 50000 = 570000; lower of that and pay 900000"
+  },
+  {
+   "inputs": {
+    "book_profit": 1000000,
+    "pay": 780000
+   },
+   "expected": 780000,
+   "why": "Limit = higher of 300000 and 90% of 600000 (540000), plus 60% of 400000 = 780000; lower of that and pay 780000"
+  },
+  {
+   "inputs": {
+    "book_profit": 1000000,
+    "pay": 790000
+   },
+   "expected": 780000,
+   "why": "Limit = higher of 300000 and 90% of 600000 (540000), plus 60% of 400000 = 780000; lower of that and pay 790000"
+  },
+  {
+   "inputs": {
+    "book_profit": 4000000,
+    "pay": 3000000
+   },
+   "expected": 2580000,
+   "why": "Limit = higher of 300000 and 90% of 600000 (540000), plus 60% of 3400000 = 2580000; lower of that and pay 3000000"
+  }
+ ],
+ "notes": [
+  "Assumed no loss of deduction for another reason. From 1 April 2025 section 194T asks the firm to deduct tax from partners' pay; failing to do so may bring in section 40(a)(ia). The question does not mention it."
+ ]
+}

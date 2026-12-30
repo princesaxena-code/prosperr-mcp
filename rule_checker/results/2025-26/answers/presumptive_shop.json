@@ -1,0 +1,144 @@
+{
+ "id": "presumptive_shop",
+ "status": "clear",
+ "rule": "Least profit is 6% of the turnover received by account payee cheque or draft, bank transfer or other prescribed electronic mode in the year or before the return's due date, and 8% of all the rest (cash, other modes and amounts not received in time). The section is open up to a turnover of Rs 2 crore, or Rs 3 crore if cash received does not exceed 5% of the turnover. Exactly 2 crore, 3 crore and 5% are inside.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "equal to eight percent of the total turnover or gross receipts of the assessee in the previous year on account of such business or, as the case may be, a sum"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that this sub-section shall have effect as if for the words \"eight per cent\", the words \"six per cent\" had been substituted, in respect of the amount of"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) whose total turnover or gross receipts in the previous year does not exceed an amount of two crore rupees:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that where the amount or aggregate of the amounts received during the previous year, in cash, does not exceed five per cent of the total turnover or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "gross receipts of such previous year, this sub-clause shall have effect as if for the words \"two crore rupees\", the words \"three crore rupees\" had been"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(a) Credit Card;\n     (b) Debit Card;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "turnover": 5000000,
+    "through_bank": 3000000,
+    "in_cash": 2000000
+   },
+   "expected": 340000,
+   "why": "Cash 2000000 against 5% of turnover 250000.0; limit 20000000; 6% of 3000000 + 8% of 2000000"
+  },
+  {
+   "inputs": {
+    "turnover": 5000000,
+    "through_bank": 3000000,
+    "in_cash": 0
+   },
+   "expected": 340000,
+   "why": "Cash 0 against 5% of turnover 250000.0; limit 30000000; 6% of 3000000 + 8% of 2000000"
+  },
+  {
+   "inputs": {
+    "turnover": 19990000,
+    "through_bank": 0,
+    "in_cash": 19990000
+   },
+   "expected": 1599200,
+   "why": "Cash 19990000 against 5% of turnover 999500.0; limit 20000000; 6% of 0 + 8% of 19990000"
+  },
+  {
+   "inputs": {
+    "turnover": 20000000,
+    "through_bank": 10000000,
+    "in_cash": 10000000
+   },
+   "expected": 1400000,
+   "why": "Cash 10000000 against 5% of turnover 1000000.0; limit 20000000; 6% of 10000000 + 8% of 10000000"
+  },
+  {
+   "inputs": {
+    "turnover": 20000100,
+    "through_bank": 18000000,
+    "in_cash": 2000100
+   },
+   "expected": -1,
+   "why": "Cash 2000100 against 5% of turnover 1000005.0; limit 20000000; 20000100 is above it"
+  },
+  {
+   "inputs": {
+    "turnover": 20010000,
+    "through_bank": 19010000,
+    "in_cash": 1000000
+   },
+   "expected": 1220600,
+   "why": "Cash 1000000 against 5% of turnover 1000500.0; limit 30000000; 6% of 19010000 + 8% of 1000000"
+  },
+  {
+   "inputs": {
+    "turnover": 25000000,
+    "through_bank": 23750000,
+    "in_cash": 1250000
+   },
+   "expected": 1525000,
+   "why": "Cash 1250000 against 5% of turnover 1250000.0; limit 30000000; 6% of 23750000 + 8% of 1250000"
+  },
+  {
+   "inputs": {
+    "turnover": 25000000,
+    "through_bank": 23740000,
+    "in_cash": 1260000
+   },
+   "expected": -1,
+   "why": "Cash 1260000 against 5% of turnover 1250000.0; limit 20000000; 25000000 is above it"
+  },
+  {
+   "inputs": {
+    "turnover": 25000000,
+    "through_bank": 20000000,
+    "in_cash": 1000000
+   },
+   "expected": 1600000,
+   "why": "Cash 1000000 against 5% of turnover 1250000.0; limit 30000000; 6% of 20000000 + 8% of 5000000"
+  },
+  {
+   "inputs": {
+    "turnover": 30000000,
+    "through_bank": 30000000,
+    "in_cash": 0
+   },
+   "expected": 1800000,
+   "why": "Cash 0 against 5% of turnover 1500000.0; limit 30000000; 6% of 30000000 + 8% of 0"
+  },
+  {
+   "inputs": {
+    "turnover": 30000100,
+    "through_bank": 30000100,
+    "in_cash": 0
+   },
+   "expected": -1,
+   "why": "Cash 0 against 5% of turnover 1500005.0; limit 30000000; 30000100 is above it"
+  },
+  {
+   "inputs": {
+    "turnover": 30050000,
+    "through_bank": 29000000,
+    "in_cash": 1000000
+   },
+   "expected": -1,
+   "why": "Cash 1000000 against 5% of turnover 1502500.0; limit 30000000; 30050000 is above it"
+  }
+ ],
+ "notes": [
+  "Turnover that is neither in through_bank nor in in_cash is read as not received in time or received in another way, and gets 8% but does not count as cash. A cheque or draft that is not account payee counts as cash by law; in_cash is taken to include it."
+ ]
+}

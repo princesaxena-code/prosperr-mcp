@@ -1,0 +1,226 @@
+{
+ "id": "earlier_business_losses",
+ "status": "unclear",
+ "rule": "All these losses were computed under the Act of 1961. Section 536(2)(m) keeps them alive in the manner of sections 72 and 73 of that Act; the new Act says the same in its own sections: a business loss goes against profits of any business for eight years after the loss year, a speculation loss only against speculation profits for four years, and a loss not determined on a return filed by the due date is not carried forward. Unabsorbed depreciation is added to the depreciation of this year (section 536(2)(r)) and allowed to the extent of the profits and gains (section 33(11)), with no limit of years and no condition about the return.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "Income-tax Act, 1961 (43 of 1961) not been repealed, shall be set off\n         and carried forward against the income computed under this Act, in the\n         manner provided in the respective section of the repealed Income-tax\n         Act specified in column C of the said table, for the tax years beginning\n         on or after the 1st April, 2026:"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) be set off against the profits and gains, if any, of any business or profes-\n           sion carried on by him for that tax year; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) No loss shall be carried forward under this section for more than eight tax years\nimmediately succeeding the tax year for which the loss was first computed."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "113.\t\t (1) Any loss, computed in respect of a speculation business carried on by\n\t\t\t\t\t the assessee shall be set off only against profits and gains of another spec-\nulation business."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) No loss shall be carried forward under this section for more than four tax years\nimmediately succeeding the tax year for which the loss was first computed."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "121.\t\tIrrespective of anything contained in this Chapter, no loss which has not been\n\t\t\t\t\t\tdetermined in pursuance of a return filed under section 263(1), shall be\ncarried forward and set off under section 111(1) or 112(1) or 113(2) or 114(2) or\n115(2)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(r) where any allowance or part thereof, under section 32(2) or 35(4) of the\n           repealed Income-tax Act, is to be carried forward to tax year beginning\n           on the 1st April, 2026, had the Income-tax Act, 1961 (43 of 1961) not\n           been repealed, then, the allowance or part thereof shall be added to the"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "been repealed, then, the allowance or part thereof shall be added to the\n           amount of capital allowances referred to corresponding provisions of\n           this Act for the tax year beginning on the 1st April, 2026 and deemed to\n           be part of that allowance, or if there is no such allowance for that tax\n           year, be deemed to be allowance for that tax year;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(11) (a) Where the profits and gains chargeable for the tax year before allowing\nthe deduction under sub-sections (1) to (10) is less than such allowable deduction,\nthen—\n       (i) if such profits and gains is not a loss, the deduction under sub-sections\n           (1) to (10) shall be allowed to the extent of the available profits and gains;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the amount of deduction which has not been allowed under clause (a) shall be\nadded to the allowable deduction under this section, whether available or not, for\nthe succeeding tax year and the total amount shall be deemed to be eligible for\ndeduction in that year, and so on for the succeeding tax years; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) Where any reference is made in this Act to any tax year commencing on\nthe 1st April, 2025 or to any earlier tax year, the same shall be construed as a refer-\nence to the corresponding previous year under the repealed Income-tax Act."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2019-20",
+    "that_return_on_time": true,
+    "loss": 300000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 300000,
+   "why": "Loss year is 2018-19; 2026-27 is the eighth year after it: still allowed. Lower of 3,00,000 and 5,00,000."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2018-19",
+    "that_return_on_time": true,
+    "loss": 300000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "Loss year is 2017-18; 2026-27 is the ninth year after it: lapsed."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2024-25",
+    "that_return_on_time": true,
+    "loss": 800000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 500000,
+   "why": "Limited to the income of 5,00,000."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2024-25",
+    "that_return_on_time": false,
+    "loss": 300000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "Return of the loss year was late: the loss is not carried forward."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2024-25",
+    "that_return_on_time": true,
+    "loss": 300000,
+    "income_from": "interest",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "A loss carried forward goes only against profits of a business."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2026-27",
+    "that_return_on_time": true,
+    "loss": 300000,
+    "income_from": "salary",
+    "income": 900000
+   },
+   "expected": 0,
+   "why": "Not against salary."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2025-26",
+    "that_return_on_time": true,
+    "loss": 300000,
+    "income_from": "intraday_shares",
+    "income": 400000
+   },
+   "expected": 300000,
+   "why": "Against the profits of any business, speculation included."
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "assessment_year": "2023-24",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "intraday_shares",
+    "income": 500000
+   },
+   "expected": 200000,
+   "why": "Loss year is 2022-23; 2026-27 is the fourth year after it: still allowed."
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "assessment_year": "2022-23",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "intraday_shares",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "2026-27 is the fifth year after 2021-22: lapsed."
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "assessment_year": "2025-26",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "A speculation loss goes only against speculation profits."
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "assessment_year": "2012-13",
+    "that_return_on_time": false,
+    "loss": 300000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 300000,
+   "why": "Unabsorbed depreciation is added to the depreciation of this year: no limit of years and no condition about the return."
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "assessment_year": "2024-25",
+    "that_return_on_time": true,
+    "loss": 300000,
+    "income_from": "interest",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "There are no profits and gains of business this year, so section 33(11) allows none now. DOUBTFUL, see notes."
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "assessment_year": "2024-25",
+    "that_return_on_time": true,
+    "loss": 300000,
+    "income_from": "salary",
+    "income": 900000
+   },
+   "expected": 0,
+   "why": "No profits and gains; section 109(1)(a) also keeps salary out."
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "assessment_year": "2024-25",
+    "that_return_on_time": true,
+    "loss": 700000,
+    "income_from": "intraday_shares",
+    "income": 400000
+   },
+   "expected": 400000,
+   "why": "Limited to the profits of 4,00,000; a speculation business is also a business."
+  }
+ ],
+ "notes": [
+  "Missing: section 536(2)(m) sends these losses to sections 72 and 73 of the Act of 1961, and that text is not in the folder, nor is its rule about late returns. The eight years, four years and the timely return come from sections 112, 113 and 121 of the new Act, which I took to be the same.",
+  "Doubtful: old depreciation against interest. I gave 0 on the words of section 33(11)(a), \"to the extent of the available profits and gains\". If \"profits and gains chargeable for the tax year\" means all income of the year, the result is the lower of the two amounts (3,00,000 in that case). For salary the result is 0 on both readings.",
+  "Assessment year 2019-20 is the year 2018-19; the years are counted from there to tax year 2026-27."
+ ]
+}

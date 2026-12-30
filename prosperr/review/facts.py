@@ -1,7 +1,7 @@
 """Facts nobody gave, common to both forms and regimes. Only what can change this person's tax or form is asked."""
 from collections.abc import Iterator
 
-from ..common import RULES, after_the_year, in_words, to_date, year_in_words, year_number
+from ..common import RULES, after_the_year, in_words, year_in_words, year_number
 from .case import Ask, Case, not_given, rupees
 
 FORM_FACTS = {
@@ -15,6 +15,8 @@ FORM_FACTS = {
     "has_section_5a_or_89a_income": "income shared with a spouse under the Goa civil code, or a retirement account abroad",
     "has_tds_194n_or_deferred_esop_tax": "TDS on cash withdrawals (194N), or start-up shares with tax put off",
 }
+ITR4_FACTS = {"has_other_business": "a business that is not presumptive, such as F&O or share trading, or being a partner in a firm",
+              "has_foreign_tax_relief": "relief for tax paid abroad"}
 OTHER_INCOME = {"savings_interest": "savings interest", "deposit_interest": "FD and RD interest", "dividend": "dividends",
                 "family_pension": "family pension", "other": "other income, such as interest on a tax refund"}
 
@@ -35,14 +37,15 @@ def _form(case: Case) -> Iterator[Ask]:
         if not_given(t, "resident_ordinarily"):
             yield Ask("residence", "Has the person lived in India in this and recent years, or was any long time spent abroad?",
                       "The result assumes a resident and ordinarily resident person. Anyone else needs ITR-2", ["resident_ordinarily"])
-        if missing := not_given(t, *FORM_FACTS):
-            yield Ask("form", f"Yes or no for each, for the year {year_in_words()}: " + "; ".join(FORM_FACTS[m] for m in missing) + "?",
-                      "With any one of these, ITR-1 cannot be used", missing)
+        facts = {k: v for k, v in (FORM_FACTS | ITR4_FACTS).items() if k != "has_business_income"} if case.is_itr4 else FORM_FACTS
+        if missing := not_given(t, *facts):
+            yield Ask("form", f"Yes or no for each, for the year {year_in_words()}: " + "; ".join(facts[m] for m in missing) + "?",
+                      f"With any one of these, {'ITR-4' if case.is_itr4 else 'ITR-1'} cannot be used", missing)
         return
     if not_given(t, "residence"):
         yield Ask("residence", f"How many days was the person in India from {year_in_words()}, and in the years before?",
                   "The result assumes a resident. Use residential_status if any time was spent abroad", ["residence"])
-    if not_given(t, "has_business_income"):
+    if not case.is_itr3 and not_given(t, "has_business_income"):
         yield Ask("business", "Any business, freelance or professional income, or trading in F&O?", "ITR-2 cannot be used with it",
                   ["has_business_income"])
     missing = not_given(t.disclosures, *([] if case.is_family else ["director_in_company"]), "held_unlisted_shares", "has_foreign_assets")
@@ -89,7 +92,7 @@ def _income(case: Case) -> Iterator[Ask]:
             yield Ask("farm_income", "Any income from farming?", "It is exempt but can raise the tax rate on other income", ["agricultural_income"])
     elif missing := not_given(t, "ltcg_112a", "agricultural_income"):
         what = {"ltcg_112a": "long-term gain on listed shares or equity funds", "agricultural_income": "income from farming"}
-        yield Ask("exempt_income", f"Any {' or '.join(what[m] for m in missing)}?", "It must be shown, and above a limit ITR-1 cannot be used", missing)
+        yield Ask("exempt_income", f"Any {' or '.join(what[m] for m in missing)}?", "It must be shown, and above a limit " + ("ITR-4" if case.is_itr4 else "ITR-1") + " cannot be used", missing)
 
 
 def _tax_paid(case: Case) -> Iterator[Ask]:
@@ -100,7 +103,7 @@ def _tax_paid(case: Case) -> Iterator[Ask]:
                 "self_assessment_tax": f"tax paid by challan from {after_the_year()}, with dates"}
         yield Ask("tax_paid", "How much tax was already paid: " + "; ".join(what[m] for m in missing) + "?",
                   "The refund, the balance to pay and the interest all depend on it", missing)
-    if (t.filing_date > to_date(RULES["due_date"]) and not_given(t, "meets_other_filing_condition")
+    if (t.filing_date > case.due and not_given(t, "meets_other_filing_condition")
             and case.usable and not any(r.get("fee_234F") for r in case.usable)):
         yield Ask("must_file", "In the year, did the person deposit over Rs 1 crore in current accounts or Rs 50 lakh in savings accounts, or spend "
                   "over Rs 2 lakh on foreign travel or Rs 1 lakh on electricity?", "Then a return was compulsory, and the late fee applies",
@@ -112,15 +115,20 @@ FORM_16 = {"employer_nps_80ccd2": "the employer's contribution to NPS", "exempt_
 
 
 def _details_of_what_was_given(case: Case) -> Iterator[Ask]:
+    if sum(s.employer_nps_80ccd2 for s in case.t.salaries) > RULES["employer_funds_limit"] and not case.t.employer_funds:
+        yield Ask("employer_funds", "How much did all employers together put into provident fund, NPS and superannuation, and what do the Forms 16 already tax of it?",
+                  f"Above {rupees(RULES['employer_funds_limit'])} a year it is salary (s.17(2)(vii))", ["employer_funds"])
     t, limits = case.t, RULES["retirement_exempt_limits"]
     lowest = min(limits.values())
     for i, h in enumerate(t.house_properties, 1):
         if h.kind == "let_out" and (missing := not_given(h, "loan_interest", "municipal_taxes_paid")):
             what = {"loan_interest": "home loan interest", "municipal_taxes_paid": "municipal tax"}
-            yield Ask(f"let_out_house:{i}", f"For the house let out at {rupees(h.annual_rent)}: how much {' and '.join(what[m] for m in missing)} was paid?",
+            yield Ask(f"let_out_house:{i}", f"For the house let out at {rupees(h.annual_rent or h.expected_rent)}: how much {' and '.join(what[m] for m in missing)} was paid?",
                       "Both are taken off the rent in either regime", [f"house_properties[{i}].{m}" for m in missing])
     for i, s in enumerate(t.salaries, 1):
         names = ["exempt_allowances_both_regimes"] if s.employer_category == "pensioner" else [*FORM_16] if case.old_matters else [*FORM_16][:2]
+        if s.retirement_benefits:
+            names = [n for n in names if n != "exempt_allowances_both_regimes"]
         if (missing := not_given(s, *names)) and case.best and case.best["net_tax"]:
             yield Ask(f"form_16:{i}", f"Does the Form 16 for the salary of {rupees(s.gross_salary)} show any of these: {'; '.join(FORM_16[m] for m in missing)}?",
                       "They lower the tax", [f"salaries[{i}].{m}" for m in missing])
@@ -133,7 +141,7 @@ def _details_of_what_was_given(case: Case) -> Iterator[Ask]:
                       "voluntary retirement or something else? Was any of it exempt in an earlier year too?",
                       f"Each has its own limit, such as {rupees(limits['gratuity'])} for a non-government gratuity. No limit was applied",
                       [f"salaries[{i}].retirement_pay"])
-        if not_given(s, "employer_category") and (s.employer_nps_80ccd2 or s.entertainment_allowance or s.retirement_pay):
+        if not_given(s, "employer_category") and (s.employer_nps_80ccd2 or s.entertainment_allowance or s.retirement_pay or s.retirement_benefits):
             yield Ask(f"employer:{i}", "Is the employer the central or a state government, a public sector company or private?",
                       "The limits for employer NPS and retirement payments differ. The result assumes a private employer",
                       [f"salaries[{i}].employer_category"])

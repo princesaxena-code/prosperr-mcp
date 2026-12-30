@@ -1,0 +1,108 @@
+{
+ "id": "head_office",
+ "status": "clear",
+ "rule": "Section 44C: head office expenses are allowed up to the lower of 5% of the adjusted total income and the actual expenses that relate to the business in India. The average of earlier years is used only if the adjusted total income is a loss.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(a) an amount equal to five per cent of the adjusted total income; or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(c) the amount of so much of the expenditure in the nature of head office expenditure incurred by the assessee as is attributable to the business or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "whichever is the least :"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that in a case where the adjusted total income of the assessee is a loss, the amount under clause (a) shall be computed at the rate of five per cent"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "adjusted_income": 2000000,
+    "expenses": 0
+   },
+   "expected": 0,
+   "why": "5% of 2000000 = 100000; expenses 0; the lower"
+  },
+  {
+   "inputs": {
+    "adjusted_income": 2000000,
+    "expenses": 90000
+   },
+   "expected": 90000,
+   "why": "5% of 2000000 = 100000; expenses 90000; the lower"
+  },
+  {
+   "inputs": {
+    "adjusted_income": 2000000,
+    "expenses": 99999
+   },
+   "expected": 99999,
+   "why": "5% of 2000000 = 100000; expenses 99999; the lower"
+  },
+  {
+   "inputs": {
+    "adjusted_income": 2000000,
+    "expenses": 100000
+   },
+   "expected": 100000,
+   "why": "5% of 2000000 = 100000; expenses 100000; the lower"
+  },
+  {
+   "inputs": {
+    "adjusted_income": 2000000,
+    "expenses": 105000
+   },
+   "expected": 100000,
+   "why": "5% of 2000000 = 100000; expenses 105000; the lower"
+  },
+  {
+   "inputs": {
+    "adjusted_income": 2000000,
+    "expenses": 500000
+   },
+   "expected": 100000,
+   "why": "5% of 2000000 = 100000; expenses 500000; the lower"
+  },
+  {
+   "inputs": {
+    "adjusted_income": 100000,
+    "expenses": 20000
+   },
+   "expected": 5000,
+   "why": "5% of 100000 = 5000; expenses 20000; the lower"
+  },
+  {
+   "inputs": {
+    "adjusted_income": 10000000,
+    "expenses": 450000
+   },
+   "expected": 450000,
+   "why": "5% of 10000000 = 500000; expenses 450000; the lower"
+  },
+  {
+   "inputs": {
+    "adjusted_income": 10000000,
+    "expenses": 600000
+   },
+   "expected": 500000,
+   "why": "5% of 10000000 = 500000; expenses 600000; the lower"
+  },
+  {
+   "inputs": {
+    "adjusted_income": 750000,
+    "expenses": 40000
+   },
+   "expected": 37500,
+   "why": "5% of 750000 = 37500; expenses 40000; the lower"
+  }
+ ],
+ "notes": [
+  "The adjusted total income is taken before the head office allowance itself, so 5% applies to the figure given without a second round."
+ ]
+}

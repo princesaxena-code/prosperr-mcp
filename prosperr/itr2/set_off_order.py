@@ -2,12 +2,14 @@
 from collections.abc import Iterator
 from typing import NamedTuple
 
-from ..common import RULES, round10, to_date
+from ..common import RULES, round10
 from .allowed import deductions
+from .business_losses import BusinessLosses, used_in_the_head
 from .heads import Heads
 from .losses import SLAB_POOLS, Plan, Result, Turns, plans, set_off_losses
 from .minimum_tax import MinimumTax, minimum_tax
 from .models import Itr2Taxpayer
+from .promoter import extra_tax
 from .rates import has_rate, percent, special
 from .tax import Income, Person, tax_lines
 
@@ -16,7 +18,7 @@ class Outcome(NamedTuple):
     """The year worked out with losses set off in one particular order."""
     losses: Result
     deductions: dict
-    royalty: int  # part of the deductions that minimum tax adds back
+    royalty: int  # part of the deductions that minimum tax adds back: royalties, and in ITR-3 those of units
     gross_total_income: int
     income: Income
     lines: dict
@@ -31,23 +33,31 @@ class Outcome(NamedTuple):
 def _special_lines(heads: Heads, pools: dict[str, int], regime: str) -> tuple:
     gains = [special(pool, amount, regime, heads.treaty_rates.get(pool)) for pool, amount in pools.items()
              if amount and pool not in heads.winnings() and (pool in heads.treaty_rates or has_rate(pool))]
-    return (*gains, *(line._replace(amount=pools.get(line.name, line.amount)) for line, _ in heads.flat if pools.get(line.name, line.amount)))
+    extra = extra_tax({pool: sum(p) for pool, p in heads.promoter.items()}, pools)
+    return (*gains, *extra, *(line._replace(amount=pools.get(line.name, line.amount)) for line, _ in heads.flat if pools.get(line.name, line.amount)))
+
+
+def _sources_to_keep(t: Itr2Taxpayer, heads: Heads, regime: str) -> int:
+    """Dividend has a limited surcharge, and 80TTA and 80TTB need interest that losses have not used up."""
+    interest = min(t.other_sources.savings_interest + t.other_sources.deposit_interest, RULES["deductions"]["80ttb_cap"]) if regime == "old" else 0
+    return min(max(0, heads.sources), heads.dividend + interest)
 
 
 def outcome(t: Itr2Taxpayer, heads: Heads, regime: str, person: Person, plan: Plan, turns: Turns = "usual") -> Outcome:
     warnings: list = []
-    late = t.filing_date > to_date(RULES["due_date"]) and not t.late_loss_allowed
-    losses = set_off_losses(heads.house, heads.salary_income + max(0, heads.sources), max(0, -heads.sources), heads.race_horses,
+    late = t.filing_date > heads.due_date and not t.late_loss_allowed
+    business = heads.business and BusinessLosses(heads.business, heads.salary_income, t.specified_losses_brought_forward, t.depreciation_brought_forward)
+    losses = set_off_losses(heads.house, (0 if business else heads.salary_income) + max(0, heads.sources), max(0, -heads.sources), heads.race_horses,
                             heads.gains, t.losses_brought_forward, regime, plan, warnings, late, turns,
-                            {name: line.amount for name, line in heads.winnings().items()})
+                            {name: line.amount for name, line in heads.winnings().items()}, _sources_to_keep(t, heads, regime), business, heads.due_date)
     at_slab_rates = sum(losses.pools.get(pool, 0) for pool in SLAB_POOLS)
     lines = _special_lines(heads, losses.pools, regime)
     gti = at_slab_rates + sum(s.amount for s in lines)
-    allowed, royalty = deductions(t, regime, person.age, at_slab_rates, warnings)
+    allowed, royalty = deductions(t, heads, regime, person.age, at_slab_rates, warnings, losses.pools)
     dividend = min(heads.dividend, losses.pools["other_heads"], at_slab_rates - allowed["total_allowed"])
     income = Income(round10(gti - allowed["total_allowed"]), dividend, t.agricultural_income, lines, heads.tax_to_ignore)
     return Outcome(losses, allowed, royalty, gti, income, tax_lines(income, regime, person),
-                   minimum_tax(income.total, royalty, regime), warnings)
+                   minimum_tax(income.total, royalty, regime, at_lower_rate=getattr(t, "ifsc_unit_income", 0)), warnings)
 
 
 def _untaxed_slab_income(agricultural: int, regime: str, person: Person) -> int:
@@ -85,7 +95,9 @@ def cheapest(t: Itr2Taxpayer, heads: Heads, regime: str, person: Person) -> Outc
     # head, but before any other loss.
     slab = heads.salary_income + sum(max(0, x) for x in (heads.house, heads.sources, heads.race_horses, heads.gains.get("short_term_slab", 0)))
     slab -= first.losses.set_off["earlier_house_property_loss"] + first.losses.set_off["earlier_race_horses_loss"]
-    slab -= deductions(t, regime, person.age, slab, [])[0]["total_allowed"]
+    if heads.business:
+        slab += heads.business.income - used_in_the_head(first.losses.against)
+    slab -= deductions(t, heads, regime, person.age, slab, [])[0]["total_allowed"]
     limits = {upper for upper, _ in person.slabs(regime) if upper} | {RULES[regime]["rebate_income_limit"]}
     limits.add(_untaxed_slab_income(t.agricultural_income, regime, person))
     limits |= {limit - t.agricultural_income for limit in limits if limit > t.agricultural_income}  # it uses up the lower slabs

@@ -1,0 +1,113 @@
+{
+ "id": "staff_fund_share",
+ "status": "clear",
+ "rule": "The employees' own share, cut from pay, is deductible if it is credited to their accounts in the fund on or before the due date of the return under section 263(1): 31 August 2027 for a business without audit. The fund law's own date no longer matters; the Finance Act, 2026 removed it with effect from 1 April 2026.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "[(e) the amount of contribution received from an employee to which the provi-\n            sions of section 2(49)(o) apply, if it is credited by the assessee to the account"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "of the employee in the relevant fund or funds, on or before the due date of\n           filing of return of income under section 263(1) for the tax year.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "7. Substituted by the Finance Act, 2026, w.e.f. 1-4-2026. Prior to its substitution, clause (e) read\n   as under :\n     ‘(e) (i) the amount of contribution received from an employee to which the provisions\n              of section 2(49)(o) apply, if it is credited by the assessee to the account of the\n              employee in the relevant fund or funds by the due date;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.           (i) Assessee having income Where the provi- 31st August.\n                     from profits and gains sions of section 172\n                     of business or profession do not apply.\n                     whose accounts are not"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "required to be audited\n              under this Act or under\n              any other law in force;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "due_under_fund_law": "2026-05-15",
+    "credited_on": "2026-05-15"
+   },
+   "expected": true,
+   "why": "On the fund's own date"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2026-05-15",
+    "credited_on": "2026-05-16"
+   },
+   "expected": true,
+   "why": "One day after the fund's date, but before 31 August 2027"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2026-05-15",
+    "credited_on": "2026-05-10"
+   },
+   "expected": true,
+   "why": "Before both dates"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2026-09-15",
+    "credited_on": "2027-03-31"
+   },
+   "expected": true,
+   "why": "Late for the fund, before 31 August 2027"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2026-09-15",
+    "credited_on": "2027-04-01"
+   },
+   "expected": true,
+   "why": "In the next year, still before the due date"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2027-03-15",
+    "credited_on": "2027-07-31"
+   },
+   "expected": true,
+   "why": "Before the due date"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2027-03-15",
+    "credited_on": "2027-08-01"
+   },
+   "expected": true,
+   "why": "After 31 July but within 31 August 2027"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2027-03-15",
+    "credited_on": "2027-08-31"
+   },
+   "expected": true,
+   "why": "On the due date"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2026-05-15",
+    "credited_on": null
+   },
+   "expected": false,
+   "why": "Not credited by the day of the return, its due date"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2027-03-15",
+    "credited_on": null
+   },
+   "expected": false,
+   "why": "Not credited by the due date"
+  }
+ ],
+ "notes": [
+  "The rule is in section 29(1)(e). Section 37 does not apply to this share (section 37(6)).",
+  "For years before 2026-27 the fund's own date decided; the cases credited after it would then be false."
+ ]
+}

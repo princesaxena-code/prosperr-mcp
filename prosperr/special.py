@@ -1,8 +1,9 @@
 """Returns filed in reply to a notice (s.142(1), s.148, s.139(9)) or late with permission (s.119(2)(b))."""
 from .common import RULES, in_words, to_date
 from .eligibility import eligibility_issues
+from .forms import old_regime_chosen_by_form
 from .models import CommonFacts, SpecialReturn
-from .regime import adjust_for_refund_received, both_regimes, refused
+from .regime import adjust_for_refund_received, both_regimes, due_date, refused
 
 TIME_PASSED = {
     "142(1)": "The time allowed in the s.142(1) notice has passed: the officer can assess by best judgment (s.144). Ask for more time",
@@ -13,7 +14,7 @@ TIME_PASSED = {
 
 
 def special_return_issues(t: CommonFacts, s: SpecialReturn) -> list[str]:
-    due, belated_last = to_date(RULES["due_date"]), to_date(RULES["belated_last_date"])
+    due, belated_last = due_date(t), to_date(RULES["belated_last_date"])
     earlier, noticed = s.earlier_regime is not None, s.notice_or_order_date
     checks = [
         (s.filing_date < noticed, "This return cannot be dated before the notice or order"),
@@ -34,7 +35,7 @@ def compute_special_return(t: CommonFacts, s: SpecialReturn) -> dict:
     issues = special_return_issues(t, s)
     if issues:
         return refused(issues)
-    result = both_regimes(t, s.filing_date, _barred_regimes(s))
+    result = both_regimes(t, s.filing_date, _barred_regimes(t, s))
     for r in (result["new_regime"], result["old_regime"]):
         adjust_for_refund_received(r, s.refund_received)
         if "net_tax" in r:
@@ -42,12 +43,12 @@ def compute_special_return(t: CommonFacts, s: SpecialReturn) -> dict:
     return {**result, "return_type": s.filed_under}
 
 
-def _barred_regimes(s: SpecialReturn) -> dict[str, str]:
+def _barred_regimes(t: CommonFacts, s: SpecialReturn) -> dict[str, str]:
     if s.filed_under == "139(9)":
         other = "old" if s.earlier_regime == "new" else "new"
         return {other: "A corrected return must use the same regime as the defective return (VR 219)"}
-    if s.filed_under == "148" and s.earlier_regime == "new":
-        return {"old": f"The earlier return used the new regime, and the old regime cannot be opted for after {in_words(RULES['due_date'])}"}
+    if s.filed_under == "148" and s.earlier_regime == "new" and not old_regime_chosen_by_form(t, due_date(t)):
+        return {"old": f"The earlier return used the new regime, and the old regime cannot be opted for after {in_words(due_date(t))}"}
     return {}
 
 

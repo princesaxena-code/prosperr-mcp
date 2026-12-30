@@ -1,0 +1,116 @@
+{
+ "id": "must_file_receipts",
+ "status": "clear",
+ "rule": "Rule 12AB, made under section 139(1), seventh proviso, clause (iv): a return must be filed if the receipts of a business are more than Rs 60 lakh or those of a profession are more than Rs 10 lakh in the year. Exactly at the limit there is no duty.",
+ "quotes": [
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(i) if his total sales, turnover or gross receipts, as the case may be, in the business exceeds sixty lakh rupees during the previous year; or"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(ii) if his total gross receipts in profession exceeds ten lakh rupees during the previous year; or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(iv) fulfils such other conditions as may be prescribed,"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "32. Inserted by the IT (Ninth Amdt.) Rules, 2022, w.e.f. 21-4-2022."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "business",
+    "receipts": 1005000
+   },
+   "expected": false,
+   "why": "Limit 6000000: below"
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "receipts": 5995000
+   },
+   "expected": false,
+   "why": "Limit 6000000: below"
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "receipts": 6000000
+   },
+   "expected": false,
+   "why": "Limit 6000000: exactly at the limit does not exceed it"
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "receipts": 6000001
+   },
+   "expected": true,
+   "why": "Limit 6000000: above"
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "receipts": 6005000
+   },
+   "expected": true,
+   "why": "Limit 6000000: above"
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "receipts": 19000000
+   },
+   "expected": true,
+   "why": "Limit 6000000: above"
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "receipts": 995000
+   },
+   "expected": false,
+   "why": "Limit 1000000: below"
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "receipts": 1000000
+   },
+   "expected": false,
+   "why": "Limit 1000000: exactly at the limit does not exceed it"
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "receipts": 1000001
+   },
+   "expected": true,
+   "why": "Limit 1000000: above"
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "receipts": 1005000
+   },
+   "expected": true,
+   "why": "Limit 1000000: above"
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "receipts": 4500000
+   },
+   "expected": true,
+   "why": "Limit 1000000: above"
+  }
+ ],
+ "notes": [
+  "Rules about the income, tax deducted or bank deposits are left out, as asked."
+ ]
+}

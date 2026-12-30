@@ -1,0 +1,258 @@
+{
+ "id": "business_losses",
+ "status": "unclear",
+ "rule": "An ordinary business loss can be set off against any other business (section 108) and against every other head, capital gains included, except salaries (section 109). A loss of a speculation business (shares settled without delivery) goes only against speculation profits (section 113), and a loss of a specified business of section 46 only against a specified business (section 114). Depreciation is allowed only to the extent of the profits and gains of the year and the rest is carried forward (section 33(11)), so on the words it does not make a loss that can go against another head.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "109. (1) Subject to the provisions of this Chapter, for any tax year, if income com-\n\t\t\t\t\t\t puted under any head of income (other than “Capital gains”) is a loss,\nsuch loss shall be set off against income of the assessee under any other head,\nincluding “Capital gains”, if any, assessable for that tax year, subject to the following\nconditions:—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) loss under the head “Profits and gains of business or profession” shall\n           not be set off against income assessable under the head “Salaries”; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "108.\t\t (1) Unless provided otherwise in this Act, for any tax year, if net result of\n\t\t\t\t\t\t computation from any source under any head of income (other than\n“Capital gains”) is a loss, then assessee shall be entitled to set off such loss against\nhis income from any other source under the same head for that tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "113.\t\t (1) Any loss, computed in respect of a speculation business carried on by\n\t\t\t\t\t the assessee shall be set off only against profits and gains of another spec-\nulation business."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "114. (1) Any loss, computed in respect of a specified business, referred to in section\n\t\t\t 46, shall be set off only against profits and gains of another specified business."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(11) (a) Where the profits and gains chargeable for the tax year before allowing\nthe deduction under sub-sections (1) to (10) is less than such allowable deduction,\nthen—\n       (i) if such profits and gains is not a loss, the deduction under sub-sections\n           (1) to (10) shall be allowed to the extent of the available profits and gains;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) the amount of deduction which has not been allowed under clause (a) shall be\nadded to the allowable deduction under this section, whether available or not, for\nthe succeeding tax year and the total amount shall be deemed to be eligible for\ndeduction in that year, and so on for the succeeding tax years; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(31) “speculative transaction” means a transaction in which a contract for\n     the purchase or sale of any commodity, including stocks and shares,\n     is periodically or ultimately settled otherwise than by the actual\n     delivery or transfer of the commodity or scrips, other than the following"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) Where speculative transactions carried on by an assessee are of such nature\nto constitute a business, the business (herein referred to as speculation business)\nshall be deemed to be distinct and separate from any other business."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Section 109(1)(a): not against salary."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "interest"
+   },
+   "expected": true,
+   "why": "Section 109(1): against income under any other head but salary, capital gains included."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "rent"
+   },
+   "expected": true,
+   "why": "Section 109(1): against income under any other head but salary, capital gains included."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "short_term_gold"
+   },
+   "expected": true,
+   "why": "Section 109(1): against income under any other head but salary, capital gains included."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "other_business"
+   },
+   "expected": true,
+   "why": "Same head: section 108(1)."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "intraday_shares"
+   },
+   "expected": true,
+   "why": "Same head: section 108(1)."
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "hospital"
+   },
+   "expected": true,
+   "why": "Same head: section 108(1)."
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Section 113(1): a speculation loss only against another speculation business."
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "interest"
+   },
+   "expected": false,
+   "why": "Section 113(1): a speculation loss only against another speculation business."
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "rent"
+   },
+   "expected": false,
+   "why": "Section 113(1): a speculation loss only against another speculation business."
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "short_term_gold"
+   },
+   "expected": false,
+   "why": "Section 113(1): a speculation loss only against another speculation business."
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "other_business"
+   },
+   "expected": false,
+   "why": "Section 113(1): a speculation loss only against another speculation business."
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "hospital"
+   },
+   "expected": false,
+   "why": "Section 113(1): a speculation loss only against another speculation business."
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Section 114(1): a specified business loss only against another specified business."
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "interest"
+   },
+   "expected": false,
+   "why": "Section 114(1): a specified business loss only against another specified business."
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "rent"
+   },
+   "expected": false,
+   "why": "Section 114(1): a specified business loss only against another specified business."
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "short_term_gold"
+   },
+   "expected": false,
+   "why": "Section 114(1): a specified business loss only against another specified business."
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "other_business"
+   },
+   "expected": false,
+   "why": "Section 114(1): a specified business loss only against another specified business."
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "intraday_shares"
+   },
+   "expected": false,
+   "why": "Section 114(1): a specified business loss only against another specified business."
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Not against salary: section 109(1)(a), and there are no profits and gains (section 33(11))."
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "interest"
+   },
+   "expected": false,
+   "why": "There are no profits and gains of business; section 33(11)(a) allows depreciation only to that extent and carries the rest forward. DOUBTFUL, see notes."
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "rent"
+   },
+   "expected": false,
+   "why": "There are no profits and gains of business; section 33(11)(a) allows depreciation only to that extent and carries the rest forward. DOUBTFUL, see notes."
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "short_term_gold"
+   },
+   "expected": false,
+   "why": "There are no profits and gains of business; section 33(11)(a) allows depreciation only to that extent and carries the rest forward. DOUBTFUL, see notes."
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "other_business"
+   },
+   "expected": true,
+   "why": "Depreciation is allowed to the extent of the profits and gains of the year; there are business profits."
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "intraday_shares"
+   },
+   "expected": true,
+   "why": "Depreciation is allowed to the extent of the profits and gains of the year; there are business profits."
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "hospital"
+   },
+   "expected": true,
+   "why": "Depreciation is allowed to the extent of the profits and gains of the year; there are business profits."
+  }
+ ],
+ "notes": [
+  "Doubtful: depreciation against interest, rent and short_term_gold (3 cases). I gave false on the words of section 33(11)(a): the deduction is limited to \"the available profits and gains\", which I read as business profits. If \"profits and gains chargeable for the tax year\" means all income chargeable for the year, the three become true. Some support for that: these words are not limited to \"any business or profession\" as those of section 112(1)(i) are. The answer for salary is false on both readings.",
+  "The other 23 cases are clear. Two pairs are left out because loss and income are the same business (intraday_shares and hospital); so 26 cases.",
+  "The question assumes the hospital meets the conditions of section 46."
+ ]
+}

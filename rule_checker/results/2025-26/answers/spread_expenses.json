@@ -1,0 +1,154 @@
+{
+ "id": "spread_expenses",
+ "status": "clear",
+ "rule": "Section 35D: the expenses count only up to 5% of the cost of the project; one-fifth of that is deducted in each of five years from the year the business begins, nothing after. An individual cannot use capital employed instead of cost. Section 35DDA: one-fifth of the payments in the year of payment and in each of the next four years, with no ceiling; nothing after.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "equal to one-fifth of such expenditure for each of the five successive previous years\" had been substituted."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "sub-section shall have effect as if for the words \"two and one-half per cent\", the words \"five per cent\" had been substituted."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "the excess shall be ignored for the purpose of computing the deduction allowable under sub-section (1) :"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "retirement, in accordance with any scheme or schemes of voluntary retirement, one-fifth of the amount so paid shall be deducted in computing the profits"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "and gains of the business for that previous year, and the balance shall be deducted in equal instalments for each of the four immediately succeeding"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 495000,
+    "project_cost": 10000000,
+    "year_number": 1
+   },
+   "expected": 99000,
+   "why": "5% of cost = 500000; qualifying 495000; one-fifth of 495000"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 500000,
+    "project_cost": 10000000,
+    "year_number": 1
+   },
+   "expected": 100000,
+   "why": "5% of cost = 500000; qualifying 500000; one-fifth of 500000"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 505000,
+    "project_cost": 10000000,
+    "year_number": 1
+   },
+   "expected": 100000,
+   "why": "5% of cost = 500000; qualifying 500000; one-fifth of 500000"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 800000,
+    "project_cost": 10000000,
+    "year_number": 5
+   },
+   "expected": 100000,
+   "why": "5% of cost = 500000; qualifying 500000; one-fifth of 500000"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 800000,
+    "project_cost": 10000000,
+    "year_number": 6
+   },
+   "expected": 0,
+   "why": "5% of cost = 500000; qualifying 500000; only five years, so nothing"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 300000,
+    "project_cost": 10000000,
+    "year_number": 2
+   },
+   "expected": 60000,
+   "why": "5% of cost = 500000; qualifying 300000; one-fifth of 300000"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 300000,
+    "project_cost": 10000000,
+    "year_number": 10
+   },
+   "expected": 0,
+   "why": "5% of cost = 500000; qualifying 300000; only five years, so nothing"
+  },
+  {
+   "inputs": {
+    "kind": "staff_leaving",
+    "spent": 1000000,
+    "project_cost": 0,
+    "year_number": 1
+   },
+   "expected": 200000,
+   "why": "one-fifth of 1000000"
+  },
+  {
+   "inputs": {
+    "kind": "staff_leaving",
+    "spent": 1000000,
+    "project_cost": 0,
+    "year_number": 5
+   },
+   "expected": 200000,
+   "why": "one-fifth of 1000000"
+  },
+  {
+   "inputs": {
+    "kind": "staff_leaving",
+    "spent": 1000000,
+    "project_cost": 0,
+    "year_number": 6
+   },
+   "expected": 0,
+   "why": "only five years, so nothing"
+  },
+  {
+   "inputs": {
+    "kind": "staff_leaving",
+    "spent": 6000000,
+    "project_cost": 0,
+    "year_number": 3
+   },
+   "expected": 1200000,
+   "why": "one-fifth of 6000000"
+  },
+  {
+   "inputs": {
+    "kind": "staff_leaving",
+    "spent": 1000000,
+    "project_cost": 0,
+    "year_number": 11
+   },
+   "expected": 0,
+   "why": "only five years, so nothing"
+  }
+ ],
+ "notes": [
+  "Section 35D(4): a person other than a company or co-operative society gets the deduction only if the accounts of the years of spending were audited and the report was filed. The question does not mention this; it is taken as met because the expenses \"qualify under the section\".",
+  "staff_leaving: \"amount spent in all\" is taken as paid in one year. If paid over several years, each year's payment has its own five years.",
+  "The main text of 35D(1) still says one-tenth for ten years and 35D(3) says 2.5%; the provisos replace these for expenses after 31 March 1998."
+ ]
+}

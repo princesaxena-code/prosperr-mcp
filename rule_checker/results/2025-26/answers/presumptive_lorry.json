@@ -1,0 +1,116 @@
+{
+ "id": "presumptive_lorry",
+ "status": "clear",
+ "rule": "A goods carriage with gross vehicle weight above 12,000 kg is a heavy goods vehicle: Rs 1,000 for each ton of gross vehicle weight for each month or part of a month owned, counted from the first ton. Any other goods carriage, including one of exactly 12,000 kg: Rs 7,500 for each month or part. Tons are taken as 1,000 kg and a half ton counts as half.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) being a heavy goods vehicle, shall be an amount equal to one thousand rupees per ton of gross vehicle weight or unladen weight, as the case may be,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "for every month or part of a month during which the heavy goods vehicle is owned by the assessee in the previous year or an amount claimed to have"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) other than heavy goods vehicle, shall be an amount equal to seven thousand five hundred rupees for every month or part of a month during which the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(aa) the expression \"heavy goods vehicle\" means any goods carriage, the gross vehicle weight of which exceeds 12000 kilograms;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gross_weight_kg": 7500,
+    "months": 12
+   },
+   "expected": 90000,
+   "why": "Not above 12000 kg: 7500 x 12 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 11500,
+    "months": 1
+   },
+   "expected": 7500,
+   "why": "Not above 12000 kg: 7500 x 1 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 12000,
+    "months": 12
+   },
+   "expected": 90000,
+   "why": "Not above 12000 kg: 7500 x 12 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 12000,
+    "months": 5
+   },
+   "expected": 37500,
+   "why": "Not above 12000 kg: 7500 x 5 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 12500,
+    "months": 12
+   },
+   "expected": 150000,
+   "why": "12.5 tons x 1000 x 12 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 12500,
+    "months": 1
+   },
+   "expected": 12500,
+   "why": "12.5 tons x 1000 x 1 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 13000,
+    "months": 1
+   },
+   "expected": 13000,
+   "why": "13 tons x 1000 x 1 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 16500,
+    "months": 7
+   },
+   "expected": 115500,
+   "why": "16.5 tons x 1000 x 7 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 25000,
+    "months": 11
+   },
+   "expected": 275000,
+   "why": "25 tons x 1000 x 11 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 49000,
+    "months": 12
+   },
+   "expected": 588000,
+   "why": "49 tons x 1000 x 12 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 50000,
+    "months": 12
+   },
+   "expected": 600000,
+   "why": "50 tons x 1000 x 12 months"
+  }
+ ],
+ "notes": [
+  "The section says \"per ton\" and has no rule for a part of a ton. It counts a part of a month as a whole month but says nothing like that for tons, so 12,500 kg is read as 12.5 tons. The portal rule (ITR-4 no. 144) speaks of Rs 1,000 per MT per month above 12 MT, also without rounding."
+ ]
+}

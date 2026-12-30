@@ -1,9 +1,11 @@
 """Income under each head for the year, before losses are set off, with income shared with or received through others."""
+from datetime import date
 from fractions import Fraction
 from typing import NamedTuple
 
 from ..basis import on_portal
-from ..common import RULES
+from ..business.profit import BusinessIncome, Filing, business_income
+from ..common import RULES, to_date
 from ..income import house_property_income, salary_income
 from ..models import CommonFacts
 from .gains import capital_gains
@@ -34,6 +36,13 @@ class Heads(NamedTuple):
     tax_to_ignore: int
     gain_lines: list[dict]
     flat: list[tuple[Special, Periods]]  # income at a flat rate
+    filing: Filing | None = None  # only in ITR-3
+    business: BusinessIncome | None = None
+    promoter: dict[str, Periods] = {}  # gains of a promoter on a buy-back, by rate
+
+    @property
+    def due_date(self) -> date:
+        return self.filing.due if self.filing else to_date(RULES["due_date"])
 
     def winnings(self) -> dict[str, Special]:
         """Income at a flat rate that a house or other-source loss can be set against. s.70 and 71 allow it and s.58(4) bars only expenditure and
@@ -110,7 +119,8 @@ def with_spouse_interest(t: Itr2Taxpayer) -> CommonFacts:
         "savings_interest": _half(o.savings_interest), "deposit_interest": _half(o.deposit_interest)})})
 
 
-def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list) -> Heads:
+def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list, filing: Filing | None = None) -> Heads:
+    """`filing` is given for ITR-3 only, and brings in the business income."""
     o, resident, totals = t.other_sources, t.is_resident, _Totals()
     salary = salary_income(t, regime, warnings)
     gains = capital_gains(t.sales, t.withdrawn_exemptions, t.crypto_sales, resident, warnings)
@@ -130,9 +140,16 @@ def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list) -> Heads:
         periods = add(tuple(o.dividend_by_period) if o.dividend_by_period else in_period(o.dividend, None), gains.buyback_dividend)
         if sum(periods):
             totals.flat.append(("dividend_115A", sum(periods), periods, None))
-    race_horses = sources.race_horses
+    race_horses, business = sources.race_horses, None
+    if filing:
+        elsewhere = salary["income_from_salary"] + totals.house + totals.sources + race_horses + sum(map(sum, totals.gains.values()))
+        business = business_income(t, regime, filing.due, elsewhere, warnings)
+        for gain, sold_on in business.gains:  # s.50: always short-term, at slab rates
+            totals.gains["short_term_slab"] = add(totals.gains.get("short_term_slab", NONE), in_period(gain, sold_on))
     if t.spouse_income_5a:
         totals.add(t.spouse_income_5a)
+        if business:
+            business = business.with_spouse(t.spouse_income_5a, _half)
         totals.flat += _flat_rate(t.spouse_income_5a.flat_rate_income, resident, warnings)
         race_horses = _half(race_horses + t.spouse_income_5a.race_horses)
         totals.halve()
@@ -143,6 +160,8 @@ def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list) -> Heads:
             exemption += exempt
         totals.add(x)
         totals.flat += _flat_rate(x.flat_rate_income, resident, warnings)
+        if business and isinstance(x, IncomeOfOthers):
+            business = business._replace(ordinary=business.ordinary + x.business)
 
     flat = [("crypto", sum(totals.crypto), totals.crypto, None)] if sum(totals.crypto) else []
     lines = [(special(name if rate is None else f"{name}_treaty_{float(rate):g}", amount, regime, rate), periods)
@@ -158,7 +177,7 @@ def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list) -> Heads:
         dividend=max(0, min(totals.dividend, totals.sources)), dividend_periods=totals.dividend_periods, race_horses=race_horses,
         gains={pool: sum(p) for pool, p in totals.gains.items()}, gain_periods=totals.gains,
         treaty_rates=gains.treaty_rates, tax_to_ignore=_half(gains.tax_to_ignore) if t.spouse_income_5a else gains.tax_to_ignore,
-        gain_lines=gains.lines, flat=lines)
+        gain_lines=gains.lines, flat=lines, filing=filing, business=business, promoter=gains.promoter)
 
 
 def _merged(items: list) -> list:

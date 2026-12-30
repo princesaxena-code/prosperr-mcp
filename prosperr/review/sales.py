@@ -25,10 +25,10 @@ def questions(case: Case) -> Iterator[Ask]:
     before_2018 = to_date(RULES["capital_gains"]["fair_value_2018_if_acquired_before"])
     for i, s in enumerate(case.t.sales, 1):
         at, got = f"sales[{i}].", _owned_from(s)
-        if s.kind == "land_or_building" and not s.stamp_value and not s.enhanced_compensation:
+        if s.kind == "land_or_building" and not s.stamp_value and not s.enhanced_compensation and not s.given_to_firm:
             yield Ask(f"stamp_value:{i}", f"What was the stamp duty value of the property sold for {rupees(s.sale_price)}? The sale deed shows it.",
                       "If it is over 110% of the price, tax is on the stamp value (s.50C)", [at + "stamp_value"])
-        if s.kind == "unlisted_shares" and not s.fair_value and not (s.bought_back and as_dividend):
+        if s.kind == "unlisted_shares" and not s.fair_value and not s.given_to_firm and not (s.bought_back and as_dividend):
             yield Ask(f"fair_value:{i}", "What was the fair market value of the unlisted shares on the sale date (Rule 11UA)?",
                       "If it is more than the price, tax is on the fair value (s.50CA)", [at + "fair_value"])
         if s.kind == "listed_equity" and is_long_term(s) and not (s.bought_back and as_dividend) and not_given(s, "fair_value_2018") and (got is None or got < before_2018):
@@ -38,6 +38,9 @@ def questions(case: Case) -> Iterator[Ask]:
         if s.bought_back and RULES["buyback"] == "capital_gain" and not_given(s, "promoter"):
             yield Ask(f"promoter:{i}", "Was the person a promoter of the company that bought back the shares, or, if it is unlisted, a holder of over 10% of its shares?",
                       "Promoters pay extra tax on a buy-back (s.69(2) of the new Act)", [at + "promoter"])
+        if s.given_to_firm and s.kind in ("land_or_building", "unlisted_shares"):
+            yield Ask(f"given_to_firm:{i}", f"Is {rupees(s.sale_price)} the amount at which the firm's books record the asset?",
+                      "That amount is the price for the tax (s.45(3)). If it is far below the stamp or market value, the department may question it", [at + "sale_price"])
         if not_given(s, "cost") and s.kind not in NO_COST_NEEDED and not s.enhanced_compensation:
             yield Ask(f"cost:{i}", f"What did the asset sold for {rupees(s.sale_price)} cost?", "The whole price is taxed until a cost is given", [at + "cost"])
         if got and got < START_2001 and not_given(s, "fair_value_2001"):

@@ -2,10 +2,10 @@
 
 An agent read only the law and worked out what each rule should give. A script then ran the same cases through our engine. The agent is an AI too: a match is a second opinion, not a sign-off by a chartered accountant.
 
-- **Rules:** 58 matches, 12 unclear, 4 does not match
-- **Cases:** 1091 of 1097 give the same result
-- **Quotes:** 684 of 684 are really in the law's text
-- **Planted mistakes:** 112 of 114 caught
+- **Rules:** 77 matches, 16 unclear, 8 does not match
+- **Cases:** 1367 of 1382 give the same result
+- **Quotes:** 846 of 846 are really in the law's text
+- **Planted mistakes:** 139 of 143 caught
 
 | Rule | Form | Result | Cases | Same |
 |---|---|---|---|---|
@@ -83,6 +83,33 @@ An agent read only the law and worked out what each rule should give. A script t
 | Fee for revising a return | Both | matches | 11 | 11 |
 | Additional tax on an updated return | Both | does not match | 14 | 13 |
 | Who can file an updated return | Both | matches | 12 | 12 |
+| Least profit of a small business | ITR-4 | matches | 11 | 11 |
+| Least profit of a professional | ITR-4 | matches | 11 | 11 |
+| Least profit from a goods carriage | ITR-4 | matches | 10 | 10 |
+| Pay of partners allowed to a firm | ITR-4 | does not match | 11 | 9 |
+| Tax of a partnership firm | ITR-4 | matches | 10 | 10 |
+| Non-residents taxed on a share of receipts | ITR-3 | matches | 10 | 10 |
+| Depreciation on a block of machinery | ITR-3 | matches | 12 | 12 |
+| Depreciation on a manufacturer's new machine | ITR-3 | matches | 10 | 10 |
+| Expenses allowed only when paid | ITR-3 | matches | 12 | 12 |
+| Late payment to a small supplier | ITR-3 | matches | 11 | 11 |
+| Employees' share of provident fund | ITR-3 | matches | 10 | 10 |
+| Expenses without tax deducted at source | ITR-3 | matches | 8 | 8 |
+| Expenses related to exempt income | ITR-3 | matches | 9 | 9 |
+| Flats sold by a builder | ITR-3 | matches | 10 | 10 |
+| Expenses spread over years | ITR-3 | matches | 12 | 12 |
+| Tea, coffee and rubber grown and processed by the person | ITR-3 | unclear | 8 | 8 |
+| Head office expenses of a non-resident | ITR-3 | matches | 9 | 9 |
+| When accounts must be audited | ITR-3 | does not match | 12 | 9 |
+| Due date of the return with a business | ITR-3 | matches | 6 | 6 |
+| Choosing the old regime with business income | ITR-3 | unclear | 10 | 10 |
+| Which income a business loss can be set against | ITR-3 | does not match | 26 | 23 |
+| Business losses of earlier years | ITR-3 | does not match | 14 | 13 |
+| Deduction for the profit of certain units | ITR-3 | unclear | 11 | 11 |
+| Unit in a special economic zone | ITR-3 | unclear | 0 | 0 |
+| Deduction for new employees | ITR-3 | matches | 10 | 10 |
+| Interest for late advance tax with presumptive income | ITR-4 | matches | 12 | 12 |
+| Who must file because of receipts | ITR-4 | matches | 10 | 10 |
 
 ## Would it notice a mistake?
 
@@ -194,6 +221,35 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 | Fee for revising a return | The same fee for smaller incomes | yes |
 | Additional tax on an updated return | Notice makes no difference | yes |
 | Who can file an updated return | Bars not looked at | yes |
+| Least profit of a small business | 8% on money through the bank too | yes |
+| Least profit of a small business | Limit of Rs 2 crore whatever the cash | yes |
+| Least profit of a professional | Limit of Rs 50 lakh whatever the cash | yes |
+| Least profit from a goods carriage | Rs 7,500 a month for every weight | yes |
+| Pay of partners allowed to a firm | Limits from before April 2024 | yes |
+| Tax of a partnership firm | Rate of 25%, as for companies | yes |
+| Non-residents taxed on a share of receipts | Cruise ships like other ships | yes |
+| Depreciation on a block of machinery | Days of use not looked at | yes |
+| Depreciation on a manufacturer's new machine | Additional depreciation in the new regime too | yes |
+| Expenses allowed only when paid | Never allowed when paid after the year | yes |
+| Late payment to a small supplier | Allowed if paid by the date of the return, as for other dues | yes |
+| Employees' share of provident fund | Always allowed | yes |
+| Expenses without tax deducted at source | Disallowed in full for residents | yes |
+| Expenses related to exempt income | Half a percent of the investments, as before 2016 | yes |
+| Flats sold by a builder | No tolerance | yes |
+| Expenses spread over years | Ten years, as before 1998 | yes |
+| Tea, coffee and rubber grown and processed by the person | 40% for every crop | yes |
+| Head office expenses of a non-resident | Allowed in full | yes |
+| When accounts must be audited | Rs 1 crore whatever the cash | yes |
+| Due date of the return with a business | 31 July for everyone | yes |
+| Choosing the old regime with business income | Choice made afresh each year | yes |
+| Which income a business loss can be set against | Business loss against salary | yes |
+| Business losses of earlier years | A late return makes no difference | yes |
+| Business losses of earlier years | Eight years for speculation too | yes |
+| Deduction for the profit of certain units | Food processing in full for ten years | **NO** |
+| Unit in a special economic zone | In full for ten years | **NO** |
+| Deduction for new employees | Audit not looked at | yes |
+| Interest for late advance tax with presumptive income | Four instalments for professionals too | yes |
+| Who must file because of receipts | Limits of the audit | yes |
 | Deductions from salary | Entertainment allowance deducted | yes |
 | House rent allowance | 50% of pay in four cities only | yes |
 | Deduction from family pension | Rs 15,000 in the new regime | yes |
@@ -3250,3 +3306,909 @@ Each mistake was put into the engine for a moment. It is caught if a case that a
 - The cases with nil tax in both returns rest on the words of section 263(6)(c): a bar arises only if liability is lowered or a refund arises. The filing portal may refuse an updated return with no extra tax; its checks for this year are not in the folder.
 - The fact name says section 133A (Act of 1961); a survey is under section 253 of the new Act. It is taken as made in tax year 2026-27 or later.
 - A pending reassessment does not bar a return filed in reply to a section 280 notice (section 263(6)(c)(v) and (b)(ii)); the facts mention no such reply.
+
+## Least profit of a small business (ITR-4): matches
+
+**What the agent read in the law:** Section 58 applies if turnover does not exceed Rs 2 crore, whatever part is in cash, or does not exceed Rs 3 crore and the cash received does not exceed 5% of turnover. The profit presumed is 6% of turnover received by banking or online mode in the year or by the due date of the return, plus 8% of all the rest, whether received in cash or not yet received (or the higher profit really earned).
+
+**The source we noted:** s.58; non-residents: s.61. No loss is allowed against such income: s.58(4), 61(4). Lower profit: s.58(3)
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "(a) Does not exceed (A) The aggregate of— other than assessee. two crore rupees; (i) 6 % o f t o t a l"
+- `law/income_tax_act_2025.txt`: "three crore rupees, which is re- number 2. where the amount ceived by spec- or aggregate of ified banking amounts received, or online mode in cash, does not"
+- `law/income_tax_act_2025.txt`: "in cash, does not during the tax exceed 5% of the year or before total turnover or the due date"
+- `law/income_tax_act_2025.txt`: "(ii) 8 % o f t o t a l turnover or gross receipts"
+- `law/income_tax_act_2025.txt`: "or aggregate of amounts by a cheque drawn on a bank or by a bank draft, which is not account payee, shall be deemed to be the receipt in cash."
+
+| turnover | through bank | in cash | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|
+| 20,000,000 | 0 | 20,000,000 | 1,600,000 | 1,600,000 | yes | 5% of turnover = 1e+06, cash 20000000. 6% of 0 + 8% of 20000000 |
+| 20,000,000 | 20,000,000 | 0 | 1,200,000 | 1,200,000 | yes | 5% of turnover = 1e+06, cash 0. 6% of 20000000 + 8% of 0 |
+| 20,000,000 | 12,000,000 | 8,000,000 | 1,360,000 | 1,360,000 | yes | 5% of turnover = 1e+06, cash 8000000. 6% of 12000000 + 8% of 8000000 |
+| 20,010,000 | 19,009,500 | 1,000,500 | 1,220,610 | 1,220,610 | yes | 5% of turnover = 1.0005e+06, cash 1000500. 6% of 19009500 + 8% of 1000500 |
+| 20,010,000 | 19,004,500 | 1,005,500 | -1 | -1 | yes | 5% of turnover = 1.0005e+06, cash 1005500. Turnover too high |
+| 25,000,000 | 23,000,000 | 1,000,000 | 1,540,000 | 1,540,000 | yes | 5% of turnover = 1.25e+06, cash 1000000. 6% of 23000000 + 8% of 2000000 |
+| 25,000,000 | 20,000,000 | 0 | 1,600,000 | 1,600,000 | yes | 5% of turnover = 1.25e+06, cash 0. 6% of 20000000 + 8% of 5000000 |
+| 30,000,000 | 28,500,000 | 1,500,000 | 1,830,000 | 1,830,000 | yes | 5% of turnover = 1.5e+06, cash 1500000. 6% of 28500000 + 8% of 1500000 |
+| 30,000,000 | 28,490,000 | 1,510,000 | -1 | -1 | yes | 5% of turnover = 1.5e+06, cash 1510000. Turnover too high |
+| 30,005,000 | 30,005,000 | 0 | -1 | -1 | yes | 5% of turnover = 1.50025e+06, cash 0. Turnover too high |
+| 1,000,000 | 400,000 | 500,000 | 72,000 | 72,000 | yes | 5% of turnover = 50000, cash 500000. 6% of 400000 + 8% of 600000 |
+
+**Notes from the agent**
+
+- Turnover neither through the bank nor in cash is taken as not received in time: it bears 8% but is not counted as cash. Cheques that are not account payee must be counted in in_cash (section 58(9)).
+
+## Least profit of a professional (ITR-4): matches
+
+**What the agent read in the law:** Medicine is a specified profession. Section 58 applies if gross receipts do not exceed Rs 50 lakh, whatever part is in cash, or do not exceed Rs 75 lakh and cash receipts do not exceed 5% of the gross receipts. The profit presumed is 50% of gross receipts (or the higher profit really earned).
+
+**The source we noted:** s.58; non-residents: s.61. No loss is allowed against such income: s.58(4), 61(4). Lower profit: s.58(3)
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "3. S p e c i f i e d Specified (a) Does not exceed 50% of the gross receipts p r o f e s s i o n assessee. fifty lakh rupees; or or profit claimed to have as referred (b) does not exceed been actually earned, to in section seventy-five lakh whichever is higher."
+- `law/income_tax_act_2025.txt`: "received in cash does not exceed 5% of the"
+- `law/income_tax_act_2025.txt`: "(a) legal, medical, engineering, architectural, accountancy, technical consul- tancy, interior decoration, information technology or company secretary;"
+- `law/income_tax_act_2025.txt`: "(9) For the purposes of sub-section (2) (Table: Sl. Nos. 1 and 3), the receipt of amount or aggregate of amounts by a cheque drawn on a bank or by a bank draft, which is not account payee, shall be deemed to be the receipt in cash."
+
+| receipts | in cash | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| 4,999,998 | 4,000,000 | 2,499,999 | 2,499,999 | yes | 5% of receipts = 250000, cash 4000000; limit 50 lakh: 50% of receipts |
+| 5,000,000 | 5,000,000 | 2,500,000 | 2,500,000 | yes | 5% of receipts = 250000, cash 5000000; limit 50 lakh: 50% of receipts |
+| 5,002,000 | 250,100 | 2,501,000 | 2,501,000 | yes | 5% of receipts = 250100, cash 250100; limit 75 lakh if cash is within 5%: 50% of receipts |
+| 5,002,000 | 250,200 | -1 | -1 | yes | 5% of receipts = 250100, cash 250200; limit 75 lakh if cash is within 5%: too high |
+| 6,000,000 | 300,000 | 3,000,000 | 3,000,000 | yes | 5% of receipts = 300000, cash 300000; limit 75 lakh if cash is within 5%: 50% of receipts |
+| 6,000,000 | 310,000 | -1 | -1 | yes | 5% of receipts = 300000, cash 310000; limit 75 lakh if cash is within 5%: too high |
+| 7,500,000 | 375,000 | 3,750,000 | 3,750,000 | yes | 5% of receipts = 375000, cash 375000; limit 75 lakh if cash is within 5%: 50% of receipts |
+| 7,500,000 | 376,000 | -1 | -1 | yes | 5% of receipts = 375000, cash 376000; limit 75 lakh if cash is within 5%: too high |
+| 7,502,000 | 0 | -1 | -1 | yes | 5% of receipts = 375100, cash 0; limit 75 lakh if cash is within 5%: too high |
+| 2,000,000 | 0 | 1,000,000 | 1,000,000 | yes | 5% of receipts = 100000, cash 0; limit 50 lakh: 50% of receipts |
+| 7,000,000 | 0 | 3,500,000 | 3,500,000 | yes | 5% of receipts = 350000, cash 0; limit 75 lakh if cash is within 5%: 50% of receipts |
+
+**Notes from the agent**
+
+- In_cash is taken to include cheques and drafts that are not account payee (section 58(9)).
+
+## Least profit from a goods carriage (ITR-4): matches
+
+**What the agent read in the law:** A goods carriage with a gross vehicle weight over 12,000 kg is a heavy goods vehicle: Rs 1,000 per ton of its gross vehicle weight for each month or part of a month owned. Any other, 12,000 kg exactly included: Rs 7,500 for each month or part. The person must own not more than ten goods carriages at any time in the year.
+
+**The source we noted:** s.58; non-residents: s.61. No loss is allowed against such income: s.58(4), 61(4). Lower profit: s.58(3)
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "` 1000 per ton of gross vehicle"
+- `law/income_tax_act_2025.txt`: "ery month or part of a month"
+- `law/income_tax_act_2025.txt`: "heavy goods vehicle, calcu-"
+- `law/income_tax_act_2025.txt`: "of ` 7,500 for each goods car-"
+- `law/income_tax_act_2025.txt`: "(e) “heavy goods vehicle” means any goods carriage, the gross vehicle weight of which exceeds 12,000 kilograms; and"
+
+| gross weight kg | months | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| 7,500 | 12 | 90,000 | 90,000 | yes | Not over 12,000 kg: 7500 x 12 months |
+| 11,500 | 1 | 7,500 | 7,500 | yes | Not over 12,000 kg: 7500 x 1 months |
+| 12,000 | 1 | 7,500 | 7,500 | yes | Not over 12,000 kg: 7500 x 1 months |
+| 12,000 | 12 | 90,000 | 90,000 | yes | Not over 12,000 kg: 7500 x 12 months |
+| 12,500 | 1 | 12,500 | 12,500 | yes | Over 12,000 kg: 1000 x 12.5 tons x 1 months |
+| 12,500 | 12 | 150,000 | 150,000 | yes | Over 12,000 kg: 1000 x 12.5 tons x 12 months |
+| 13,000 | 1 | 13,000 | 13,000 | yes | Over 12,000 kg: 1000 x 13 tons x 1 months |
+| 16,500 | 5 | 82,500 | 82,500 | yes | Over 12,000 kg: 1000 x 16.5 tons x 5 months |
+| 49,000 | 7 | 343,000 | 343,000 | yes | Over 12,000 kg: 1000 x 49 tons x 7 months |
+| 50,000 | 12 | 600,000 | 600,000 | yes | Over 12,000 kg: 1000 x 50 tons x 12 months |
+
+**Notes from the agent**
+
+- Half tons: the rate is 'per ton' and the text rounds up months ('or part of a month') but not tons, so 12,500 kg counts as 12.5 tons. A ton is taken as 1,000 kg; the Act does not define it here.
+- Gross vehicle weight is used, as given; the text also names unladen weight 'as the case may be'.
+
+## Pay of partners allowed to a firm (ITR-4): does not match
+
+**What the agent read in the law:** The deduction is the pay, up to a limit: on the first Rs 6,00,000 of book profit, the higher of Rs 3,00,000 and 90% of it; plus 60% of the book profit above Rs 6,00,000. So Rs 3,00,000 is the least limit, even if the book profit is smaller.
+
+**The source we noted:** s.35(e), 58(5)
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "(iii) on the aggregate remuneration to all working partners as author- ised by the partnership deed, exceeding the amount computed as"
+- `law/income_tax_act_2025.txt`: "(A) on the first ` 600000 of the book profit or in case of a loss, ` 300000 or at the rate of 90% of the book profit, whichever is higher; (B) on the balance of the book profit, at the rate of 60%; or"
+
+| book profit | pay | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| 13,000 | 300,000 | 300,000 | 13,000 | **NO** | Limit: higher of 300000 and 90% of 13000 (11700), plus 60% of 0 = 300000; pay 300000; the lower counts |
+| 100,000 | 250,000 | 250,000 | 100,000 | **NO** | Limit: higher of 300000 and 90% of 100000 (90000), plus 60% of 0 = 300000; pay 250000; the lower counts |
+| 333,000 | 320,000 | 300,000 | 300,000 | yes | Limit: higher of 300000 and 90% of 333000 (299700), plus 60% of 0 = 300000; pay 320000; the lower counts |
+| 334,000 | 320,000 | 300,600 | 300,600 | yes | Limit: higher of 300000 and 90% of 334000 (300600), plus 60% of 0 = 300600; pay 320000; the lower counts |
+| 340,000 | 400,000 | 306,000 | 306,000 | yes | Limit: higher of 300000 and 90% of 340000 (306000), plus 60% of 0 = 306000; pay 400000; the lower counts |
+| 600,000 | 600,000 | 540,000 | 540,000 | yes | Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 0 = 540000; pay 600000; the lower counts |
+| 610,000 | 600,000 | 546,000 | 546,000 | yes | Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 10000 = 546000; pay 600000; the lower counts |
+| 1,000,000 | 770,000 | 770,000 | 770,000 | yes | Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 400000 = 780000; pay 770000; the lower counts |
+| 1,000,000 | 780,000 | 780,000 | 780,000 | yes | Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 400000 = 780000; pay 780000; the lower counts |
+| 1,000,000 | 790,000 | 780,000 | 780,000 | yes | Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 400000 = 780000; pay 790000; the lower counts |
+| 4,000,000 | 3,000,000 | 2,580,000 | 2,580,000 | yes | Limit: higher of 300000 and 90% of 600000 (540000), plus 60% of 3400000 = 2580000; pay 3000000; the lower counts |
+
+**Notes from the agent**
+
+- Partner's pay above the book profit but within Rs 3,00,000 is allowed by the text, and leaves a loss.
+- The firm is taken not to use section 58.
+
+## Tax of a partnership firm (ITR-4): matches
+
+**What the agent read in the law:** A firm pays 30% on the whole of its total income, with no exempt slab, plus health and education cess of 4%. The surcharge of 12% starts only above Rs 1 crore. The tax payable is rounded to the nearest Rs 10, paise dropped, a last figure of five or more going up.
+
+**The source we noted:** FA First Schedule Part I-B Paragraph C
+
+**Passages it relied on**
+
+- `law/finance_act_2026.txt`: "Paragraph C In the case of every firm,— Rate of income-tax On the whole of the total income 30%."
+- `law/finance_act_2026.txt`: "(15) The amount of income-tax as specified in sub-sections (1) to (5) and as"
+- `law/finance_act_2026.txt`: "the manner provided therein, shall be further increased by an additional surcharge, for the purposes of the Union, to be called the “Health and Education Cess on income-tax”, calculated at the rate of 4% of such income-tax and surcharge so as"
+- `law/finance_act_2026.txt`: "4. Every firm or Where the total income exceeds ₹ 10000000, at local authority. the rate of 12%."
+- `law/income_tax_act_2025.txt`: "516. The amount of total income computed or any amount payable or refundable under this Act, shall be rounded off to the nearest multiple of ` 10 ignoring any part of a rupee consisting of paise and thereafter if such amount is not a multiple of ten, then—"
+- `law/income_tax_act_2025.txt`: "(a) such amount shall be increased to the next higher amount which is a multiple of ten, if the last figure in that amount is five or more; or (b) such amount shall be reduced to the next lower amount which is a mul- tiple of ten, if the last figure is less than five,"
+- `law/finance_act_2026.txt`: "3. (1) Subject to the provisions of sub-sections (2), (3), (4) and (5), for the tax Income-tax year commencing on the 1st day of April, 2026, income-tax shall be charged under under Act 30 of 2025."
+
+| total income | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|
+| 1,200,000 | 374,400 | 374,400 | yes | 1,200,000 x 30% = 360,000; with 4% cess 374,400.00; to the nearest 10 = 374,400. |
+| 1,200,010 | 374,400 | 374,400 | yes | 1,200,010 x 30% = 360,003; with 4% cess 374,403.12; to the nearest 10 = 374,400. |
+| 1,234,560 | 385,180 | 385,180 | yes | 1,234,560 x 30% = 370,368; with 4% cess 385,182.72; to the nearest 10 = 385,180. |
+| 1,234,570 | 385,190 | 385,190 | yes | 1,234,570 x 30% = 370,371; with 4% cess 385,185.84; to the nearest 10 = 385,190. |
+| 1,600,000 | 499,200 | 499,200 | yes | 1,600,000 x 30% = 480,000; with 4% cess 499,200.00; to the nearest 10 = 499,200. |
+| 2,400,000 | 748,800 | 748,800 | yes | 2,400,000 x 30% = 720,000; with 4% cess 748,800.00; to the nearest 10 = 748,800. |
+| 2,500,050 | 780,020 | 780,020 | yes | 2,500,050 x 30% = 750,015; with 4% cess 780,015.60; to the nearest 10 = 780,020. |
+| 3,000,000 | 936,000 | 936,000 | yes | 3,000,000 x 30% = 900,000; with 4% cess 936,000.00; to the nearest 10 = 936,000. |
+| 4,999,990 | 1,560,000 | 1,560,000 | yes | 4,999,990 x 30% = 1,499,997; with 4% cess 1,559,996.88; to the nearest 10 = 1,560,000. |
+| 5,000,000 | 1,560,000 | 1,560,000 | yes | 5,000,000 x 30% = 1,500,000; with 4% cess 1,560,000.00; to the nearest 10 = 1,560,000. |
+
+**Notes from the agent**
+
+- Part I-B of the First Schedule to the Finance Act, 2026 is the one for tax year 2026-27 (section 3). The rounding is done once, on the total of tax and cess.
+
+## Non-residents taxed on a share of receipts (ITR-3): matches
+
+**What the agent read in the law:** Section 61 presumes a fixed part of the receipts as income: ships other than cruise ships 7.5%, cruise ships 20%, aircraft 5%, services for mineral oil 10%, services or technology for an electronics factory of a resident company 25%.
+
+**The source we noted:** s.58; non-residents: s.61. No loss is allowed against such income: s.58(4), 61(4). Lower profit: s.58(3)
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "1. Business of opera- Non- 7.5% of (A+B),"
+- `law/income_tax_act_2025.txt`: "tion of ships, other resident. where,— than cruise ships"
+- `law/income_tax_act_2025.txt`: "2. Business of opera- Non- 20% of (A+B),"
+- `law/income_tax_act_2025.txt`: "tion of cruise ships resident. where,— (subject to the con-"
+- `law/income_tax_act_2025.txt`: "3. Business of opera- Non- 5% of (A+B),"
+- `law/income_tax_act_2025.txt`: "tion of aircraft. resident. where,—"
+- `law/income_tax_act_2025.txt`: "5. Business of pro- Non- 10% of (A+B),"
+- `law/income_tax_act_2025.txt`: "6. Business of pro- Non- 25% of (A + B),"
+- `law/income_tax_act_2025.txt`: "tronics manufac- on his behalf on account of providing turing facility or services or technology; in connection with B = the amount received or deemed to"
+
+| kind | receipts | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| ships | 1,000,000 | 75,000 | 75,000 | yes | 7.5% of 1,000,000. |
+| ships | 34,500,000 | 2,587,500 | 2,587,500 | yes | 7.5% of 34,500,000. |
+| cruise_ships | 1,000,000 | 200,000 | 200,000 | yes | 20% of 1,000,000. |
+| cruise_ships | 34,500,000 | 6,900,000 | 6,900,000 | yes | 20% of 34,500,000. |
+| aircraft | 1,000,000 | 50,000 | 50,000 | yes | 5% of 1,000,000. |
+| aircraft | 34,500,000 | 1,725,000 | 1,725,000 | yes | 5% of 34,500,000. |
+| mineral_oil | 1,000,000 | 100,000 | 100,000 | yes | 10% of 1,000,000. |
+| mineral_oil | 34,500,000 | 3,450,000 | 3,450,000 | yes | 10% of 34,500,000. |
+| electronics | 1,000,000 | 250,000 | 250,000 | yes | 25% of 1,000,000. |
+| electronics | 34,500,000 | 8,625,000 | 8,625,000 | yes | 25% of 34,500,000. |
+
+**Notes from the agent**
+
+- Assumed: the cruise ship conditions of rule 44 and the resident company conditions of section 61(8) and rule 45 are met, and none of the exclusions of section 61(6) applies to the mineral oil services.
+- A person providing mineral oil services may claim a lower actual profit with books and an audit (section 61(3)); the cases do not.
+
+## Depreciation on a block of machinery (ITR-3): matches
+
+**What the agent read in the law:** Written down value of the block = opening value + cost of the asset bought - money for the asset sold. Depreciation is the Appendix I rate on it, limited to 40% for an individual taxed under section 202(1). An asset bought in the year and used for less than 180 days in it gets half of the rate. The sale money is taken first from the assets at the full rate, and only what is left over from the new asset at half rate.
+
+**The source we noted:** s.33, Rule 25, Appendix I
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "(3) (a) In case of any block of assets, deduction in respect of depreciation shall be such percentage of its written down value, as may be prescribed; (b) when any building, machinery, plant or furniture is partly, or not wholly and"
+- `law/income_tax_act_2025.txt`: "(4) The deduction under this section shall be restricted to 50% of the prescribed rate, if such asset, being asset referred to in sub-sections (2) and (3) is— (a) acquired by the assessee during the tax year; and (b) put to use for the purposes of business or profession for less than one hundred and eighty days in that tax year."
+- `law/income_tax_act_2025.txt`: "(c) in case of block of assets, the written down value computed in the following manner: [(A – D) + B – C] – E, where A = the written down value of the block of assets in the immediately preceding tax year; B = actual cost of any asset falling within that block, acquired during the tax year;"
+- `law/income_tax_act_2025.txt`: "C = moneys payable together with scrap value, if any, in respect of any asset falling within the block, which is sold, transferred, demolished, destroyed or discarded during the tax year, where “C” shall not exceed (A – D) + B;"
+- `law/income_tax_rules_2026.txt`: "are used for the purposes of the business or profession of the assessee at any time during the tax year."
+- `law/income_tax_rules_2026.txt`: "(2) The allowance under section 33(3) in respect of depreciation of any block of assets with respect to the persons mentioned in Column B of the following Table shall not exceed 40% of the written down value of such block of assets, if conditions mentioned in column C thereof are fulfilled:—"
+- `law/income_tax_rules_2026.txt`: "2 (a) Individual or Hindu undivided family; or Whose income is chargeable to tax under section 202(1)."
+- `law/income_tax_rules_2026.txt`: "1. Machinery and plant other than those covered by sub-items (2), (3) and (8) below: 15"
+- `law/income_tax_rules_2026.txt`: "(ii) Motor buses, motor lorries and motor taxis used in a business of running them on hire. 30"
+- `law/income_tax_rules_2026.txt`: "(iii) Motor buses, motor lorries and motor taxis used in a business of running them on hire, acquired on or after the 23rd 45 August, 2019 but before the 1st April, 2020 and is put to use before the 1st April, 2020."
+
+| regime | rate percent | opening value | cost of new | put to use on | sale money | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|---|---|---|
+| new | 15 | 1,000,000 | 0 | 2026-06-01 | 0 | 150,000 | 150,000 | yes | 10,00,000 x 15%. |
+| new | 15 | 1,000,000 | 400,000 | 2026-10-02 | 0 | 210,000 | 210,000 | yes | 181 days: full rate on 14,00,000. |
+| new | 15 | 1,000,000 | 400,000 | 2026-10-03 | 0 | 210,000 | 210,000 | yes | 3 Oct to 31 Mar is 180 days with both days counted, not less than 180: full rate on 14,00,000. |
+| new | 15 | 1,000,000 | 400,000 | 2026-10-04 | 0 | 180,000 | 180,000 | yes | 179 days: 10,00,000 x 15% + 4,00,000 x 7.5% = 1,50,000 + 30,000. |
+| old | 15 | 1,000,000 | 400,000 | 2027-01-15 | 300,000 | 135,000 | 135,000 | yes | Sale reduces the old assets first: 7,00,000 x 15% + 4,00,000 x 7.5% = 1,05,000 + 30,000. |
+| old | 15 | 300,000 | 500,000 | 2027-01-15 | 400,000 | 30,000 | 30,000 | yes | Block 3,00,000 + 5,00,000 - 4,00,000 = 4,00,000, less than the cost of the new asset, so all of it is at half rate: 4,00,000 x 7.5%. |
+| old | 30 | 500,000 | 200,000 | 2026-05-10 | 600,000 | 30,000 | 30,000 | yes | Full-rate purchase: (5,00,000 + 2,00,000 - 6,00,000) x 30%. |
+| new | 40 | 800,000 | 200,000 | 2026-12-01 | 0 | 360,000 | 360,000 | yes | 8,00,000 x 40% + 2,00,000 x 20% = 3,20,000 + 40,000. A 40% block stays at 40%. |
+| new | 40 | 1,000,000 | 0 | 2026-06-01 | 0 | 400,000 | 400,000 | yes | A block at 45% in Appendix I (lorries of 2019-20 used for hire): rate limited to 40% of the written down value for a person taxed under section 202(1). |
+| old | 45 | 1,000,000 | 0 | 2026-06-01 | 0 | 450,000 | 450,000 | yes | The 40% limit does not reach a person who opted out: 45%. |
+| new | 40 | 1,000,000 | 0 | 2026-06-01 | 250,000 | 300,000 | 300,000 | yes | A 45% block, limited to 40%: (10,00,000 - 2,50,000) x 40%. |
+| new | 30 | 600,000 | 300,000 | 2026-11-20 | 100,000 | 195,000 | 195,000 | yes | 5,00,000 x 30% + 3,00,000 x 15% = 1,50,000 + 45,000. |
+
+**Notes from the agent**
+
+- Where the block has both a sale and a half-rate purchase the Act does not say in words which assets the sale money reduces. I took it from the older assets first, because the asset sold is one of the older ones; it is limited to what is left in the block. This matters only in the cases with a sale and a purchase after 3 October 2026.
+- The day the asset was put to use is counted, so 3 October 2026 gives 180 days. If that day were not counted, 3 October would give the half rate.
+- For the 45% block I gave no purchase: Appendix I limits it to vehicles acquired and put to use before 1 April 2020, so nothing bought in this year can join it. In the new regime rate_percent is entered as 40 for such a block, because the question asks for the rate it may be claimed at. If 45 were entered with regime new, the result must be the same as at 40.
+- Depreciation is allowed in the year only as far as there are profits (section 33(11)); the cases assume enough profit.
+
+## Depreciation on a manufacturer's new machine (ITR-3): matches
+
+**What the agent read in the law:** Ordinary depreciation is 15% of the cost, or 7.5% if the machine was used for less than 180 days. A manufacturer who opted out of section 202 also gets additional depreciation of 20% of the actual cost, or 10% this year if used for less than 180 days (the other 10% next year). Under section 202 there is no additional depreciation. Both are worked on the full cost.
+
+**The source we noted:** s.33, Rule 25, Appendix I
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "(4) The deduction under this section shall be restricted to 50% of the prescribed rate, if such asset, being asset referred to in sub-sections (2) and (3) is— (a) acquired by the assessee during the tax year; and (b) put to use for the purposes of business or profession for less than one hundred and eighty days in that tax year."
+- `law/income_tax_act_2025.txt`: "(8) In addition to deduction under sub-section (3), additional deduction in respect of depreciation for any new machinery or plant shall be allowed, when— (a) the assessee is engaged in the business of manufacture or production"
+- `law/income_tax_act_2025.txt`: "(9) The additional deduction in respect of depreciation referred to in sub-section (8) shall be— (a) 20% of the actual cost of the new machinery or plant in the tax year when it is acquired and put to use, subject to the provisions of clause (b); or"
+- `law/income_tax_act_2025.txt`: "(b) 10% of the actual cost, if the new machinery or plant is acquired and put to use for less than one hundred and eighty days in the relevant tax year, and 10% of the actual cost shall be allowed in the immediately succeeding tax year."
+- `law/income_tax_act_2025.txt`: "(vi) section 33(8); (vii) section 48;"
+- `law/income_tax_rules_2026.txt`: "1. Machinery and plant other than those covered by sub-items (2), (3) and (8) below: 15"
+
+| regime | cost | put to use on | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|
+| old | 1,000,000 | 2026-04-01 | 350,000 | 350,000 | yes | 15% + 20% = 35%. |
+| old | 1,000,000 | 2026-10-02 | 350,000 | 350,000 | yes | 181 days: 15% + 20%. |
+| old | 1,000,000 | 2026-10-03 | 350,000 | 350,000 | yes | 180 days with both days counted, not less than 180: 15% + 20%. |
+| old | 1,000,000 | 2026-10-04 | 175,000 | 175,000 | yes | 179 days: 7.5% + 10%. The other 10% comes next year. |
+| old | 2,400,000 | 2027-03-31 | 420,000 | 420,000 | yes | 1 day: 1,80,000 + 2,40,000. |
+| new | 1,000,000 | 2026-04-01 | 150,000 | 150,000 | yes | Section 33(8) is shut out under section 202: 15% only. |
+| new | 1,000,000 | 2026-10-03 | 150,000 | 150,000 | yes | 180 days: 15% only. |
+| new | 1,000,000 | 2026-10-04 | 75,000 | 75,000 | yes | 179 days: 7.5% only. |
+| new | 2,400,000 | 2027-03-31 | 180,000 | 180,000 | yes | 1 day: 7.5% of 24,00,000. |
+| old | 3,456,000 | 2026-08-15 | 1,209,600 | 1,209,600 | yes | 35% of 34,56,000 = 5,18,400 + 6,91,200. |
+
+**Notes from the agent**
+
+- The day of putting to use is counted, so 3 October 2026 gives 180 days.
+- Depreciation is allowed in the year only as far as there are profits (section 33(11)); the cases assume enough profit.
+
+## Expenses allowed only when paid (ITR-3): matches
+
+**What the agent read in the law:** Tax or duty, the employer's own contribution to a staff fund, bonus, interest to a bank and leave pay are deductible only in the year of actual payment. But if paid after the year and on or before the due date of the return under section 263(1), they are deductible for the year in which the liability arose. For a person with business income and no audit that date is 31 August 2027 (it was 31 July before the Finance Act, 2026 changed the table).
+
+**The source we noted:** s.26 to 60; employees' share of provident fund: s.29(1)(e) as substituted by FA; exempt income: s.14; farm share: Rule 271
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "(3) In case the amounts specified in sub-section (2), except the sum referred to in clause (g) thereof, are paid after the end of the tax year in which the liability was incurred, but on or before the due date of filing of return of income under section 263(1) for such tax year, the deduction towards such sum shall be allowed in such tax year."
+- `law/income_tax_act_2025.txt`: "computing the income chargeable under section 26 only in the tax year in which such sums are actually paid irrespective of"
+- `law/income_tax_act_2025.txt`: "(a) tax, duty, cess, surcharge or fee, by whatever named called, levied under any law in force; (b) contribution of the employer to a provident fund or superannuation fund or gratuity fund or any fund for the welfare of employees;"
+- `law/income_tax_act_2025.txt`: "(c) amount payable by employer in lieu of any leave at the credit of the employee; (d) any sum referred to in section 32(a);"
+- `law/income_tax_act_2025.txt`: "(e) interest on loans or advances or borrowings from specified financial entities as per the terms and conditions of the agreement governing such loans or advances or borrowings;"
+- `law/income_tax_act_2025.txt`: "3. (i) Assessee having income Where the provi- 31st August. from profits and gains sions of section 172 of business or profession do not apply. whose accounts are not"
+- `law/income_tax_act_2025.txt`: "required to be audited under this Act or under any other law in force;"
+
+| kind | amount | paid on | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|
+| gst | 100,000 | 2027-04-20 | yes | yes | yes | Listed in section 37(2); paid on or before the due date 31 August 2027 |
+| gst | 100,000 | 2027-08-31 | yes | yes | yes | Listed in section 37(2); paid on or before the due date 31 August 2027 |
+| gst | 100,000 | 2027-09-01 | no | no | yes | Listed in section 37(2); paid after the due date 31 August 2027 |
+| employer_fund_contribution | 50,000 | 2027-08-01 | yes | yes | yes | Listed in section 37(2); paid on or before the due date 31 August 2027 |
+| employer_fund_contribution | 50,000 | 2027-09-15 | no | no | yes | Listed in section 37(2); paid after the due date 31 August 2027 |
+| bonus | 80,000 | 2027-08-31 | yes | yes | yes | Listed in section 37(2); paid on or before the due date 31 August 2027 |
+| bonus | 80,000 | not run | no | no | yes | Listed in section 37(2); still unpaid |
+| bank_interest | 250,000 | 2027-08-30 | yes | yes | yes | Listed in section 37(2); paid on or before the due date 31 August 2027 |
+| bank_interest | 250,000 | 2027-10-31 | no | no | yes | Listed in section 37(2); paid after the due date 31 August 2027 |
+| leave_pay | 40,000 | 2027-08-31 | yes | yes | yes | Listed in section 37(2); paid on or before the due date 31 August 2027 |
+| leave_pay | 40,000 | 2027-09-01 | no | no | yes | Listed in section 37(2); paid after the due date 31 August 2027 |
+| leave_pay | 40,000 | not run | no | no | yes | Listed in section 37(2); still unpaid |
+
+**Notes from the agent**
+
+- The amount does not matter. The bank is taken to be a scheduled bank or one that section 37(7) covers, and the interest not converted into a new loan (section 37(4)).
+- Provident fund: the test is the return's due date, not the fund law's own date.
+
+## Late payment to a small supplier (ITR-3): matches
+
+**What the agent read in the law:** An amount payable to a micro or small enterprise beyond the MSMED Act's time limit is deductible only in the year it is actually paid. If it is paid within the limit, the ordinary rule applies and it is deductible this year, even when the payment falls after 31 March. If paid late, it is deductible this year only when paid by 31 March 2027. The extra time up to the due date of the return is not given for these suppliers.
+
+**The source we noted:** s.26 to 60; employees' share of provident fund: s.29(1)(e) as substituted by FA; exempt income: s.14; farm share: Rule 271
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "(3) In case the amounts specified in sub-section (2), except the sum referred to in clause (g) thereof, are paid after the end of the tax year in which the liability was incurred, but on or before the due date of filing of return of income under section 263(1) for such tax year, the deduction towards such sum shall be allowed in such tax year."
+- `law/income_tax_act_2025.txt`: "computing the income chargeable under section 26 only in the tax year in which such sums are actually paid irrespective of"
+- `law/income_tax_act_2025.txt`: "(g) amount payable by the assessee to a micro or small enterprise beyond the time limit specified in section 15 of the Micro, Small and Medium Enterprises Development Act, 2006 (27 of 2006)."
+
+| last day for payment | paid on | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| 2026-08-10 | 2026-08-10 | yes | yes | yes | Paid on the last day: within the limit |
+| 2026-08-10 | 2026-08-09 | yes | yes | yes | Paid within the limit |
+| 2026-08-10 | 2026-08-11 | yes | yes | yes | Late, but paid in this year |
+| 2026-08-10 | 2027-03-31 | yes | yes | yes | Late, but paid on the last day of this year |
+| 2026-08-10 | 2027-04-01 | no | no | yes | Late and paid in the next year: deductible then |
+| 2026-08-10 | 2027-08-20 | no | no | yes | Paid before the return, but section 37(3) leaves out small suppliers |
+| 2026-08-10 | not run | no | no | yes | Late and unpaid |
+| 2027-04-30 | 2027-04-30 | yes | yes | yes | Paid next year but within the limit: section 37(2)(g) does not apply |
+| 2027-04-30 | 2027-05-01 | no | no | yes | Paid beyond the limit, in the next year |
+| 2027-04-30 | not run | no | no | yes | Unpaid beyond the limit |
+| 2027-03-31 | 2027-04-01 | no | no | yes | One day late, in the next year |
+
+**Notes from the agent**
+
+- When the last day falls after 31 March 2027 the text does not say outright whether lateness is judged at the year end or at payment. It is read as: beyond the limit if not paid by the last day. This decides the cases with a last day in April 2027.
+- The MSMED Act is not in the folder; its last day is an input.
+
+## Employees' share of provident fund (ITR-3): matches
+
+**What the agent read in the law:** The employees' own share, cut from pay, is deductible if it is credited to their accounts in the fund on or before the due date of the return under section 263(1): 31 August 2027 for a business without audit. The fund law's own date no longer matters; the Finance Act, 2026 removed it with effect from 1 April 2026.
+
+**The source we noted:** s.26 to 60; employees' share of provident fund: s.29(1)(e) as substituted by FA; exempt income: s.14; farm share: Rule 271
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "[(e) the amount of contribution received from an employee to which the provi- sions of section 2(49)(o) apply, if it is credited by the assessee to the account"
+- `law/income_tax_act_2025.txt`: "of the employee in the relevant fund or funds, on or before the due date of filing of return of income under section 263(1) for the tax year.]"
+- `law/income_tax_act_2025.txt`: "7. Substituted by the Finance Act, 2026, w.e.f. 1-4-2026. Prior to its substitution, clause (e) read as under : ‘(e) (i) the amount of contribution received from an employee to which the provisions of section 2(49)(o) apply, if it is credited by the assessee to the account of the employee in the relevant fund or funds by the due date;"
+- `law/income_tax_act_2025.txt`: "3. (i) Assessee having income Where the provi- 31st August. from profits and gains sions of section 172 of business or profession do not apply. whose accounts are not"
+- `law/income_tax_act_2025.txt`: "required to be audited under this Act or under any other law in force;"
+
+| due under fund law | credited on | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| 2026-05-15 | 2026-05-15 | yes | yes | yes | On the fund's own date |
+| 2026-05-15 | 2026-05-16 | yes | yes | yes | One day after the fund's date, but before 31 August 2027 |
+| 2026-05-15 | 2026-05-10 | yes | yes | yes | Before both dates |
+| 2026-09-15 | 2027-03-31 | yes | yes | yes | Late for the fund, before 31 August 2027 |
+| 2026-09-15 | 2027-04-01 | yes | yes | yes | In the next year, still before the due date |
+| 2027-03-15 | 2027-07-31 | yes | yes | yes | Before the due date |
+| 2027-03-15 | 2027-08-01 | yes | yes | yes | After 31 July but within 31 August 2027 |
+| 2027-03-15 | 2027-08-31 | yes | yes | yes | On the due date |
+| 2026-05-15 | not run | no | no | yes | Not credited by the day of the return, its due date |
+| 2027-03-15 | not run | no | no | yes | Not credited by the due date |
+
+**Notes from the agent**
+
+- The rule is in section 29(1)(e). Section 37 does not apply to this share (section 37(6)).
+- For years before 2026-27 the fund's own date decided; the cases credited after it would then be false.
+
+## Expenses without tax deducted at source (ITR-3): matches
+
+**What the agent read in the law:** If tax that had to be deducted at source was not deducted, 30% of a sum payable to a resident is disallowed, and the whole of fees or other taxable sums payable to a non-resident. The relief for a payee who filed a return and paid the tax does not apply here.
+
+**The source we noted:** s.26 to 60; employees' share of provident fund: s.29(1)(e) as substituted by FA; exempt income: s.14; farm share: Rule 271
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "(b) (i) 30% of any sum payable to a resident, on which tax is deductible at source under Chapter XIX-B and during the tax year, such tax has not been deducted or, after deduction, has not been paid up to the due date specified in section 263(1), so, however, that— (A) where in respect of any such sum, tax is deducted in any"
+- `law/income_tax_act_2025.txt`: "(B) where the assessee is required to and fails to deduct whole or any part of the tax under Chapter XIX-B on any such sum but he is not deemed to be an assessee in default under section 398(2), then for the purposes of this sub-clause, the assessee shall be deemed to have deducted and paid the tax on such"
+- `law/income_tax_act_2025.txt`: "(ii) any interest, royalty, fees for technical services or other sum charge- able under this Act which is payable—"
+- `law/income_tax_act_2025.txt`: "(B) in India to a non-resident (which is not a company) or to a foreign company, on which tax is deductible at source under Chapter XIX-B and during the tax year, such tax, has not been deducted or after deduction, has not been paid up to the due date specified in section 263(1), so, however, that —"
+
+| payee | amount | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| resident | 100,000 | 30,000 | 30,000 | yes | 30% of the sum: section 35(b)(i). |
+| resident | 1,000,000 | 300,000 | 300,000 | yes | 30% of the sum: section 35(b)(i). |
+| resident | 55,000 | 16,500 | 16,500 | yes | 30% of the sum: section 35(b)(i). |
+| resident | 2,345,670 | 703,701 | 703,701 | yes | 30% of the sum: section 35(b)(i). |
+| non_resident | 100,000 | 100,000 | 100,000 | yes | The whole sum: section 35(b)(ii). |
+| non_resident | 1,000,000 | 1,000,000 | 1,000,000 | yes | The whole sum: section 35(b)(ii). |
+| non_resident | 55,000 | 55,000 | 55,000 | yes | The whole sum: section 35(b)(ii). |
+| non_resident | 2,345,670 | 2,345,670 | 2,345,670 | yes | The whole sum: section 35(b)(ii). |
+
+**Notes from the agent**
+
+- The fees are taken to be taxable in India for the non-resident, as the question says tax had to be deducted.
+
+## Expenses related to exempt income (ITR-3): matches
+
+**What the agent read in the law:** Disallow the expenses directly relating to the exempt income plus 1% of the annual average of the monthly averages of the opening and closing value of the investments that give it, but not more than the total expenditure claimed.
+
+**The source we noted:** s.26 to 60; employees' share of provident fund: s.29(1)(e) as substituted by FA; exempt income: s.14; farm share: Rule 271
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "14. (1) Irrespective of anything to the contrary contained in this Act, for the purposes of computing the total income under this Chapter, no deduction shall be allowed in respect of expenditure incurred by the assessee in relation to income which does not form part of the total income."
+- `law/income_tax_act_2025.txt`: "in relation to income which does not form part of the total income under this Act, he shall determine such amount of expenditure in accordance with any method, as may be prescribed."
+- `law/income_tax_rules_2026.txt`: "14. (1) The expenditure in relation to income which does not form part of the total income shall be the aggregate of following amounts:—"
+- `law/income_tax_rules_2026.txt`: "(a) the amount of expenditure directly relating to income which does not form part of total income; and"
+- `law/income_tax_rules_2026.txt`: "(b) an amount equal to 1% of the annual average of the monthly averages of the opening and closing balances of the value of investment, income from which does not or shall not form part of total income."
+- `law/income_tax_rules_2026.txt`: "(2) The amounts referred to in sub-rule (1) shall not exceed the total expenditure claimed by the assessee."
+
+| direct expenses | average investment | expenses claimed | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|
+| 20,000 | 1,000,000 | 500,000 | 30,000 | 30,000 | yes | 20,000 + 1% of 10,00,000 = 30,000; below 5,00,000. |
+| 0 | 2,500,000 | 400,000 | 25,000 | 25,000 | yes | No direct expense: 1% of 25,00,000 = 25,000. |
+| 15,000 | 0 | 100,000 | 15,000 | 15,000 | yes | Direct expense only: 15,000 + 0. |
+| 10,000 | 4,000,000 | 55,000 | 50,000 | 50,000 | yes | 10,000 + 40,000 = 50,000; just below the 55,000 claimed. |
+| 10,000 | 4,500,000 | 55,000 | 55,000 | 55,000 | yes | 10,000 + 45,000 = 55,000; equal to the expenses claimed. |
+| 10,000 | 5,000,000 | 55,000 | 55,000 | 55,000 | yes | 10,000 + 50,000 = 60,000; limited to the 55,000 claimed. |
+| 50,000 | 20,000,000 | 120,000 | 120,000 | 120,000 | yes | 50,000 + 2,00,000 = 2,50,000; limited to 1,20,000, which includes the direct expenses. |
+| 0 | 30,000,000 | 0 | 0 | 0 | yes | Nothing claimed, so nothing is disallowed. |
+| 80,000 | 12,345,600 | 900,000 | 203,456 | 203,456 | yes | 80,000 + 1,23,456 = 2,03,456. |
+
+**Notes from the agent**
+
+- The limit is the total expenditure claimed (direct expenses included), not the exempt income. The Rule has no such second limit.
+- Rule 14 of the Income-tax Rules, 2026.
+
+## Flats sold by a builder (ITR-3): matches
+
+**What the agent read in the law:** For land or a building held as stock, if the price is less than the stamp duty value, that value is the sale price. But if the stamp duty value is not above 110% of the price, the price counts. A price above the stamp duty value always counts.
+
+**The source we noted:** s.26 to 60; employees' share of provident fund: s.29(1)(e) as substituted by FA; exempt income: s.14; farm share: Rule 271
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "(2) The provisions of sub-section (1) shall not apply if the stamp duty value does not exceed 110% of the consideration received or accrued and in such a case, the con- sideration received or accrued shall be deemed to be the full value of consideration."
+- `law/income_tax_act_2025.txt`: "less than the stamp duty value, then such stamp duty value for computing profits and gains from transfer of such asset shall be deemed to be the full value of con- sideration."
+
+| price | stamp value | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| 5,000,000 | 5,499,000 | 5,000,000 | 5,000,000 | yes | 110% of price = 5500000; stamp value 5499000 is not above it: price |
+| 5,000,000 | 5,500,000 | 5,000,000 | 5,000,000 | yes | 110% of price = 5500000; stamp value 5500000 is not above it: price |
+| 5,000,000 | 5,505,000 | 5,505,000 | 5,505,000 | yes | 110% of price = 5500000; stamp value 5505000 is above it: stamp value |
+| 5,000,000 | 6,000,000 | 6,000,000 | 6,000,000 | yes | 110% of price = 5500000; stamp value 6000000 is above it: stamp value |
+| 5,000,000 | 5,000,000 | 5,000,000 | 5,000,000 | yes | 110% of price = 5500000; stamp value 5000000 is not above it: price |
+| 5,000,000 | 4,500,000 | 5,000,000 | 5,000,000 | yes | 110% of price = 5500000; stamp value 4500000 is not above it: price |
+| 5,000,000 | 5,250,000 | 5,000,000 | 5,000,000 | yes | 110% of price = 5500000; stamp value 5250000 is not above it: price |
+| 10,000,000 | 11,000,000 | 10,000,000 | 10,000,000 | yes | 110% of price = 11000000; stamp value 11000000 is not above it: price |
+| 10,000,000 | 11,010,000 | 11,010,000 | 11,010,000 | yes | 110% of price = 11000000; stamp value 11010000 is above it: stamp value |
+| 3,000,000 | 9,000,000 | 9,000,000 | 9,000,000 | yes | 110% of price = 3300000; stamp value 9000000 is above it: stamp value |
+
+**Notes from the agent**
+
+- The value on the day of the agreement and of the sale is the same here, so section 53(3) and (4) change nothing.
+
+## Expenses spread over years (ITR-3): matches
+
+**What the agent read in the law:** Before starting (section 44): the qualifying expenses, up to 5% of the cost of the project, are deducted one-fifth a year for five years from the year the business begins. Payments for voluntary retirement (section 52, Table Sl. No. 2): one-fifth a year for five years from the year of payment, without a limit. Nothing from the sixth year on.
+
+**The source we noted:** s.26 to 60; employees' share of provident fund: s.29(1)(e) as substituted by FA; exempt income: s.14; farm share: Rule 271
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "the assessee shall be allowed a deduction of an amount equal to one-fifth of such expenditure for each of the five successive tax years beginning with—"
+- `law/income_tax_act_2025.txt`: "(4) The allowable deduction under sub-section (1) in respect of aggregate of expend- iture referred to in sub-section (2) shall be restricted to 5%— (a) of the cost of the project; or (b) of the capital employed in the business of the company, where the assessee is an Indian company, at its option."
+- `law/income_tax_act_2025.txt`: "2. Amount paid to an Tax year in which such Five tax years. employee in connection payment is made. with his voluntary retire- ment as per any scheme of voluntary retirement."
+- `law/income_tax_act_2025.txt`: "(b) “equal instalments” shall be calculated by taking numerator as 1 and denominator as the tax years mentioned in column D of the Table in sub-section (1);"
+- `law/income_tax_act_2025.txt`: "(s) the deduction referred to in sections 35ABA, 35ABB, 35D, 35DD, 35DDA,"
+
+| kind | spent | project cost | year number | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|---|
+| before_starting | 490,000 | 10,000,000 | 1 | 98,000 | 98,000 | yes | Limit 5% of 10000000 = 500000; qualifying 490000, one-fifth |
+| before_starting | 500,000 | 10,000,000 | 1 | 100,000 | 100,000 | yes | Limit 5% of 10000000 = 500000; qualifying 500000, one-fifth |
+| before_starting | 510,000 | 10,000,000 | 1 | 100,000 | 100,000 | yes | Limit 5% of 10000000 = 500000; qualifying 500000, one-fifth |
+| before_starting | 700,000 | 10,000,000 | 3 | 100,000 | 100,000 | yes | Limit 5% of 10000000 = 500000; qualifying 500000, one-fifth |
+| before_starting | 300,000 | 4,000,000 | 5 | 40,000 | 40,000 | yes | Limit 5% of 4000000 = 200000; qualifying 200000, one-fifth |
+| before_starting | 300,000 | 4,000,000 | 6 | 0 | 0 | yes | Limit 5% of 4000000 = 200000; qualifying 200000, but the five years are over |
+| before_starting | 50,000 | 4,000,000 | 2 | 10,000 | 10,000 | yes | Limit 5% of 4000000 = 200000; qualifying 50000, one-fifth |
+| staff_leaving | 1,000,000 | 0 | 1 | 200,000 | 200,000 | yes | No limit; 1000000, one-fifth |
+| staff_leaving | 1,000,000 | 0 | 5 | 200,000 | 200,000 | yes | No limit; 1000000, one-fifth |
+| staff_leaving | 1,000,000 | 0 | 6 | 0 | 0 | yes | No limit; 1000000, but the five years are over |
+| staff_leaving | 2,500,000 | 0 | 3 | 500,000 | 500,000 | yes | No limit; 2500000, one-fifth |
+| before_starting | 300,000 | 4,000,000 | 11 | 0 | 0 | yes | Limit 5% of 4000000 = 200000; qualifying 200000, but the five years are over |
+
+**Notes from the agent**
+
+- Capital employed is a choice for Indian companies only, so an individual has only the project cost.
+- If the first year was before 2026-27, section 536(2)(s) continues the 1961 Act's deduction (sections 35D, 35DDA) on that Act's conditions, whose text is not in the folder. The cases apply sections 44 and 52.
+- Section 44(6) needs an audit of the accounts and its report for an individual; the question takes the expenses as qualifying.
+
+## Tea, coffee and rubber grown and processed by the person (ITR-3): unclear
+
+**What the agent read in the law:** The profit of growing and processing together is worked out as if all of it were business income, and a fixed part is taxed: 35% for the rubber products listed in rule 271, 25% for coffee grown and cured, 40% for coffee also roasted and ground, 40% for tea. The rest is agricultural income.
+
+**The source we noted:** s.26 to 60; employees' share of provident fund: s.29(1)(e) as substituted by FA; exempt income: s.14; farm share: Rule 271
+
+**Passages it relied on**
+
+- `law/income_tax_rules_2026.txt`: "1. Income derived from the sale of centrifuged latex or cenex or latex-based crepes (such as pale latex crepe) or brown crepes (such as estate 35%"
+- `law/income_tax_rules_2026.txt`: "2. Income derived from the sale of coffee grown and cured by the seller in India 25%"
+- `law/income_tax_rules_2026.txt`: "3. Income derived from the sale of coffee grown, cured, roasted, and grounded by the seller in India with or without mixing chicory or other 40%"
+- `law/income_tax_rules_2026.txt`: "4. Income derived from the sale of tea grown and manufactured by the seller in India 40%"
+- `law/income_tax_rules_2026.txt`: "and the percentage of such incomes specified in column C thereof shall be deemed to be the income liable to tax:"
+- `law/income_tax_act_2025.txt`: "(b) in cases of income derived in part from agriculture and in part from business, specify the proportion of the income which shall be deemed to be income liable to tax,"
+
+| crop | profit | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| rubber | 1,000,000 | 350,000 | 350,000 | yes | 35% of 1000000 |
+| rubber | 1,000 | 350 | 350 | yes | 35% of 1000 |
+| coffee_cured | 1,000,000 | 250,000 | 250,000 | yes | 25% of 1000000 |
+| coffee_cured | 777,000 | 194,250 | 194,250 | yes | 25% of 777000 |
+| coffee_roasted | 1,000,000 | 400,000 | 400,000 | yes | 40% of 1000000 |
+| coffee_roasted | 333,000 | 133,200 | 133,200 | yes | 40% of 333000 |
+| tea | 1,000,000 | 400,000 | 400,000 | yes | 40% of 1000000 |
+| tea | 2,501,000 | 1,000,400 | 1,000,400 | yes | 40% of 2501000 |
+
+**Notes from the agent**
+
+- Coffee and tea are clear. Only rubber is doubtful: the question says 'made into sheets or latex', but rule 271 lists centrifuged latex, cenex, latex-based crepes, brown crepes and block rubbers, not sheets. For ordinary (for example smoked) sheets the text does not give 35%: the general rule 270, or section 2(5)(b)(ii), may apply. The rubber cases are right for the listed products.
+- The profit is taken as already net of the cost of replanting (rule 271(2)). The deduction for a development account (section 48) is not open under section 202.
+
+## Head office expenses of a non-resident (ITR-3): matches
+
+**What the agent read in the law:** Head office expenses that belong to the business in India are allowed up to 5% of the adjusted total income of the year when that is a profit. So: the lower of the expenses and 5% of the adjusted total income. The average of earlier years counts only when the adjusted total income is a loss.
+
+**The source we noted:** s.26 to 60; employees' share of provident fund: s.29(1)(e) as substituted by FA; exempt income: s.14; farm share: Rule 271
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "60. (1) Irrespective of anything to the contrary contained in sections 26 to 54, in the case of a non-resident assessee, deduction of head office expenditure incurred by such assessee as is attributable to his business or profession in India, shall be allowed in computing the income chargeable under the head “Profits and"
+- `law/income_tax_act_2025.txt`: "(2) The deduction allowable under sub-section (1) shall be restricted— (a) if the adjusted total income of the assessee is a loss, to an upper monetary limit of 5% of the average adjusted total income of the assessee; or"
+- `law/income_tax_act_2025.txt`: "(b) in any other case, to an upper monetary limit of 5% of the adjusted total income of the assessee."
+- `law/income_tax_act_2025.txt`: "(a) “adjusted total income” means the total income computed under this Act, without giving effect to the allowance referred to in this section or in section 33(11) or the deduction referred to in section 32(i)(A) or any loss carried forward under section 111(1) or 112(1) or 113(2) or 115(2) or the deductions under Chapter VIII;"
+
+| adjusted income | expenses | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| 1,000,000 | 49,000 | 49,000 | 49,000 | yes | 5% of 10,00,000 = 50,000; expenses 49,000 are lower. |
+| 1,000,000 | 50,000 | 50,000 | 50,000 | yes | Equal to the limit of 50,000. |
+| 1,000,000 | 51,000 | 50,000 | 50,000 | yes | Limited to 50,000. |
+| 1,000,000 | 400,000 | 50,000 | 50,000 | yes | Limited to 50,000. |
+| 8,000,000 | 350,000 | 350,000 | 350,000 | yes | Limit 4,00,000; expenses 3,50,000 are lower. |
+| 8,000,000 | 405,000 | 400,000 | 400,000 | yes | Limited to 4,00,000. |
+| 20,000,000 | 0 | 0 | 0 | yes | No expenses, no deduction. |
+| 123,456,780 | 7,000,000 | 6,172,839 | 6,172,840 | yes | 5% of 12,34,56,780 = 61,72,839; lower than 70,00,000. |
+| 300,000 | 20,000 | 15,000 | 15,000 | yes | 5% of 3,00,000 = 15,000; lower than 20,000. |
+
+**Notes from the agent**
+
+- Adjusted total income is before this deduction, so the 5% is not worked in a circle.
+
+## When accounts must be audited (ITR-3): does not match
+
+**What the agent read in the law:** Audit is needed if business turnover exceeds Rs 1 crore, or Rs 10 crore when cash is not more than 5% of all receipts and also not more than 5% of all payments; for a profession if gross receipts exceed Rs 50 lakh, whatever the cash. But section 63 does not apply where the profit declared is as per section 58(2). Section 58(2) covers a business up to Rs 2 crore (Rs 3 crore if cash receipts are within 5% of turnover) and a specified profession, medicine included, up to Rs 50 lakh (Rs 75 lakh if cash receipts are within 5%), and takes the higher of the fixed rate (6%/8%, or 50%) and the profit actually earned. A declared profit of 60% is above both rates, so within those limits no audit is needed.
+
+**The source we noted:** s.63
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "(a) carrying on business shall, if his total sales, turnover or gross receipts, as the case may be, in business exceed or exceeds one crore rupees in any tax year, subject to the provisions of clause (b);"
+- `law/income_tax_act_2025.txt`: "(i) aggregate of all amounts received including amount received for sales, turnover or gross receipts during the tax year, in cash, does not exceed 5% of the said amount; and (ii) aggregate of all payments made including amount incurred"
+- `law/income_tax_act_2025.txt`: "for expenditure, in cash, during the tax year does not exceed 5% of the said payment, clause (a) shall have effect as if for the words “one crore rupees”, the words “ten crore rupees” had been substituted;"
+- `law/income_tax_act_2025.txt`: "(c) carrying on profession shall, if his gross receipts in profession exceed fifty lakh rupees in any tax year."
+- `law/income_tax_act_2025.txt`: "(2) The provisions of this section shall not apply where profits and gains of business or profession, declared by the assessee are as per section 58(2) or 61(2)."
+- `law/income_tax_act_2025.txt`: "58. (1) The provisions of sections 26 to 54, to the extent contrary to this section, shall not apply to the manner of computation of profits and gains of the spec- ified business or profession in sub-section (2)."
+- `law/income_tax_act_2025.txt`: "other than assessee. two crore rupees; (i) 6 % o f t o t a l"
+- `law/income_tax_act_2025.txt`: "the business or turnover or specified ag- (b) does not exceed gross receipts ainst serial three crore rupees, which is re-"
+- `law/income_tax_act_2025.txt`: "3. S p e c i f i e d Specified (a) Does not exceed 50% of the gross receipts p r o f e s s i o n assessee. fifty lakh rupees; or or profit claimed to have as referred (b) does not exceed been actually earned,"
+- `law/income_tax_act_2025.txt`: "to in section seventy-five lakh whichever is higher. 62(4). rupees, where the amount or aggregate of amounts"
+
+| kind | turnover | cash over 5 percent | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|
+| business | 10,000,000 | yes | no | no | yes | Limit is Rs 1 crore because cash is over 5%; exactly 1 crore does not exceed it. |
+| business | 10,005,000 | yes | no | yes | **NO** | Over the 1 crore limit, but turnover is within 2 crore and the 60% profit is above the 8% of section 58(2), so section 63(2) lifts the audit. |
+| business | 20,000,000 | yes | no | yes | **NO** | Exactly 2 crore still "does not exceed two crore" in section 58(2); profit 60%; section 63(2) applies. |
+| business | 20,005,000 | yes | yes | yes | yes | Above 2 crore with cash receipts over 5%: section 58 is not open, and turnover exceeds 1 crore. |
+| business | 35,000,000 | yes | yes | yes | yes | Above even the 3 crore limit of section 58, and above 1 crore: audit. |
+| business | 35,000,000 | no | no | no | yes | Cash within 5% on both sides: the limit is 10 crore. |
+| business | 100,000,000 | no | no | no | yes | Exactly 10 crore does not exceed the limit. |
+| business | 100,005,000 | no | yes | yes | yes | Exceeds 10 crore. |
+| profession | 5,000,000 | yes | no | no | yes | Exactly 50 lakh does not exceed the limit. |
+| profession | 5,005,000 | yes | yes | yes | yes | Exceeds 50 lakh; with cash receipts over 5% section 58 stops at 50 lakh, so section 63(2) gives no relief. |
+| profession | 7,500,000 | no | no | yes | **NO** | Over 50 lakh, but within the 75 lakh of section 58(2) and profit 60% is above 50%: section 63(2) lifts the audit. |
+| profession | 7,505,000 | no | yes | yes | yes | Exceeds 75 lakh, so section 58 is not open; exceeds 50 lakh: audit. The 10 crore limit is for business only. |
+
+**Notes from the agent**
+
+- Two readings. Section 63(2) lifts the audit where the profits declared "are as per section 58(2)". I read section 58(2) as applying by itself (the profits "shall be deemed", the higher of the rate and the actual profit), so a person who declares 60% is within it. If section 63(2) is read as only for a person who chooses to be taxed under section 58, the answers become true for business above 1 crore up to 2 crore with cash_over_5_percent true, and for a profession above 50 lakh up to 75 lakh with it false.
+- The input cash_over_5_percent joins receipts and payments. Section 58 looks only at cash receipts. Where it is true I took the receipts to be over 5% in cash. If only payments were, the limits of section 58 would be 3 crore and 75 lakh, and the cases at 2,00,05,000 (business) and 50,05,000 (profession) would become false.
+
+## Due date of the return with a business (ITR-3): matches
+
+**What the agent read in the law:** Due dates in the financial year after the tax year (2027-28), section 263(1)(c) as substituted by the Finance Act, 2026 from 1-4-2026: 30 November where section 172 applies; otherwise 31 October for a person whose accounts must be audited and for a partner of such a firm; 31 August for a person with business income whose accounts need no audit and for a partner of a firm whose accounts need no audit; 31 July for anyone else.
+
+**The source we noted:** s.263(1)(c), table, no. 2: 31 Oct 2027 is a Sunday, so the next day is on time
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "1. Assessee, including the partners Where the provi- 30th November. of the firm or the spouse of such sions of section 172"
+- `law/income_tax_act_2025.txt`: "2. (i) Company; Where the provi- 31st October. (ii) Assessee (other than a sions of section 172 company) whose ac- do not apply. counts are required to be"
+- `law/income_tax_act_2025.txt`: "(iii) partner of a firm whose accounts are required to be audited under this Act"
+- `law/income_tax_act_2025.txt`: "3. (i) Assessee having income Where the provi- 31st August. from profits and gains sions of section 172 of business or profession do not apply. whose accounts are not"
+- `law/income_tax_act_2025.txt`: "(ii) partner of a firm whose accounts are not required to be audited under this Act or under any other"
+- `law/income_tax_act_2025.txt`: "4. Any other assessee. 31st July.]"
+- `law/income_tax_act_2025.txt`: "E very person who has entered into an international transaction or specified domestic transaction during a tax year shall obtain a report from an accountant and furnish such report on or before the specified date in the pre- scribed form duly signed and verified in the manner as may be prescribed by such accountant and setting forth such particulars as may be prescribed."
+
+| who | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|
+| small_shop | 2027-08-31 | 2027-08-31 | yes | Business income, accounts not required to be audited: Table Sl. No. 3(i), 31 August. |
+| audited_shop | 2027-11-01 | 2027-11-01 | yes | Accounts required to be audited: Sl. No. 2(ii), 31 October 2027, a Sunday; next day given. |
+| partner_of_audited_firm | 2027-11-01 | 2027-11-01 | yes | Partner of a firm whose accounts must be audited: Sl. No. 2(iii), 31 October 2027, a Sunday; next day given. |
+| partner_of_unaudited_firm | 2027-08-31 | 2027-08-31 | yes | Partner of a firm whose accounts need no audit: Sl. No. 3(ii), 31 August. |
+| shop_with_report_on_dealings_abroad | 2027-11-30 | 2027-11-30 | yes | Section 172 applies: Sl. No. 1, 30 November. |
+| salary_only_with_old_business_loss | 2027-07-31 | 2027-07-31 | yes | No business income this year, no firm: any other assessee, Sl. No. 4, 31 July. An old loss is not income from business. |
+
+**Notes from the agent**
+
+- 31 October 2027 is a Sunday; the next day, 1 November 2027, is given as asked. 31 July 2027 is a Saturday and was not moved. The rule that moves a date falling on a Sunday is not in the folder.
+- notifications/ holds no order that moves a date.
+- Before the Finance Act, 2026 the table had no 31 August date: such persons had 31 July. The new table applies from 1-4-2026.
+
+## Choosing the old regime with business income (ITR-3): unclear
+
+**What the agent read in the law:** Section 202 is the default. A person with business income leaves it by an option in the return, on or before its due date (31 August 2027 with no audit). The option then holds for later years without a repeat, and one in force under the 1961 Act counts as made under this Act. It can be withdrawn once, for a year other than the one it was made for; after that the person can never use it again, unless the business income ends.
+
+**The source we noted:** s.202, Rule 136: in the return
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "(i) on or before the due date specified under section 263(1) for fur- nishing the returns of income for such tax year15;"
+- `law/income_tax_act_2025.txt`: "(ii) such option, once exercised, shall apply to subsequent tax years; (iii) such option, once exercised, may be withdrawn only once for a tax year other than the tax year for which it was exercised; and"
+- `law/income_tax_act_2025.txt`: "(iv) after such withdrawal, the person shall never be eligible to exercise the option under this sub-section, except where such person ceases to have any income from business or profession"
+- `law/income_tax_act_2025.txt`: "(f) any election or declaration made, or option exercised, by an assessee under any provision of the repealed Income-tax Act and in force imme- diately before the commencement of this Act shall be deemed to have been an election or declaration made, or option exercised, under the corresponding provision of this Act;"
+- `law/income_tax_rules_2026.txt`: "136. The option to be exercised or withdrawn under the provisions specified in column B of the following Table, by a person specified in column C thereof, for any tax year shall be in the return of income to be furnished under section 263(1) for such tax year."
+- `law/income_tax_act_2025.txt`: "3. (i) Assessee having income Where the provi- 31st August. from profits and gains sions of section 172 of business or profession do not apply. whose accounts are not"
+- `law/income_tax_act_2025.txt`: "required to be audited under this Act or under any other law in force;"
+
+| chosen in earlier year | given up | this year | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|
+| no | never | chosen_in_time | yes | yes | yes | First option, by 31 August 2027 |
+| no | never | chosen_late | no | no | yes | Option after the due date does not count |
+| no | never | nothing | no | no | yes | No option: section 202 is the default |
+| yes | never | nothing | yes | yes | yes | The earlier option carries on (section 202(4)(a)(ii), section 536(2)(f)) |
+| yes | never | chosen_in_time | yes | yes | yes | The option is already in force |
+| yes | never | chosen_late | yes | yes | yes | The option is already in force; a late repeat harms nothing |
+| yes | this_year | nothing | no | no | yes | Withdrawn for this year |
+| yes | earlier_year | nothing | no | no | yes | Withdrawn earlier, no option in force |
+| yes | earlier_year | chosen_late | no | no | yes | Withdrawn earlier, and late in any case |
+| yes | earlier_year | chosen_in_time | no | no | yes | After a withdrawal the person can never choose again while there is business income (see notes) |
+
+**Notes from the agent**
+
+- Only one combination is doubtful: given_up = earlier_year with this_year = chosen_in_time. An earlier year's withdrawal was made under the 1961 Act (section 115BAC), whose text is not in the folder. Section 202(4)(a)(iv) bars a new option after 'such withdrawal', meaning one of an option under section 202, and section 536(2)(f) carries over only options still in force. Section 536(2)(a), (b) and (4) (effects of the old Act are kept) support the bar, so false is given as the better reading. A person should confirm it. All other combinations are clear.
+
+## Which income a business loss can be set against (ITR-3): does not match
+
+**What the agent read in the law:** An ordinary business loss can be set off against any other business (section 108) and against every other head, capital gains included, except salaries (section 109). A loss of a speculation business (shares settled without delivery) goes only against speculation profits (section 113), and a loss of a specified business of section 46 only against a specified business (section 114). Depreciation is allowed only to the extent of the profits and gains of the year and the rest is carried forward (section 33(11)), so on the words it does not make a loss that can go against another head.
+
+**The source we noted:** s.108 to 111, 115, 121, 202(2) and (3); losses and credits of years before Apr 2026: s.536(2). Losses against winnings: s.194(1) applies irrespective of any other provision
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "109. (1) Subject to the provisions of this Chapter, for any tax year, if income com- puted under any head of income (other than “Capital gains”) is a loss, such loss shall be set off against income of the assessee under any other head, including “Capital gains”, if any, assessable for that tax year, subject to the following conditions:—"
+- `law/income_tax_act_2025.txt`: "(a) loss under the head “Profits and gains of business or profession” shall not be set off against income assessable under the head “Salaries”; and"
+- `law/income_tax_act_2025.txt`: "108. (1) Unless provided otherwise in this Act, for any tax year, if net result of computation from any source under any head of income (other than “Capital gains”) is a loss, then assessee shall be entitled to set off such loss against his income from any other source under the same head for that tax year."
+- `law/income_tax_act_2025.txt`: "113. (1) Any loss, computed in respect of a speculation business carried on by the assessee shall be set off only against profits and gains of another spec- ulation business."
+- `law/income_tax_act_2025.txt`: "114. (1) Any loss, computed in respect of a specified business, referred to in section 46, shall be set off only against profits and gains of another specified business."
+- `law/income_tax_act_2025.txt`: "(11) (a) Where the profits and gains chargeable for the tax year before allowing the deduction under sub-sections (1) to (10) is less than such allowable deduction, then— (i) if such profits and gains is not a loss, the deduction under sub-sections (1) to (10) shall be allowed to the extent of the available profits and gains;"
+- `law/income_tax_act_2025.txt`: "(b) the amount of deduction which has not been allowed under clause (a) shall be added to the allowable deduction under this section, whether available or not, for the succeeding tax year and the total amount shall be deemed to be eligible for deduction in that year, and so on for the succeeding tax years; and"
+- `law/income_tax_act_2025.txt`: "(31) “speculative transaction” means a transaction in which a contract for the purchase or sale of any commodity, including stocks and shares, is periodically or ultimately settled otherwise than by the actual delivery or transfer of the commodity or scrips, other than the following"
+- `law/income_tax_act_2025.txt`: "(3) Where speculative transactions carried on by an assessee are of such nature to constitute a business, the business (herein referred to as speculation business) shall be deemed to be distinct and separate from any other business."
+
+| loss from | income from | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| business | salary | no | no | yes | Section 109(1)(a): not against salary. |
+| business | interest | yes | yes | yes | Section 109(1): against income under any other head but salary, capital gains included. |
+| business | rent | yes | yes | yes | Section 109(1): against income under any other head but salary, capital gains included. |
+| business | short_term_gold | yes | yes | yes | Section 109(1): against income under any other head but salary, capital gains included. |
+| business | other_business | yes | yes | yes | Same head: section 108(1). |
+| business | intraday_shares | yes | yes | yes | Same head: section 108(1). |
+| business | hospital | yes | yes | yes | Same head: section 108(1). |
+| intraday_shares | salary | no | no | yes | Section 113(1): a speculation loss only against another speculation business. |
+| intraday_shares | interest | no | no | yes | Section 113(1): a speculation loss only against another speculation business. |
+| intraday_shares | rent | no | no | yes | Section 113(1): a speculation loss only against another speculation business. |
+| intraday_shares | short_term_gold | no | no | yes | Section 113(1): a speculation loss only against another speculation business. |
+| intraday_shares | other_business | no | no | yes | Section 113(1): a speculation loss only against another speculation business. |
+| intraday_shares | hospital | no | no | yes | Section 113(1): a speculation loss only against another speculation business. |
+| hospital | salary | no | no | yes | Section 114(1): a specified business loss only against another specified business. |
+| hospital | interest | no | no | yes | Section 114(1): a specified business loss only against another specified business. |
+| hospital | rent | no | no | yes | Section 114(1): a specified business loss only against another specified business. |
+| hospital | short_term_gold | no | no | yes | Section 114(1): a specified business loss only against another specified business. |
+| hospital | other_business | no | no | yes | Section 114(1): a specified business loss only against another specified business. |
+| hospital | intraday_shares | no | no | yes | Section 114(1): a specified business loss only against another specified business. |
+| depreciation | salary | no | no | yes | Not against salary: section 109(1)(a), and there are no profits and gains (section 33(11)). |
+| depreciation | interest | no | yes | **NO** | There are no profits and gains of business; section 33(11)(a) allows depreciation only to that extent and carries the rest forward. DOUBTFUL, see notes. |
+| depreciation | rent | no | yes | **NO** | There are no profits and gains of business; section 33(11)(a) allows depreciation only to that extent and carries the rest forward. DOUBTFUL, see notes. |
+| depreciation | short_term_gold | no | yes | **NO** | There are no profits and gains of business; section 33(11)(a) allows depreciation only to that extent and carries the rest forward. DOUBTFUL, see notes. |
+| depreciation | other_business | yes | yes | yes | Depreciation is allowed to the extent of the profits and gains of the year; there are business profits. |
+| depreciation | intraday_shares | yes | yes | yes | Depreciation is allowed to the extent of the profits and gains of the year; there are business profits. |
+| depreciation | hospital | yes | yes | yes | Depreciation is allowed to the extent of the profits and gains of the year; there are business profits. |
+
+**Notes from the agent**
+
+- Doubtful: depreciation against interest, rent and short_term_gold (3 cases). I gave false on the words of section 33(11)(a): the deduction is limited to "the available profits and gains", which I read as business profits. If "profits and gains chargeable for the tax year" means all income chargeable for the year, the three become true. Some support for that: these words are not limited to "any business or profession" as those of section 112(1)(i) are. The answer for salary is false on both readings.
+- The other 23 cases are clear. Two pairs are left out because loss and income are the same business (intraday_shares and hospital); so 26 cases.
+- The question assumes the hospital meets the conditions of section 46.
+
+## Business losses of earlier years (ITR-3): does not match
+
+**What the agent read in the law:** All these losses were computed under the Act of 1961. Section 536(2)(m) keeps them alive in the manner of sections 72 and 73 of that Act; the new Act says the same in its own sections: a business loss goes against profits of any business for eight years after the loss year, a speculation loss only against speculation profits for four years, and a loss not determined on a return filed by the due date is not carried forward. Unabsorbed depreciation is added to the depreciation of this year (section 536(2)(r)) and allowed to the extent of the profits and gains (section 33(11)), with no limit of years and no condition about the return.
+
+**The source we noted:** s.108 to 111, 115, 121, 202(2) and (3); losses and credits of years before Apr 2026: s.536(2). Losses against winnings: s.194(1) applies irrespective of any other provision
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "Income-tax Act, 1961 (43 of 1961) not been repealed, shall be set off and carried forward against the income computed under this Act, in the manner provided in the respective section of the repealed Income-tax Act specified in column C of the said table, for the tax years beginning on or after the 1st April, 2026:"
+- `law/income_tax_act_2025.txt`: "(i) be set off against the profits and gains, if any, of any business or profes- sion carried on by him for that tax year; and"
+- `law/income_tax_act_2025.txt`: "(2) No loss shall be carried forward under this section for more than eight tax years immediately succeeding the tax year for which the loss was first computed."
+- `law/income_tax_act_2025.txt`: "113. (1) Any loss, computed in respect of a speculation business carried on by the assessee shall be set off only against profits and gains of another spec- ulation business."
+- `law/income_tax_act_2025.txt`: "(3) No loss shall be carried forward under this section for more than four tax years immediately succeeding the tax year for which the loss was first computed."
+- `law/income_tax_act_2025.txt`: "121. Irrespective of anything contained in this Chapter, no loss which has not been determined in pursuance of a return filed under section 263(1), shall be carried forward and set off under section 111(1) or 112(1) or 113(2) or 114(2) or 115(2)."
+- `law/income_tax_act_2025.txt`: "(r) where any allowance or part thereof, under section 32(2) or 35(4) of the repealed Income-tax Act, is to be carried forward to tax year beginning on the 1st April, 2026, had the Income-tax Act, 1961 (43 of 1961) not been repealed, then, the allowance or part thereof shall be added to the"
+- `law/income_tax_act_2025.txt`: "been repealed, then, the allowance or part thereof shall be added to the amount of capital allowances referred to corresponding provisions of this Act for the tax year beginning on the 1st April, 2026 and deemed to be part of that allowance, or if there is no such allowance for that tax year, be deemed to be allowance for that tax year;"
+- `law/income_tax_act_2025.txt`: "(11) (a) Where the profits and gains chargeable for the tax year before allowing the deduction under sub-sections (1) to (10) is less than such allowable deduction, then— (i) if such profits and gains is not a loss, the deduction under sub-sections (1) to (10) shall be allowed to the extent of the available profits and gains;"
+- `law/income_tax_act_2025.txt`: "(b) the amount of deduction which has not been allowed under clause (a) shall be added to the allowable deduction under this section, whether available or not, for the succeeding tax year and the total amount shall be deemed to be eligible for deduction in that year, and so on for the succeeding tax years; and"
+- `law/income_tax_act_2025.txt`: "(3) Where any reference is made in this Act to any tax year commencing on the 1st April, 2025 or to any earlier tax year, the same shall be construed as a refer- ence to the corresponding previous year under the repealed Income-tax Act."
+
+| loss from | assessment year | that return on time | loss | income from | income | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|---|---|---|
+| business | 2019-20 | yes | 300,000 | other_business | 500,000 | 300,000 | 300,000 | yes | Loss year is 2018-19; 2026-27 is the eighth year after it: still allowed. Lower of 3,00,000 and 5,00,000. |
+| business | 2018-19 | yes | 300,000 | other_business | 500,000 | 0 | 0 | yes | Loss year is 2017-18; 2026-27 is the ninth year after it: lapsed. |
+| business | 2024-25 | yes | 800,000 | other_business | 500,000 | 500,000 | 500,000 | yes | Limited to the income of 5,00,000. |
+| business | 2024-25 | no | 300,000 | other_business | 500,000 | 0 | 0 | yes | Return of the loss year was late: the loss is not carried forward. |
+| business | 2024-25 | yes | 300,000 | interest | 500,000 | 0 | 0 | yes | A loss carried forward goes only against profits of a business. |
+| business | 2026-27 | yes | 300,000 | salary | 900,000 | 0 | 0 | yes | Not against salary. |
+| business | 2025-26 | yes | 300,000 | intraday_shares | 400,000 | 300,000 | 300,000 | yes | Against the profits of any business, speculation included. |
+| intraday_shares | 2023-24 | yes | 200,000 | intraday_shares | 500,000 | 200,000 | 200,000 | yes | Loss year is 2022-23; 2026-27 is the fourth year after it: still allowed. |
+| intraday_shares | 2022-23 | yes | 200,000 | intraday_shares | 500,000 | 0 | 0 | yes | 2026-27 is the fifth year after 2021-22: lapsed. |
+| intraday_shares | 2025-26 | yes | 200,000 | other_business | 500,000 | 0 | 0 | yes | A speculation loss goes only against speculation profits. |
+| depreciation | 2012-13 | no | 300,000 | other_business | 500,000 | 300,000 | 300,000 | yes | Unabsorbed depreciation is added to the depreciation of this year: no limit of years and no condition about the return. |
+| depreciation | 2024-25 | yes | 300,000 | interest | 500,000 | 0 | 300,000 | **NO** | There are no profits and gains of business this year, so section 33(11) allows none now. DOUBTFUL, see notes. |
+| depreciation | 2024-25 | yes | 300,000 | salary | 900,000 | 0 | 0 | yes | No profits and gains; section 109(1)(a) also keeps salary out. |
+| depreciation | 2024-25 | yes | 700,000 | intraday_shares | 400,000 | 400,000 | 400,000 | yes | Limited to the profits of 4,00,000; a speculation business is also a business. |
+
+**Notes from the agent**
+
+- Missing: section 536(2)(m) sends these losses to sections 72 and 73 of the Act of 1961, and that text is not in the folder, nor is its rule about late returns. The eight years, four years and the timely return come from sections 112, 113 and 121 of the new Act, which I took to be the same.
+- Doubtful: old depreciation against interest. I gave 0 on the words of section 33(11)(a), "to the extent of the available profits and gains". If "profits and gains chargeable for the tax year" means all income of the year, the result is the lower of the two amounts (3,00,000 in that case). For salary the result is 0 on both readings.
+- Assessment year 2019-20 is the year 2018-19; the years are counted from there to tax year 2026-27.
+
+## Deduction for the profit of certain units (ITR-3): unclear
+
+**What the agent read in the law:** Biodegradable waste (section 145): the whole profit for five years in a row from the year the business begins. North-East (section 143): 100% for ten years in a row from the first year, only for units that began from 1 April 2007 to 31 March 2017; the last such ten years ended with 2025-26, so nothing is left for 2026-27. IFSC unit (section 147): 100% for any twenty years in a row out of the twenty-five that begin with the year of its permission. Power (138), SEZ developer (139) and food processing (141): the Act only refers to sections 80-IA, 80-IAB and 80-IB of the 1961 Act for the amount and the years.
+
+**The source we noted:** s.138 to 147, which keep the conditions of the earlier Act; IFSC units: s.147(2) as substituted by FA; return on time: s.122(5)
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "there shall be allowed a deduction equal to the whole amount of such profits and gains for five consecutive tax years, beginning with the tax year in which such business commences."
+- `law/income_tax_act_2025.txt`: "(2) This section applies to any undertaking which during the period beginning on the 1st April, 2007 and ending before the 1st April, 2017, has begun or begins, in any of the North-Eastern States,—"
+- `law/income_tax_act_2025.txt`: "income of the assessee, a deduction of an amount equal to 100% of the profits and gains derived from such business for ten consecutive tax years commencing with the initial tax year."
+- `law/income_tax_act_2025.txt`: "(b) in the case of an entity mentioned in sub-section (1)(b), for twenty conse- cutive tax years out of twenty-five years beginning from the relevant tax year, at the option of an assessee.]"
+- `law/income_tax_act_2025.txt`: "in sub-section (3), there shall be allowed a deduction equal to 100% of such income:—"
+- `law/income_tax_act_2025.txt`: "(i) the amount of deduction is calculated as per the provisions of section 80-IA of the Income-tax Act, 1961 (43 of 1961); and"
+- `law/income_tax_act_2025.txt`: "(i) the amount of deduction is calculated as per the provisions of section 80-IB of the Income-tax Act, 1961 (43 of 1961); and"
+- `law/income_tax_act_2025.txt`: "(i) the amount of deduction is calculated as per the provisions of section 80-IAB of the Income-tax Act, 1961 (43 of 1961); and"
+
+| kind | began on | claim number | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|
+| biodegradable_waste | 2026-06-01 | 1 | 1,000,000 | 1,000,000 | yes | First of five years: the whole profit |
+| biodegradable_waste | 2022-04-01 | 5 | 1,000,000 | 1,000,000 | yes | Began 2022-23, so 2026-27 is the fifth year |
+| biodegradable_waste | 2022-03-31 | 6 | 0 | 0 | yes | Began 2021-22, so 2026-27 is the sixth year |
+| biodegradable_waste | 2018-07-01 | 9 | 0 | 0 | yes | Ninth year |
+| north_east | 2017-03-31 | 11 | 0 | 0 | yes | Began in time, but 2016-17 to 2025-26 are the ten years |
+| north_east | 2017-04-01 | 10 | 0 | 0 | yes | Began after the last day, 31 March 2017 |
+| north_east | 2012-06-01 | 15 | 0 | 0 | yes | Fifteenth year |
+| ifsc_unit | 2026-06-01 | 1 | 1,000,000 | 1,000,000 | yes | First claim: 100% |
+| ifsc_unit | 2017-05-01 | 10 | 1,000,000 | 1,000,000 | yes | Tenth claim, tenth year |
+| ifsc_unit | 2016-09-01 | 11 | 1,000,000 | 1,000,000 | yes | Eleventh claim: twenty are allowed from 1-4-2026 |
+| ifsc_unit | 2010-06-01 | 1 | 1,000,000 | 1,000,000 | yes | Seventeenth year of twenty-five, first claim |
+
+**Notes from the agent**
+
+- No cases are given for power, food_processing and sez_developer: the text of sections 80-IA, 80-IB and 80-IAB of the 1961 Act (rates, number of years, last date to begin) is not in the folder. A person must check these three against that Act. The other three kinds are clear.
+- No North-East unit can have a deduction in 2026-27 going by the date it began to produce. The one exception the text leaves open: a substantial expansion begun by 31 March 2017 and completed later, since its first year is the year of completion (section 143(8)(c)); the inputs do not show this.
+- The IFSC limits were ten years out of fifteen before the Finance Act, 2026. A unit from 2008 is only in its nineteenth year, so neither the twenty claims nor the twenty-five years can run out in 2026-27.
+
+## Unit in a special economic zone (ITR-3): unclear
+
+**What the agent read in the law:** Section 144 gives a unit in a special economic zone the deduction that section 10AA of the Income-tax Act, 1961 would have given had that Act not been repealed: both the amount and the years for which it is allowed are taken from section 10AA. Section 10AA is not in the folder.
+
+**The source we noted:** s.138 to 147, which keep the conditions of the earlier Act; IFSC units: s.147(2) as substituted by FA; return on time: s.122(5)
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "from the profits and gains derived from such business, subject to the conditions that— (i) the amount of deduction is calculated as per the provisions of section 10AA of the Income-tax Act, 1961 (43 of 1961); and"
+- `law/income_tax_act_2025.txt`: "(ii) the deduction under this Act shall be allowed only for such tax years, as would have been allowed under section 10AA of the Income-tax Act, 1961 (43 of 1961), as if the said Act had not been repealed."
+- `law/income_tax_act_2025.txt`: "(a) in computing the total income of an assessee, being an entrepreneur as referred to in section 2(j) of the Special Economic Zones Act, 2005 (28 of 2005), who begins to manufacture or produce articles or things or provide any services, as referred to in section 10AA of the Income-tax Act, 1961 (43 of 1961); and"
+- `law/income_tax_rules_2026.txt`: "67. The particulars, which are required to be furnished by the assessee along with the return of income regarding the amount credited to a Special Economic Zone Reinvestment Allowance Reserve Account and utilisation of the said amount shall be in Form No. 33"
+
+| began on | put into reserve | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+
+**Notes from the agent**
+
+- No cases given: the percentages, the number of years for each, the limit for the amount put into the reserve, the last date by which a unit had to begin, and the formula with export turnover are all in section 10AA of the Act of 1961, which is not in the folder. Any figure would have been from memory. Section 10AA is needed to answer this.
+- What the folder does show: section 144 is allowed in the old regime only (it is in Chapter VIII, which section 202(2)(a)(xii) shuts out), needs a return filed in time (section 122(5)), and the reserve is reported in Form No. 33 (rule 67).
+
+## Deduction for new employees (ITR-3): matches
+
+**What the agent read in the law:** A person to whom section 63 (tax audit) applies may deduct 30% of the additional employee cost in each of three years, starting with the year the staff were employed. The deduction is open in both regimes.
+
+**The source we noted:** s.138 to 147, which keep the conditions of the earlier Act; IFSC units: s.147(2) as substituted by FA; return on time: s.122(5)
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "146. (1) Subject to the conditions specified in sub-sections (2) and (3), if the gross total income of an assessee, to whom section 63 applies, includes any profits and gains derived from business, a deduction of an amount equal to 30% of additional employee cost incurred in the course of such business in the tax year shall be allowed."
+- `law/income_tax_act_2025.txt`: "(2) The deduction referred to in sub-section (1) shall be allowed for three consec- utive tax years, beginning from the tax year in which the employment is provided."
+- `law/income_tax_act_2025.txt`: "(xii) Chapter VIII other than the provisions of section 124(1) and 124(2), or 125(2) or 146; and"
+- `law/income_tax_act_2025.txt`: "(c) the assessee does not furnish the report of an accountant, before the specified date as referred to in section 63, giving the particulars in the report, as may be prescribed."
+- `law/income_tax_act_2025.txt`: "(3) Where any reference is made in this Act to any tax year commencing on the 1st April, 2025 or to any earlier tax year, the same shall be construed as a refer- ence to the corresponding previous year under the repealed Income-tax Act."
+
+| regime | pay | year number | accounts audited | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|---|
+| new | 1,000,000 | 1 | yes | 300,000 | 300,000 | yes | 30% of 10,00,000. |
+| old | 1,000,000 | 1 | yes | 300,000 | 300,000 | yes | 30%, the same in both regimes. |
+| new | 1,000,000 | 2 | yes | 300,000 | 300,000 | yes | Second of the three years: 30% again. |
+| old | 1,000,000 | 2 | yes | 300,000 | 300,000 | yes | Second of the three years: 30%. |
+| new | 1,000,000 | 3 | yes | 300,000 | 300,000 | yes | Third and last year: 30%. |
+| old | 1,000,000 | 3 | yes | 300,000 | 300,000 | yes | Third and last year: 30%. |
+| new | 1,000,000 | 1 | no | 0 | 0 | yes | Section 63 does not apply to the person: nothing. |
+| old | 1,000,000 | 2 | no | 0 | 0 | yes | Section 63 does not apply to the person: nothing. |
+| new | 2,345,600 | 1 | yes | 703,680 | 703,680 | yes | 30% of 23,45,600 = 7,03,680. |
+| old | 0 | 1 | yes | 0 | 0 | yes | No additional cost, no deduction. |
+
+**Notes from the agent**
+
+- Staff who joined one or two years earlier joined while the Act of 1961 was in force. Section 146(2) counts three years from the year of joining, and section 536(3) reads earlier years as previous years of the old Act, so I took years 2 and 3 to be covered by section 146. The Act has no special saving clause for this deduction.
+- The cases assume that the gross total income is enough: section 122(2) limits all deductions to it.
+
+## Interest for late advance tax with presumptive income (ITR-4): matches
+
+**What the agent read in the law:** A profession declared under section 58(2) (Table Sl. No. 3) owes all its advance tax by 15 March: interest is 1% of what was unpaid on that day. Goods carriages (Sl. No. 2) are not in that exception, so the four ordinary dates apply: 15% by 15 June, 45% by 15 September, 75% by 15 December (3% of each shortfall) and 100% by 15 March (1%). No interest for June if 12% was paid by then, none for September if 36% was paid. Each shortfall is rounded down to a multiple of Rs 100 (rule 269). Payment from 16 to 31 March is advance tax but does not cure the 15 March shortfall. Tax of Rs 78,000 is over the Rs 10,000 threshold.
+
+**The source we noted:** s.403, 404, 408, 424, 425
+
+**Passages it relied on**
+
+- `law/income_tax_act_2025.txt`: "(3) An assessee who declares profits and gains as per section 58(2) (Table: Sl. No. 1 or 3) or, who is liable to pay advance tax under section 404, has failed to pay such"
+- `law/income_tax_act_2025.txt`: "15th day of March is less than the tax due on returned income, shall be liable to pay simple interest at the rate of 1% on the amount of shortfall from the tax due"
+- `law/income_tax_act_2025.txt`: "1. 15th day of 15% of the tax due on Shortfall till 15th 3% June returned income. day of June 2. 15th day of 45% of the tax due on Shortfall till 15th 3% September. returned income. day of September"
+- `law/income_tax_act_2025.txt`: "3. 15th day of 75% of the tax due on Shortfall till 15th 3% December. returned income. day of December 4. 15th day of 100% of the tax due Shortfall till 15th 1%. March. on returned income. day of March"
+- `law/income_tax_act_2025.txt`: "(a) on or before the 15th day of June is 12% or more of the tax due on the returned income; (b) on or before the 15th day of September is 36% or more of the tax due on the returned income."
+- `law/income_tax_act_2025.txt`: "is ` 10000 or more. Computation of advance tax."
+- `law/income_tax_rules_2026.txt`: "(c) the amount of tax, penalty or other sum, in respect of which such interest is to be calculated, shall be rounded off to the nearest multiple of Rs. 100 and for this purpose any fraction of Rs. 100 shall be ignored"
+
+| section | paid on | paid | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|---|
+| profession | 2027-03-15 | 78,000 | 0 | 0 | yes | Section 425(3): one date, 15 March. Shortfall 0, rounded down to 0, x 1% |
+| profession | 2027-03-16 | 78,000 | 780 | 780 | yes | Section 425(3): one date, 15 March. Shortfall 78000, rounded down to 78000, x 1% |
+| profession | 2027-03-15 | 70,050 | 79 | 79 | yes | Section 425(3): one date, 15 March. Shortfall 7950, rounded down to 7900, x 1% |
+| profession | 2026-06-15 | 0 | 780 | 780 | yes | Section 425(3): one date, 15 March. Shortfall 78000, rounded down to 78000, x 1% |
+| lorries | 2026-06-15 | 78,000 | 0 | 0 | yes | 06-15: due 11700, paid 78000, on 0 = 0; 09-15: due 35100, paid 78000, on 0 = 0; 12-15: due 58500, paid 78000, on 0 = 0; 03-15: due 78000, paid 78000, on 0 = 0 |
+| lorries | 2026-06-16 | 78,000 | 351 | 351 | yes | 06-15: due 11700, paid 0, on 11700 = 351; 09-15: due 35100, paid 78000, on 0 = 0; 12-15: due 58500, paid 78000, on 0 = 0; 03-15: due 78000, paid 78000, on 0 = 0 |
+| lorries | 2026-06-15 | 9,360 | 2,930 | 2,930 | yes | 06-15: due 11700, paid 9360, on 0 = 0; 09-15: due 35100, paid 9360, on 25700 = 771; 12-15: due 58500, paid 9360, on 49100 = 1473; 03-15: due 78000, paid 9360, on 68600 = 686 |
+| lorries | 2026-06-15 | 9,300 | 3,009 | 3,009 | yes | 06-15: due 11700, paid 9300, on 2400 = 72; 09-15: due 35100, paid 9300, on 25800 = 774; 12-15: due 58500, paid 9300, on 49200 = 1476; 03-15: due 78000, paid 9300, on 68700 = 687 |
+| lorries | 2026-09-15 | 28,080 | 1,762 | 1,762 | yes | 06-15: due 11700, paid 0, on 11700 = 351; 09-15: due 35100, paid 28080, on 0 = 0; 12-15: due 58500, paid 28080, on 30400 = 912; 03-15: due 78000, paid 28080, on 49900 = 499 |
+| lorries | 2026-09-15 | 28,000 | 1,979 | 1,979 | yes | 06-15: due 11700, paid 0, on 11700 = 351; 09-15: due 35100, paid 28000, on 7100 = 213; 12-15: due 58500, paid 28000, on 30500 = 915; 03-15: due 78000, paid 28000, on 50000 = 500 |
+| lorries | 2027-03-15 | 78,000 | 3,159 | 3,159 | yes | 06-15: due 11700, paid 0, on 11700 = 351; 09-15: due 35100, paid 0, on 35100 = 1053; 12-15: due 58500, paid 0, on 58500 = 1755; 03-15: due 78000, paid 78000, on 0 = 0 |
+| lorries | 2027-03-16 | 78,000 | 3,939 | 3,939 | yes | 06-15: due 11700, paid 0, on 11700 = 351; 09-15: due 35100, paid 0, on 35100 = 1053; 12-15: due 58500, paid 0, on 58500 = 1755; 03-15: due 78000, paid 0, on 78000 = 780 |
+
+**Notes from the agent**
+
+- The text of section 425(3) is badly drafted ('or, who is liable to pay advance tax under section 404, has failed'): read literally it would cover everyone. Sub-section (1) and section 408(2) show it is meant for Sl. Nos. 1 and 3 of section 58(2) only, and it is read so.
+- The profit is taken not to be the first business income ever: section 425(4)(a)(iii) can remove interest on income arising for the first time.
+- Without the Rs 100 rounding of rule 269(c) some results are a few rupees higher. The inputs are the words 'profession' and 'lorries'.
+
+## Who must file because of receipts (ITR-4): matches
+
+**What the agent read in the law:** A person other than a company or firm must file a return if the turnover or gross receipts of the business exceed Rs 60 lakh, or the gross receipts of the profession exceed Rs 10 lakh. Exactly at the limit there is no duty.
+
+**The source we noted:** Rule 163
+
+**Passages it relied on**
+
+- `law/income_tax_rules_2026.txt`: "163. (1) The conditions required to be fulfilled in a tax year for the purposes of furnishing return of income in respect of a person other than a company or firm referred to in section 263(1)(a)(x), shall be the following:—"
+- `law/income_tax_rules_2026.txt`: "(d) if his total sales, turnover or gross receipts, as the case may be, in the business exceeds sixty lakh rupees; or"
+- `law/income_tax_rules_2026.txt`: "(e) if his total gross receipts in profession exceeds ten lakh rupees; or"
+- `law/income_tax_act_2025.txt`: "(x) a person, other than a company or firm, who during the tax year, fulfils such conditions as may be prescribed;"
+
+| kind | receipts | Law, by the agent | Our engine | Same? | How the agent worked it out |
+|---|---|---|---|---|---|
+| business | 5,995,000 | no | no | yes | 5,995,000 does not exceed the business limit of 6,000,000. |
+| business | 6,000,000 | no | no | yes | 6,000,000 does not exceed the business limit of 6,000,000. |
+| business | 6,005,000 | yes | yes | yes | 6,005,000 exceeds the business limit of 6,000,000. |
+| business | 15,000,000 | yes | yes | yes | 15,000,000 exceeds the business limit of 6,000,000. |
+| business | 1,005,000 | no | no | yes | 1,005,000 does not exceed the business limit of 6,000,000. |
+| profession | 995,000 | no | no | yes | 995,000 does not exceed the profession limit of 1,000,000. |
+| profession | 1,000,000 | no | no | yes | 1,000,000 does not exceed the profession limit of 1,000,000. |
+| profession | 1,005,000 | yes | yes | yes | 1,005,000 exceeds the profession limit of 1,000,000. |
+| profession | 4,500,000 | yes | yes | yes | 4,500,000 exceeds the profession limit of 1,000,000. |
+| profession | 6,005,000 | yes | yes | yes | 6,005,000 exceeds the profession limit of 1,000,000. |
+
+**Notes from the agent**
+
+- Rule 163 of the Income-tax Rules, 2026, made for section 263(1)(a)(x). Being taxed under section 58 makes no difference to it.

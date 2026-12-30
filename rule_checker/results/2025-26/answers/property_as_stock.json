@@ -1,0 +1,120 @@
+{
+ "id": "property_as_stock",
+ "status": "clear",
+ "rule": "For land or a building held as stock, section 43CA takes the stamp duty value as the sale price if it is more than 110% of the price received. If it is up to and including 110%, or below the price, the price received stands. The 120% limit applied only to transfers from 12 November 2020 to 30 June 2021.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "43CA. (1) Where the consideration received or accruing as a result of the transfer by an assessee of an asset (other than a capital asset), being land or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "be deemed to be the full value of the consideration received or accruing as a result of such transfer:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that where the value adopted or assessed or assessable by the authority for the purpose of payment of stamp duty does not exceed one hundred"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "and ten per cent of the consideration received or accruing as a result of the transfer, the consideration so received or accruing as a result of the transfer shall,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) the transfer of such residential unit takes place during the period beginning from the 12th day of November, 2020 and ending on the 30th day of"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "price": 10000000,
+    "stamp_value": 9000000
+   },
+   "expected": 10000000,
+   "why": "110% of price = 11000000; stamp value 9000000 is not above it, so the price"
+  },
+  {
+   "inputs": {
+    "price": 10000000,
+    "stamp_value": 10000000
+   },
+   "expected": 10000000,
+   "why": "110% of price = 11000000; stamp value 10000000 is not above it, so the price"
+  },
+  {
+   "inputs": {
+    "price": 10000000,
+    "stamp_value": 10990000
+   },
+   "expected": 10000000,
+   "why": "110% of price = 11000000; stamp value 10990000 is not above it, so the price"
+  },
+  {
+   "inputs": {
+    "price": 10000000,
+    "stamp_value": 11000000
+   },
+   "expected": 10000000,
+   "why": "110% of price = 11000000; stamp value 11000000 is not above it, so the price"
+  },
+  {
+   "inputs": {
+    "price": 10000000,
+    "stamp_value": 11000100
+   },
+   "expected": 11000100,
+   "why": "110% of price = 11000000; stamp value 11000100 is above it, so the stamp value"
+  },
+  {
+   "inputs": {
+    "price": 10000000,
+    "stamp_value": 11050000
+   },
+   "expected": 11050000,
+   "why": "110% of price = 11000000; stamp value 11050000 is above it, so the stamp value"
+  },
+  {
+   "inputs": {
+    "price": 10000000,
+    "stamp_value": 11500000
+   },
+   "expected": 11500000,
+   "why": "110% of price = 11000000; stamp value 11500000 is above it, so the stamp value"
+  },
+  {
+   "inputs": {
+    "price": 10000000,
+    "stamp_value": 12000000
+   },
+   "expected": 12000000,
+   "why": "110% of price = 11000000; stamp value 12000000 is above it, so the stamp value"
+  },
+  {
+   "inputs": {
+    "price": 25000000,
+    "stamp_value": 27500000
+   },
+   "expected": 25000000,
+   "why": "110% of price = 27500000; stamp value 27500000 is not above it, so the price"
+  },
+  {
+   "inputs": {
+    "price": 25000000,
+    "stamp_value": 27600000
+   },
+   "expected": 27600000,
+   "why": "110% of price = 27500000; stamp value 27600000 is above it, so the stamp value"
+  },
+  {
+   "inputs": {
+    "price": 5000000,
+    "stamp_value": 5250000
+   },
+   "expected": 5000000,
+   "why": "110% of price = 5500000; stamp value 5250000 is not above it, so the price"
+  }
+ ],
+ "notes": [
+  "Assumed that the stamp value is not disputed before the authority or a Valuation Officer (section 43CA(2) with 50C(2))."
+ ]
+}

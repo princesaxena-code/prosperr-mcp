@@ -1,0 +1,123 @@
+{
+ "id": "costs_of_exempt_income",
+ "status": "clear",
+ "rule": "Section 14A with rule 8D(2): the disallowance is the expenses directly for the exempt income plus 1% of the annual average of the monthly averages of the investments, but the two together not more than all the expenses claimed.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "shall be allowed in respect of expenditure incurred by the assessee in relation to income which does not form part of the total income under this Act."
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(i) the amount of expenditure directly relating to income which does not form part of total income; and"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(ii) an amount equal to one per cent of the annual average of the monthly averages of the opening and closing balances of the value of investment, income"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "Provided that the amount referred to in clause (i) and clause (ii) shall not exceed the total expenditure claimed by the assessee.]"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "78. Substituted by the IT (Fourteenth Amdt.) Rules, 2016, w.e.f. 2-6-2016."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "direct_expenses": 0,
+    "average_investment": 1000000,
+    "expenses_claimed": 500000
+   },
+   "expected": 10000,
+   "why": "0 + 1% of 1000000 (10000) = 10000; within 500000"
+  },
+  {
+   "inputs": {
+    "direct_expenses": 20000,
+    "average_investment": 1000000,
+    "expenses_claimed": 500000
+   },
+   "expected": 30000,
+   "why": "20000 + 1% of 1000000 (10000) = 30000; within 500000"
+  },
+  {
+   "inputs": {
+    "direct_expenses": 20000,
+    "average_investment": 0,
+    "expenses_claimed": 500000
+   },
+   "expected": 20000,
+   "why": "20000 + 1% of 0 (0) = 20000; within 500000"
+  },
+  {
+   "inputs": {
+    "direct_expenses": 20000,
+    "average_investment": 4700000,
+    "expenses_claimed": 70000
+   },
+   "expected": 67000,
+   "why": "20000 + 1% of 4700000 (47000) = 67000; within 70000"
+  },
+  {
+   "inputs": {
+    "direct_expenses": 20000,
+    "average_investment": 5000000,
+    "expenses_claimed": 70000
+   },
+   "expected": 70000,
+   "why": "20000 + 1% of 5000000 (50000) = 70000; within 70000"
+  },
+  {
+   "inputs": {
+    "direct_expenses": 20000,
+    "average_investment": 5500000,
+    "expenses_claimed": 70000
+   },
+   "expected": 70000,
+   "why": "20000 + 1% of 5500000 (55000) = 75000; held to expenses claimed 70000"
+  },
+  {
+   "inputs": {
+    "direct_expenses": 20000,
+    "average_investment": 9000000,
+    "expenses_claimed": 70000
+   },
+   "expected": 70000,
+   "why": "20000 + 1% of 9000000 (90000) = 110000; held to expenses claimed 70000"
+  },
+  {
+   "inputs": {
+    "direct_expenses": 50000,
+    "average_investment": 2000000,
+    "expenses_claimed": 50000
+   },
+   "expected": 50000,
+   "why": "50000 + 1% of 2000000 (20000) = 70000; held to expenses claimed 50000"
+  },
+  {
+   "inputs": {
+    "direct_expenses": 0,
+    "average_investment": 60000000,
+    "expenses_claimed": 400000
+   },
+   "expected": 400000,
+   "why": "0 + 1% of 60000000 (600000) = 600000; held to expenses claimed 400000"
+  },
+  {
+   "inputs": {
+    "direct_expenses": 150000,
+    "average_investment": 12500000,
+    "expenses_claimed": 900000
+   },
+   "expected": 275000,
+   "why": "150000 + 1% of 12500000 (125000) = 275000; within 900000"
+  }
+ ],
+ "notes": [
+  "The rule has no limit at the amount of the exempt income; the inputs do not give that income and I read nothing in the folder that sets such a limit.",
+  "The assessing officer must first be dissatisfied with the claim (section 14A(2)); the question says the method is used."
+ ]
+}

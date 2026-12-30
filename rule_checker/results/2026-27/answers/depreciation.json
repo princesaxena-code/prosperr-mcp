@@ -1,0 +1,199 @@
+{
+ "id": "depreciation",
+ "status": "clear",
+ "rule": "Written down value of the block = opening value + cost of the asset bought - money for the asset sold. Depreciation is the Appendix I rate on it, limited to 40% for an individual taxed under section 202(1). An asset bought in the year and used for less than 180 days in it gets half of the rate. The sale money is taken first from the assets at the full rate, and only what is left over from the new asset at half rate.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) (a) In case of any block of assets, deduction in respect of depreciation shall be\nsuch percentage of its written down value, as may be prescribed;\n(b) when any building, machinery, plant or furniture is partly, or not wholly and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(4) The deduction under this section shall be restricted to 50% of the prescribed\nrate, if such asset, being asset referred to in sub-sections (2) and (3) is—\n        (a) acquired by the assessee during the tax year; and\n        (b) put to use for the purposes of business or profession for less than one\n            hundred and eighty days in that tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(c) in case of block of assets, the written down value computed in the\n           following manner:\n\t\t [(A – D) + B – C] – E, where\n\t\t A = the written down value of the block of assets in the immediately\n   preceding tax year;\n\t\t B = actual cost of any asset falling within that block, acquired during\n   the tax year;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "C = moneys payable together with scrap value, if any, in respect\n   of any asset falling within the block, which is sold, transferred,\n   demolished, destroyed or discarded during the tax year, where “C”\n   shall not exceed (A – D) + B;"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "are used for the purposes of the business or profession of the assessee at any time during the tax year."
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(2) The allowance under section 33(3) in respect of depreciation of any block of assets with respect to the persons mentioned in Column B of the following\nTable shall not exceed 40% of the written down value of such block of assets, if conditions mentioned in column C thereof are fulfilled:—"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "2          (a) Individual or Hindu undivided family; or                                               Whose income is chargeable to tax under section 202(1)."
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "1.           Machinery and plant other than those covered by sub-items (2), (3) and (8) below:                                      15"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(ii)    Motor buses, motor lorries and motor taxis used in a business of running them on hire.                                 30"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "(iii)   Motor buses, motor lorries and motor taxis used in a business of running them on hire, acquired on or after the 23rd   45\n                   August, 2019 but before the 1st April, 2020 and is put to use before the 1st April, 2020."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 15,
+    "opening_value": 1000000,
+    "cost_of_new": 0,
+    "put_to_use_on": "2026-06-01",
+    "sale_money": 0
+   },
+   "expected": 150000,
+   "why": "10,00,000 x 15%."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 15,
+    "opening_value": 1000000,
+    "cost_of_new": 400000,
+    "put_to_use_on": "2026-10-02",
+    "sale_money": 0
+   },
+   "expected": 210000,
+   "why": "181 days: full rate on 14,00,000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 15,
+    "opening_value": 1000000,
+    "cost_of_new": 400000,
+    "put_to_use_on": "2026-10-03",
+    "sale_money": 0
+   },
+   "expected": 210000,
+   "why": "3 Oct to 31 Mar is 180 days with both days counted, not less than 180: full rate on 14,00,000."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 15,
+    "opening_value": 1000000,
+    "cost_of_new": 400000,
+    "put_to_use_on": "2026-10-04",
+    "sale_money": 0
+   },
+   "expected": 180000,
+   "why": "179 days: 10,00,000 x 15% + 4,00,000 x 7.5% = 1,50,000 + 30,000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "rate_percent": 15,
+    "opening_value": 1000000,
+    "cost_of_new": 400000,
+    "put_to_use_on": "2027-01-15",
+    "sale_money": 300000
+   },
+   "expected": 135000,
+   "why": "Sale reduces the old assets first: 7,00,000 x 15% + 4,00,000 x 7.5% = 1,05,000 + 30,000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "rate_percent": 15,
+    "opening_value": 300000,
+    "cost_of_new": 500000,
+    "put_to_use_on": "2027-01-15",
+    "sale_money": 400000
+   },
+   "expected": 30000,
+   "why": "Block 3,00,000 + 5,00,000 - 4,00,000 = 4,00,000, less than the cost of the new asset, so all of it is at half rate: 4,00,000 x 7.5%."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "rate_percent": 30,
+    "opening_value": 500000,
+    "cost_of_new": 200000,
+    "put_to_use_on": "2026-05-10",
+    "sale_money": 600000
+   },
+   "expected": 30000,
+   "why": "Full-rate purchase: (5,00,000 + 2,00,000 - 6,00,000) x 30%."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 40,
+    "opening_value": 800000,
+    "cost_of_new": 200000,
+    "put_to_use_on": "2026-12-01",
+    "sale_money": 0
+   },
+   "expected": 360000,
+   "why": "8,00,000 x 40% + 2,00,000 x 20% = 3,20,000 + 40,000. A 40% block stays at 40%."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 40,
+    "opening_value": 1000000,
+    "cost_of_new": 0,
+    "put_to_use_on": "2026-06-01",
+    "sale_money": 0
+   },
+   "expected": 400000,
+   "why": "A block at 45% in Appendix I (lorries of 2019-20 used for hire): rate limited to 40% of the written down value for a person taxed under section 202(1)."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "rate_percent": 45,
+    "opening_value": 1000000,
+    "cost_of_new": 0,
+    "put_to_use_on": "2026-06-01",
+    "sale_money": 0
+   },
+   "expected": 450000,
+   "why": "The 40% limit does not reach a person who opted out: 45%."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 40,
+    "opening_value": 1000000,
+    "cost_of_new": 0,
+    "put_to_use_on": "2026-06-01",
+    "sale_money": 250000
+   },
+   "expected": 300000,
+   "why": "A 45% block, limited to 40%: (10,00,000 - 2,50,000) x 40%."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 30,
+    "opening_value": 600000,
+    "cost_of_new": 300000,
+    "put_to_use_on": "2026-11-20",
+    "sale_money": 100000
+   },
+   "expected": 195000,
+   "why": "5,00,000 x 30% + 3,00,000 x 15% = 1,50,000 + 45,000."
+  }
+ ],
+ "notes": [
+  "Where the block has both a sale and a half-rate purchase the Act does not say in words which assets the sale money reduces. I took it from the older assets first, because the asset sold is one of the older ones; it is limited to what is left in the block. This matters only in the cases with a sale and a purchase after 3 October 2026.",
+  "The day the asset was put to use is counted, so 3 October 2026 gives 180 days. If that day were not counted, 3 October would give the half rate.",
+  "For the 45% block I gave no purchase: Appendix I limits it to vehicles acquired and put to use before 1 April 2020, so nothing bought in this year can join it. In the new regime rate_percent is entered as 40 for such a block, because the question asks for the rate it may be claimed at. If 45 were entered with regime new, the result must be the same as at 40.",
+  "Depreciation is allowed in the year only as far as there are profits (section 33(11)); the cases assume enough profit."
+ ]
+}

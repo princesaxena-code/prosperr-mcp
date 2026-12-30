@@ -1,0 +1,129 @@
+{
+ "id": "non_resident_receipts",
+ "status": "clear",
+ "rule": "Section 61 presumes a fixed part of the receipts as income: ships other than cruise ships 7.5%, cruise ships 20%, aircraft 5%, services for mineral oil 10%, services or technology for an electronics factory of a resident company 25%.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.   Business of opera- Non-              7.5% of (A+B),"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "tion of ships, other resident.       where,—\n       than cruise ships"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.    Business of opera- Non-           20% of (A+B),"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "tion of cruise ships resident.    where,—\n      (subject to the con-"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.    Business of opera- Non-           5% of (A+B),"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "tion of aircraft.  resident.      where,—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "5.    Business of pro- Non-             10% of (A+B),"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "6.   Business of pro- Non-                 25% of (A + B),"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "tronics manufac-                      on his behalf on account of providing\n       turing facility or                    services or technology;\n       in connection with                    B = the amount received or deemed to"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "ships",
+    "receipts": 1000000
+   },
+   "expected": 75000,
+   "why": "7.5% of 1,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "ships",
+    "receipts": 34500000
+   },
+   "expected": 2587500,
+   "why": "7.5% of 34,500,000."
+  },
+  {
+   "inputs": {
+    "kind": "cruise_ships",
+    "receipts": 1000000
+   },
+   "expected": 200000,
+   "why": "20% of 1,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "cruise_ships",
+    "receipts": 34500000
+   },
+   "expected": 6900000,
+   "why": "20% of 34,500,000."
+  },
+  {
+   "inputs": {
+    "kind": "aircraft",
+    "receipts": 1000000
+   },
+   "expected": 50000,
+   "why": "5% of 1,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "aircraft",
+    "receipts": 34500000
+   },
+   "expected": 1725000,
+   "why": "5% of 34,500,000."
+  },
+  {
+   "inputs": {
+    "kind": "mineral_oil",
+    "receipts": 1000000
+   },
+   "expected": 100000,
+   "why": "10% of 1,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "mineral_oil",
+    "receipts": 34500000
+   },
+   "expected": 3450000,
+   "why": "10% of 34,500,000."
+  },
+  {
+   "inputs": {
+    "kind": "electronics",
+    "receipts": 1000000
+   },
+   "expected": 250000,
+   "why": "25% of 1,000,000."
+  },
+  {
+   "inputs": {
+    "kind": "electronics",
+    "receipts": 34500000
+   },
+   "expected": 8625000,
+   "why": "25% of 34,500,000."
+  }
+ ],
+ "notes": [
+  "Assumed: the cruise ship conditions of rule 44 and the resident company conditions of section 61(8) and rule 45 are met, and none of the exclusions of section 61(6) applies to the mineral oil services.",
+  "A person providing mineral oil services may claim a lower actual profit with books and an audit (section 61(3)); the cases do not."
+ ]
+}

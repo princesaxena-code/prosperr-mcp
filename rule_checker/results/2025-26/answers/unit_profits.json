@@ -1,0 +1,175 @@
+{
+ "id": "unit_profits",
+ "status": "clear",
+ "rule": "Assessment year 2026-27, old regime. power: 100% for any ten years in a row out of the first fifteen, if generation began by 31 March 2017. food_processing (fruit and vegetables): 100% for the first five years from the start, then 25% for an individual, ten years in all; no last date for starting. north_east: 100% for the ten years from the start, if begun from 1 April 2007 and before 1 April 2017. biodegradable_waste: 100% for the first five years from the start. sez_developer: 100% for any ten years in a row out of fifteen from the year the zone was notified, if development began before 1 April 2017. ifsc_unit: 100% for any ten years in a row out of fifteen from the year of the permission. The year of the start is the first year of each period.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "such business for ten consecutive assessment years."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) The deduction specified in sub-section (1) may, at the option of the assessee, be claimed by him for any ten consecutive assessment years out of fifteen"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "period beginning on the 1st day of April, 1993 and ending on the 31st day of March, 2017;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "foodgrains, shall be hundred per cent of the profits and gains derived from such undertaking for five assessment years beginning with the initial assessment"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "year and thereafter, twenty-five per cent (or thirty per cent where the assessee is a company) of the profits and gains derived from the operation of such"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "business in a manner that the total period of deduction does not exceed ten consecutive assessment years and subject to fulfilment of the condition that it"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(2) This section applies to any undertaking which has, during the period beginning on the 1st day of April, 2007 and ending before the 1st day of April,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "cent of the profits and gains derived from such business for ten consecutive assessment years commencing with the initial assessment year."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "such profits and gains for a period of five consecutive assessment years beginning with the assessment year relevant to the previous year in which such"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that the provisions of this section shall not apply to an assessee, being a developer, where the development of Special Economic Zone begins on"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "or after the 1st day of April, 2017."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "years beginning from the year in which a Special Economic Zone has been notified by the Central Government :"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "hundred per cent of such income for any ten consecutive assessment years, at the option of the assessee, out of fifteen years, beginning with the assessment"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "power",
+    "began_on": "2011-04-01",
+    "claim_number": 10
+   },
+   "expected": 1000000,
+   "why": "Assessment year 2026-27 is year 15 from the start. Last of the fifteen years, tenth claim: 100%"
+  },
+  {
+   "inputs": {
+    "kind": "power",
+    "began_on": "2011-03-31",
+    "claim_number": 10
+   },
+   "expected": 0,
+   "why": "Assessment year 2026-27 is year 16 from the start. The fifteen years are over"
+  },
+  {
+   "inputs": {
+    "kind": "power",
+    "began_on": "2017-04-01",
+    "claim_number": 9
+   },
+   "expected": 0,
+   "why": "Assessment year 2026-27 is year 9 from the start. Began after 31 March 2017"
+  },
+  {
+   "inputs": {
+    "kind": "food_processing",
+    "began_on": "2021-04-01",
+    "claim_number": 5
+   },
+   "expected": 1000000,
+   "why": "Assessment year 2026-27 is year 5 from the start. Fifth year: 100%"
+  },
+  {
+   "inputs": {
+    "kind": "food_processing",
+    "began_on": "2021-03-31",
+    "claim_number": 6
+   },
+   "expected": 250000,
+   "why": "Assessment year 2026-27 is year 6 from the start. Sixth year: 25% for an individual"
+  },
+  {
+   "inputs": {
+    "kind": "food_processing",
+    "began_on": "2016-03-31",
+    "claim_number": 11
+   },
+   "expected": 0,
+   "why": "Assessment year 2026-27 is year 11 from the start. Ten years are over"
+  },
+  {
+   "inputs": {
+    "kind": "north_east",
+    "began_on": "2016-04-01",
+    "claim_number": 10
+   },
+   "expected": 1000000,
+   "why": "Assessment year 2026-27 is year 10 from the start. Tenth year: 100%"
+  },
+  {
+   "inputs": {
+    "kind": "biodegradable_waste",
+    "began_on": "2021-04-01",
+    "claim_number": 5
+   },
+   "expected": 1000000,
+   "why": "Assessment year 2026-27 is year 5 from the start. Fifth year: 100%"
+  },
+  {
+   "inputs": {
+    "kind": "biodegradable_waste",
+    "began_on": "2021-03-31",
+    "claim_number": 6
+   },
+   "expected": 0,
+   "why": "Assessment year 2026-27 is year 6 from the start. Five years are over"
+  },
+  {
+   "inputs": {
+    "kind": "sez_developer",
+    "began_on": "2017-04-01",
+    "claim_number": 4
+   },
+   "expected": 0,
+   "why": "Assessment year 2026-27 is year 9 from the start. Development began on or after 1 April 2017"
+  },
+  {
+   "inputs": {
+    "kind": "ifsc_unit",
+    "began_on": "2018-06-01",
+    "claim_number": 3
+   },
+   "expected": 1000000,
+   "why": "Assessment year 2026-27 is year 8 from the start. Third claim within fifteen years: 100%"
+  },
+  {
+   "inputs": {
+    "kind": "ifsc_unit",
+    "began_on": "2012-04-01",
+    "claim_number": 11
+   },
+   "expected": 0,
+   "why": "Assessment year 2026-27 is year 14 from the start. An eleventh claim is not allowed"
+  }
+ ],
+ "notes": [
+  "sez_developer: the fifteen years run from the year the zone was notified, while the 1 April 2017 limit is about when development began. The question gives one date for both; they are taken as the same.",
+  "ifsc_unit: the Finance Act 2026 gives twenty years out of twenty-five, but only by amending the Income-tax Act 2025, so not for this year.",
+  "ifsc_unit is taken to have business income under section 80LA(2)(c), so the date limit in clause (d) for transfer of leased aircraft or ships does not apply.",
+  "With twelve cases these limits are in the rule but have no case of their own: north_east begun on 1 April 2017 or in its eleventh year (both nothing), food_processing in its tenth year (25%), sez_developer allowed (begun by 31 March 2017, 100%), sez_developer and ifsc_unit in the sixteenth year (nothing)."
+ ]
+}

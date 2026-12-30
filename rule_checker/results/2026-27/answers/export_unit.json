@@ -1,0 +1,28 @@
+{
+ "id": "export_unit",
+ "status": "unclear",
+ "rule": "Section 144 gives a unit in a special economic zone the deduction that section 10AA of the Income-tax Act, 1961 would have given had that Act not been repealed: both the amount and the years for which it is allowed are taken from section 10AA. Section 10AA is not in the folder.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "from the profits and gains derived from such business, subject to the conditions that—\n       (i) the amount of deduction is calculated as per the provisions of section\n           10AA of the Income-tax Act, 1961 (43 of 1961); and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) the deduction under this Act shall be allowed only for such tax years,\n            as would have been allowed under section 10AA of the Income-tax Act,\n            1961 (43 of 1961), as if the said Act had not been repealed."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) in computing the total income of an assessee, being an entrepreneur\n           as referred to in section 2(j) of the Special Economic Zones Act, 2005\n           (28 of 2005), who begins to manufacture or produce articles or things\n           or provide any services, as referred to in section 10AA of the Income-tax\n           Act, 1961 (43 of 1961); and"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "67. The particulars, which are required to be furnished by the assessee along with the return of income regarding the amount credited to a Special Economic\nZone Reinvestment Allowance Reserve Account and utilisation of the said amount shall be in Form No. 33"
+  }
+ ],
+ "cases": [],
+ "notes": [
+  "No cases given: the percentages, the number of years for each, the limit for the amount put into the reserve, the last date by which a unit had to begin, and the formula with export turnover are all in section 10AA of the Act of 1961, which is not in the folder. Any figure would have been from memory. Section 10AA is needed to answer this.",
+  "What the folder does show: section 144 is allowed in the old regime only (it is in Chapter VIII, which section 202(2)(a)(xii) shuts out), needs a return filed in time (section 122(5)), and the reserve is reported in Form No. 33 (rule 67)."
+ ]
+}

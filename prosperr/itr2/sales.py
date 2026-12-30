@@ -25,6 +25,11 @@ def _index(d: date) -> int:
     return RULES["capital_gains"]["cost_inflation_index"][str(max(2001, year))]
 
 
+def _transferred_on(s: Sale) -> date:
+    """Turning an asset into stock is the transfer, though the gain is taxed when the stock is sold (s.2(47)(iv), 45(2))."""
+    return s.became_stock_on or s.sold_on
+
+
 def is_long_term(s: Sale) -> bool:
     """s.2(42A), 50, 50AA and 50B."""
     if s.kind in ("debt_fund_or_unlisted_bond", "depreciated_asset"):
@@ -32,7 +37,7 @@ def is_long_term(s: Sale) -> bool:
     if s.term:
         return s.term == "long"
     held_from = s.previous_owner_bought_on or s.bought_on
-    return s.sold_on > add_months(held_from, RULES["capital_gains"]["months_for_long_term"][s.kind])
+    return _transferred_on(s) > add_months(held_from, RULES["capital_gains"]["months_for_long_term"][s.kind])
 
 
 def _taxed_as_dividend(s: Sale) -> bool:
@@ -96,6 +101,9 @@ def gain_on(s: Sale, resident: bool, bonds_left: int, warnings: list) -> Gain:
         gain = _in_foreign_currency(s, price, cost)
     elif s.foreign_currency:
         warnings.append(f"Exchange rates not used for a sale of {s.kind}: s.48 first proviso does not cover it, so the gain is in rupees")
+    if s.became_stock_on and s.became_stock_on < to_date(RULES["capital_gains"]["old_land_acquired_before"]):
+        warnings.append("An asset turned into stock before 23 July 2024 was transferred on that day, when other rates applied (such as 20% with indexation). "
+                        "This year's rates were used, as the return has no place for the old ones: check with a tax professional")
     if gain < 0:
         gain = min(0, gain + s.loss_to_ignore)  # s.94(7), (8)
     exempt, bonds = exemption(s, gain, price - s.transfer_expenses, long_term, bonds_left, warnings) if gain > 0 else ({}, 0)
@@ -104,7 +112,7 @@ def gain_on(s: Sale, resident: bool, bonds_left: int, warnings: list) -> Gain:
     ignore, lines = 0, {}
     got = s.previous_owner_bought_on or s.bought_on
     if (resident and long_term and s.kind == "land_or_building" and got < to_date(RULES["capital_gains"]["old_land_acquired_before"])):
-        now = _index(s.sold_on)
+        now = _index(_transferred_on(s))
         indexed_cost = nearest(Fraction(cost * now, _index(got)))
         indexed_improvements = sum(nearest(Fraction(i.amount * now, _index(i.spent_on))) for i in s.improvements)
         indexed = max(0, price - s.transfer_expenses - indexed_cost - indexed_improvements - sum(exempt.values()))

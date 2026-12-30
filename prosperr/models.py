@@ -1,18 +1,15 @@
 """Taxpayer input. All amounts are whole rupees. No name or PAN is ever needed."""
 from datetime import date
-from typing import Annotated, Any, Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ModelWrapValidatorHandler, model_validator
+from pydantic import Field, ModelWrapValidatorHandler, model_validator
 
+from .base import Base, Rupees
+from .salary_models import EmployerFunds, LateSalary, RetirementBenefits
 from .years import FILES, FIRST, in_year
 
-Rupees = Annotated[int, Field(ge=0)]
 Disability = Literal["none", "disability", "severe"]
 IncomeYear = Literal[*FILES]
-
-
-class Base(BaseModel):
-    model_config = ConfigDict(extra="forbid")
 
 
 class RetirementPay(Base):
@@ -42,6 +39,7 @@ class Salary(Base):
     other_exempt_allowances_old_regime_only: Rupees = Field(0, description="Exempt amount of LTA and other s.10(14) allowances. Not HRA, unless only the final exempt HRA is known.")
     exempt_allowances_both_regimes: Rupees = Field(0, description="Exempt u/s 10 in both regimes. Enter the exempt part only. Limits: gratuity Rs 20 lakh (Rs 25 lakh for government), leave encashment on retirement Rs 25 lakh for non-government, voluntary retirement Rs 5 lakh.")
     retirement_pay: RetirementPay | None = Field(None, description="The retirement payments inside exempt_allowances_both_regimes. Needed if that is above Rs 5 lakh, so that the limits can be applied.")
+    retirement_benefits: RetirementBenefits | None = Field(None, description="Payments on retirement or leaving as received, when their exempt part is not known: the engine works it out. Use this or retirement_pay, not both, and leave them out of exempt_allowances_both_regimes.")
     professional_tax: Rupees = Field(0, description="Professional tax paid. Old regime only.")
     employer_nps_80ccd2: Rupees = Field(0, description="Employer NPS contribution, also included in gross_salary.")
     entertainment_allowance: Rupees = Field(0, description="Included in gross_salary. Deductible only for central and state government employees, old regime (s.16(ii)), and not for income_year 2026-27.")
@@ -54,25 +52,42 @@ class Salary(Base):
             raise ValueError("basic_plus_da + hra_received cannot exceed gross_salary")
         if self.retirement_pay and self.retirement_pay.total > self.exempt_allowances_both_regimes:
             raise ValueError("retirement_pay is part of exempt_allowances_both_regimes, so it cannot be more")
+        if b := self.retirement_benefits:
+            if self.retirement_pay:
+                raise ValueError("give retirement_benefits or retirement_pay, not both")
+            if self.employer_category == "pensioner":
+                raise ValueError("retirement_benefits needs the former employer's category, not pensioner")
+            if b.received + self.basic_plus_da + self.hra_received > self.gross_salary:
+                raise ValueError("retirement_benefits are part of gross_salary, so they cannot be more")
         return self
 
 
 class HouseProperty(Base):
     """The taxpayer's own share only, if co-owned."""
-    kind: Literal["self_occupied", "let_out"]
-    annual_rent: Rupees = Field(0, description="Gross annual value for let-out property: the higher of expected and actual rent, or the actual rent if it was lower because of vacancy (s.23(1)).")
+    kind: Literal["self_occupied", "let_out", "unsold_stock"] = Field(description="unsold_stock: a builder's finished house held for sale and not let at any time in the year. Its annual value is nil for two years from the end of the year of the completion certificate (s.23(5)). After that enter it as let_out, with the rent it could fetch.")
+    completed_on: date | None = Field(None, description="unsold_stock: date of the completion certificate. null if there is none yet. Other kinds: the day the house was bought or finished, needed for interest_before_completion.")
+    annual_rent: Rupees = Field(0, description="Gross annual value for let-out property: the higher of expected and actual rent, or the actual rent if it was lower because of vacancy (s.23(1)). Or the actual rent alone, with expected_rent beside it.")
+    expected_rent: Rupees = Field(0, description="let_out: rent the house could reasonably fetch for the whole year, not above any standard rent under a rent control law. The engine then takes the higher of the two.")
+    vacant_part_of_year: bool = Field(False, description="let_out, with expected_rent: the actual rent is below it because the house stood empty for a part of the year (s.23(1)(c)).")
     unrealised_rent: Rupees = Field(0, description="Part of annual_rent that could not be recovered.")
     municipal_taxes_paid: Rupees = 0
     arrears_of_rent_received: Rupees = Field(0, description="Rent arrears or earlier unrealised rent received this year; 30% is deducted.")
-    loan_interest: Rupees = Field(0, description="s.24(b) interest for the year, including 1/5th of pre-construction interest.")
+    loan_interest: Rupees = Field(0, description="s.24(b) interest for the year, including 1/5th of pre-construction interest. Leave out interest payable outside India on which no tax was deducted (s.25). Or without that 1/5th, with interest_before_completion beside it.")
+    interest_before_completion: Rupees = Field(0, description="All interest of the years before the one in which the house was bought or finished. A fifth counts in that year and each of the next four. Needs completed_on.")
     repairs_or_pre_1999_loan: bool = Field(False, description="True limits self-occupied interest to Rs 30,000 (s.24(b)). Set it if the loan was for repairs or renewal, was taken before 1 Apr 1999, or the house was not completed within 5 years from the end of the year of borrowing.")
 
     @model_validator(mode="after")
     def _check(self):
+        if self.kind == "unsold_stock" and self.annual_rent:
+            raise ValueError("unsold_stock has no annual_rent: it is for a house not let in the year")
         if self.kind == "self_occupied" and (self.annual_rent or self.municipal_taxes_paid):
             raise ValueError("a self-occupied property cannot have rent or municipal tax; use let_out")
-        if self.kind == "let_out" and not self.annual_rent:
+        if self.kind == "let_out" and not (self.annual_rent or self.expected_rent):
             raise ValueError("a let-out property needs annual_rent")
+        if (self.expected_rent or self.vacant_part_of_year) and self.kind != "let_out" or self.vacant_part_of_year and not self.expected_rent:
+            raise ValueError("expected_rent is for let_out, and vacant_part_of_year goes with it")
+        if self.interest_before_completion and not self.completed_on:
+            raise ValueError("interest_before_completion needs completed_on")
         if self.unrealised_rent > self.annual_rent:
             raise ValueError("unrealised_rent cannot exceed annual_rent")
         return self
@@ -84,7 +99,7 @@ class OtherSources(Base):
     dividend: Rupees = Field(0, description="Total dividend for the year, with any loan from a closely held company that counts as dividend, s.2(22)(e).")
     dividend_by_period: list[Rupees] | None = Field(None, min_length=5, max_length=5, description="Dividend received up to 15 Jun, 16 Jun-15 Sep, 16 Sep-15 Dec, 16 Dec-15 Mar, 16-31 Mar. Used only for 234C interest. Put a loan that counts as dividend, s.2(22)(e), in the first period: s.234C gives it no relief.")
     family_pension: Rupees = 0
-    other: Rupees = Field(0, description="Other normal-rate income, e.g. interest on income tax refund, bond interest, taxable provident fund interest, an advance forfeited on a cancelled sale.")
+    other: Rupees = Field(0, description="Other normal-rate income, e.g. interest on income tax refund, bond interest, taxable provident fund interest, an advance forfeited on a cancelled sale, and 80C deductions of earlier years taken back because the house was sold within five years or the policy was stopped (s.80C(5)).")
 
     @model_validator(mode="after")
     def _check_dividend(self):
@@ -163,7 +178,9 @@ class CommonFacts(Base):
     tds_tcs: Rupees = Field(0, description="Total TDS + TCS claimed (salary and other).")
     advance_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid within the year, 1 Apr to 31 Mar.")
     self_assessment_tax: list[TaxPayment] = Field(default_factory=list, description="Challans paid after the year, from 1 Apr up to filing. For a revised return, include those paid with the original. For an updated return, only those claimed in the earlier return; never the tax now due u/s 140B.")
-    relief_section_89: Rupees = Field(0, description="Arrears relief from Form 10E.")
+    relief_section_89: Rupees = Field(0, description="Arrears relief from Form 10E, if already worked out. Otherwise use late_salary.")
+    late_salary: list[LateSalary] = Field(default_factory=list, description="Arrears, gratuity and the like, for which the engine works out the relief u/s 89.")
+    employer_funds: EmployerFunds | None = Field(None, description="Only if employers put more than Rs 7.5 lakh a year into provident fund, NPS and superannuation.")
     confirmed: list[str] = Field(default_factory=list, description="Ids from `questions` and `doubts` of an earlier result that the user has answered with 'none' or 'it is correct as entered'. Add an id only after the user has said so. Copy it from the latest result: it ends when the figures it is about change.")
 
     @model_validator(mode="wrap")
@@ -173,6 +190,18 @@ class CommonFacts(Base):
         year = data.get("income_year", FIRST) if isinstance(data, dict) else getattr(data, "income_year", FIRST)
         with in_year(year if year in FILES else FIRST):
             return handler(data)
+
+    @model_validator(mode="after")
+    def _check_late_salary(self):
+        if self.late_salary and self.relief_section_89:
+            raise ValueError("give late_salary or relief_section_89, not both")
+        if self.employer_funds and not self.salaries:
+            raise ValueError("employer_funds needs a salary")
+        salary = sum(x.amount for x in self.late_salary if not x.of_family_pension)
+        pension = sum(x.amount for x in self.late_salary if x.of_family_pension)
+        if salary > sum(s.gross_salary for s in self.salaries) or pension > self.other_sources.family_pension:
+            raise ValueError("late_salary is part of gross_salary or family_pension, so it cannot be more")
+        return self
 
 
 class Taxpayer(CommonFacts):

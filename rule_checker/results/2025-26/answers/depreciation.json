@@ -1,0 +1,191 @@
+{
+ "id": "depreciation",
+ "status": "clear",
+ "rule": "Section 32(1)(ii) with section 43(6)(c) and rule 5: rate times (opening value + cost of the new asset - sale money). If the new asset was bought and put to use in the year for less than 180 days, depreciation on it is half. Counting the first day and 31 March, 3 October 2025 gives 180 days (full) and 4 October 2025 gives 179 (half). Sale money of an older asset reduces the older value first; only what is left of the block after the sale can carry the half rate, so the half-rate part is not more than the block's value. In the new regime no block may be claimed at more than 40%, so 45% becomes 40%.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) in the case of any block of assets, such percentage on the written down value thereof as may be prescribed:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "acquired by the assessee during the previous year and is put to use for the purposes of business or profession for a period of less than one hundred and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "eighty days in that previous year, the deduction under this sub-section in respect of such asset shall be restricted to fifty per cent of the amount"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(A) by the increase by the actual cost of any asset falling within that block, acquired during the previous year;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(B) by the reduction of the moneys payable in respect of any asset falling within that block, which is sold or discarded or"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "[Provided that the allowance under clause (ii) of sub-section (1) of section 32 in respect of depreciation of any block of assets shall not exceed forty per"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "whose income is chargeable to tax under\n          sub-section (1A) of section 115BAC; or"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(b) Motor buses, motor lorries and motor taxis used in a business of running them on hire, acquired on or after        45]"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 15,
+    "opening_value": 1000000,
+    "cost_of_new": 0,
+    "put_to_use_on": "2025-04-01",
+    "sale_money": 0
+   },
+   "expected": 150000,
+   "why": "Base 1000000+0-0=1000000; 365 days; 15% of 1000000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "rate_percent": 15,
+    "opening_value": 1000000,
+    "cost_of_new": 200000,
+    "put_to_use_on": "2025-10-02",
+    "sale_money": 0
+   },
+   "expected": 180000,
+   "why": "Base 1000000+200000-0=1200000; 181 days; 15% of 1200000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "rate_percent": 15,
+    "opening_value": 1000000,
+    "cost_of_new": 200000,
+    "put_to_use_on": "2025-10-03",
+    "sale_money": 0
+   },
+   "expected": 180000,
+   "why": "Base 1000000+200000-0=1200000; 180 days; 15% of 1200000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "rate_percent": 15,
+    "opening_value": 1000000,
+    "cost_of_new": 200000,
+    "put_to_use_on": "2025-10-04",
+    "sale_money": 0
+   },
+   "expected": 165000,
+   "why": "Base 1000000+200000-0=1200000; 179 days; 15% of 1000000 + 7.5% of 200000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 40,
+    "opening_value": 500000,
+    "cost_of_new": 300000,
+    "put_to_use_on": "2026-03-31",
+    "sale_money": 0
+   },
+   "expected": 260000,
+   "why": "Base 500000+300000-0=800000; 1 days; 40% of 500000 + 20% of 300000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 15,
+    "opening_value": 1000000,
+    "cost_of_new": 200000,
+    "put_to_use_on": "2025-06-15",
+    "sale_money": 300000
+   },
+   "expected": 135000,
+   "why": "Base 1000000+200000-300000=900000; 290 days; 15% of 900000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 15,
+    "opening_value": 1000000,
+    "cost_of_new": 200000,
+    "put_to_use_on": "2025-12-01",
+    "sale_money": 300000
+   },
+   "expected": 120000,
+   "why": "Base 1000000+200000-300000=900000; 121 days; 15% of 700000 + 7.5% of 200000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "rate_percent": 30,
+    "opening_value": 100000,
+    "cost_of_new": 500000,
+    "put_to_use_on": "2025-12-01",
+    "sale_money": 250000
+   },
+   "expected": 52500,
+   "why": "Base 100000+500000-250000=350000; 121 days; 30% of 0 + 15% of 350000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "rate_percent": 30,
+    "opening_value": 400000,
+    "cost_of_new": 500000,
+    "put_to_use_on": "2025-12-01",
+    "sale_money": 400000
+   },
+   "expected": 75000,
+   "why": "Base 400000+500000-400000=500000; 121 days; 30% of 0 + 15% of 500000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 45,
+    "opening_value": 1000000,
+    "cost_of_new": 0,
+    "put_to_use_on": "2025-04-01",
+    "sale_money": 200000
+   },
+   "expected": 320000,
+   "why": "Base 1000000+0-200000=800000; 365 days; 40% of 800000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "rate_percent": 45,
+    "opening_value": 1000000,
+    "cost_of_new": 0,
+    "put_to_use_on": "2025-04-01",
+    "sale_money": 200000
+   },
+   "expected": 360000,
+   "why": "Base 1000000+0-200000=800000; 365 days; 45% of 800000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "rate_percent": 30,
+    "opening_value": 1000000,
+    "cost_of_new": 400000,
+    "put_to_use_on": "2025-11-20",
+    "sale_money": 100000
+   },
+   "expected": 330000,
+   "why": "Base 1000000+400000-100000=1300000; 132 days; 30% of 900000 + 15% of 400000"
+  }
+ ],
+ "notes": [
+  "The day count includes the day of first use. If that day were left out, 3 October 2025 would be 179 days and half rate; the Act speaks of the period for which the asset 'is put to use', and the asset is in use on that day.",
+  "The Act does not say how sale money above the opening value meets the half rate. I limit the half-rate part to the value of the block left (case: opening 1,00,000, new 5,00,000, sale 2,50,000). Another reading, half the rate on the full 5,00,000 taken off 30% of 3,50,000, gives 30,000 instead of 52,500. The portal's ITR-3 rules 311, 312 and 316 show a full-rate part (zero if negative) and a half-rate part, but do not say how the half-rate part is limited.",
+  "A 45% vehicle had to be bought before 1-4-2020, so no case has a new asset in that block.",
+  "Where nothing was bought, put_to_use_on has no effect."
+ ]
+}

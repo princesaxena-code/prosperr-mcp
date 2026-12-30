@@ -1,0 +1,107 @@
+{
+ "id": "firm_tax",
+ "status": "clear",
+ "rule": "A firm pays 30% on the whole of its total income, with no nil slab, plus 4% health and education cess. The surcharge of a firm starts only above Rs 1 crore. The result is rounded under section 288B: drop the paise, then to the nearest ten, 5 going up.",
+ "quotes": [
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "assessment year commencing on the 1st day of April, 2026, income-tax shall be"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "said Act) at the rates specified in Part I-A of the First Schedule and such tax shall"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "          In the case of every firm,—\n                                    Rate of income-tax\n     On the whole of the total income              30 per cent."
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "income-tax”, calculated at the rate of four per cent. of such income-tax and"
+  },
+  {
+   "file": "law/finance_act_2026.txt",
+   "text": "Every     firm   or   local     Where the total income exceeds"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "this purpose any part of a rupee consisting of paise shall be ignored and thereafter if such amount is not a multiple of ten, then, if the last figure in that"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "total_income": 1200000
+   },
+   "expected": 374400,
+   "why": "30% = 360000; with 4% cess = 374400.00; paise dropped, then nearest ten"
+  },
+  {
+   "inputs": {
+    "total_income": 1200010
+   },
+   "expected": 374400,
+   "why": "30% = 360003; with 4% cess = 374403.12; paise dropped, then nearest ten"
+  },
+  {
+   "inputs": {
+    "total_income": 1200020
+   },
+   "expected": 374410,
+   "why": "30% = 360006; with 4% cess = 374406.24; paise dropped, then nearest ten"
+  },
+  {
+   "inputs": {
+    "total_income": 1200050
+   },
+   "expected": 374420,
+   "why": "30% = 360015; with 4% cess = 374415.60; paise dropped, then nearest ten"
+  },
+  {
+   "inputs": {
+    "total_income": 1200080
+   },
+   "expected": 374420,
+   "why": "30% = 360024; with 4% cess = 374424.96; paise dropped, then nearest ten"
+  },
+  {
+   "inputs": {
+    "total_income": 1234560
+   },
+   "expected": 385180,
+   "why": "30% = 370368; with 4% cess = 385182.72; paise dropped, then nearest ten"
+  },
+  {
+   "inputs": {
+    "total_income": 1999990
+   },
+   "expected": 624000,
+   "why": "30% = 599997; with 4% cess = 623996.88; paise dropped, then nearest ten"
+  },
+  {
+   "inputs": {
+    "total_income": 2400000
+   },
+   "expected": 748800,
+   "why": "30% = 720000; with 4% cess = 748800.00; paise dropped, then nearest ten"
+  },
+  {
+   "inputs": {
+    "total_income": 3333330
+   },
+   "expected": 1040000,
+   "why": "30% = 999999; with 4% cess = 1039998.96; paise dropped, then nearest ten"
+  },
+  {
+   "inputs": {
+    "total_income": 5000000
+   },
+   "expected": 1560000,
+   "why": "30% = 1500000; with 4% cess = 1560000.00; paise dropped, then nearest ten"
+  }
+ ],
+ "notes": [
+  "Rates are in Part I-A of the First Schedule to the Finance Act 2026, which is the one for assessment year 2026-27.",
+  "The minimum tax under section 115JC cannot matter: there are no deductions and the firm's rate is higher."
+ ]
+}

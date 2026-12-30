@@ -1,0 +1,154 @@
+{
+ "id": "spread_expenses",
+ "status": "clear",
+ "rule": "Before starting (section 44): the qualifying expenses, up to 5% of the cost of the project, are deducted one-fifth a year for five years from the year the business begins. Payments for voluntary retirement (section 52, Table Sl. No. 2): one-fifth a year for five years from the year of payment, without a limit. Nothing from the sixth year on.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "the assessee shall be allowed a deduction of an amount equal to one-fifth of such\nexpenditure for each of the five successive tax years beginning with—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(4) The allowable deduction under sub-section (1) in respect of aggregate of expend-\niture referred to in sub-section (2) shall be restricted to 5%—\n      (a) of the cost of the project; or\n      (b) of the capital employed in the business of the company, where the assessee\n          is an Indian company, at its option."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": " 2.    Amount paid to an            Tax year in which such Five tax years.\n       employee in connection       payment is made.\n       with his voluntary retire-\n       ment as per any scheme\n       of voluntary retirement."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) “equal instalments” shall be calculated by taking numerator as 1 and\n           denominator as the tax years mentioned in column D of the Table in\n           sub-section (1);"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(s) the deduction referred to in sections 35ABA, 35ABB, 35D, 35DD, 35DDA,"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 490000,
+    "project_cost": 10000000,
+    "year_number": 1
+   },
+   "expected": 98000,
+   "why": "Limit 5% of 10000000 = 500000; qualifying 490000, one-fifth"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 500000,
+    "project_cost": 10000000,
+    "year_number": 1
+   },
+   "expected": 100000,
+   "why": "Limit 5% of 10000000 = 500000; qualifying 500000, one-fifth"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 510000,
+    "project_cost": 10000000,
+    "year_number": 1
+   },
+   "expected": 100000,
+   "why": "Limit 5% of 10000000 = 500000; qualifying 500000, one-fifth"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 700000,
+    "project_cost": 10000000,
+    "year_number": 3
+   },
+   "expected": 100000,
+   "why": "Limit 5% of 10000000 = 500000; qualifying 500000, one-fifth"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 300000,
+    "project_cost": 4000000,
+    "year_number": 5
+   },
+   "expected": 40000,
+   "why": "Limit 5% of 4000000 = 200000; qualifying 200000, one-fifth"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 300000,
+    "project_cost": 4000000,
+    "year_number": 6
+   },
+   "expected": 0,
+   "why": "Limit 5% of 4000000 = 200000; qualifying 200000, but the five years are over"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 50000,
+    "project_cost": 4000000,
+    "year_number": 2
+   },
+   "expected": 10000,
+   "why": "Limit 5% of 4000000 = 200000; qualifying 50000, one-fifth"
+  },
+  {
+   "inputs": {
+    "kind": "staff_leaving",
+    "spent": 1000000,
+    "project_cost": 0,
+    "year_number": 1
+   },
+   "expected": 200000,
+   "why": "No limit; 1000000, one-fifth"
+  },
+  {
+   "inputs": {
+    "kind": "staff_leaving",
+    "spent": 1000000,
+    "project_cost": 0,
+    "year_number": 5
+   },
+   "expected": 200000,
+   "why": "No limit; 1000000, one-fifth"
+  },
+  {
+   "inputs": {
+    "kind": "staff_leaving",
+    "spent": 1000000,
+    "project_cost": 0,
+    "year_number": 6
+   },
+   "expected": 0,
+   "why": "No limit; 1000000, but the five years are over"
+  },
+  {
+   "inputs": {
+    "kind": "staff_leaving",
+    "spent": 2500000,
+    "project_cost": 0,
+    "year_number": 3
+   },
+   "expected": 500000,
+   "why": "No limit; 2500000, one-fifth"
+  },
+  {
+   "inputs": {
+    "kind": "before_starting",
+    "spent": 300000,
+    "project_cost": 4000000,
+    "year_number": 11
+   },
+   "expected": 0,
+   "why": "Limit 5% of 4000000 = 200000; qualifying 200000, but the five years are over"
+  }
+ ],
+ "notes": [
+  "Capital employed is a choice for Indian companies only, so an individual has only the project cost.",
+  "If the first year was before 2026-27, section 536(2)(s) continues the 1961 Act's deduction (sections 35D, 35DDA) on that Act's conditions, whose text is not in the folder. The cases apply sections 44 and 52.",
+  "Section 44(6) needs an audit of the accounts and its report for an individual; the question takes the expenses as qualifying."
+ ]
+}

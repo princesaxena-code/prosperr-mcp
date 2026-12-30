@@ -1,0 +1,224 @@
+{
+ "id": "earlier_business_losses",
+ "status": "clear",
+ "rule": "The amount set off is the lower of the loss and the income, if set-off is allowed. Business loss: only if that year's return was in time (sections 80 and 139(3)), only against income from any business, speculation included, and for eight assessment years after the loss year, so losses from 2018-19 on count this year. Speculation loss: return in time, only against speculation profit, four assessment years, so from 2022-23 on. Unabsorbed depreciation: no time limit and no need of a return in time (section 80 does not name section 32(2)); it becomes this year's depreciation and so goes against business income and, through section 71, other heads, but not salary (section 71(2A)).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) it shall be set off against the profits and gains, if any, of any business or profession carried on by him and assessable for that assessment year;"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(3) No loss (other than the loss referred to in the proviso to sub-section (1) of this section) shall be carried forward under this section for more than eight"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(4) No loss shall be carried forward under this section for more than four assessment years immediately succeeding the assessment year for which the loss"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) it shall be set off against the profits and gains, if any, of any speculation business carried on by him assessable for that assessment year; and"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "80. Notwithstanding anything contained in this Chapter, no loss which has not been determined in pursuance of a return filed in accordance with the"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "be, shall be added to the amount of the allowance for depreciation for the following previous year and deemed to be part of that allowance, or if there is no"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "such allowance for that previous year, be deemed to be the allowance for that previous year, and so on for the succeeding previous years."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "under the head \"Profits and gains of business or profession\" is a loss and the assessee has income assessable under the head \"Salaries\", the assessee shall not"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2017-18",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "Eight years ended with 2025-26"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2018-19",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 200000,
+   "why": "2026-27 is the eighth year; lower of 2,00,000 and 5,00,000"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2022-23",
+    "that_return_on_time": true,
+    "loss": 600000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 500000,
+   "why": "Held to the income"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2022-23",
+    "that_return_on_time": false,
+    "loss": 200000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "Return was late: section 80"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2024-25",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "interest",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "Only against business income"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2024-25",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "intraday_shares",
+    "income": 150000
+   },
+   "expected": 150000,
+   "why": "Speculation is a business too; held to the income"
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "assessment_year": "2021-22",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "intraday_shares",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "Four years ended with 2025-26"
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "assessment_year": "2022-23",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "intraday_shares",
+    "income": 500000
+   },
+   "expected": 200000,
+   "why": "2026-27 is the fourth year"
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "assessment_year": "2024-25",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "Only against speculation profit"
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "assessment_year": "2024-25",
+    "that_return_on_time": false,
+    "loss": 200000,
+    "income_from": "intraday_shares",
+    "income": 500000
+   },
+   "expected": 0,
+   "why": "Return was late: section 80"
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "assessment_year": "2010-11",
+    "that_return_on_time": false,
+    "loss": 200000,
+    "income_from": "other_business",
+    "income": 500000
+   },
+   "expected": 200000,
+   "why": "No time limit, no return condition"
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "assessment_year": "2023-24",
+    "that_return_on_time": true,
+    "loss": 600000,
+    "income_from": "interest",
+    "income": 500000
+   },
+   "expected": 500000,
+   "why": "Treated as this year's depreciation; section 71(1); held to the income"
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "assessment_year": "2023-24",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "intraday_shares",
+    "income": 500000
+   },
+   "expected": 200000,
+   "why": "Business head"
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "assessment_year": "2023-24",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "salary",
+    "income": 900000
+   },
+   "expected": 0,
+   "why": "Section 71(2A)"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "assessment_year": "2024-25",
+    "that_return_on_time": true,
+    "loss": 200000,
+    "income_from": "salary",
+    "income": 900000
+   },
+   "expected": 0,
+   "why": "Only against business income"
+  }
+ ],
+ "notes": [
+  "No provision says in so many words that old depreciation may not be set off against salary. It follows because section 32(2) makes it this year's allowance under the business head and section 71(2A) then bars that loss. The portal's rule 589 also adds up the depreciation set off from line 3ii, after the salary line."
+ ]
+}

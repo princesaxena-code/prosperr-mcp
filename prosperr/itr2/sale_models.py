@@ -24,9 +24,9 @@ class Improvement(Base):
 
 class Reinvestment(Base):
     """Money put into a new asset to save tax on the gain."""
-    section: Literal["54", "54B", "54EC", "54F", "115F"] = Field(description="54: a house sold, another house in India. 54B: farm land. 54EC: NHAI, REC or other notified bonds, for land or buildings. 54F: any other long-term asset sold, a house in India. 115F: non-resident Indian's foreign exchange asset, sold under special_section 115E.")
+    section: Literal["54", "54B", "54D", "54EC", "54F", "54G", "54GA", "115F"] = Field(description="54D, 54G and 54GA: land, buildings or machinery for an industrial undertaking, see industrial_undertaking of the sale. 54: a house sold, another house in India. 54B: farm land. 54EC: NHAI, REC or other notified bonds, for land or buildings. 54F: any other long-term asset sold, a house in India. 115F: non-resident Indian's foreign exchange asset, sold under special_section 115E.")
     spent: Rupees = Field(0, description="Spent on the new asset up to the filing date.")
-    deposited: Rupees = Field(0, description="Put in the Capital Gains Account Scheme before filing and by the due date, 31 Jul (54, 54B, 54F). A later deposit does not count.")
+    deposited: Rupees = Field(0, description="Put in the Capital Gains Account Scheme before filing and by the due date of the return (not for 54EC and 115F). A later deposit does not count.")
     bought_on: date | None = Field(None, description="Date the new asset was bought or the bonds were allotted. For a house that is built, the date it was or will be finished. Leave empty if only a deposit was made.")
     constructed: bool = Field(False, description="The new house is built, not bought: it must be finished after the sale and within 3 years of it.")
     two_houses: bool = Field(False, description="s.54 only: two houses bought. Allowed once in a lifetime, for a gain up to Rs 2 crore.")
@@ -72,6 +72,9 @@ class Sale(Base):
     sale_price: Rupees = Field(description="Amount received. For a joint development agreement, stamp value of the taxpayer's share plus cash. For company liquidation, amount received less the part taxed as dividend.")
     stamp_value: Rupees = Field(0, description="Land or building: value for stamp duty, on the agreement date if part of the price was paid by bank by then.")
     fair_value: Rupees = Field(0, description="Unlisted shares: fair market value under Rule 11UA (s.50CA).")
+    became_stock_on: date | None = Field(None, description="The asset was turned into stock-in-trade of the taxpayer's business on this date, and the stock was sold this year (s.45(2)). sale_price is then the market value on this date, and sold_on the day the stock was sold. The rest of the price is business income: leave the market value as the cost in the business's net_profit. If only a part of the stock was sold, enter that part.")
+    given_to_firm: bool = Field(False, description="The asset was put into a firm, or another association, in which the taxpayer is or became a partner or member (s.45(3)). sale_price is then the amount at which the firm's books record it, whatever it is worth. What a partner takes out of a firm when its partners change is taxed on the firm (s.45(4), 9B), not here.")
+    industrial_undertaking: Literal["acquired_by_law", "moved_from_city", "moved_to_sez"] | None = Field(None, description="Land, building or machinery used in the taxpayer's industrial undertaking. acquired_by_law: land or building in use there for two years and taken by compulsory acquisition (s.54D). moved_from_city: sold because the undertaking moved from an urban area to one that is not urban (s.54G). moved_to_sez: the same to a special economic zone (s.54GA).")
     transfer_expenses: Rupees = Field(0, description="Brokerage, legal fees and the like. Not STT.")
     cost: Rupees = Field(0, description="Purchase price; the previous owner's for a gift or inheritance; 0 for bonus shares; the value taxed as salary for employee shares; the value taxed as a gift, if it was (s.49(4)). Less any home loan interest already claimed. For REIT or InvIT units, less money the trust paid back that was not taxed (s.48).")
     exempt_gain_taken_off_cost: Rupees = Field(0, description="If this asset saved tax on an earlier gain (54 or 54B) and is sold within 3 years: the gain that was exempt.")
@@ -103,6 +106,18 @@ class Sale(Base):
             raise ValueError("bought_on is after sold_on")
         if self.previous_owner_bought_on and self.bought_on and self.previous_owner_bought_on > self.bought_on:
             raise ValueError("previous_owner_bought_on is after bought_on")
+        if self.became_stock_on:
+            if self.term or self.stamp_value or self.kind in ("depreciated_asset", "business_undertaking"):
+                raise ValueError("became_stock_on needs dates, the market value in sale_price, and no stamp_value")
+            if not self.bought_on or not self.bought_on <= self.became_stock_on <= self.sold_on:
+                raise ValueError("became_stock_on is between bought_on and sold_on")
+        if self.given_to_firm:
+            if self.stamp_value or self.fair_value or self.bought_back or self.became_stock_on or self.enhanced_compensation or self.kind in ("depreciated_asset", "business_undertaking"):
+                raise ValueError("given_to_firm: only the amount in the firm's books counts, in sale_price")
+            if self.kind == "listed_equity":
+                raise ValueError("shares given to a firm bear no securities transaction tax: enter them as listed_security")
+        if self.industrial_undertaking and self.kind not in ("land_or_building", "depreciated_asset", "other_asset"):
+            raise ValueError("industrial_undertaking is for land, buildings, machinery and plant")
         if self.enhanced_compensation and (self.cost or self.improvements or self.fair_value_2001):
             raise ValueError("the cost of enhanced compensation is nil (s.45(5))")
         if self.stamp_value and self.kind != "land_or_building" or self.fair_value and self.kind != "unlisted_shares":
@@ -116,7 +131,7 @@ class Sale(Base):
 
 class WithdrawnExemption(Base):
     """An earlier exemption that becomes taxable this year: Capital Gains Account money not used in time, or a new house, bonds or land sold too soon."""
-    section: Literal["54", "54B", "54EC", "54F", "115F"]
+    section: Literal["54", "54B", "54D", "54EC", "54F", "54G", "54GA", "115F"]
     amount: Rupees = Field(description="Gain that was exempt and is now taxable. For 54F, only the share for the money not used.")
     term: Term = Field("long", description="short only for an exemption u/s 54B on a short-term gain.")
     taxable_on: date

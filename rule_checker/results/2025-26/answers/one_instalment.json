@@ -1,0 +1,165 @@
+{
+ "id": "one_instalment",
+ "status": "clear",
+ "rule": "A person declaring profit under 44ADA(1) (or 44AD(1)) owes the whole advance tax in one instalment by 15 March; 234C(1)(b) charges 1% once on the shortfall from the tax due on 15 March. A 44AE lorry owner is not in clause (b), so 234C(1)(a) applies: 15% by 15 June, 45% by 15 September, 75% by 15 December (1% a month for 3 months on each shortfall) and 100% by 15 March (1% once). No interest for June or September if at least 12% or 36% was paid by then; if less, the shortfall is measured from the full 15% or 45%. Each payment counts for every instalment date on or after it. Tax paid from 16 to 31 March is advance tax but does not cure the 15 March shortfall. The amount on which interest runs is rounded down to a multiple of Rs 100 (rule 119A(c)). Tax of 78,000 is above the 10,000 limit of section 208.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(b) an assessee who declares profits and gains in accordance with the provisions of sub-section (1) of section 44AD or sub-section (1) of section"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "44ADA, as the case may be, who is liable to pay advance tax under section 208 has failed to pay such tax or the advance tax paid by the assessee on"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "interest at the rate of one per cent on the amount of the shortfall from the tax due on the returned income:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) the advance tax paid by such assessee on its current income on or before the 15th day of June is less than fifteen per cent of the tax due on"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "the returned income or the amount of such advance tax paid on or before the 15th day of September is less than forty-five per cent of the tax"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "due on the returned income or the amount of such advance tax paid on or before the 15th day of December is less than seventy-five per cent"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "period of three months on the amount of the shortfall from fifteen per cent or forty-five per cent or seventy-five per cent, as the case may"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ii) the advance tax paid by the assessee on the current income on or before the 15th day of March is less than the tax due on the returned"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "twelve per cent or, as the case may be, thirty-six per cent of the tax due on the returned income, then, the assessee shall not be liable to pay any interest on"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "accordance with the provisions of this Chapter, is ten thousand rupees or more."
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "rupees and for this purpose any fraction of one hundred rupees shall be ignored and the amount so rounded off shall be deemed to be the amount in"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "section": "profession",
+    "paid_on": "2026-03-13",
+    "paid": 78000
+   },
+   "expected": 0,
+   "why": "44ADA: only the 15 March instalment. Paid by then 78000; shortfall 0, 1% on 0 = 0"
+  },
+  {
+   "inputs": {
+    "section": "profession",
+    "paid_on": "2026-03-20",
+    "paid": 78000
+   },
+   "expected": 780,
+   "why": "44ADA: only the 15 March instalment. Paid by then 0; shortfall 78000, 1% on 78000 = 780"
+  },
+  {
+   "inputs": {
+    "section": "profession",
+    "paid_on": "2025-06-13",
+    "paid": 50000
+   },
+   "expected": 280,
+   "why": "44ADA: only the 15 March instalment. Paid by then 50000; shortfall 28000, 1% on 28000 = 280"
+  },
+  {
+   "inputs": {
+    "section": "profession",
+    "paid_on": "2025-06-13",
+    "paid": 0
+   },
+   "expected": 780,
+   "why": "44ADA: only the 15 March instalment. Paid by then 0; shortfall 78000, 1% on 78000 = 780"
+  },
+  {
+   "inputs": {
+    "section": "lorries",
+    "paid_on": "2025-06-13",
+    "paid": 0
+   },
+   "expected": 3939,
+   "why": "44AE: four instalments. Jun short 11700 -> 351; Sep short 35100 -> 1053; Dec short 58500 -> 1755; Mar short 78000 -> 780; total 3939"
+  },
+  {
+   "inputs": {
+    "section": "lorries",
+    "paid_on": "2025-06-13",
+    "paid": 9360
+   },
+   "expected": 2930,
+   "why": "44AE: four instalments. Jun short 0 -> 0; Sep short 25740 -> 771; Dec short 49140 -> 1473; Mar short 68640 -> 686; total 2930"
+  },
+  {
+   "inputs": {
+    "section": "lorries",
+    "paid_on": "2025-06-13",
+    "paid": 9359
+   },
+   "expected": 2999,
+   "why": "44AE: four instalments. Jun short 2341 -> 69; Sep short 25741 -> 771; Dec short 49141 -> 1473; Mar short 68641 -> 686; total 2999"
+  },
+  {
+   "inputs": {
+    "section": "lorries",
+    "paid_on": "2025-09-15",
+    "paid": 28080
+   },
+   "expected": 1762,
+   "why": "44AE: four instalments. Jun short 11700 -> 351; Sep short 0 -> 0; Dec short 30420 -> 912; Mar short 49920 -> 499; total 1762"
+  },
+  {
+   "inputs": {
+    "section": "lorries",
+    "paid_on": "2025-09-15",
+    "paid": 28079
+   },
+   "expected": 1972,
+   "why": "44AE: four instalments. Jun short 11700 -> 351; Sep short 7021 -> 210; Dec short 30421 -> 912; Mar short 49921 -> 499; total 1972"
+  },
+  {
+   "inputs": {
+    "section": "lorries",
+    "paid_on": "2025-12-15",
+    "paid": 58500
+   },
+   "expected": 1599,
+   "why": "44AE: four instalments. Jun short 11700 -> 351; Sep short 35100 -> 1053; Dec short 0 -> 0; Mar short 19500 -> 195; total 1599"
+  },
+  {
+   "inputs": {
+    "section": "lorries",
+    "paid_on": "2025-12-16",
+    "paid": 78000
+   },
+   "expected": 3159,
+   "why": "44AE: four instalments. Jun short 11700 -> 351; Sep short 35100 -> 1053; Dec short 58500 -> 1755; Mar short 0 -> 0; total 3159"
+  },
+  {
+   "inputs": {
+    "section": "lorries",
+    "paid_on": "2026-03-20",
+    "paid": 78000
+   },
+   "expected": 3939,
+   "why": "44AE: four instalments. Jun short 11700 -> 351; Sep short 35100 -> 1053; Dec short 58500 -> 1755; Mar short 78000 -> 780; total 3939"
+  }
+ ],
+ "notes": [
+  "15 June 2025 and 15 March 2026 were Sundays. Whether a payment on the next working day (16 June 2025, 16 March 2026) counts as in time depends on papers that are not in the folder (General Clauses Act, any Board circular). No case uses those two days.",
+  "Assumed that the first proviso (business income arising for the first time) does not apply; the question does not say the business is new."
+ ]
+}

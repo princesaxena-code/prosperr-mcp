@@ -1,0 +1,145 @@
+{
+ "id": "unit_profits",
+ "status": "unclear",
+ "rule": "Biodegradable waste (section 145): the whole profit for five years in a row from the year the business begins. North-East (section 143): 100% for ten years in a row from the first year, only for units that began from 1 April 2007 to 31 March 2017; the last such ten years ended with 2025-26, so nothing is left for 2026-27. IFSC unit (section 147): 100% for any twenty years in a row out of the twenty-five that begin with the year of its permission. Power (138), SEZ developer (139) and food processing (141): the Act only refers to sections 80-IA, 80-IAB and 80-IB of the 1961 Act for the amount and the years.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "there shall be allowed a deduction equal to the whole amount of such profits and\ngains for five consecutive tax years, beginning with the tax year in which such\nbusiness commences."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) This section applies to any undertaking which during the period beginning on\nthe 1st April, 2007 and ending before the 1st April, 2017, has begun or begins, in\nany of the North-Eastern States,—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "income of the assessee, a deduction of an amount equal to 100% of the profits and\ngains derived from such business for ten consecutive tax years commencing with\nthe initial tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) in the case of an entity mentioned in sub-section (1)(b), for twenty conse-\n           cutive tax years out of twenty-five years beginning from the relevant tax\n           year, at the option of an assessee.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "in sub-section (3), there shall be allowed a deduction equal to 100% of such\nincome:—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) the amount of deduction is calculated as per the provisions of section\n           80-IA of the Income-tax Act, 1961 (43 of 1961); and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) the amount of deduction is calculated as per the provisions of section\n           80-IB of the Income-tax Act, 1961 (43 of 1961); and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) the amount of deduction is calculated as per the provisions of section\n           80-IAB of the Income-tax Act, 1961 (43 of 1961); and"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "biodegradable_waste",
+    "began_on": "2026-06-01",
+    "claim_number": 1
+   },
+   "expected": 1000000,
+   "why": "First of five years: the whole profit"
+  },
+  {
+   "inputs": {
+    "kind": "biodegradable_waste",
+    "began_on": "2022-04-01",
+    "claim_number": 5
+   },
+   "expected": 1000000,
+   "why": "Began 2022-23, so 2026-27 is the fifth year"
+  },
+  {
+   "inputs": {
+    "kind": "biodegradable_waste",
+    "began_on": "2022-03-31",
+    "claim_number": 6
+   },
+   "expected": 0,
+   "why": "Began 2021-22, so 2026-27 is the sixth year"
+  },
+  {
+   "inputs": {
+    "kind": "biodegradable_waste",
+    "began_on": "2018-07-01",
+    "claim_number": 9
+   },
+   "expected": 0,
+   "why": "Ninth year"
+  },
+  {
+   "inputs": {
+    "kind": "north_east",
+    "began_on": "2017-03-31",
+    "claim_number": 11
+   },
+   "expected": 0,
+   "why": "Began in time, but 2016-17 to 2025-26 are the ten years"
+  },
+  {
+   "inputs": {
+    "kind": "north_east",
+    "began_on": "2017-04-01",
+    "claim_number": 10
+   },
+   "expected": 0,
+   "why": "Began after the last day, 31 March 2017"
+  },
+  {
+   "inputs": {
+    "kind": "north_east",
+    "began_on": "2012-06-01",
+    "claim_number": 15
+   },
+   "expected": 0,
+   "why": "Fifteenth year"
+  },
+  {
+   "inputs": {
+    "kind": "ifsc_unit",
+    "began_on": "2026-06-01",
+    "claim_number": 1
+   },
+   "expected": 1000000,
+   "why": "First claim: 100%"
+  },
+  {
+   "inputs": {
+    "kind": "ifsc_unit",
+    "began_on": "2017-05-01",
+    "claim_number": 10
+   },
+   "expected": 1000000,
+   "why": "Tenth claim, tenth year"
+  },
+  {
+   "inputs": {
+    "kind": "ifsc_unit",
+    "began_on": "2016-09-01",
+    "claim_number": 11
+   },
+   "expected": 1000000,
+   "why": "Eleventh claim: twenty are allowed from 1-4-2026"
+  },
+  {
+   "inputs": {
+    "kind": "ifsc_unit",
+    "began_on": "2010-06-01",
+    "claim_number": 1
+   },
+   "expected": 1000000,
+   "why": "Seventeenth year of twenty-five, first claim"
+  }
+ ],
+ "notes": [
+  "No cases are given for power, food_processing and sez_developer: the text of sections 80-IA, 80-IB and 80-IAB of the 1961 Act (rates, number of years, last date to begin) is not in the folder. A person must check these three against that Act. The other three kinds are clear.",
+  "No North-East unit can have a deduction in 2026-27 going by the date it began to produce. The one exception the text leaves open: a substantial expansion begun by 31 March 2017 and completed later, since its first year is the year of completion (section 143(8)(c)); the inputs do not show this.",
+  "The IFSC limits were ten years out of fifteen before the Finance Act, 2026. A unit from 2008 is only in its nineteenth year, so neither the twenty claims nor the twenty-five years can run out in 2026-27."
+ ]
+}

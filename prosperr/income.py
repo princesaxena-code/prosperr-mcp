@@ -1,6 +1,6 @@
 """Income under each head: salary (with HRA), house property and other sources."""
 from .basis import on_portal
-from .common import RULES, pct
+from .common import RULES, pct, to_date
 from .models import CommonFacts
 
 
@@ -54,6 +54,15 @@ def salary_income(t: CommonFacts, regime: str, warnings: list) -> dict:
             "income_from_salary": net - standard - entertainment - professional}
 
 
+def stock_issue(t: CommonFacts) -> str | None:
+    """s.23(5): the annual value is nil for two years only."""
+    start = to_date(RULES["fy_end"]).year - 1
+    for h in t.house_properties:
+        if h.kind == "unsold_stock" and h.completed_on and h.completed_on.year + (h.completed_on.month > 3) + 2 <= start:
+            return "The two years of s.23(5) for an unsold house are over: enter it as let_out, with the rent it could fetch as annual_rent"
+    return None
+
+
 def self_occupied_interest(t: CommonFacts) -> int:
     """Interest allowed u/s 24(b) on self-occupied property, old regime."""
     r = RULES["house_property"]
@@ -82,5 +91,7 @@ def house_property_income(t: CommonFacts, regime: str) -> int:
         if h.kind == "let_out":
             annual_value = max(0, h.annual_rent - h.unrealised_rent - h.municipal_taxes_paid)
             total += annual_value - pct(annual_value, rate) - h.loan_interest
+        elif h.kind == "unsold_stock":  # s.23(5): no annual value, so the interest is a loss
+            total -= h.loan_interest
     # The new regime allows no s.24(b) interest on self-occupied property.
     return total - (self_occupied_interest(t) if regime == "old" else 0)

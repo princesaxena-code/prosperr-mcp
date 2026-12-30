@@ -3,6 +3,7 @@ from .act_differences import warn_portal_total
 from .basis import as_on_portal, percent_of, shown
 from .common import RULES, in_words, month_number, one_percent, round10, to_date
 from .eligibility import eligibility_issues
+from .forms import regime_without_a_return
 from .interest import TaxPosition, instalment_interest, interest_and_fee, must_pay_advance_tax, warn_dividend
 from .models import CommonFacts, EarlierReturn, UpdatedReturn
 from .regime import income_and_tax, refused
@@ -43,7 +44,7 @@ def updated_return_issues(t: CommonFacts, upd: UpdatedReturn) -> list[str]:
 
 def compute_updated_return(t: CommonFacts, upd: UpdatedReturn) -> dict:
     """s.139(8A) with tax u/s 140B. The regime is that of the earlier return, or the new regime
-    if none was filed: the old regime can be opted for only in a return filed by the due date."""
+    if none was filed: the old regime can be opted for only by the due date. With business income, a Form 10-IEA of an earlier year goes on."""
     result = _compute(t, upd)
     if result["eligible"]:
         with as_on_portal():
@@ -56,13 +57,13 @@ def _compute(t: CommonFacts, upd: UpdatedReturn) -> dict:
     issues, e = updated_return_issues(t, upd), upd.earlier_return
     if issues:
         return refused(issues)
-    result, position = income_and_tax(t, e.regime if e else "new")
+    result, position = income_and_tax(t, e.regime if e else regime_without_a_return(t))
     if position is None or not result["usable"]:
         return {**refused(result["issues"]), "computation": result}
 
     if e:
         lines = _updated_after_earlier_return(t, upd, position, result["warnings"])
-        if t.relief_section_89:
+        if t.relief_section_89 or t.late_salary:
             result["warnings"].append("Relief u/s 89 is allowed only if it was claimed in the earlier return")
     else:
         lines = interest_and_fee(t, position)

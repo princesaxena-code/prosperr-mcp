@@ -55,7 +55,7 @@ Advance tax: 15 Jun, 15 Sep and 15 Dec 2026, 15 Mar 2027.
 - **The department's utility, forms and validation rules for this year.** None was on its downloads page on 29 Dec 2026. When they are out: compare as for
   2025-26, set `portal_is_known`, and check the figures marked "not out" in `sources`.
 - **Form 130 and Form 168** (the new Form 16 and 26AS). Nobody has a real one yet, so the readers were not tested on them. Typing the figures works.
-- **Extra tax of promoters on a buy-back (s.69(2)).** Not built. The engine stops and says so.
+- **Extra tax of promoters on a buy-back (s.69(2)).** Built. The Act does not say how losses and exemptions reduce the gain it is on: ask a chartered accountant.
 - **Losses against winnings.** Ask a chartered accountant whether they read s.194(1) as we do.
 - **Surcharge on unexplained income, old regime, total income up to Rs 5 lakh.** We charge the 25% before the rebate is taken off. Ask a chartered accountant.
 - **Other passages with two readings.** `rule_checker/results/2026-27/FINDINGS.md` lists ten for a chartered accountant, with the reading we took.

@@ -1,0 +1,113 @@
+{
+ "id": "presumptive_lorry",
+ "status": "clear",
+ "rule": "A goods carriage with a gross vehicle weight over 12,000 kg is a heavy goods vehicle: Rs 1,000 per ton of its gross vehicle weight for each month or part of a month owned. Any other, 12,000 kg exactly included: Rs 7,500 for each month or part. The person must own not more than ten goods carriages at any time in the year.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "` 1000 per ton\n                                                                       of gross vehicle"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "ery month or\n                                                                    part of a month"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "heavy goods\n                                                                          vehicle, calcu-"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "of ` 7,500 for\n                                                                          each goods car-"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(e) “heavy goods vehicle” means any goods carriage, the gross vehicle weight\n           of which exceeds 12,000 kilograms; and"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "gross_weight_kg": 7500,
+    "months": 12
+   },
+   "expected": 90000,
+   "why": "Not over 12,000 kg: 7500 x 12 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 11500,
+    "months": 1
+   },
+   "expected": 7500,
+   "why": "Not over 12,000 kg: 7500 x 1 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 12000,
+    "months": 1
+   },
+   "expected": 7500,
+   "why": "Not over 12,000 kg: 7500 x 1 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 12000,
+    "months": 12
+   },
+   "expected": 90000,
+   "why": "Not over 12,000 kg: 7500 x 12 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 12500,
+    "months": 1
+   },
+   "expected": 12500,
+   "why": "Over 12,000 kg: 1000 x 12.5 tons x 1 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 12500,
+    "months": 12
+   },
+   "expected": 150000,
+   "why": "Over 12,000 kg: 1000 x 12.5 tons x 12 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 13000,
+    "months": 1
+   },
+   "expected": 13000,
+   "why": "Over 12,000 kg: 1000 x 13 tons x 1 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 16500,
+    "months": 5
+   },
+   "expected": 82500,
+   "why": "Over 12,000 kg: 1000 x 16.5 tons x 5 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 49000,
+    "months": 7
+   },
+   "expected": 343000,
+   "why": "Over 12,000 kg: 1000 x 49 tons x 7 months"
+  },
+  {
+   "inputs": {
+    "gross_weight_kg": 50000,
+    "months": 12
+   },
+   "expected": 600000,
+   "why": "Over 12,000 kg: 1000 x 50 tons x 12 months"
+  }
+ ],
+ "notes": [
+  "Half tons: the rate is 'per ton' and the text rounds up months ('or part of a month') but not tons, so 12,500 kg counts as 12.5 tons. A ton is taken as 1,000 kg; the Act does not define it here.",
+  "Gross vehicle weight is used, as given; the text also names unladen weight 'as the case may be'."
+ ]
+}

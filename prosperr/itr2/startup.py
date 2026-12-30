@@ -17,7 +17,7 @@ def deferred_tax(t: Itr2Taxpayer, heads: Heads, losses: Result, income: Income, 
         return 0
     slab_income = income.at_slab_rates + (income.agricultural if income.agricultural > RULES["agricultural_income_limit"] else 0)
     # losses are taken as set against salary last, except for dividend, whose surcharge limit is worth more
-    value = min(t.startup_shares.value_taxed_this_year, heads.salary_income, losses.pools["other_heads"] - income.dividend, slab_income)
+    value = min(t.startup_shares.value_taxed_this_year, heads.salary_income, losses.pools.get("salary", losses.pools["other_heads"] - income.dividend), slab_income)
     if minimum.tax > lines["tax_with_cess"]:
         before_cess = Fraction(minimum.before_cess * value, minimum.income)
         return rupees(before_cess + rupees(before_cess * RULES["cess_percent"] / 100))

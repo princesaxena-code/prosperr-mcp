@@ -1,0 +1,108 @@
+{
+ "id": "staff_fund_share",
+ "status": "clear",
+ "rule": "Employees' own share cut from pay is deductible only if credited to their accounts on or before the last day under the fund's own law (section 36(1)(va)). A day late is not deductible, even if credited within the year or before the return: section 43B and its relief do not apply. Being late, it is not deductible in the year of payment either.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "is credited by the assessee to the employee's account in the relevant fund or funds on or before the due date."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Explanation 1.—For the purposes of this clause, \"due date\" means the date by which the assessee is required as an employer to credit an employee's"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Explanation 2.—For the removal of doubts, it is hereby clarified that the provisions of section 43B shall not apply and shall be deemed never to"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Explanation 5.—For the removal of doubts, it is hereby clarified that the provisions of this section shall not apply and shall be deemed never to have been"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "due_under_fund_law": "2025-07-15",
+    "credited_on": "2025-07-14"
+   },
+   "expected": true,
+   "why": "Before the last day"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2025-07-15",
+    "credited_on": "2025-07-15"
+   },
+   "expected": true,
+   "why": "On the last day"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2025-07-15",
+    "credited_on": "2025-07-16"
+   },
+   "expected": false,
+   "why": "One day late"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2025-07-15",
+    "credited_on": "2025-09-30"
+   },
+   "expected": false,
+   "why": "Late though within the year"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2025-07-15",
+    "credited_on": "2026-03-31"
+   },
+   "expected": false,
+   "why": "Late though within the year"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2026-01-15",
+    "credited_on": "2026-01-10"
+   },
+   "expected": true,
+   "why": "In time"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2026-01-15",
+    "credited_on": "2026-07-20"
+   },
+   "expected": false,
+   "why": "Late; paying before the return does not help"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2026-03-16",
+    "credited_on": "2026-03-16"
+   },
+   "expected": true,
+   "why": "On the last day"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2026-03-16",
+    "credited_on": "2026-08-31"
+   },
+   "expected": false,
+   "why": "Late; the due date of the return does not matter"
+  },
+  {
+   "inputs": {
+    "due_under_fund_law": "2025-12-15",
+    "credited_on": null
+   },
+   "expected": false,
+   "why": "Never credited"
+  }
+ ],
+ "notes": [
+  "If the fund's last day is a holiday, the fund's own law decides; the question gives the last day, so it is used as given."
+ ]
+}

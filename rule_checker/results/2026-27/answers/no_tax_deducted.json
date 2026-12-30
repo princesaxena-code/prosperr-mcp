@@ -1,0 +1,92 @@
+{
+ "id": "no_tax_deducted",
+ "status": "clear",
+ "rule": "If tax that had to be deducted at source was not deducted, 30% of a sum payable to a resident is disallowed, and the whole of fees or other taxable sums payable to a non-resident. The relief for a payee who filed a return and paid the tax does not apply here.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b)    (i) 30% of any sum payable to a resident, on which tax is deductible\n                 at source under Chapter XIX-B and during the tax year, such tax\n                 has not been deducted or, after deduction, has not been paid up to\n                 the due date specified in section 263(1), so, however, that—\n                  (A) where in respect of any such sum, tax is deducted in any"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(B) where the assessee is required to and fails to deduct whole or\n                     any part of the tax under Chapter XIX-B on any such sum but\n                     he is not deemed to be an assessee in default under section\n                     398(2), then for the purposes of this sub-clause, the assessee\n                     shall be deemed to have deducted and paid the tax on such"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) any interest, royalty, fees for technical services or other sum charge-\n                 able under this Act which is payable—"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(B) in India to a non-resident (which is not a company) or to a\n                     foreign company,\n\t\t on which tax is deductible at source under Chapter XIX-B and\n   during the tax year, such tax, has not been deducted or after\n   deduction, has not been paid up to the due date specified in section\n   263(1), so, however, that —"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "payee": "resident",
+    "amount": 100000
+   },
+   "expected": 30000,
+   "why": "30% of the sum: section 35(b)(i)."
+  },
+  {
+   "inputs": {
+    "payee": "resident",
+    "amount": 1000000
+   },
+   "expected": 300000,
+   "why": "30% of the sum: section 35(b)(i)."
+  },
+  {
+   "inputs": {
+    "payee": "resident",
+    "amount": 55000
+   },
+   "expected": 16500,
+   "why": "30% of the sum: section 35(b)(i)."
+  },
+  {
+   "inputs": {
+    "payee": "resident",
+    "amount": 2345670
+   },
+   "expected": 703701,
+   "why": "30% of the sum: section 35(b)(i)."
+  },
+  {
+   "inputs": {
+    "payee": "non_resident",
+    "amount": 100000
+   },
+   "expected": 100000,
+   "why": "The whole sum: section 35(b)(ii)."
+  },
+  {
+   "inputs": {
+    "payee": "non_resident",
+    "amount": 1000000
+   },
+   "expected": 1000000,
+   "why": "The whole sum: section 35(b)(ii)."
+  },
+  {
+   "inputs": {
+    "payee": "non_resident",
+    "amount": 55000
+   },
+   "expected": 55000,
+   "why": "The whole sum: section 35(b)(ii)."
+  },
+  {
+   "inputs": {
+    "payee": "non_resident",
+    "amount": 2345670
+   },
+   "expected": 2345670,
+   "why": "The whole sum: section 35(b)(ii)."
+  }
+ ],
+ "notes": [
+  "The fees are taken to be taxable in India for the non-resident, as the question says tax had to be deducted."
+ ]
+}

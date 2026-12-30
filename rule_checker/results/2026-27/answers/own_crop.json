@@ -1,0 +1,101 @@
+{
+ "id": "own_crop",
+ "status": "unclear",
+ "rule": "The profit of growing and processing together is worked out as if all of it were business income, and a fixed part is taxed: 35% for the rubber products listed in rule 271, 25% for coffee grown and cured, 40% for coffee also roasted and ground, 40% for tea. The rest is agricultural income.",
+ "quotes": [
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": " 1.   Income derived from the sale of centrifuged latex or cenex or latex-based crepes (such as pale latex crepe) or brown crepes (such as estate        35%"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": " 2.   Income derived from the sale of coffee grown and cured by the seller in India                                                                      25%"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": " 3.   Income derived from the sale of coffee grown, cured, roasted, and grounded by the seller in India with or without mixing chicory or other          40%"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": " 4.   Income derived from the sale of tea grown and manufactured by the seller in India                                                                  40%"
+  },
+  {
+   "file": "law/income_tax_rules_2026.txt",
+   "text": "and the percentage of such incomes specified in column C thereof shall be deemed to be the income liable to tax:"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) in cases of income derived in part from agriculture and in part from\n          business, specify the proportion of the income which shall be deemed\n          to be income liable to tax,"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "crop": "rubber",
+    "profit": 1000000
+   },
+   "expected": 350000,
+   "why": "35% of 1000000"
+  },
+  {
+   "inputs": {
+    "crop": "rubber",
+    "profit": 1000
+   },
+   "expected": 350,
+   "why": "35% of 1000"
+  },
+  {
+   "inputs": {
+    "crop": "coffee_cured",
+    "profit": 1000000
+   },
+   "expected": 250000,
+   "why": "25% of 1000000"
+  },
+  {
+   "inputs": {
+    "crop": "coffee_cured",
+    "profit": 777000
+   },
+   "expected": 194250,
+   "why": "25% of 777000"
+  },
+  {
+   "inputs": {
+    "crop": "coffee_roasted",
+    "profit": 1000000
+   },
+   "expected": 400000,
+   "why": "40% of 1000000"
+  },
+  {
+   "inputs": {
+    "crop": "coffee_roasted",
+    "profit": 333000
+   },
+   "expected": 133200,
+   "why": "40% of 333000"
+  },
+  {
+   "inputs": {
+    "crop": "tea",
+    "profit": 1000000
+   },
+   "expected": 400000,
+   "why": "40% of 1000000"
+  },
+  {
+   "inputs": {
+    "crop": "tea",
+    "profit": 2501000
+   },
+   "expected": 1000400,
+   "why": "40% of 2501000"
+  }
+ ],
+ "notes": [
+  "Coffee and tea are clear. Only rubber is doubtful: the question says 'made into sheets or latex', but rule 271 lists centrifuged latex, cenex, latex-based crepes, brown crepes and block rubbers, not sheets. For ordinary (for example smoked) sheets the text does not give 35%: the general rule 270, or section 2(5)(b)(ii), may apply. The rubber cases are right for the listed products.",
+  "The profit is taken as already net of the cost of replanting (rule 271(2)). The deduction for a development account (section 48) is not open under section 202."
+ ]
+}

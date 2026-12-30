@@ -1,0 +1,161 @@
+{
+ "id": "audit_needed",
+ "status": "unclear",
+ "rule": "Audit is needed if business turnover exceeds Rs 1 crore, or Rs 10 crore when cash is not more than 5% of all receipts and also not more than 5% of all payments; for a profession if gross receipts exceed Rs 50 lakh, whatever the cash. But section 63 does not apply where the profit declared is as per section 58(2). Section 58(2) covers a business up to Rs 2 crore (Rs 3 crore if cash receipts are within 5% of turnover) and a specified profession, medicine included, up to Rs 50 lakh (Rs 75 lakh if cash receipts are within 5%), and takes the higher of the fixed rate (6%/8%, or 50%) and the profit actually earned. A declared profit of 60% is above both rates, so within those limits no audit is needed.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) carrying on business shall, if his total sales, turnover or gross\n                   receipts, as the case may be, in business exceed or exceeds one\n                   crore rupees in any tax year, subject to the provisions of clause\n                   (b);"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(i) aggregate of all amounts received including amount\n                         received for sales, turnover or gross receipts during the tax\n                         year, in cash, does not exceed 5% of the said amount; and\n                    (ii) aggregate of all payments made including amount incurred"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "for expenditure, in cash, during the tax year does not exceed\n                         5% of the said payment,\n                   clause (a) shall have effect as if for the words “one crore rupees”,\n                   the words “ten crore rupees” had been substituted;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(c) carrying on profession shall, if his gross receipts in profession\n                   exceed fifty lakh rupees in any tax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The provisions of this section shall not apply where profits and gains of business\nor profession, declared by the assessee are as per section 58(2) or 61(2)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "58. (1) The provisions of sections 26 to 54, to the extent contrary to this section,\n\t\t\t shall not apply to the manner of computation of profits and gains of the spec-\nified business or profession in sub-section (2)."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "other than assessee.               two crore rupees;   (i) 6 % o f t o t a l"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "the business                       or                      turnover or\n      specified ag-                  (b) does not exceed         gross receipts\n      ainst serial                       three crore rupees,     which is re-"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.    S p e c i f i e d Specified     (a) Does not exceed 50% of the gross receipts\n       p r o f e s s i o n assessee.       fifty lakh rupees; or or profit claimed to have\n       as referred                     (b) does not exceed been actually earned,"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "to in section                       seventy-five lakh whichever is higher.\n       62(4).                              rupees,\n                                        where the amount or\n                                        aggregate of amounts"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "business",
+    "turnover": 10000000,
+    "cash_over_5_percent": true
+   },
+   "expected": false,
+   "why": "Limit is Rs 1 crore because cash is over 5%; exactly 1 crore does not exceed it."
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "turnover": 10005000,
+    "cash_over_5_percent": true
+   },
+   "expected": false,
+   "why": "Over the 1 crore limit, but turnover is within 2 crore and the 60% profit is above the 8% of section 58(2), so section 63(2) lifts the audit."
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "turnover": 20000000,
+    "cash_over_5_percent": true
+   },
+   "expected": false,
+   "why": "Exactly 2 crore still \"does not exceed two crore\" in section 58(2); profit 60%; section 63(2) applies."
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "turnover": 20005000,
+    "cash_over_5_percent": true
+   },
+   "expected": true,
+   "why": "Above 2 crore with cash receipts over 5%: section 58 is not open, and turnover exceeds 1 crore."
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "turnover": 35000000,
+    "cash_over_5_percent": true
+   },
+   "expected": true,
+   "why": "Above even the 3 crore limit of section 58, and above 1 crore: audit."
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "turnover": 35000000,
+    "cash_over_5_percent": false
+   },
+   "expected": false,
+   "why": "Cash within 5% on both sides: the limit is 10 crore."
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "turnover": 100000000,
+    "cash_over_5_percent": false
+   },
+   "expected": false,
+   "why": "Exactly 10 crore does not exceed the limit."
+  },
+  {
+   "inputs": {
+    "kind": "business",
+    "turnover": 100005000,
+    "cash_over_5_percent": false
+   },
+   "expected": true,
+   "why": "Exceeds 10 crore."
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "turnover": 5000000,
+    "cash_over_5_percent": true
+   },
+   "expected": false,
+   "why": "Exactly 50 lakh does not exceed the limit."
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "turnover": 5005000,
+    "cash_over_5_percent": true
+   },
+   "expected": true,
+   "why": "Exceeds 50 lakh; with cash receipts over 5% section 58 stops at 50 lakh, so section 63(2) gives no relief."
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "turnover": 7500000,
+    "cash_over_5_percent": false
+   },
+   "expected": false,
+   "why": "Over 50 lakh, but within the 75 lakh of section 58(2) and profit 60% is above 50%: section 63(2) lifts the audit."
+  },
+  {
+   "inputs": {
+    "kind": "profession",
+    "turnover": 7505000,
+    "cash_over_5_percent": false
+   },
+   "expected": true,
+   "why": "Exceeds 75 lakh, so section 58 is not open; exceeds 50 lakh: audit. The 10 crore limit is for business only."
+  }
+ ],
+ "notes": [
+  "Two readings. Section 63(2) lifts the audit where the profits declared \"are as per section 58(2)\". I read section 58(2) as applying by itself (the profits \"shall be deemed\", the higher of the rate and the actual profit), so a person who declares 60% is within it. If section 63(2) is read as only for a person who chooses to be taxed under section 58, the answers become true for business above 1 crore up to 2 crore with cash_over_5_percent true, and for a profession above 50 lakh up to 75 lakh with it false.",
+  "The input cash_over_5_percent joins receipts and payments. Section 58 looks only at cash receipts. Where it is true I took the receipts to be over 5% in cash. If only payments were, the limits of section 58 would be 3 crore and 75 lakh, and the cases at 2,00,05,000 (business) and 50,05,000 (profession) would become false."
+ ]
+}

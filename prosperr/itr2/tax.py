@@ -85,7 +85,7 @@ def _tax(at_slab_rates: int, special: list[tuple[Special, int]], income: Income,
     rebate = 0
     if person.resident and not person.huf:
         # Old regime: rebate also covers tax at special rates, but not on gains u/s 112A (s.112A(6)).
-        counted = sum(tax for line, _, tax in lines if regime == "new" or line.name != "long_term_112A")
+        counted = sum(tax for line, _, tax in lines if regime == "new" or line.name not in ("long_term_112A", "promoter_extra_long_term_112A"))
         rebate = rebate_87a(max(0, slab - relief), counted, at_slab_rates, total, regime)
     # The Act does not say how to split the slab tax: the utility gives dividends their share of the tax without agricultural
     # income. The rebate is taken off that share too.

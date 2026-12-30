@@ -1,0 +1,131 @@
+{
+ "id": "presumptive_shop",
+ "status": "clear",
+ "rule": "Section 58 applies if turnover does not exceed Rs 2 crore, whatever part is in cash, or does not exceed Rs 3 crore and the cash received does not exceed 5% of turnover. The profit presumed is 6% of turnover received by banking or online mode in the year or by the due date of the return, plus 8% of all the rest, whether received in cash or not yet received (or the higher profit really earned).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) Does not exceed (A) The aggregate of—\n      other than assessee.               two crore rupees;   (i) 6 % o f t o t a l"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "three crore rupees,     which is re-\n      number 2.                          where the amount        ceived by spec-\n                                         or aggregate of         ified banking\n                                         amounts received,       or online mode\n                                         in cash, does not"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "in cash, does not       during the tax\n                                         exceed 5% of the        year or before\n                                         total turnover or       the due date"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) 8 % o f t o t a l\n                                                                        turnover or\n                                                                        gross receipts"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "or aggregate of amounts by a cheque drawn on a bank or by a bank draft, which is\nnot account payee, shall be deemed to be the receipt in cash."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "turnover": 20000000,
+    "through_bank": 0,
+    "in_cash": 20000000
+   },
+   "expected": 1600000,
+   "why": "5% of turnover = 1e+06, cash 20000000. 6% of 0 + 8% of 20000000"
+  },
+  {
+   "inputs": {
+    "turnover": 20000000,
+    "through_bank": 20000000,
+    "in_cash": 0
+   },
+   "expected": 1200000,
+   "why": "5% of turnover = 1e+06, cash 0. 6% of 20000000 + 8% of 0"
+  },
+  {
+   "inputs": {
+    "turnover": 20000000,
+    "through_bank": 12000000,
+    "in_cash": 8000000
+   },
+   "expected": 1360000,
+   "why": "5% of turnover = 1e+06, cash 8000000. 6% of 12000000 + 8% of 8000000"
+  },
+  {
+   "inputs": {
+    "turnover": 20010000,
+    "through_bank": 19009500,
+    "in_cash": 1000500
+   },
+   "expected": 1220610,
+   "why": "5% of turnover = 1.0005e+06, cash 1000500. 6% of 19009500 + 8% of 1000500"
+  },
+  {
+   "inputs": {
+    "turnover": 20010000,
+    "through_bank": 19004500,
+    "in_cash": 1005500
+   },
+   "expected": -1,
+   "why": "5% of turnover = 1.0005e+06, cash 1005500. Turnover too high"
+  },
+  {
+   "inputs": {
+    "turnover": 25000000,
+    "through_bank": 23000000,
+    "in_cash": 1000000
+   },
+   "expected": 1540000,
+   "why": "5% of turnover = 1.25e+06, cash 1000000. 6% of 23000000 + 8% of 2000000"
+  },
+  {
+   "inputs": {
+    "turnover": 25000000,
+    "through_bank": 20000000,
+    "in_cash": 0
+   },
+   "expected": 1600000,
+   "why": "5% of turnover = 1.25e+06, cash 0. 6% of 20000000 + 8% of 5000000"
+  },
+  {
+   "inputs": {
+    "turnover": 30000000,
+    "through_bank": 28500000,
+    "in_cash": 1500000
+   },
+   "expected": 1830000,
+   "why": "5% of turnover = 1.5e+06, cash 1500000. 6% of 28500000 + 8% of 1500000"
+  },
+  {
+   "inputs": {
+    "turnover": 30000000,
+    "through_bank": 28490000,
+    "in_cash": 1510000
+   },
+   "expected": -1,
+   "why": "5% of turnover = 1.5e+06, cash 1510000. Turnover too high"
+  },
+  {
+   "inputs": {
+    "turnover": 30005000,
+    "through_bank": 30005000,
+    "in_cash": 0
+   },
+   "expected": -1,
+   "why": "5% of turnover = 1.50025e+06, cash 0. Turnover too high"
+  },
+  {
+   "inputs": {
+    "turnover": 1000000,
+    "through_bank": 400000,
+    "in_cash": 500000
+   },
+   "expected": 72000,
+   "why": "5% of turnover = 50000, cash 500000. 6% of 400000 + 8% of 600000"
+  }
+ ],
+ "notes": [
+  "Turnover neither through the bank nor in cash is taken as not received in time: it bears 8% but is not counted as cash. Cheques that are not account payee must be counted in in_cash (section 58(9))."
+ ]
+}

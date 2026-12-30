@@ -10,6 +10,7 @@ def doubts(case: Case) -> Iterator[Ask]:
     r = case.regimes[0]
     gains = r["capital_gains"]["by_rate"]
     slab = r["other_sources"]["income_from_other_sources"] + max(0, r["income_from_house_property"]) + max(0, gains.get("short_term_slab", 0))
+    slab += max(0, r.get("business", {}).get("ordinary_profit_or_loss", 0))
     for kind in dict.fromkeys(f.kind for f in case.t.foreign_income):
         foreign = sum(f.income for f in case.t.foreign_income if f.kind == kind)
         if kind == "slab" and foreign > slab:

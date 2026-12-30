@@ -10,13 +10,14 @@ from .case import Ask, Case, rupees
 
 GROUPS = ("other_sources", "deductions", "disclosures")  # listed field by field; other optional parts are one item each
 WITH_NOS = ("salaries", "house_properties")  # entries whose zeros are listed too; for sales, the questions already cover them
-ONLY_WITH = {"rent_months_80gg": "rent_paid_80gg", "home_loan": "section_80eea", "vehicle_loan_sanctioned_on": "section_80eeb",
+ONLY_WITH = {"rent_months_80gg": "rent_paid_80gg", "home_loan": "section_80eea", "vacant_part_of_year": "expected_rent", "vehicle_loan_sanctioned_on": "section_80eeb",
              "retirement_pay": "exempt_allowances_both_regimes", "metro": "rent_paid", "dividend_by_period": "dividend",
              "interest_paid_to_earn_dividend": "dividend", "machinery_rent_expenses": "machinery_rent", "parents_senior": "section_80d_parents",
              "self_family_has_senior": "section_80d_self_family", "section_80ddb_patient_senior": "section_80ddb",
              "claim_royalties_despite_minimum_tax": "section_80qqb"}  # means nothing without the other field
 ONE_ENTRY = {"salaries": "salary", "house_properties": "house", "sales": "sale", "crypto_sales": "crypto sale", "advance_tax": "advance tax payment",
-             "self_assessment_tax": "self-assessment tax payment", "losses_brought_forward": "earlier loss"}
+             "self_assessment_tax": "self-assessment tax payment", "losses_brought_forward": "earlier loss", "businesses": "business", "professions": "profession",
+             "goods_carriages": "goods carriage", "firms": "firm", "asset_blocks": "asset block", "unit_profits": "unit"}
 NOT_AMOUNTS = ("rent_months_80gg", "rate_percent", "average_rate_at_purchase", "average_rate_at_sale", "buying_rate_at_sale")
 CAPITALS = {"tds", "tcs", "hra", "nps", "ltcg", "esop", "da", "ifsc"}
 PREFIXES = ("section_", "has_", "is_")

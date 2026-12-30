@@ -1,0 +1,123 @@
+{
+ "id": "more_depreciation",
+ "status": "clear",
+ "rule": "Old regime: 15% on the block and a further 20% of the cost (section 32(1)(iia)), 35% in all; if put to use for less than 180 days in the year both are halved, 17.5% in all, and the other half of the 20% comes next year. New regime: section 115BAC(2) takes away clause (iia), so 15%, or 7.5% for less than 180 days. 3 October 2025 gives 180 days, 4 October gives 179, counting the first day.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "power, a further sum equal to twenty per cent of the actual cost of such machinery or plant shall be allowed as deduction under clause (ii) :"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "eighty days in that previous year, the deduction under this sub-section in respect of such asset shall be restricted to fifty per cent of the amount"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "asset under clause (iia)shall be allowed under this sub-section in the immediately succeeding previous year in respect of such asset:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(iii) by claiming the depreciation, if any, under any provision of section 32, except clause (iia) of sub-section (1) of the said section, determined in such"
+  },
+  {
+   "file": "law/income_tax_rules_1962.txt",
+   "text": "(1) Machinery and plant other than those covered by sub-items (2), (3) and (8) below :                                 15"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 1000000,
+    "put_to_use_on": "2025-04-01"
+   },
+   "expected": 350000,
+   "why": "365 days; 15% + 20% of 1000000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 1000000,
+    "put_to_use_on": "2025-10-02"
+   },
+   "expected": 350000,
+   "why": "181 days; 15% + 20% of 1000000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 1000000,
+    "put_to_use_on": "2025-10-03"
+   },
+   "expected": 350000,
+   "why": "180 days; 15% + 20% of 1000000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 1000000,
+    "put_to_use_on": "2025-10-04"
+   },
+   "expected": 175000,
+   "why": "179 days; 15% + 20%, halved of 1000000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 1000000,
+    "put_to_use_on": "2026-03-31"
+   },
+   "expected": 175000,
+   "why": "1 days; 15% + 20%, halved of 1000000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "cost": 1000000,
+    "put_to_use_on": "2025-04-01"
+   },
+   "expected": 150000,
+   "why": "365 days; 15% only of 1000000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "cost": 1000000,
+    "put_to_use_on": "2025-10-03"
+   },
+   "expected": 150000,
+   "why": "180 days; 15% only of 1000000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "cost": 1000000,
+    "put_to_use_on": "2025-10-04"
+   },
+   "expected": 75000,
+   "why": "179 days; 15% only, halved of 1000000"
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "cost": 2400000,
+    "put_to_use_on": "2026-01-15"
+   },
+   "expected": 180000,
+   "why": "76 days; 15% only, halved of 2400000"
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "cost": 2400000,
+    "put_to_use_on": "2025-07-20"
+   },
+   "expected": 840000,
+   "why": "255 days; 15% + 20% of 2400000"
+  }
+ ],
+ "notes": [
+  "The day count includes the day of first use; if it were left out, 3 October 2025 would be half rate.",
+  "The 35% rate for notified backward areas ended with machines installed before 1-4-2020."
+ ]
+}

@@ -1,4 +1,4 @@
-"""Public entry points of the engine (ITR-1 and ITR-2). Import from here; the maths is in the other modules.
+"""Public entry points of the engine (ITR-1 to ITR-4). Import from here; the maths is in the other modules.
 Each input says which year it is for (`income_year`), and everything is worked out by the rules of that year: see years.py.
 Each result says in `final`, `questions` and `doubts` what still has to be asked: see review/."""
 from collections.abc import Callable
@@ -7,13 +7,15 @@ from . import original, revised, special, updated
 from .common import pct, round10
 from .itr2 import residence
 from .itr2.models import Itr2Taxpayer
+from .itr3.models import Itr3Taxpayer
+from .itr4_models import Itr4Taxpayer
 from .models import CommonFacts, RevisedReturn, SpecialReturn, Taxpayer, UpdatedReturn
 from .review import review
 from .sections import in_words_of_the_act
 from .tax import age_during_year
 from .years import in_year
 
-__all__ = ["age_during_year", "compute_itr1", "compute_itr2", "compute_revised_return", "compute_special_return",
+__all__ = ["age_during_year", "compute_itr1", "compute_itr2", "compute_itr3", "compute_itr4", "compute_revised_return", "compute_special_return",
            "compute_updated_return", "pct", "residential_status", "round10"]
 
 
@@ -28,6 +30,14 @@ def compute_itr1(t: Taxpayer) -> dict:
 
 def compute_itr2(t: Itr2Taxpayer) -> dict:
     return _in_its_year(original.compute_itr2, t)
+
+
+def compute_itr3(t: Itr3Taxpayer) -> dict:
+    return _in_its_year(original.compute_itr3, t)
+
+
+def compute_itr4(t: Itr4Taxpayer) -> dict:
+    return _in_its_year(original.compute_itr4, t)
 
 
 def compute_revised_return(t: CommonFacts, rev: RevisedReturn) -> dict:

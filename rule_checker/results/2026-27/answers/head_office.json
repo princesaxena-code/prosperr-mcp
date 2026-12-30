@@ -1,0 +1,100 @@
+{
+ "id": "head_office",
+ "status": "clear",
+ "rule": "Head office expenses that belong to the business in India are allowed up to 5% of the adjusted total income of the year when that is a profit. So: the lower of the expenses and 5% of the adjusted total income. The average of earlier years counts only when the adjusted total income is a loss.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "60. (1) Irrespective of anything to the contrary contained in sections 26 to 54, in\n\t\t\t\t\t the case of a non-resident assessee, deduction of head office expenditure\nincurred by such assessee as is attributable to his business or profession in India,\nshall be allowed in computing the income chargeable under the head “Profits and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The deduction allowable under sub-section (1) shall be restricted—\n       (a) if the adjusted total income of the assessee is a loss, to an upper monetary\n           limit of 5% of the average adjusted total income of the assessee; or"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(b) in any other case, to an upper monetary limit of 5% of the adjusted total\n           income of the assessee."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) “adjusted total income” means the total income computed under this\n           Act, without giving effect to the allowance referred to in this section\n           or in section 33(11) or the deduction referred to in section 32(i)(A) or\n           any loss carried forward under section 111(1) or 112(1) or 113(2) or\n           115(2) or the deductions under Chapter VIII;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "adjusted_income": 1000000,
+    "expenses": 49000
+   },
+   "expected": 49000,
+   "why": "5% of 10,00,000 = 50,000; expenses 49,000 are lower."
+  },
+  {
+   "inputs": {
+    "adjusted_income": 1000000,
+    "expenses": 50000
+   },
+   "expected": 50000,
+   "why": "Equal to the limit of 50,000."
+  },
+  {
+   "inputs": {
+    "adjusted_income": 1000000,
+    "expenses": 51000
+   },
+   "expected": 50000,
+   "why": "Limited to 50,000."
+  },
+  {
+   "inputs": {
+    "adjusted_income": 1000000,
+    "expenses": 400000
+   },
+   "expected": 50000,
+   "why": "Limited to 50,000."
+  },
+  {
+   "inputs": {
+    "adjusted_income": 8000000,
+    "expenses": 350000
+   },
+   "expected": 350000,
+   "why": "Limit 4,00,000; expenses 3,50,000 are lower."
+  },
+  {
+   "inputs": {
+    "adjusted_income": 8000000,
+    "expenses": 405000
+   },
+   "expected": 400000,
+   "why": "Limited to 4,00,000."
+  },
+  {
+   "inputs": {
+    "adjusted_income": 20000000,
+    "expenses": 0
+   },
+   "expected": 0,
+   "why": "No expenses, no deduction."
+  },
+  {
+   "inputs": {
+    "adjusted_income": 123456780,
+    "expenses": 7000000
+   },
+   "expected": 6172839,
+   "why": "5% of 12,34,56,780 = 61,72,839; lower than 70,00,000."
+  },
+  {
+   "inputs": {
+    "adjusted_income": 300000,
+    "expenses": 20000
+   },
+   "expected": 15000,
+   "why": "5% of 3,00,000 = 15,000; lower than 20,000."
+  }
+ ],
+ "notes": [
+  "Adjusted total income is before this deduction, so the 5% is not worked in a circle."
+ ]
+}

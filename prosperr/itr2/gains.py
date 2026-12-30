@@ -18,12 +18,14 @@ class Gains(NamedTuple):
     crypto: Periods
     buyback_dividend: Periods
     lines: list[dict]
+    promoter: dict[str, Periods]  # gains of a promoter on a buy-back, by rate: see promoter.py
 
 
 def capital_gains(sales: list[Sale], withdrawn: list[WithdrawnExemption], crypto: list[CryptoSale], resident: bool,
                   warnings: list) -> Gains:
     periods: dict[str, Periods] = {}
     treaty_rates: dict[str, Fraction] = {}
+    promoter: dict[str, Periods] = {}
     lines, ignore, bonds_left, buyback = [], 0, RULES["capital_gains"]["bonds_54ec_cap"], NONE
 
     def put(pool: str, amounts: Periods) -> None:
@@ -39,6 +41,8 @@ def capital_gains(sales: list[Sale], withdrawn: list[WithdrawnExemption], crypto
             treaty_rates[pool] = rate
         put(pool, g.periods)
         lines.append(g.lines)
+        if s.promoter and s.bought_back and RULES["promoter_buyback_extra_percent"] and g.amount > 0:
+            promoter[pool] = add(promoter.get(pool, NONE), g.periods)
         if s.bought_back and RULES["buyback"] == "dividend":  # s.2(22)(f)
             buyback = add(buyback, in_period(s.sale_price, s.sold_on))
     for w in withdrawn:
@@ -48,4 +52,4 @@ def capital_gains(sales: list[Sale], withdrawn: list[WithdrawnExemption], crypto
     crypto_gains = add(*(in_period(max(0, c.sale_price - c.cost), c.sold_on) for c in crypto))
     if any(c.cost > c.sale_price for c in crypto):
         warnings.append("Loss on a crypto sale is ignored: it cannot be set off or carried forward (s.115BBH)")
-    return Gains({name: sum(p) for name, p in periods.items()}, periods, treaty_rates, ignore, crypto_gains, buyback, lines)
+    return Gains({name: sum(p) for name, p in periods.items()}, periods, treaty_rates, ignore, crypto_gains, buyback, lines, promoter)

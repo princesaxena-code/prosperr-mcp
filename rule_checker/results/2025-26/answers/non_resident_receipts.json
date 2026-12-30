@@ -1,0 +1,122 @@
+{
+ "id": "non_resident_receipts",
+ "status": "clear",
+ "rule": "The special sections presume this share of the receipts as business income of a non-resident: ships 7.5% (section 44B), cruise ships 20% (section 44BBC), aircraft 5% (section 44BBA), services for mineral oil 10% (section 44BB), services for an electronics factory 25% (section 44BBD, new for assessment year 2026-27).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "66[other than cruise ships referred to in section 44BBC,] a sum equal to seven and a half per cent of the aggregate of the amounts"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "business of operation of cruise ships subject to such conditions as may be prescribed, a sum equal to twenty per cent of the aggregate of the amounts"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "business of operation of aircraft, a sum equal to five per cent of the aggregate of the amounts specified in sub-section (2) shall be deemed to be the profits"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "prospecting for, or extraction or production of, mineral oils, a sum equal to ten per cent of the aggregate of the amounts specified in sub-section (2) shall be"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "a sum equal to twenty-five per cent of the aggregate of the amounts specified in sub-section (2) shall be deemed to be the profits and gains of such business"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "68. Ins. by Act No. 7 of 2025, w.e.f. 1-4-2026."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "67. Ins. by Act No. 15 of 2024, w.e.f. 1-4-2025."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "ships",
+    "receipts": 100000
+   },
+   "expected": 7500,
+   "why": "7.5%, section 44B of 100000"
+  },
+  {
+   "inputs": {
+    "kind": "ships",
+    "receipts": 30000000
+   },
+   "expected": 2250000,
+   "why": "7.5%, section 44B of 30000000"
+  },
+  {
+   "inputs": {
+    "kind": "cruise_ships",
+    "receipts": 100000
+   },
+   "expected": 20000,
+   "why": "20%, section 44BBC of 100000"
+  },
+  {
+   "inputs": {
+    "kind": "cruise_ships",
+    "receipts": 30000000
+   },
+   "expected": 6000000,
+   "why": "20%, section 44BBC of 30000000"
+  },
+  {
+   "inputs": {
+    "kind": "aircraft",
+    "receipts": 100000
+   },
+   "expected": 5000,
+   "why": "5%, section 44BBA of 100000"
+  },
+  {
+   "inputs": {
+    "kind": "aircraft",
+    "receipts": 30000000
+   },
+   "expected": 1500000,
+   "why": "5%, section 44BBA of 30000000"
+  },
+  {
+   "inputs": {
+    "kind": "mineral_oil",
+    "receipts": 100000
+   },
+   "expected": 10000,
+   "why": "10%, section 44BB of 100000"
+  },
+  {
+   "inputs": {
+    "kind": "mineral_oil",
+    "receipts": 30000000
+   },
+   "expected": 3000000,
+   "why": "10%, section 44BB of 30000000"
+  },
+  {
+   "inputs": {
+    "kind": "electronics",
+    "receipts": 100000
+   },
+   "expected": 25000,
+   "why": "25%, section 44BBD of 100000"
+  },
+  {
+   "inputs": {
+    "kind": "electronics",
+    "receipts": 30000000
+   },
+   "expected": 7500000,
+   "why": "25%, section 44BBD of 30000000"
+  }
+ ],
+ "notes": [
+  "Under section 44BB(3) a lower profit may be claimed with books and an audit; the question asks for the presumed income.",
+  "For cruise ships and electronics I assume the prescribed conditions are met; I did not test them.",
+  "These sections have no limit on receipts."
+ ]
+}

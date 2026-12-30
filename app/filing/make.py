@@ -50,12 +50,22 @@ def make(form: str, inputs: dict, regime: str, prefilled: dict | None, typed: di
             return Made({}, False, [], [], ["The figures of the case do not pass the engine's checks"], [], [], [])
     if regime == "old" and str(inputs["filing_date"]) > due:
         n.cannot.append("The old regime cannot be chosen in a return filed after the due date (portal rule 21)")
+    n.cannot += _worked_out_by_the_engine(MODELS[form](**inputs))
     if not final:
         n.case.insert(0, "The result is still a draft. Answer the questions on the Checklist first")
     file = tidy({"ITR": {rules.root: built}})
     clear = not (n.case or n.cannot or [m for m in n.missing if not m["optional"]])
     faults = rules.faults(file) + wrong_sums(form, file["ITR"][rules.root], result) if clear else []
     return Made(file, clear and not faults, n.missing, n.given, list(dict.fromkeys(n.case)), list(dict.fromkeys(n.cannot)), _notes(form, inputs, year, regime, result), faults)
+
+
+def _worked_out_by_the_engine(t) -> list[str]:
+    """Facts the engine turns into other figures. The file is built from the facts as entered, so it would not show those figures."""
+    return [words for there, words in (
+        (any(s.retirement_benefits for s in t.salaries), "Retirement payments entered as received: enter their exempt parts from the result in retirement_pay"),
+        (bool(t.employer_funds), "Employers' contributions above Rs 7.5 lakh"), (bool(t.late_salary), "Relief u/s 89 worked out by the engine: enter it in relief_section_89"),
+        (any(h.expected_rent or h.interest_before_completion for h in t.house_properties), "Expected rent, or interest from before a house was ready: enter the final figures"),
+        (any(s.given_to_firm for s in getattr(t, "sales", [])), "An asset given to a firm")) if there]
 
 
 def _portal_rounding(inputs: dict, p: Portal) -> dict:

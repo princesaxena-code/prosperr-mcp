@@ -1,7 +1,7 @@
 """Doubts about money put into a new house, farm land or bonds, for which the gain on a sale was exempted."""
 from collections.abc import Iterator
 
-from ..common import RULES, in_words, to_date
+from ..common import in_words
 from .case import Ask, Case, rupees
 
 HOUSE = ("54", "54F")
@@ -10,7 +10,7 @@ HOUSE = ("54", "54F")
 def doubts(case: Case) -> Iterator[Ask]:
     if not case.is_itr2:
         return
-    (date_field, filed_on), due = case.filing, to_date(RULES["due_date"])
+    (date_field, filed_on), due = case.filing, case.due
     entered: dict[tuple, list[int]] = {}
     for i, s in enumerate(case.t.sales, 1):
         here, new = f"sales[{i}]", s.reinvestments

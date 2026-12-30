@@ -1,0 +1,84 @@
+{
+ "id": "business_due_dates",
+ "status": "clear",
+ "rule": "Due dates in the financial year after the tax year (2027-28), section 263(1)(c) as substituted by the Finance Act, 2026 from 1-4-2026: 30 November where section 172 applies; otherwise 31 October for a person whose accounts must be audited and for a partner of such a firm; 31 August for a person with business income whose accounts need no audit and for a partner of a firm whose accounts need no audit; 31 July for anyone else.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "1.         Assessee, including the partners Where the provi- 30th November.\n               of the firm or the spouse of such sions of section 172"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "2.           (i) Company;                   Where the provi- 31st October.\n                 (ii) Assessee (other than a sions of section 172\n                      company) whose ac- do not apply.\n                      counts are required to be"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(iii) partner of a firm whose\n                      accounts are required to\n                      be audited under this Act"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.           (i) Assessee having income Where the provi- 31st August.\n                     from profits and gains sions of section 172\n                     of business or profession do not apply.\n                     whose accounts are not"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(ii) partner of a firm whose\n                   accounts are not required\n                   to be audited under this\n                   Act or under any other"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "4.       Any other assessee.                                    31st July.]"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "E very person who has entered into an international transaction or\n\t\t\t\t\tspecified domestic transaction during a tax year shall obtain a report from\nan accountant and furnish such report on or before the specified date in the pre-\nscribed form duly signed and verified in the manner as may be prescribed by such\naccountant and setting forth such particulars as may be prescribed."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "who": "small_shop"
+   },
+   "expected": "2027-08-31",
+   "why": "Business income, accounts not required to be audited: Table Sl. No. 3(i), 31 August."
+  },
+  {
+   "inputs": {
+    "who": "audited_shop"
+   },
+   "expected": "2027-11-01",
+   "why": "Accounts required to be audited: Sl. No. 2(ii), 31 October 2027, a Sunday; next day given."
+  },
+  {
+   "inputs": {
+    "who": "partner_of_audited_firm"
+   },
+   "expected": "2027-11-01",
+   "why": "Partner of a firm whose accounts must be audited: Sl. No. 2(iii), 31 October 2027, a Sunday; next day given."
+  },
+  {
+   "inputs": {
+    "who": "partner_of_unaudited_firm"
+   },
+   "expected": "2027-08-31",
+   "why": "Partner of a firm whose accounts need no audit: Sl. No. 3(ii), 31 August."
+  },
+  {
+   "inputs": {
+    "who": "shop_with_report_on_dealings_abroad"
+   },
+   "expected": "2027-11-30",
+   "why": "Section 172 applies: Sl. No. 1, 30 November."
+  },
+  {
+   "inputs": {
+    "who": "salary_only_with_old_business_loss"
+   },
+   "expected": "2027-07-31",
+   "why": "No business income this year, no firm: any other assessee, Sl. No. 4, 31 July. An old loss is not income from business."
+  }
+ ],
+ "notes": [
+  "31 October 2027 is a Sunday; the next day, 1 November 2027, is given as asked. 31 July 2027 is a Saturday and was not moved. The rule that moves a date falling on a Sunday is not in the folder.",
+  "notifications/ holds no order that moves a date.",
+  "Before the Finance Act, 2026 the table had no 31 August date: such persons had 31 July. The new table applies from 1-4-2026."
+ ]
+}

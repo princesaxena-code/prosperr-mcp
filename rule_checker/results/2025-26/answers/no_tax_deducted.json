@@ -1,0 +1,96 @@
+{
+ "id": "no_tax_deducted",
+ "status": "clear",
+ "rule": "Section 40(a): of a sum paid to a resident without the tax being deducted, 30% is disallowed (clause (ia)); of fees paid to a non-resident and chargeable in India, all is disallowed (clause (i)). The relief for tax paid later or for a payee who filed a return does not apply.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(ia) thirty per cent of any sum payable to a resident, on which tax is deductible at source under Chapter XVII-B and such tax has not been"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(i) any interest (not being interest on a loan issued for public subscription before the 1st day of April, 1938), royalty, fees for technical services or"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(B) in India to a non-resident, not being a company or to a foreign company,"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "on which tax is deductible at source under Chapter XVII-B and such tax has not been deducted or, after deduction, has not been paid"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "40. Notwithstanding anything to the contrary in sections 30 to 38, the following amounts shall not be deducted in computing the income chargeable under the"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "payee": "resident",
+    "amount": 60000
+   },
+   "expected": 18000,
+   "why": "30% of 60000"
+  },
+  {
+   "inputs": {
+    "payee": "resident",
+    "amount": 100000
+   },
+   "expected": 30000,
+   "why": "30% of 100000"
+  },
+  {
+   "inputs": {
+    "payee": "resident",
+    "amount": 250000
+   },
+   "expected": 75000,
+   "why": "30% of 250000"
+  },
+  {
+   "inputs": {
+    "payee": "resident",
+    "amount": 1500000
+   },
+   "expected": 450000,
+   "why": "30% of 1500000"
+  },
+  {
+   "inputs": {
+    "payee": "non_resident",
+    "amount": 60000
+   },
+   "expected": 60000,
+   "why": "All of 60000"
+  },
+  {
+   "inputs": {
+    "payee": "non_resident",
+    "amount": 100000
+   },
+   "expected": 100000,
+   "why": "All of 100000"
+  },
+  {
+   "inputs": {
+    "payee": "non_resident",
+    "amount": 250000
+   },
+   "expected": 250000,
+   "why": "All of 250000"
+  },
+  {
+   "inputs": {
+    "payee": "non_resident",
+    "amount": 1500000
+   },
+   "expected": 1500000,
+   "why": "All of 1500000"
+  }
+ ],
+ "notes": [
+  "There is no upper or lower limit in section 40(a) itself; whether tax had to be deducted at all is given by the question, so I tested no payment limits."
+ ]
+}

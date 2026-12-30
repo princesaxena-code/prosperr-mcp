@@ -1,0 +1,116 @@
+{
+ "id": "presumptive_doctor",
+ "status": "clear",
+ "rule": "Medicine is a specified profession. Section 58 applies if gross receipts do not exceed Rs 50 lakh, whatever part is in cash, or do not exceed Rs 75 lakh and cash receipts do not exceed 5% of the gross receipts. The profit presumed is 50% of gross receipts (or the higher profit really earned).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": " 3.    S p e c i f i e d Specified     (a) Does not exceed 50% of the gross receipts\n       p r o f e s s i o n assessee.       fifty lakh rupees; or or profit claimed to have\n       as referred                     (b) does not exceed been actually earned,\n       to in section                       seventy-five lakh whichever is higher."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "received in cash does\n                                        not exceed 5% of the"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) legal, medical, engineering, architectural, accountancy, technical consul-\n           tancy, interior decoration, information technology or company secretary;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(9) For the purposes of sub-section (2) (Table: Sl. Nos. 1 and 3), the receipt of amount\nor aggregate of amounts by a cheque drawn on a bank or by a bank draft, which is\nnot account payee, shall be deemed to be the receipt in cash."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "receipts": 4999998,
+    "in_cash": 4000000
+   },
+   "expected": 2499999,
+   "why": "5% of receipts = 250000, cash 4000000; limit 50 lakh: 50% of receipts"
+  },
+  {
+   "inputs": {
+    "receipts": 5000000,
+    "in_cash": 5000000
+   },
+   "expected": 2500000,
+   "why": "5% of receipts = 250000, cash 5000000; limit 50 lakh: 50% of receipts"
+  },
+  {
+   "inputs": {
+    "receipts": 5002000,
+    "in_cash": 250100
+   },
+   "expected": 2501000,
+   "why": "5% of receipts = 250100, cash 250100; limit 75 lakh if cash is within 5%: 50% of receipts"
+  },
+  {
+   "inputs": {
+    "receipts": 5002000,
+    "in_cash": 250200
+   },
+   "expected": -1,
+   "why": "5% of receipts = 250100, cash 250200; limit 75 lakh if cash is within 5%: too high"
+  },
+  {
+   "inputs": {
+    "receipts": 6000000,
+    "in_cash": 300000
+   },
+   "expected": 3000000,
+   "why": "5% of receipts = 300000, cash 300000; limit 75 lakh if cash is within 5%: 50% of receipts"
+  },
+  {
+   "inputs": {
+    "receipts": 6000000,
+    "in_cash": 310000
+   },
+   "expected": -1,
+   "why": "5% of receipts = 300000, cash 310000; limit 75 lakh if cash is within 5%: too high"
+  },
+  {
+   "inputs": {
+    "receipts": 7500000,
+    "in_cash": 375000
+   },
+   "expected": 3750000,
+   "why": "5% of receipts = 375000, cash 375000; limit 75 lakh if cash is within 5%: 50% of receipts"
+  },
+  {
+   "inputs": {
+    "receipts": 7500000,
+    "in_cash": 376000
+   },
+   "expected": -1,
+   "why": "5% of receipts = 375000, cash 376000; limit 75 lakh if cash is within 5%: too high"
+  },
+  {
+   "inputs": {
+    "receipts": 7502000,
+    "in_cash": 0
+   },
+   "expected": -1,
+   "why": "5% of receipts = 375100, cash 0; limit 75 lakh if cash is within 5%: too high"
+  },
+  {
+   "inputs": {
+    "receipts": 2000000,
+    "in_cash": 0
+   },
+   "expected": 1000000,
+   "why": "5% of receipts = 100000, cash 0; limit 50 lakh: 50% of receipts"
+  },
+  {
+   "inputs": {
+    "receipts": 7000000,
+    "in_cash": 0
+   },
+   "expected": 3500000,
+   "why": "5% of receipts = 350000, cash 0; limit 75 lakh if cash is within 5%: 50% of receipts"
+  }
+ ],
+ "notes": [
+  "In_cash is taken to include cheques and drafts that are not account payee (section 58(9))."
+ ]
+}

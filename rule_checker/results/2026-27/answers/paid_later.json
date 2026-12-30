@@ -1,0 +1,149 @@
+{
+ "id": "paid_later",
+ "status": "clear",
+ "rule": "Tax or duty, the employer's own contribution to a staff fund, bonus, interest to a bank and leave pay are deductible only in the year of actual payment. But if paid after the year and on or before the due date of the return under section 263(1), they are deductible for the year in which the liability arose. For a person with business income and no audit that date is 31 August 2027 (it was 31 July before the Finance Act, 2026 changed the table).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) In case the amounts specified in sub-section (2), except the sum referred to in\nclause (g) thereof, are paid after the end of the tax year in which the liability was\nincurred, but on or before the due date of filing of return of income under section\n263(1) for such tax year, the deduction towards such sum shall be allowed in such\ntax year."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "computing the income chargeable under section 26 only in the tax year in which\nsuch sums are actually paid irrespective of"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(a) tax, duty, cess, surcharge or fee, by whatever named called, levied under\n           any law in force;\n       (b) contribution of the employer to a provident fund or superannuation fund\n           or gratuity fund or any fund for the welfare of employees;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(c) amount payable by employer in lieu of any leave at the credit of the\n           employee;\n       (d) any sum referred to in section 32(a);"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(e) interest on loans or advances or borrowings from specified financial\n           entities as per the terms and conditions of the agreement governing such\n           loans or advances or borrowings;"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "3.           (i) Assessee having income Where the provi- 31st August.\n                     from profits and gains sions of section 172\n                     of business or profession do not apply.\n                     whose accounts are not"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "required to be audited\n              under this Act or under\n              any other law in force;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "kind": "gst",
+    "amount": 100000,
+    "paid_on": "2027-04-20"
+   },
+   "expected": true,
+   "why": "Listed in section 37(2); paid on or before the due date 31 August 2027"
+  },
+  {
+   "inputs": {
+    "kind": "gst",
+    "amount": 100000,
+    "paid_on": "2027-08-31"
+   },
+   "expected": true,
+   "why": "Listed in section 37(2); paid on or before the due date 31 August 2027"
+  },
+  {
+   "inputs": {
+    "kind": "gst",
+    "amount": 100000,
+    "paid_on": "2027-09-01"
+   },
+   "expected": false,
+   "why": "Listed in section 37(2); paid after the due date 31 August 2027"
+  },
+  {
+   "inputs": {
+    "kind": "employer_fund_contribution",
+    "amount": 50000,
+    "paid_on": "2027-08-01"
+   },
+   "expected": true,
+   "why": "Listed in section 37(2); paid on or before the due date 31 August 2027"
+  },
+  {
+   "inputs": {
+    "kind": "employer_fund_contribution",
+    "amount": 50000,
+    "paid_on": "2027-09-15"
+   },
+   "expected": false,
+   "why": "Listed in section 37(2); paid after the due date 31 August 2027"
+  },
+  {
+   "inputs": {
+    "kind": "bonus",
+    "amount": 80000,
+    "paid_on": "2027-08-31"
+   },
+   "expected": true,
+   "why": "Listed in section 37(2); paid on or before the due date 31 August 2027"
+  },
+  {
+   "inputs": {
+    "kind": "bonus",
+    "amount": 80000,
+    "paid_on": null
+   },
+   "expected": false,
+   "why": "Listed in section 37(2); still unpaid"
+  },
+  {
+   "inputs": {
+    "kind": "bank_interest",
+    "amount": 250000,
+    "paid_on": "2027-08-30"
+   },
+   "expected": true,
+   "why": "Listed in section 37(2); paid on or before the due date 31 August 2027"
+  },
+  {
+   "inputs": {
+    "kind": "bank_interest",
+    "amount": 250000,
+    "paid_on": "2027-10-31"
+   },
+   "expected": false,
+   "why": "Listed in section 37(2); paid after the due date 31 August 2027"
+  },
+  {
+   "inputs": {
+    "kind": "leave_pay",
+    "amount": 40000,
+    "paid_on": "2027-08-31"
+   },
+   "expected": true,
+   "why": "Listed in section 37(2); paid on or before the due date 31 August 2027"
+  },
+  {
+   "inputs": {
+    "kind": "leave_pay",
+    "amount": 40000,
+    "paid_on": "2027-09-01"
+   },
+   "expected": false,
+   "why": "Listed in section 37(2); paid after the due date 31 August 2027"
+  },
+  {
+   "inputs": {
+    "kind": "leave_pay",
+    "amount": 40000,
+    "paid_on": null
+   },
+   "expected": false,
+   "why": "Listed in section 37(2); still unpaid"
+  }
+ ],
+ "notes": [
+  "The amount does not matter. The bank is taken to be a scheduled bank or one that section 37(7) covers, and the interest not converted into a new loan (section 37(4)).",
+  "Provident fund: the test is the return's due date, not the fund law's own date."
+ ]
+}

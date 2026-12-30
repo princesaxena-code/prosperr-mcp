@@ -1,0 +1,254 @@
+{
+ "id": "business_losses",
+ "status": "clear",
+ "rule": "An ordinary business loss of this year, including one made by this year's depreciation, may be set off against any other business (also speculation profit and profit of a specified business) under section 70(1) and against any other head, capital gains included, under section 71(1) and (2), but never against salary (section 71(2A)). A loss from shares bought and sold without delivery is a speculation loss and goes only against speculation profit (section 73(1)). A loss of a section 35AD business goes only against profit of a specified business (section 73A(1)).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "the assessee shall be entitled to have the amount of such loss set off against his income from any other source under the same"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "for that assessment year under any head of income including the head \"Capital gains\" (whether relating to short-term capital assets or any other capital assets)."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "against his income, if any, assessable for that assessment year under any other head."
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "under the head \"Profits and gains of business or profession\" is a loss and the assessee has income assessable under the head \"Salaries\", the assessee shall not"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "73. (1) Any loss, computed in respect of a speculation business carried on by the assessee, shall not be set off except against profits and gains, if any, of"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "73A. (1) Any loss, computed in respect of any specified business referred to in section 35AD shall not be set off except against profits and gains, if any, of"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "periodically or ultimately settled otherwise than by the actual delivery or transfer of the commodity or scrips:"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(v) building and operating, anywhere in India, a hospital with at least one hundred beds for patients;"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Section 71(2A): no loss under the business head against salary"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "interest"
+   },
+   "expected": true,
+   "why": "Section 71(1): against another head"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "rent"
+   },
+   "expected": true,
+   "why": "Section 71(1): against another head"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "short_term_gold"
+   },
+   "expected": true,
+   "why": "Section 71(2): against capital gains too"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "other_business"
+   },
+   "expected": true,
+   "why": "Section 70(1): another source under the same head"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "intraday_shares"
+   },
+   "expected": true,
+   "why": "Section 70(1): speculation profit is business income; section 73 restricts only speculation losses"
+  },
+  {
+   "inputs": {
+    "loss_from": "business",
+    "income_from": "hospital"
+   },
+   "expected": true,
+   "why": "Section 70(1): section 73A restricts only losses of specified business"
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Section 73(1): a speculation loss only against speculation profit"
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "interest"
+   },
+   "expected": false,
+   "why": "Section 73(1): a speculation loss only against speculation profit"
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "rent"
+   },
+   "expected": false,
+   "why": "Section 73(1): a speculation loss only against speculation profit"
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "short_term_gold"
+   },
+   "expected": false,
+   "why": "Section 73(1): a speculation loss only against speculation profit"
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "other_business"
+   },
+   "expected": false,
+   "why": "Section 73(1): a speculation loss only against speculation profit"
+  },
+  {
+   "inputs": {
+    "loss_from": "intraday_shares",
+    "income_from": "hospital"
+   },
+   "expected": false,
+   "why": "Section 73(1): a speculation loss only against speculation profit"
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Section 73A(1): a loss of a specified business only against profit of a specified business"
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "interest"
+   },
+   "expected": false,
+   "why": "Section 73A(1): a loss of a specified business only against profit of a specified business"
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "rent"
+   },
+   "expected": false,
+   "why": "Section 73A(1): a loss of a specified business only against profit of a specified business"
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "short_term_gold"
+   },
+   "expected": false,
+   "why": "Section 73A(1): a loss of a specified business only against profit of a specified business"
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "other_business"
+   },
+   "expected": false,
+   "why": "Section 73A(1): a loss of a specified business only against profit of a specified business"
+  },
+  {
+   "inputs": {
+    "loss_from": "hospital",
+    "income_from": "intraday_shares"
+   },
+   "expected": false,
+   "why": "Section 73A(1): a loss of a specified business only against profit of a specified business"
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "salary"
+   },
+   "expected": false,
+   "why": "Section 71(2A): no loss under the business head against salary; depreciation of this year is part of the business result"
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "interest"
+   },
+   "expected": true,
+   "why": "Section 71(1): against another head; depreciation of this year is part of the business result"
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "rent"
+   },
+   "expected": true,
+   "why": "Section 71(1): against another head; depreciation of this year is part of the business result"
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "short_term_gold"
+   },
+   "expected": true,
+   "why": "Section 71(2): against capital gains too; depreciation of this year is part of the business result"
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "other_business"
+   },
+   "expected": true,
+   "why": "Section 70(1): another source under the same head; depreciation of this year is part of the business result"
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "intraday_shares"
+   },
+   "expected": true,
+   "why": "Section 70(1): speculation profit is business income; section 73 restricts only speculation losses; depreciation of this year is part of the business result"
+  },
+  {
+   "inputs": {
+    "loss_from": "depreciation",
+    "income_from": "hospital"
+   },
+   "expected": true,
+   "why": "Section 70(1): section 73A restricts only losses of specified business; depreciation of this year is part of the business result"
+  }
+ ],
+ "notes": [
+  "26 cases: intraday_shares with intraday_shares and hospital with hospital are the same business and are left out.",
+  "Depreciation is treated as part of this year's business loss: section 32(1) allows it in computing the business head, so section 71(2A) bars it against salary and sections 70 and 71 allow the rest.",
+  "I assume the shares are not within the exceptions of section 43(5), such as a hedge."
+ ]
+}

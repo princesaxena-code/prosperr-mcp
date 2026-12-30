@@ -19,11 +19,16 @@ def tax_at_years_rates(before_rebate: int, year: dict) -> int:
     return nearest(max(Fraction(0), before_rebate * (1 + share) - year["rebate_87A"]) * (100 + RULES["cess_percent"]) / 100)
 
 
+def _instalments(one_only: bool) -> list[tuple[int, dict]]:
+    every = list(enumerate(RULES["advance_tax"]["instalments"]))
+    return every[-1:] if one_only else every
+
+
 def interest_on_portal(t: CommonFacts, tax: TaxByInstalment) -> int:
     """As in the department's utility: income such as gains and dividends counts only from the instalment after it arose, whether or not
-    its tax was paid. Tax on income after 15 March bears 1% if it was not paid by 31 March."""
+    its tax was paid. Income u/s 44AD and 44ADA counts from March, and other income of the same person from June. Tax on income after 15 March bears 1% if it was not paid by 31 March."""
     total = due = paid = 0
-    for i, q in enumerate(RULES["advance_tax"]["instalments"]):
+    for i, q in _instalments(False):
         due, paid = max(0, tax(i) - t.tds_tcs), _paid(t, q.get("portal_counts_until", q["pay_by"]))
         if paid < pct(due, q["safe_percent"]):
             total += one_percent(pct(due, q["required_percent"]) - paid) * q["months"]
@@ -31,11 +36,11 @@ def interest_on_portal(t: CommonFacts, tax: TaxByInstalment) -> int:
     return total + one_percent(later - (_paid(t, RULES["fy_end"]) - paid) - max(0, paid - due))
 
 
-def interest_by_the_act(t: CommonFacts, assessed: int, tax: TaxByInstalment) -> int:
+def interest_by_the_act(t: CommonFacts, assessed: int, tax: TaxByInstalment, one_only: bool = False) -> int:
     """s.234C(1), first proviso: later income is left out of an instalment only if the whole tax on it was then paid in the remaining
-    instalments or by 31 March."""
+    instalments or by 31 March. `one_only`: s.234C(1)(b), where the whole tax is due by 15 March."""
     total, advance, relief = 0, _paid(t, RULES["fy_end"]), True
-    for i, q in reversed(list(enumerate(RULES["advance_tax"]["instalments"]))):  # from March back: tax on later income left unpaid ends the relief for all before
+    for i, q in reversed(_instalments(one_only)):  # from March back: tax on later income left unpaid ends the relief for all before
         paid, due = _paid(t, q["pay_by"]), max(0, tax(i) - t.tds_tcs)
         # The Act does not say which tax a payment is for. What was paid after this instalment, or beyond the other tax before it, counts
         # for the later income. Less than Rs 100 short is as good as paid, as interest runs only on full hundreds (Rule 119A).

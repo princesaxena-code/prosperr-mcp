@@ -38,6 +38,43 @@ That can make our interest a little lower.
 - Fee under s.234-I: read word by word it never applies, because "nine months from the end of the assessment year" comes after the last date for revising. The portal charges it from 1 January 2027, and so do we.
 - Additional tax when answering a s.148 notice after 31 March 2030.
 
+## Business rules (ITR-3 and ITR-4), checked on 30 Dec 2026
+
+27 rules, 312 cases. No rule of ours was found wrong. 5 cases differ:
+
+| Rule | Agent | Ours | Why |
+|---|---|---|---|
+| Pay of partners, 2 cases with a book profit of Rs 13,000 | Up to Rs 3,00,000 (s.40(b)(v)) | Rs 13,000 | The limit is the same. The engine meets it only on goods carriage income in ITR-4, which cannot show a loss, and it warns |
+| Tax of a firm, 1 case | Rs 3,74,420 | Rs 3,74,430 | Rounding: point 9 above |
+| Zone unit begun on 1 April 2020, 1 case | Nil, by the words of s.10AA | Allowed | The relief law of 2020 gave a year more. It is not in `reference/`, so the result warns |
+| Business loss of 2017-18, 1 case | Nil | Not accepted as an input | The eight years are over, so both give nothing |
+
+Rubber is marked unclear only because Rule 7A does not name sheets, which the question did.
+
+## ITR-3 and ITR-4 beside the department's offline app (v1.2.5)
+
+What the comparison found wrong in our engine, all corrected:
+
+- Tax paid from 1 to 21 November, by the due date of a return with an audit, still bore s.234A interest.
+- 80TTA was given to a firm, and to interest that losses had already used up. 80GG was given to a family.
+- Some orders of loss set-off were dearer than the app's own.
+
+What is left differs for these reasons:
+
+| Point | The Act, and our engine | The app |
+|---|---|---|
+| Deductions on the profit of units (s.10AA, 80-IA to 80JJAA) when losses use up the business profit | Up to the total income: Explanation to s.10AA(1). For s.80-IA, the Supreme Court in CIT v Reliance Energy (2021): its text is not in `reference/`, so confirm before relying on it | Up to the business profit left after losses, without presumptive income |
+| 80TTA of a non-resident | Allowed: s.80TTA names no residence | Refused in ITR-3, allowed in ITR-2 |
+| s.234C with income u/s 44AD or 44ADA and other income | All advance tax is due once, by 15 March (s.211(1)(b)) | Four instalments for the tax on the other income |
+| Tax paid early in November, due date 21 November | Clears what was due on that day | Clears the fee and interest that arise after the 21st too: up to a few hundred rupees |
+| Surcharge on minimum tax near its limits, ITR-3 | Marginal relief from the minimum tax at the limit, as in the ITR-2 app and by the formulas of the Excel ITR-3 | Marginal relief from a tax of zero, so too little surcharge |
+| Minimum tax when the deductions on units are more than the income at slab rates | Only the part that reduced the income is added back (s.115JC(2)) | All of it is added back |
+| Surcharge just above a limit, with interest at 9% u/s 194LC | Marginal relief from the whole tax at the limit | Its tax at the limit leaves this one kind of interest out, so too little surcharge. With interest at 4% or 5% it agrees with us |
+| Limit of the first row, with 80QQB or 80RRB and s.44ADA | - | The app forgets to leave out income u/s 44ADA; the Excel ITR-3 does not |
+
+The results give the portal's total and the reason for the first three rows. The other rows are slips of the
+app or rare, and nobody can say what the portal itself will show: no warning is given.
+
 ## Not checked
 
 - The lowest percentage that counts as a disability: it is in the Persons with Disabilities Act, 1995, which is not in `reference/`.

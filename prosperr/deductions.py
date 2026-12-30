@@ -38,8 +38,11 @@ def _loan_interest(t: CommonFacts, warnings: list) -> dict:
     return out
 
 
-def chapter_via_deductions(t: CommonFacts, regime: str, age: int, gti: int, warnings: list) -> dict:
-    """Chapter VI-A. `gti` excludes LTCG u/s 112A, against which no deduction is allowed."""
+def chapter_via_deductions(t: CommonFacts, regime: str, age: int, gti: int, warnings: list, for_units: int = 0,
+                           interest_left: int | None = None) -> dict:
+    """Chapter VI-A. `gti` excludes LTCG u/s 112A, against which no deduction is allowed. `for_units` are deductions for business profits,
+    worked out elsewhere, that lower the limits of 80G and 80GG. `interest_left` is the income with interest in it after losses:
+    s.80TTA(1) and 80TTB(1) allow only interest that the gross total income includes."""
     d, r = t.deductions, RULES["deductions"]
     employed = [s for s in t.salaries if s.employer_category != "pensioner"]
     out = {"80CCD(2)": 0}
@@ -85,9 +88,13 @@ def chapter_via_deductions(t: CommonFacts, regime: str, age: int, gti: int, warn
         o = t.other_sources
         if age >= 60:
             out["80TTB"] = min(o.savings_interest + o.deposit_interest, r["80ttb_cap"])
-        else:
+        elif getattr(t, "status", "individual") != "firm":  # s.80TTA(1): individuals and families
             out["80TTA"] = min(o.savings_interest, r["80tta_cap"])
-        _donations_and_rent(t, gti, out, warnings)
+        for section in ("80TTA", "80TTB"):
+            if interest_left is not None and out.get(section, 0) > interest_left:
+                warnings.append(f"{section} lowered to Rs {interest_left}: losses have used up the rest of the interest income, so gross total income no longer has it")
+                out[section] = interest_left
+        _donations_and_rent(t, max(0, gti - for_units), out, warnings)
     out = {k: v for k, v in out.items() if v}
     out["total_allowed"] = min(sum(out.values()), gti)
     return out

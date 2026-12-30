@@ -1,0 +1,117 @@
+{
+ "id": "small_supplier",
+ "status": "clear",
+ "rule": "If the supplier is paid on or before the last day of section 15 of the MSMED Act, section 43B(h) does not apply and the expense is deductible for this year, even if the payment falls after 31 March 2026. If payment is late, the expense is deductible only in the year of actual payment: this year if paid by 31 March 2026, otherwise not. The relief for payment by the due date of the return does not cover clause (h).",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "(h) any sum payable by the assessee to a micro or small enterprise beyond the time limit specified in section 15 of the Micro, Small and Medium"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "shall be allowed (irrespective of the previous year in which the liability to pay such sum was incurred by the assessee according to the method of accounting"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "regularly employed by him) only in computing the income referred to in Section 28 of that previous year in which such sum is actually paid by him :"
+  },
+  {
+   "file": "law/income_tax_act_1961.txt",
+   "text": "Provided that nothing contained in this section except the provisions of clause (h) shall apply in relation to any sum which is actually paid by the assessee on"
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "last_day_for_payment": "2025-08-12",
+    "paid_on": "2025-08-12"
+   },
+   "expected": true,
+   "why": "Paid on the last day"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2025-08-12",
+    "paid_on": "2025-08-13"
+   },
+   "expected": true,
+   "why": "Late, but paid within this year"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-03-20",
+    "paid_on": "2026-03-31"
+   },
+   "expected": true,
+   "why": "Late, but paid on the last day of this year"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-03-20",
+    "paid_on": "2026-04-01"
+   },
+   "expected": false,
+   "why": "Late and paid in the next year"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-03-20",
+    "paid_on": "2026-07-15"
+   },
+   "expected": false,
+   "why": "Late and paid in the next year; paying before the return does not help"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-03-31",
+    "paid_on": "2026-03-31"
+   },
+   "expected": true,
+   "why": "Paid in time and in the year"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-04-20",
+    "paid_on": "2026-04-20"
+   },
+   "expected": true,
+   "why": "Paid after the year but within the time limit"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-04-20",
+    "paid_on": "2026-04-21"
+   },
+   "expected": false,
+   "why": "One day late, paid in the next year"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-05-08",
+    "paid_on": "2026-04-06"
+   },
+   "expected": true,
+   "why": "Paid after the year but within the time limit"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2026-04-20",
+    "paid_on": null
+   },
+   "expected": false,
+   "why": "Time limit passed and unpaid"
+  },
+  {
+   "inputs": {
+    "last_day_for_payment": "2025-07-10",
+    "paid_on": null
+   },
+   "expected": false,
+   "why": "Time limit passed and unpaid"
+  }
+ ],
+ "notes": [
+  "The MSMED Act is not in the folder. This does not matter because the last day is given.",
+  "Books are taken to be on the mercantile basis."
+ ]
+}

@@ -2,22 +2,37 @@
 from datetime import date
 
 from .act_differences import warn_portal_total
+from .arrears import with_relief
 from .basis import as_on_portal, on_portal, shown
-from .common import RULES, in_words, round10, to_date
+from .common import RULES, round10, to_date
 from .forms import form_of
 from .interest import TaxPosition, interest_and_fee, warn_dividend
 from .models import CommonFacts
+from .prepare import prepared
 from .years import official_name
 
 
 def income_and_tax(t: CommonFacts, regime: str) -> tuple[dict, TaxPosition | None]:
     """One regime of the taxpayer's form, from income to net tax, and whether that regime can still be chosen. The lines are in whole
     rupees; the tax in the second part keeps its paise."""
-    result, position = form_of(t).income_and_tax(t, regime)
-    if regime == "old" and t.filing_date > to_date(RULES["due_date"]):
-        result["issues"].insert(0, f"Old regime is not available in a belated return (it must be opted for by {in_words(RULES['due_date'])})")
+    notes: list = []
+    form = form_of(t)
+    t = with_relief(prepared(t, notes), regime, form.income_and_tax, notes)
+    result, position = form.income_and_tax(t, regime)
+    result["warnings"] += notes
+    if refusal := form.regime_refusal(t, regime, due_in(result), result["warnings"]):
+        result["issues"].insert(0, refusal)
         result["usable"] = False
     return shown(result), position
+
+
+def due_in(result: dict) -> date:
+    return to_date(result.get("due_date", RULES["due_date"]))
+
+
+def due_date(t: CommonFacts) -> date:
+    """The last date for this taxpayer's return, and so for choosing the old regime."""
+    return due_in(form_of(t).income_and_tax(t, "old")[0])
 
 
 def compute_regime(t: CommonFacts, regime: str, refiled_on: date | None = None, revised: bool = False) -> dict:

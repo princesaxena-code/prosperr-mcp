@@ -1,0 +1,133 @@
+{
+ "id": "new_staff",
+ "status": "clear",
+ "rule": "A person to whom section 63 (tax audit) applies may deduct 30% of the additional employee cost in each of three years, starting with the year the staff were employed. The deduction is open in both regimes.",
+ "quotes": [
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "146.\t\t(1) Subject to the conditions specified in sub-sections (2) and (3), if the gross\n\t\t\t\t\t\t\ttotal income of an assessee, to whom section 63 applies, includes any\n\fprofits and gains derived from business, a deduction of an amount equal to 30%\nof additional employee cost incurred in the course of such business in the tax year\nshall be allowed."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(2) The deduction referred to in sub-section (1) shall be allowed for three consec-\nutive tax years, beginning from the tax year in which the employment is provided."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(xii) Chapter VIII other than the provisions of section 124(1) and 124(2),\n                   or 125(2) or 146; and"
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(c) the assessee does not furnish the report of an accountant, before the\n           specified date as referred to in section 63, giving the particulars in the\n           report, as may be prescribed."
+  },
+  {
+   "file": "law/income_tax_act_2025.txt",
+   "text": "(3) Where any reference is made in this Act to any tax year commencing on\nthe 1st April, 2025 or to any earlier tax year, the same shall be construed as a refer-\nence to the corresponding previous year under the repealed Income-tax Act."
+  }
+ ],
+ "cases": [
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 1000000,
+    "year_number": 1,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "30% of 10,00,000."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 1000000,
+    "year_number": 1,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "30%, the same in both regimes."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 1000000,
+    "year_number": 2,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "Second of the three years: 30% again."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 1000000,
+    "year_number": 2,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "Second of the three years: 30%."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 1000000,
+    "year_number": 3,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "Third and last year: 30%."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 1000000,
+    "year_number": 3,
+    "accounts_audited": true
+   },
+   "expected": 300000,
+   "why": "Third and last year: 30%."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 1000000,
+    "year_number": 1,
+    "accounts_audited": false
+   },
+   "expected": 0,
+   "why": "Section 63 does not apply to the person: nothing."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 1000000,
+    "year_number": 2,
+    "accounts_audited": false
+   },
+   "expected": 0,
+   "why": "Section 63 does not apply to the person: nothing."
+  },
+  {
+   "inputs": {
+    "regime": "new",
+    "pay": 2345600,
+    "year_number": 1,
+    "accounts_audited": true
+   },
+   "expected": 703680,
+   "why": "30% of 23,45,600 = 7,03,680."
+  },
+  {
+   "inputs": {
+    "regime": "old",
+    "pay": 0,
+    "year_number": 1,
+    "accounts_audited": true
+   },
+   "expected": 0,
+   "why": "No additional cost, no deduction."
+  }
+ ],
+ "notes": [
+  "Staff who joined one or two years earlier joined while the Act of 1961 was in force. Section 146(2) counts three years from the year of joining, and section 536(3) reads earlier years as previous years of the old Act, so I took years 2 and 3 to be covered by section 146. The Act has no special saving clause for this deduction.",
+  "The cases assume that the gross total income is enough: section 122(2) limits all deductions to it."
+ ]
+}
