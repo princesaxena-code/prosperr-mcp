@@ -74,9 +74,6 @@ def _facts(state: dict):
     if open_questions:
         return
     yield Item("have", "Questions that decide the form")
-    form = state["form"]
-    if not form["can_compute"]:
-        yield Item("needed", f"The tax for {form['form']}", "This app computes ITR-1 and ITR-2 only", "questions")
     for error in state["errors"]:
         yield Item("needed", "Correct a figure that does not fit", error, "questions")
     if state["sales_missing"]:

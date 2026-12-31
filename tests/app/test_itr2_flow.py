@@ -5,8 +5,9 @@ import pytest
 
 from app.api.work import _with_fields
 from app.intake.build import build, put
-from prosperr.engine import compute_itr1, compute_itr2
+from prosperr.engine import compute_itr1, compute_itr2, compute_itr3, compute_itr4
 from tests.invented import itr1_taxpayer
+from tests.invented_business import itr3_taxpayer, itr4_taxpayer
 from tests.invented_gains import with_gains
 
 from . import documents as d
@@ -25,7 +26,7 @@ def test_itr2_with_a_sale(client):  # noqa: F811
     assert all(w["adds_up"] is not False for g in ("new", "old") for w in state["workings"][g])
 
 
-@pytest.mark.parametrize("form, make, compute", [("ITR-1", itr1_taxpayer, compute_itr1), ("ITR-2", with_gains, compute_itr2)])
+@pytest.mark.parametrize("form, make, compute", [("ITR-1", itr1_taxpayer, compute_itr1), ("ITR-2", with_gains, compute_itr2), ("ITR-3", itr3_taxpayer, compute_itr3), ("ITR-4", itr4_taxpayer, compute_itr4)])
 def test_every_question_can_be_answered(form, make, compute):
     rng, seen = random.Random("asks"), 0
     for _ in range(150):

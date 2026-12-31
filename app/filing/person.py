@@ -1,4 +1,4 @@
-"""Who files, how, and to which bank account a refund goes. The same in both forms, but for the names of a few places."""
+"""Who files, how, and to which bank account a refund goes. The same in all forms, but for the names of a few places."""
 from datetime import date
 
 from prosperr.common import RULES, to_date
@@ -45,15 +45,20 @@ def _contact(ask, have: dict) -> dict:
             "EmailAddress": ask("email", "Email", "Address.EmailAddress", have.get("emailAddress"))}
 
 
-def filing(n: Needs, inputs: dict, regime: str, income: int) -> dict:
-    """Only a first return is made here: on time, u/s 139(1), or late, u/s 139(4)."""
-    must = "N"
+def filing(n: Needs, inputs: dict, regime: str, income: int, business: dict | None = None) -> dict:
+    """Only a first return is made here: on time, u/s 139(1), or late, u/s 139(4). `business` is for ITR-3 and ITR-4: `due`, `regime` with the
+    form's fields on Form 10-IEA, and `receipts`, the rows of large receipts that make a return compulsory."""
+    must, due = "N", business["due"] if business else RULES["due_date"]
     if income <= slabs_for(regime, age_during_year(to_date(inputs["date_of_birth"])))[0][0]:
         must = n.ask("person.must_file", "Income is below the taxable limit. Must a return be filed anyway, for large deposits, foreign travel or electricity bills (seventh proviso to s.139(1))?", group=GROUP, choices={"N": "No", "Y": "Yes"})
         if must == "Y":
             n.cannot.append("A return that is due only because of large deposits, foreign travel or electricity bills")
-    late = to_date(str(inputs["filing_date"])) > to_date(RULES["due_date"])
-    return {"ReturnFileSec": 12 if late else 11, "OptOutNewTaxRegime": "Y" if regime == "old" else "N", "SeventhProvisio139": must, "AsseseeRepFlg": "N", "ItrFilingDueDate": RULES["due_date"]}
+        elif must and business and business["receipts"]:
+            must = "Y"
+    late = to_date(str(inputs["filing_date"])) > to_date(due)
+    chosen = business["regime"] if business else {"OptOutNewTaxRegime": "Y" if regime == "old" else "N"}
+    large = {"clauseiv7provisio139i": "Y", "clauseiv7provisio139iDtls": business["receipts"]} if must == "Y" and business else {}
+    return {"ReturnFileSec": 12 if late else 11, **chosen, "SeventhProvisio139": must, **large, "AsseseeRepFlg": "N", "ItrFilingDueDate": due}
 
 
 def refund(n: Needs, p: Portal, at: str, due: int, flag: dict) -> dict:

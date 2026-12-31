@@ -9,15 +9,20 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from prosperr.itr2.business_losses import POOLS
+
+from ..results.explain import loss_name
 from ..results.lines import LINES
+from .business import profit_rows
 
 INK, SOFT, RULE = colors.HexColor("#1c2733"), colors.HexColor("#5b6773"), colors.HexColor("#c9d0d7")
 WIDTHS = [118 * mm, 32 * mm, 32 * mm]
 HEADINGS = {"Income": "Computation of total income", "Tax": "Tax on total income", "Interest and fee": "Interest and late fee", "Payment": "Tax paid and balance"}
 TOTALS = {"gross_total_income", "total_income", "net_tax", "total_liability", "tax_payable", "refund"}
 ALWAYS = {"gross_total_income", "total_income", "net_tax", "total_liability"}
-LESS = {"losses_set_off", "total_deductions", "rebate_87A", "relief_89", "foreign_tax_relief", "tds_tcs", "advance_tax", "self_assessment_tax"}
-HEAD_LOSS = {"income_from_house_property": "house_property_loss", "income_from_other_sources": "other_sources_loss"}
+LESS = {"losses_set_off", "total_deductions", "rebate_87A", "relief_89", "foreign_tax_relief", "relief_share_of_association", "tds_tcs", "advance_tax", "self_assessment_tax"}
+HEAD_LOSS = {"income_from_house_property": ("house_property_loss",), "income_from_other_sources": ("other_sources_loss",), "income_from_business": ("business_loss", "this_years_depreciation")}
+LOSS_WORDS = {"income_from_house_property": "House property loss", "income_from_other_sources": "Other sources loss", "income_from_business": "Business loss or depreciation"}
 RARE = ("Raised to minimum tax", "Minimum tax credit", "Tax on start-up shares", "Tax cannot go below")  # in the working of net tax, with no line of their own
 ABOUT = {"gross_salary"}  # shown inside the next line's working
 REGIME = {"new": "New regime", "old": "Old regime"}
@@ -59,10 +64,17 @@ def _words(name: str) -> str:
 
 
 def _head_losses(result: dict) -> dict[str, int] | None:
-    """This year's loss of each head that was set off. None for ITR-1, where the loss is already limited."""
+    """This year's loss of each head that was set off. None for ITR-1 and ITR-4, where the loss is already limited."""
     if "losses_set_off" not in result:
         return None
-    return {k: v for k, v in result["losses_set_off"].items() if k in HEAD_LOSS.values()}
+    names = {x for own in HEAD_LOSS.values() for x in own}
+    return {k: v for k, v in result["losses_set_off"].items() if k in names}
+
+
+def _unused(name: str, value: int, used: dict, result: dict) -> int:
+    """What is left of this year's loss of a head. The business line is what is left of all businesses together, so its losses are counted apart."""
+    loss = result["business"]["losses_and_unused_depreciation"] if name == "income_from_business" else -value
+    return loss - sum(used.get(k, 0) for k in HEAD_LOSS[name])
 
 
 def _other_income(result: dict):
@@ -73,7 +85,7 @@ def _other_income(result: dict):
     if isinstance(special := result.get("tax_at_special_rates"), dict):
         for name in dict.fromkeys([*special, *(k for x in taken for k in x)]):
             before = special.get(name, {}).get("income", 0) + sum(x.get(name, 0) for x in taken)
-            if before and name != "other_heads" and not name.startswith(("short_term", "long_term", "crypto")):
+            if before and name not in POOLS and not name.startswith(("short_term", "long_term", "crypto")):
                 yield f"{_words(name)}, at a special rate", before
 
 
@@ -88,7 +100,7 @@ def rows_of(workings: list[dict], part: str, result: dict) -> list[tuple[str, st
         steps = [] if name in TOTALS or not w["adds_up"] else [(s["text"], sign * s["amount"]) for s in w["steps"] if s["amount"]]
         if name == "losses_set_off" and used:  # these already stand above, as a head with a loss
             value -= sum(used.values())
-            steps = [s for s in steps if s[0] not in (_words(k) for k in used)]
+            steps = [s for s in steps if s[0] not in (loss_name(k) for k in used)]
         if name == "net_tax":
             out += [("line", s["text"], s["amount"]) for s in w["steps"] if s["amount"] and s["text"].startswith(RARE)]
         if value or name in ALWAYS:
@@ -97,8 +109,8 @@ def rows_of(workings: list[dict], part: str, result: dict) -> list[tuple[str, st
                 out += [("line", words, None), *(("step", *s) for s in steps), ("sum", "", sign * value)]
             else:
                 out.append(("total" if name in TOTALS else "line", words, sign * value))
-        if used is not None and name in HEAD_LOSS and (unused := -value - used.get(HEAD_LOSS[name], 0)) > 0:
-            out.append(("line", f"{_words(HEAD_LOSS[name])} that cannot be used this year", unused))
+        if used is not None and name in HEAD_LOSS and (unused := _unused(name, value, used, result)) > 0:
+            out.append(("line", f"{LOSS_WORDS[name]} that cannot be used this year", unused))
         if name == "income_from_salary" and result.get("salary_of_spouse_taxed_here"):
             out.append(("line", "Salary of the spouse, taxed with this income", result["salary_of_spouse_taxed_here"]))
         if name == "income_from_other_sources":
@@ -120,6 +132,16 @@ def _part(workings: list[dict], part: str, result: dict) -> list:
             if kind == "total":
                 styles += [("LINEABOVE", (2, at), (2, at), 0.5, INK), ("LINEBELOW", (2, at), (2, at), 0.5, INK)]
     return [_table(rows, WIDTHS, styles), Spacer(1, 4 * mm)] if len(rows) > 1 else []
+
+
+def _businesses(result: dict) -> list:
+    """ITR-3: from the books to the taxable profit, business by business."""
+    out = []
+    for b in (result.get("business") or {}).get("businesses", []):
+        rows = [[_text(b["name"], bold=True), ""], *([_text(words, 8, SOFT, indent=10), _text(indian(amount), 8, SOFT, right=True)] for words, amount in profit_rows(b)),
+                [_text("Taxable profit" if b["profit"] >= 0 else "Loss", bold=True), _amount(b["profit"], bold=True)]]
+        out += [_table(rows, [150 * mm, 32 * mm], [("LINEABOVE", (1, len(rows) - 1), (1, len(rows) - 1), 0.5, INK)]), Spacer(1, 2 * mm)]
+    return [_text("Profit of each business", 9.5, bold=True, after=2), *out, Spacer(1, 2 * mm)] if out else []
 
 
 def _sales(inputs: dict) -> list:
@@ -170,5 +192,5 @@ def sheet(state: dict, regime: str, year: str, name: str = "", pan: str = "") ->
     story = _head({"name": name, "pan": pan, "regime": regime}, state, year)
     for part in ("Income", "Tax", "Interest and fee", "Payment"):
         story += _part(workings, part, state["result"][f"{regime}_regime"])
-    doc.build([*story, *_regimes(state["lines"]), *_sales(state["inputs"])], onFirstPage=every_page, onLaterPages=every_page)
+    doc.build([*story, *_regimes(state["lines"]), *_businesses(state["result"][f"{regime}_regime"]), *_sales(state["inputs"])], onFirstPage=every_page, onLaterPages=every_page)
     return out.getvalue()

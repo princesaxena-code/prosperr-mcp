@@ -53,7 +53,7 @@ function ReturnFile({ id, regime, form, act }) {
   const type = (key, value) => { setTyped((t) => ({ ...t, [key]: value })); setChanged(true); };
   const asked = made ? [...made.missing.filter((q) => !q.optional), ...made.given.filter((q) => !q.optional)] : [], extra = made ? [...made.missing, ...made.given].filter((q) => q.optional) : [];
   const left = made ? made.missing.filter((q) => !q.optional).length : 0, ready = made?.ready && !changed;
-  const groups = [...new Set(asked.map((q) => q.group))];
+  const groups = [...new Set(asked.map((q) => q.group))], more = [...new Set(extra.map((q) => q.group))];
   return (
     <form className="card output" onSubmit={check}>
       <h2>Return file for {form}</h2><p>The return in the department's JSON format, for checking. The portal does not accept it for filing. The portal's prefilled file fills in most of the personal details; the rest is asked here. It makes a first return, not a revised or updated one.</p>
@@ -64,7 +64,7 @@ function ReturnFile({ id, regime, form, act }) {
         <Points title="The file does not pass the department's checks. This is a fault of the app: please report it" points={made.faults} />
         <Points title="Good to know" points={made.notes} />
         {!made.cannot.length && groups.map((g) => <fieldset key={g}><legend>{g || "Other details"}</legend><div className="fields">{asked.filter((q) => q.group === g).map((q) => <Detail key={q.key} q={q} value={typed[q.key]} type={type} />)}</div></fieldset>)}
-        {!made.cannot.length && extra.length > 0 && <details><summary>Optional details</summary><div className="fields">{extra.map((q) => <Detail key={q.key} q={q} value={typed[q.key]} type={type} />)}</div></details>}
+        {!made.cannot.length && more.map((g) => <details key={g}><summary>{g || "Other details"}: lines to fill in only if they apply</summary><div className="fields">{extra.filter((q) => q.group === g).map((q) => <Detail key={q.key} q={q} value={typed[q.key]} type={type} />)}</div></details>)}
       </>}
       <div className="actions">
         <button className={ready ? "" : "dark"} disabled={busy}>{busy ? "Checking…" : made ? "Check again" : "Check what is needed"}</button>

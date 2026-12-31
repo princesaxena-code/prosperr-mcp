@@ -9,7 +9,8 @@ from jsonschema.validators import extend
 
 from ..config import ROOT
 
-FILES = {("ITR-1", "2025-26"): "ITR-1_2026_Main_V1.1.json", ("ITR-2", "2025-26"): "ITR-2_2026_Main_V1.2.json"}
+FILES = {("ITR-1", "2025-26"): "ITR-1_2026_Main_V1.1.json", ("ITR-2", "2025-26"): "ITR-2_2026_Main_V1.2.json",
+         ("ITR-3", "2025-26"): "ITR-3_2026_Main_V1.1.json", ("ITR-4", "2025-26"): "ITR-4_2026_Main_V1.1.json"}
 
 
 def _multiple_of(_, step: float, value, __):

@@ -37,17 +37,16 @@ def _itr3(case: Case) -> Iterator[Ask]:
     if t.businesses and not_given(t.audit, "left_44ad"):
         yield Ask("left_44ad", "Was s.44AD used in any of the last five years?", "Leaving it for a lower profit can bring an audit", ["audit.left_44ad"])
     for i, b in enumerate(t.businesses, 1):
-        at = [f"businesses[{i}]"]
         if missing := not_given(b.not_allowed, *COMMON_DISALLOWANCES):
             yield Ask(f"not_allowed:{i}", f"Does the profit and loss account of {b.name} have any of these: " + "; ".join(COMMON_DISALLOWANCES[m] for m in missing) + "?",
-                      "They are not allowed in full, and are added back to the profit", at)
+                      "They are not allowed in full, and are added back to the profit", [f"businesses[{i}].not_allowed.{m}" for m in missing])
         if missing := not_given(b, "unpaid_dues", "employees_fund_shares"):
             what = {"unpaid_dues": "GST, bonus, bank interest or bills of micro and small suppliers unpaid at the end of the year",
                     "employees_fund_shares": "employees' share of PF or ESI deposited late"}
-            yield Ask(f"unpaid:{i}", f"For {b.name}: any {', or any '.join(what[m] for m in missing)}?", "The law allows them only if paid in time (s.43B)", at)
+            yield Ask(f"unpaid:{i}", f"For {b.name}: any {', or any '.join(what[m] for m in missing)}?", "The law allows them only if paid in time (s.43B)", [f"businesses[{i}].{m}" for m in missing])
         if not_given(b, "asset_blocks") and b.kind != "speculation":
             yield Ask(f"assets:{i}", f"Does {b.name} use a computer, car, machinery, furniture or building of its own?",
-                      "Depreciation is worked out from the value at the start of the year and what was bought and sold", at)
+                      "Depreciation is worked out from the value at the start of the year and what was bought and sold", [f"businesses[{i}].asset_blocks"])
 
 
 def doubts(case: Case) -> Iterator[Ask]:

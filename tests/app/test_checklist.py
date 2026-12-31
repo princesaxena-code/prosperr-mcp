@@ -11,7 +11,7 @@ ASK = {"id": "house-1", "ask": "Does the person own a house?", "why": "Rent is t
 
 def state(**changes) -> dict:
     result = {"final": True, "eligible": True, "issues": [], "questions": [], "doubts": []} | changes.pop("result", {})
-    return dict(to_confirm=0, notes=[], questions=[], open_questions=[], answers={}, form={"form": "ITR-1", "can_compute": True}, errors=[], sales_missing=False, inputs={}, result=result) | changes
+    return dict(to_confirm=0, notes=[], questions=[], open_questions=[], answers={}, form={"form": "ITR-1"}, errors=[], sales_missing=False, inputs={}, result=result) | changes
 
 
 def file(kind="ais", status="done", problem="", fields=("gross_salary",), source=""):
@@ -38,7 +38,6 @@ def test_nothing_missing():
     ([], dict(to_confirm=3), "Accept 3 figures"),
     ([], dict(sales_missing=True), "Sales that the AIS"),
     ([], dict(errors=["bad"]), "Correct a figure"),
-    ([], dict(form={"form": "ITR-3", "can_compute": False}, result={"final": False}), "ITR-3"),
     ([], dict(result={"final": False, "questions": [ASK]}), "own a house"),
     ([], dict(result={"final": False, "doubts": [ASK]}), "own a house"),
     ([], dict(result={"final": False, "questions": [{**ASK, "id": "approve-1"}]}), "approval"),

@@ -28,7 +28,7 @@ def build(n: Needs, p: Portal, t: Itr2Taxpayer, inputs: dict, r: dict, regime: s
     off = set_off(n, p, t, r, sold, regime)
     crypto = r["tax_at_special_rates"].get("crypto", {}).get("income", 0)
     credit = taxes.credits(n, p, t.tds_tcs, PLACES)
-    deductions, schedules = claims(n, t, r["deductions_chapter_via"], old, "80TTB" in r["deductions_chapter_via"] or t.date_of_birth.isoformat() <= "1966-04-01", "ScheduleVIA")
+    deductions, schedules = claims(n, t, r["deductions_chapter_via"], old, "80TTB" in r["deductions_chapter_via"] or t.date_of_birth.isoformat() <= "1966-04-01", "ScheduleVIA", r["gross_total_income"])
     return {
         "CreationInfo": person.creation(), "Form_ITR2": {"FormName": "ITR-2", "Description": "For Individuals and HUFs not having income from profits and gains of business or profession", "AssessmentYear": "2026", "SchemaVer": "Ver1.0", "FormVer": "Ver1.0"},
         "PartA_GEN1": {"PersonalInfo": who, "FilingStatus": {**person.filing(n, inputs, regime, r["gross_total_income"]), "ResidentialStatus": "RES", "ConditionsResStatus": _why_resident(n), "BenefitUs115HFlg": "N", "PortugeseCC5A": _shares_income(n, who), "FiiFpiFlag": "N", **director_and_shares(n, t)}},
@@ -116,14 +116,15 @@ def _income(r: dict, off: SetOff, crypto: int) -> dict:
     other, flat = max(0, r["other_sources"]["income_from_other_sources"]), sum(special.get(k, {}).get("income", 0) for k in ("lottery", "online_games"))
     short, total_gains = g["20"] + g["slab"], sum(g.values()) + crypto
     total = pay + house + total_gains + other + flat + horses
-    at_flat_rates = sum(x["income"] for x in special.values())
+    at_flat_rates, farm = sum(x["income"] for x in special.values()), r["agricultural_income_for_rate"]
+    farm = farm if farm > RULES["agricultural_income_limit"] else 0  # as the utility shows it; Schedule EI has the whole
     return {"Salaries": pay, "IncomeFromHP": house,
             "CapGain": {"ShortTerm": {"ShortTerm20Per": g["20"], "ShortTerm30Per": 0, "ShortTermAppRate": g["slab"], "ShortTermSplRateDTAA": 0, "TotalShortTerm": short},
                         "LongTerm": {"LongTerm12_5Per": g["12.5"], "LongTermSplRateDTAA": 0, "TotalLongTerm": g["12.5"]}, "ShortTermLongTermTotal": short + g["12.5"], "CapGains30Per115BBH": crypto, "TotalCapGains": total_gains},
             "IncFromOS": {"OtherSrcThanOwnRaceHorse": other, "IncChargblSplRate": flat, "FromOwnRaceHorse": horses, "TotIncFromOS": other + flat + horses}, "TotalTI": total, "CurrentYearLoss": off.this_year,
             "BalanceAfterSetoffLosses": total - off.this_year, "BroughtFwdLossesSetoff": off.earlier, "GrossTotalIncome": r["gross_total_income"], "IncChargeTaxSplRate111A112": at_flat_rates,
-            "DeductionsUnderScheduleVIA": r["deductions_chapter_via"]["total_allowed"], "TotalIncome": r["total_income"], "IncChargeableTaxSplRates": at_flat_rates, "NetAgricultureIncomeOrOtherIncomeForRate": r["agricultural_income_for_rate"],
-            "AggregateIncome": max(0, r["total_income"] - at_flat_rates) + r["agricultural_income_for_rate"], "LossesOfCurrentYearCarriedFwd": off.carried, "DeemedIncomeUs115JC": 0}
+            "DeductionsUnderScheduleVIA": r["deductions_chapter_via"]["total_allowed"], "TotalIncome": r["total_income"], "IncChargeableTaxSplRates": at_flat_rates, "NetAgricultureIncomeOrOtherIncomeForRate": farm,
+            "AggregateIncome": max(0, r["total_income"] - at_flat_rates) + farm if r["tax_at_slab_rates"] else 0, "LossesOfCurrentYearCarriedFwd": off.carried, "DeemedIncomeUs115JC": 0}
 
 
 def _tax(r: dict) -> dict:

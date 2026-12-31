@@ -9,6 +9,7 @@ from prosperr.common import year_in_words
 
 from ..db import FormCheck, Run, TaxCase
 from ..engine import cite, compute, in_words_of_the_act, in_year, version
+from ..intake import business
 from ..intake import questions as q
 from ..intake.build import build, can_be_none, field_of
 from ..intake.corrections import sources
@@ -61,19 +62,16 @@ def _work(case: TaxCase) -> dict:
     if open_questions:
         return state
     choice = choose(answers)
-    result, inputs = None, None
-    if choice.can_compute:
+    inputs, result, errors = _compute(choice.form, found.inputs, answers, case)
+    if result and not result["eligible"] and (why := _needs_longer_form(choice.form, result)):
+        choice = choose(answers, why)
         inputs, result, errors = _compute(choice.form, found.inputs, answers, case)
-        if choice.form == "ITR-1" and result and not result["eligible"]:
-            why = _needs_itr2(result)
-            if why:
-                choice = choose(answers, why)
-                inputs, result, errors = _compute(choice.form, found.inputs, answers, case)
-        state["errors"] = errors
+    state["errors"] = errors
     state["form"] = choice._asdict()
     state["inputs"] = inputs
     state["origins"] = sources(found.origins, found.inputs, inputs)
     if result:
+        result = business.with_question(result, business.missing(choice.form, answers, inputs, result))
         result = {**result, "final": result["final"] and not state["sales_missing"], "questions": [_with_fields(choice.form, x) for x in result["questions"]], "doubts": [_with_fields(choice.form, x) for x in result["doubts"]]}
         state["result"] = result
         state["lines"] = {g: lines(result[f"{g}_regime"]) for g in ("new", "old") if f"{g}_regime" in result}
@@ -96,9 +94,12 @@ def _friendly(error: dict) -> str:
     return f"{place}: {text}" if place else text
 
 
-def _needs_itr2(result: dict) -> list[str]:
+def _needs_longer_form(form: str, result: dict) -> list[str]:
+    longer = {"ITR-1": ": use ITR-2", "ITR-4": ": use ITR-3"}.get(form)
+    if not longer:
+        return []
     issues = [*result["issues"], *(i for g in ("new_regime", "old_regime") for i in (result.get(g) or {}).get("issues", []))]
-    return list(dict.fromkeys(i.split(": use ITR-2")[0] for i in issues if "use ITR-2" in i))
+    return list(dict.fromkeys(i.split(longer)[0] for i in issues if longer in i))
 
 
 def _question(x: q.Question, found: Merged, answers: dict) -> dict:
@@ -115,7 +116,7 @@ def _with_fields(form: str, ask: dict) -> dict:
         field = field_of(form, path) or {}
         kind = {"integer": "amount", "number": "number", "boolean": "yesno", "array": "list"}.get(field.get("type"), "text")
         kind = "choice" if field.get("enum") else "date" if field.get("format") == "date" else "group" if field.get("properties") else kind
-        fields.append({"path": path, "kind": kind, "choices": field.get("enum"), "help": cite(field.get("description", "")), "can_be_none": can_be_none(form, path)})
+        fields.append({"path": path, "kind": kind, "choices": field.get("enum"), "help": cite(field.get("description", "")), "can_be_none": ask["id"] != "business_income" and can_be_none(form, path)})
     return {**ask, "inputs": fields}
 
 

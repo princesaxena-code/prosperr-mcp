@@ -5,23 +5,30 @@ import random
 
 import pytest
 
+from app.engine import compute
 from app.filing.checks import wrong_sums
 from app.filing.make import make
 from app.filing.sums import at
 from prosperr.itr2.models import Itr2Taxpayer
 from tests.invented import itr1_taxpayer
+from tests.invented_business import itr4_taxpayer
 from tests.invented_gains import with_everything, with_gains, with_minimum_tax
 
 from .filing import answered, supported
 
 PEOPLE = 25
-KINDS = {"ITR-1": ("ITR-1", itr1_taxpayer, dict), "salary in ITR-2": ("ITR-2", itr1_taxpayer, lambda x: {k: v for k, v in x.items() if k in Itr2Taxpayer.model_fields}), "gains": ("ITR-2", with_gains, supported), "everything": ("ITR-2", with_everything, supported)}
-EXPECTED = ("The old regime cannot be chosen", "A house property loss above")  # the only reasons to refuse these people
+KINDS = {"ITR-1": ("ITR-1", itr1_taxpayer, dict), "salary in ITR-2": ("ITR-2", itr1_taxpayer, lambda x: {k: v for k, v in x.items() if k in Itr2Taxpayer.model_fields}), "gains": ("ITR-2", with_gains, supported), "everything": ("ITR-2", with_everything, supported),
+         "presumptive": ("ITR-4", itr4_taxpayer, dict)}
+EXPECTED = ("The old regime cannot be chosen", "A house property loss above", "House property loss of", "A profit u/s 44ADA above")  # the only reasons to refuse these people
 
 
 def person(kind: str, rng: random.Random) -> tuple[str, dict]:
+    """Someone who may use the form: above Rs 50 lakh, ITR-4 has no result to file."""
     form, invent, cut = KINDS[kind]
-    return form, cut(invent(rng).model_dump(mode="json", exclude_unset=True))
+    while True:
+        inputs = cut(invent(rng).model_dump(mode="json", exclude_unset=True))
+        if form != "ITR-4" or not any("Rs 50 lakh" in x for regime in ("new", "old") for x in compute(form, inputs)[f"{regime}_regime"].get("issues", [])):
+            return form, inputs
 
 
 @pytest.mark.parametrize("regime", ["new", "old"])

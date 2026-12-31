@@ -121,7 +121,7 @@ Tests: `tests/test_business_assets.py`; no. 47 in `tests/test_worked_out_facts.p
 | 50 | Relief for arrears, gratuity, compensation and commuted pension. The tax of the earlier years is entered | s.89, Rule 21A; s.157, Rule 73 of 2026 |
 | 51 | Rent below what the house could fetch, and a house that stood empty | s.23(1) |
 | 52 | Interest from before the house was ready: a fifth in each of five years | s.24(b) |
-| 53 | Buy-back from a promoter from April 2026: extra tax of 10% or 17.5% (ITR-2 and ITR-3) | s.69(2) of 2025 |
+| 53 | Buy-back from a promoter from April 2026: extra tax of 10% or 17.5% (ITR-2 and ITR-3). A tax treaty's rate is compared with both taxes together, and a Goa couple's gain is halved first | s.69(2), 159(4), 10 of 2025 |
 
 Tests: `tests/test_worked_out_facts.py`, by hand. Nos. 48 to 53 have not been through the department's app, the second calculators or the rule checker yet.
 The formulas of the Payment of Gratuity Act, 1972 (15 days of 26) and of s.25F of the Industrial Disputes Act are from general knowledge: neither Act is in `reference/`.
@@ -158,5 +158,5 @@ The engine cannot see income that was left out, and does not ask about these. Th
 - Whether an expense is personal, capital or above market value; the arm's length price; and the profit of each unit as if it stood alone.
 - Figures taken as final, not worked out, in all four forms: the value of perquisites such as a car, a house or a cheap loan (the employer works
   it out for Form 16), leave travel and other exempt allowances, and the taxable interest of a provident fund.
-- Not produced: the balance sheet, profit and loss schedules and GST schedule of the form, the audit reports, and the return file.
-- The upload app does not read or show ITR-3 and ITR-4 yet.
+- Not produced: the GST schedule of ITR-3 and the audit reports.
+- The app shows ITR-3 and ITR-4 and makes their computation sheet, and for 2025-26 their return file. It asks the user for the business figures: it does not read them from documents. The README lists what the return file refuses.

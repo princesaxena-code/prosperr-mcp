@@ -75,8 +75,6 @@ def test_a_buy_back_is_a_capital_gain():
     assert r["net_tax"] - two(2475000)["new_regime"]["net_tax"] == 35750
     more = two(2475000, sales=[sale | dict(promoter=True)])["new_regime"]  # s.69(2): 17.5% of 4,00,000, and cess
     assert more["net_tax"] - r["net_tax"] == 72800
-    refused = two(2475000, sales=[sale | dict(promoter=True, treaty=dict(rate_percent=10, has_residency_certificate=True))], residence="non_resident")
-    assert not refused["eligible"] and any("promoter" in i for i in refused["issues"])
     before = compute_itr2(tp2(2475000, sales=[sale | dict(sold_on="2025-09-01")]))["new_regime"]
     assert before["other_sources"]["income_from_other_sources"] == 1000000  # dividend, with the cost as a capital loss
 

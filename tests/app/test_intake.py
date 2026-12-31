@@ -17,16 +17,15 @@ SIMPLE = dict(date_of_birth="1990-06-15", filing_date="2026-07-20", residence="r
     ({"crypto": True}, "ITR-2"), ({"foreign": True}, "ITR-2"), ({"director": True}, "ITR-2"), ({"unlisted": True}, "ITR-2"), ({"many_houses": True}, "ITR-2"),
     ({"losses": True}, "ITR-2"), ({"farm": 5000}, "ITR-1"), ({"farm": 5001}, "ITR-2"), ({"special": True}, "ITR-2"), ({"rare": True}, "ITR-2"),
     ({"residence": "non_resident"}, "ITR-2"), ({"residence": "not_ordinarily_resident"}, "ITR-2"),
-    ({"fno": True}, "ITR-3"), ({"business": True, "presumptive": False}, "ITR-3"), ({"business": True, "presumptive": True}, "ITR-4"),
+    ({"fno": True}, "ITR-3"), ({"business": True, "presumptive": False}, "ITR-3"), ({"business": True, "presumptive": True}, "ITR-4"), ({"business": True, "presumptive": True, "other_business": True}, "ITR-3"),
     ({"business": True, "presumptive": True, "director": True}, "ITR-3"), ({"business": True, "presumptive": True, "fno": True}, "ITR-3")])
 def test_form_by_rule_12(change, form):
     choice = choose({**SIMPLE, **change})
     assert choice.form == form and choice.reasons
-    assert choice.can_compute == (form in ("ITR-1", "ITR-2"))
 
 
 def test_only_questions_that_apply_are_asked():
-    assert unanswered(SIMPLE) == [] and len(unanswered({})) == len(QUESTIONS) - 3
+    assert unanswered(SIMPLE) == [] and len(unanswered({})) == len(QUESTIONS) - 4
     assert "presumptive" in [q.id for q in asked({"business": True})] and "gain_112a" in [q.id for q in asked({"sold": "only_112a"})]
 
 

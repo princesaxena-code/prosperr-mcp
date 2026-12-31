@@ -4,6 +4,7 @@ from typing import NamedTuple
 
 from ..common import RULES
 from .periods import NONE, Periods, add, in_period
+from .promoter import percent_for
 from .rates import has_rate, percent
 from .sale_models import CryptoSale, Sale, WithdrawnExemption
 from .sales import gain_on
@@ -35,13 +36,14 @@ def capital_gains(sales: list[Sale], withdrawn: list[WithdrawnExemption], crypto
         bonds_left -= g.bonds
         ignore += g.tax_to_ignore
         pool, act_rate = g.pool, percent(g.pool) if has_rate(g.pool) else Fraction(30)
-        rate = treaty_rate(s.treaty, act_rate, resident, warnings)
+        extra = percent_for(g.pool) if s.promoter and s.bought_back else Fraction(0)
+        rate = treaty_rate(s.treaty, act_rate + extra, resident, warnings)
         if rate is not None and g.amount > 0:
             pool = f"{g.pool}_treaty_{float(rate):g}"
             treaty_rates[pool] = rate
         put(pool, g.periods)
         lines.append(g.lines)
-        if s.promoter and s.bought_back and RULES["promoter_buyback_extra_percent"] and g.amount > 0:
+        if extra and rate is None and g.amount > 0:  # a treaty's rate is for all the income-tax on the gain, the extra tax included
             promoter[pool] = add(promoter.get(pool, NONE), g.periods)
         if s.bought_back and RULES["buyback"] == "dividend":  # s.2(22)(f)
             buyback = add(buyback, in_period(s.sale_price, s.sold_on))

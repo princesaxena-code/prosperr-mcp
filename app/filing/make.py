@@ -9,14 +9,14 @@ from prosperr.common import RULES
 from prosperr.years import in_year
 
 from ..engine import MODELS, compute
-from . import itr1, itr2
+from . import itr1, itr2, itr3, itr4
 from .checks import wrong_sums
 from .dates import with_dates
 from .form import format_of
 from .needs import Needs, tidy
 from .portal import Portal
 
-BUILDERS = {"ITR-1": itr1.build, "ITR-2": itr2.build}
+BUILDERS = {"ITR-1": itr1.build, "ITR-2": itr2.build, "ITR-3": itr3.build, "ITR-4": itr4.build}
 
 
 class Made(NamedTuple):
@@ -40,8 +40,8 @@ def make(form: str, inputs: dict, regime: str, prefilled: dict | None, typed: di
     inputs = with_dates(n, json.loads(json.dumps(inputs, default=str)))
     with in_year(year), as_on_portal():
         inputs = _portal_rounding(inputs, portal)
-        due = RULES["due_date"]
         result = compute(form, inputs).get(f"{regime}_regime")
+        due = (result or {}).get("due_date", RULES["due_date"])
         if not result or "refund" not in result:
             return Made({}, False, [], [], ["This regime has no result. See the Tax screen"], [], [], [])
         try:
@@ -50,13 +50,15 @@ def make(form: str, inputs: dict, regime: str, prefilled: dict | None, typed: di
             return Made({}, False, [], [], ["The figures of the case do not pass the engine's checks"], [], [], [])
     if regime == "old" and str(inputs["filing_date"]) > due:
         n.cannot.append("The old regime cannot be chosen in a return filed after the due date (portal rule 21)")
+    elif not result["usable"]:
+        n.cannot += result["issues"]
     n.cannot += _worked_out_by_the_engine(MODELS[form](**inputs))
     if not final:
         n.case.insert(0, "The result is still a draft. Answer the questions on the Checklist first")
     file = tidy({"ITR": {rules.root: built}})
     clear = not (n.case or n.cannot or [m for m in n.missing if not m["optional"]])
     faults = rules.faults(file) + wrong_sums(form, file["ITR"][rules.root], result) if clear else []
-    return Made(file, clear and not faults, n.missing, n.given, list(dict.fromkeys(n.case)), list(dict.fromkeys(n.cannot)), _notes(form, inputs, year, regime, result), faults)
+    return Made(file, clear and not faults, n.missing, n.given, list(dict.fromkeys(n.case)), list(dict.fromkeys(n.cannot)), [*dict.fromkeys(n.notes), *_notes(form, inputs, year, regime, result)], faults)
 
 
 def _worked_out_by_the_engine(t) -> list[str]:

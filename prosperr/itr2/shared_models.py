@@ -45,3 +45,6 @@ class SpouseIncome(IncomeByHead):
     """The spouse's whole income other than salary, for couples under the Portuguese Civil Code (s.5A). Give the taxpayer's own
     income in full as well: the engine puts half of the total in this return."""
     race_horses: int = 0
+    promoter_short_term_111A: Rupees = Field(0, description="From April 2026: the part of short_term_111A that the spouse gained as a promoter on a buy-back.")
+    promoter_long_term_112: Rupees = Field(0, description="From April 2026: the part of long_term_112 that the spouse gained as a promoter on a buy-back.")
+    promoter_long_term_112A: Rupees = Field(0, description="From April 2026: the part of long_term_112A that the spouse gained as a promoter on a buy-back.")

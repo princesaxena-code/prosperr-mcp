@@ -224,6 +224,28 @@ def test_promoter_extra_tax_counts_for_instalments_only_once_the_gain_arises():
     assert interest("2027-03-20") < interest("2026-12-20") < interest("2026-05-20")
 
 
+@pytest.mark.parametrize("rate, tax", [(10, 104000), (12.5, 130000), (20, 208000), (30, 312000), (40, 312000)])
+def test_promoter_with_a_treaty(rate, tax):
+    """Gain of 10,00,000 of a non-resident without other income. The Act takes 12.5% and 17.5%, with cess 3,12,000. A treaty's rate of less than 30% covers all of it, with cess but no surcharge."""
+    treaty = dict(rate_percent=rate, has_residency_certificate=True)
+    r = new2(tp2(salaries=[], residence="non_resident", sales=[bought_back(treaty=treaty)], **NEXT))
+    assert r["net_tax"] == tax and any("s.159(4)" in w for w in r["warnings"])
+
+
+def test_promoter_treaty_needs_the_certificate():
+    treaty = dict(rate_percent=10, has_residency_certificate=False)
+    assert new2(tp2(salaries=[], residence="non_resident", sales=[bought_back(treaty=treaty)], **NEXT))["net_tax"] == 312000
+
+
+def test_promoter_under_the_portuguese_civil_code():
+    """Slab tax on 16,00,000 is 1,20,000. Half of the gain, 5,00,000, at 12.5% and 17.5%, whoever of the two was the promoter."""
+    assert promoter(bought_back(), spouse_income_5a={})["net_tax"] == 280800
+    spouse = dict(long_term_112=1000000, promoter_long_term_112=1000000, arisen_on="2026-08-01")
+    assert promoter(spouse_income_5a=spouse)["net_tax"] == 280800
+    assert promoter(spouse_income_5a=spouse | dict(promoter_long_term_112=0))["net_tax"] == 189800
+    assert any("other half" in w for w in promoter(spouse_income_5a=spouse)["warnings"])
+
+
 def test_promoters_were_not_taxed_more_before_april_2026():
     sale = bought_back(on="2025-08-01")
     assert new2(tp2(1675000, sales=[sale]))["net_tax"] == new2(tp2(1675000, sales=[sale | dict(promoter=False)]))["net_tax"]

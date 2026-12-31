@@ -2,17 +2,19 @@
 import subprocess
 
 from prosperr.common import RULES
-from prosperr.engine import compute_itr1, compute_itr2
+from prosperr.engine import compute_itr1, compute_itr2, compute_itr3, compute_itr4
 from prosperr.itr2.models import Itr2Taxpayer
+from prosperr.itr3.models import Itr3Taxpayer
+from prosperr.itr4_models import Itr4Taxpayer
 from prosperr.models import Taxpayer
 from prosperr.sections import cite, in_words_of_the_act
 from prosperr.years import FILES, FIRST, current_year, in_year
 
 from .config import ROOT
 
-MODELS = {"ITR-1": Taxpayer, "ITR-2": Itr2Taxpayer}
+MODELS = {"ITR-1": Taxpayer, "ITR-2": Itr2Taxpayer, "ITR-3": Itr3Taxpayer, "ITR-4": Itr4Taxpayer}
 YEARS = tuple(FILES)
-_COMPUTE = {"ITR-1": compute_itr1, "ITR-2": compute_itr2}
+_COMPUTE = {"ITR-1": compute_itr1, "ITR-2": compute_itr2, "ITR-3": compute_itr3, "ITR-4": compute_itr4}
 
 
 def compute(form: str, inputs: dict) -> dict:

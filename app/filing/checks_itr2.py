@@ -1,4 +1,4 @@
-"""The portal's sums for ITR-2. The numbers are those of the rules in reference/cbdt/validation_rules/itr2.txt."""
+"""The portal's sums for ITR-2, and for the parts ITR-3 shares with it (checks_itr3.py). The numbers are those of the rules in reference/cbdt/validation_rules/itr2.txt."""
 from .checks_shared import claimed, homes_add_up, schedules_add_up, settled
 from .sums import added, at, listed, quarters
 
@@ -135,9 +135,9 @@ def _losses(f: dict) -> list:
            ("Race horses in CYLA", at(c, "OthSrcRaceHorse.IncCYLA.IncOfCurYrUnderThatHead"), max(0, at(f, "ScheduleOS.IncFromOwnHorse.BalanceOwnRaceHorse"))),
            ("House loss set off in the new regime", new and c["TotalLossSetOff"]["TotHPlossCurYrSetoff"] or 0, 0), ("House loss set off above Rs 2 lakh", max(0, c["TotalLossSetOff"]["TotHPlossCurYrSetoff"] - 200000), 0)]  # 249, 264
     for name, x, y in rows:
-        out.append((f"CYLA, {name}", x["IncOfCurYrAfterSetOff"], x["IncOfCurYrUnderThatHead"] - at(x, "HPlossCurYrSetoff") - at(x, "OthSrcLossNoRaceHorseSetoff")))  # 256
+        out.append((f"CYLA, {name}", x["IncOfCurYrAfterSetOff"], x["IncOfCurYrUnderThatHead"] - at(x, "HPlossCurYrSetoff") - at(x, "OthSrcLossNoRaceHorseSetoff") - at(x, "BusLossSetoff")))  # 256
         if y:
-            out += [(f"BFLA, {name}: before", y["IncOfCurYrUndHeadFromCYLA"], x["IncOfCurYrAfterSetOff"]), (f"BFLA, {name}: after", y["IncOfCurYrAfterSetOffBFLosses"], y["IncOfCurYrUndHeadFromCYLA"] - at(y, "BFlossPrevYrUndSameHeadSetoff"))]  # 238 to 246
+            out += [(f"BFLA, {name}: before", y["IncOfCurYrUndHeadFromCYLA"], x["IncOfCurYrAfterSetOff"]), (f"BFLA, {name}: after", y["IncOfCurYrAfterSetOffBFLosses"], y["IncOfCurYrUndHeadFromCYLA"] - at(y, "BFlossPrevYrUndSameHeadSetoff") - at(y, "BFUnabsorbedDeprSetoff"))]  # 238 to 246
     earlier = b["TotalBFLossSetOff"]["TotBFLossSetoff"]
     out += [("Earlier losses set off", earlier, sum(at(y, "BFlossPrevYrUndSameHeadSetoff") for _, _, y in rows if y)), ("Income after losses", b["IncomeOfCurrYrAftCYLABFLA"], sum(y["IncOfCurYrAfterSetOffBFLosses"] for _, _, y in rows if y)),  # 236, 237
             ("Earlier losses set off, in CFL", sum((at(cfl, "AdjTotBFLossInBFLA.LossSummaryDetail") or {}).values()), earlier)]  # 248
@@ -157,15 +157,15 @@ def _flat_rates(f: dict) -> list:
 
 def _income(f: dict) -> list:
     i, g, o = f["PartB-TI"], at(f, "PartB-TI.CapGain"), at(f, "PartB-TI.IncFromOS")
-    e = at(f, "ScheduleCGFor23.CurrYrLosses") or {}
+    e, farm = at(f, "ScheduleCGFor23.CurrYrLosses") or {}, at(f, "ScheduleEI.NetAgriIncOrOthrIncRule7")
     return [("Salaries", i["Salaries"], at(f, "ScheduleS.TotIncUnderHeadSalaries")), ("House property in Part B", i["IncomeFromHP"], max(0, at(f, "ScheduleHP.TotalIncomeChargeableUnHP"))),  # 494, 495
             ("Short-term at 20%", g["ShortTerm"]["ShortTerm20Per"], at(e, "InStcg20Per.CurrYrCapGain")), ("Short-term at slab rates", g["ShortTerm"]["ShortTermAppRate"], at(e, "InStcgAppRate.CurrYrCapGain")), ("Long-term at 12.5%", g["LongTerm"]["LongTerm12_5Per"], at(e, "InLtcg12_5Per.CurrYrCapGain")),  # 497, 565, 566
             ("Capital gains", g["TotalCapGains"], g["ShortTerm"]["TotalShortTerm"] + g["LongTerm"]["TotalLongTerm"] + g["CapGains30Per115BBH"]), ("Crypto in Part B", g["CapGains30Per115BBH"], at(f, "ScheduleCGFor23.IncmFromVDATrnsf")),  # 514
-            ("Other sources in Part B", o["TotIncFromOS"], at(f, "ScheduleOS.IncChargeable")), ("Total of the heads", i["TotalTI"], i["Salaries"] + i["IncomeFromHP"] + g["TotalCapGains"] + o["TotIncFromOS"]),  # 491, 492
-            ("Losses of the year", i["CurrentYearLoss"], sum(f["ScheduleCYLA"]["TotalLossSetOff"].values())), ("Balance after losses", i["BalanceAfterSetoffLosses"], i["TotalTI"] - i["CurrentYearLoss"]), ("Earlier losses", i["BroughtFwdLossesSetoff"], at(f, "ScheduleBFLA.TotalBFLossSetOff.TotBFLossSetoff")),
+            ("Other sources in Part B", o["TotIncFromOS"], at(f, "ScheduleOS.IncChargeable")), ("Total of the heads", i["TotalTI"], i["Salaries"] + i["IncomeFromHP"] + g["TotalCapGains"] + o["TotIncFromOS"] + at(i, "ProfBusGain.TotProfBusGain")),  # 491, 492
+            ("Losses of the year", i["CurrentYearLoss"], sum(f["ScheduleCYLA"]["TotalLossSetOff"].values())), ("Balance after losses", i["BalanceAfterSetoffLosses"], i["TotalTI"] - i["CurrentYearLoss"]), ("Earlier losses", i["BroughtFwdLossesSetoff"], at(f, "ScheduleBFLA.TotalBFLossSetOff.TotBFLossSetoff") + at(f, "ScheduleBFLA.TotalBFLossSetOff.TotUnabsorbedDeprSetoff")),
             ("Gross total income", i["GrossTotalIncome"], i["BalanceAfterSetoffLosses"] - i["BroughtFwdLossesSetoff"]), ("Deductions in Part B", i["DeductionsUnderScheduleVIA"], at(f, "ScheduleVIA.DeductUndChapVIA.TotalChapVIADeductions")),  # 505, 509
             ("Total income", i["TotalIncome"], (i["GrossTotalIncome"] - i["DeductionsUnderScheduleVIA"] + 5) // 10 * 10), ("Income at special rates", i["IncChargeableTaxSplRates"], at(f, "ScheduleSI.TotSplRateInc")),  # 506, 374
-            ("Farm income", i["NetAgricultureIncomeOrOtherIncomeForRate"], at(f, "ScheduleEI.NetAgriIncOrOthrIncRule7")), ("Aggregate income", i["AggregateIncome"], max(0, i["TotalIncome"] - i["IncChargeableTaxSplRates"]) + i["NetAgricultureIncomeOrOtherIncomeForRate"]),  # 508, 512
+            ("Farm income", i["NetAgricultureIncomeOrOtherIncomeForRate"], farm if farm > 5000 else 0), ("Aggregate income", i["AggregateIncome"], (max(0, i["TotalIncome"] - i["IncChargeableTaxSplRates"]) + i["NetAgricultureIncomeOrOtherIncomeForRate"]) if at(f, "PartB_TTI.ComputationOfTaxLiability.TaxPayableOnTI.TaxAtNormalRatesOnAggrInc") else 0),  # 508, 512
             ("Losses for later years", i["LossesOfCurrentYearCarriedFwd"], sum((at(f, "ScheduleCFL.CurrentAYloss.LossSummaryDetail") or {}).values()))]  # 486
 
 

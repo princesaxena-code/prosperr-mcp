@@ -13,6 +13,7 @@ from .lines import LABELS, lines
 
 RULE = {
     "gross_salary": "s.17(1), 17(2) and 17(3)", "income_from_salary": "s.10, s.16", "income_from_house_property": "s.22 to 25A", "income_from_other_sources": "s.56, 57",
+    "income_from_business": "s.28, 30 to 38, 43B, 44AD, 44ADA, 44AE", "relief_share_of_association": "s.86",
     "short_term_gains": "s.45, 48, 111A", "long_term_gains": "s.45, 48, 112, 112A", "crypto_gains": "s.115BBH", "losses_set_off": "s.70, 71, 74",
     "gross_total_income": "s.14, 80B(5)", "total_deductions": "Chapter VI-A (80C to 80U)", "total_income": "s.2(45), rounded to ₹10 by s.288A",
     "rebate_87A": "s.87A",
@@ -21,9 +22,11 @@ RULE = {
     "self_assessment_tax": "s.140A", "tax_payable": "s.140A, rounded to ₹10 by s.288B", "refund": "s.237, rounded to ₹10 by s.288B",
 }
 FROM_THE_RULES = {"tax_at_special_rates": "special_rates", "surcharge": "surcharge", "cess": "cess_percent", "net_tax": "cess_percent"}  # already in the words of the year's Act
-WITH_PAISE = {"tax_at_slab_rates", "tax_at_special_rates", "surcharge", "cess", "foreign_tax_relief", "net_tax"}
+WITH_PAISE = {"tax_at_slab_rates", "tax_at_special_rates", "surcharge", "cess", "foreign_tax_relief", "relief_share_of_association", "net_tax"}
+ROUNDED_APART = {"income_from_business", "total_deductions"}  # their parts can end in half a rupee
 POOLS = {"short_term_slab": "Short-term, at slab rates", "short_term_111A": "Short-term on listed shares", "long_term_112": "Long-term, 12.5%",
          "long_term_112A": "Long-term on listed shares", "crypto": "Crypto", "lottery": "Winnings", "other_heads": "Other income"}
+PRESUMED = {"44AD": "Business, 6% or 8% of turnover, s.44AD", "44ADA": "Profession, half of the receipts, s.44ADA", "44AE": "Goods vehicles, s.44AE", "non_resident": "Non-resident's business, a share of receipts"}
 
 
 def money(n: int) -> str:
@@ -38,12 +41,16 @@ def _name(pool: str) -> str:
     return POOLS.get(pool, pool.replace("_", " ").capitalize())
 
 
+def loss_name(kind: str) -> str:
+    return "This year's depreciation" if kind == "this_years_depreciation" else kind.replace("_", " ").capitalize()
+
+
 class _Explain:
     def __init__(self, form: str, inputs: dict, r: dict):
         self.t, self.r, self.regime = MODELS[form](**inputs), r, r["regime"]
-        self.itr2 = form == "ITR-2"
+        self.itr2 = form in ("ITR-2", "ITR-3")  # the long forms, with capital gains, losses and special rates
         self.all = lines(r)
-        resident = not self.itr2 or self.t.is_resident and self.t.status != "huf"
+        resident = getattr(self.t, "status", "individual") == "individual" and (not self.itr2 or self.t.is_resident)
         self.slabs = slabs_for(self.regime, age_during_year(self.t.date_of_birth) if resident else 0)
 
     def line(self, name: str) -> dict:
@@ -53,7 +60,7 @@ class _Explain:
         total = sum(s["amount"] for s in steps)
         half = self.itr2 and self.t.spouse_income_5a is not None  # shared income can have half a rupee in every line
         # The first are rounded to Rs 10 by law. Tax keeps its paise until then (s.288B), but each line is shown in whole rupees.
-        close = 5 if name in ("total_income", "tax_payable", "refund") else 3 if name in WITH_PAISE or half else 0
+        close = 5 if name in ("total_income", "tax_payable", "refund") else 3 if name in WITH_PAISE | ROUNDED_APART or half else 0
         if name in FROM_THE_RULES:
             rule = RULES["sources"][FROM_THE_RULES[name]].split(";" if name == "tax_at_special_rates" else "\n")[0]
         elif name == "tax_at_slab_rates":
@@ -97,6 +104,21 @@ class _Explain:
             steps.append(("Loss that cannot be used this year", gap))
         return steps, text
 
+    def _income_from_business(self):
+        b = self.r["business"]
+        if not self.itr2:
+            steps = [(PRESUMED[k], b[f"income_{k}"]) for k in ("44AD", "44ADA", "44AE")]
+            text = "; ".join(f"{what} {money(b[k])}" for k, what in (("turnover_44AD", "Turnover"), ("receipts_44ADA", "Receipts of the profession")) if b[k])
+            return steps, text + ". More counts if more was declared" if text else "A fixed sum for each vehicle and month"
+        steps = [(f"{x['name']}: profit" if x["profit"] >= 0 else f"{x['name']}: loss", x["profit"]) for x in b["businesses"]] + [(PRESUMED[k], v) for k, v in b["presumptive"].items()]
+        steps += [("Interest and pay from firms", b["interest_and_pay_from_firms"]), ("Share of associations", b["share_of_associations"]), ("Received from a closed business", b["closed_businesses"]),
+                  ("Head office expenses above the limit", b["head_office_expenses_not_allowed"])]
+        rest = self.all["income_from_business"] - sum(a for _, a in steps)
+        if abs(rest) > 1:
+            shared = self.t.spouse_income_5a is not None
+            steps.append(("The spouse's business income, and half of all of it left to the spouse" if shared else "Business income of others, taxed here", rest))
+        return steps, "Before losses of other years. A loss is set off below" if any(a < 0 for _, a in steps) else ""
+
     def _income_from_other_sources(self):
         o, x = self.t.other_sources, self.r["other_sources"]
         here = not self.itr2 or self.t.is_resident
@@ -124,25 +146,26 @@ class _Explain:
         return [("Crypto gains, with no set-off of losses", self.all["crypto_gains"])], ""
 
     def _losses_set_off(self):
-        return [(k.replace("_", " ").capitalize(), v) for k, v in self.r["losses_set_off"].items()], "Used in the order that gives the lowest tax"
+        return [(loss_name(k), v) for k, v in self.r["losses_set_off"].items()], "Used in the order that gives the lowest tax"
 
     def _gross_total_income(self):
         a = self.all
         if not self.itr2:
-            return [("Salary", a["income_from_salary"]), ("House property", a["income_from_house_property"]), ("Other sources", a["income_from_other_sources"]),
+            return [("Salary", a["income_from_salary"]), ("House property", a["income_from_house_property"]), ("Business or profession", a.get("income_from_business", 0)), ("Other sources", a["income_from_other_sources"]),
                     ("Tax-free gain on listed shares", a["long_term_gains"])], ""
         left = self.r["capital_gains"]["after_losses"]
         special = {k: v["income"] for k, v in self.r["tax_at_special_rates"].items()}
         gains = sum(v for k, v in left.items() if k == "short_term_slab")
         slab = a["gross_total_income"] - sum(special.values()) - gains
-        return [("Salary, house and other income at slab rates, after losses", slab), ("Short-term gains at slab rates", gains),
+        kinds = "Salary, house, business and other income" if "business" in self.r else "Salary, house and other income"
+        return [(f"{kinds} at slab rates, after losses", slab), ("Short-term gains at slab rates", gains),
                 *((_name(k), v) for k, v in special.items())], ""
 
     def _total_deductions(self):
         d = self.r["deductions_chapter_via"]
         text = "The new regime allows only the employer's NPS contribution and a few others" if self.regime == "new" else "After the limit in each section"
         steps = [(k, v) for k, v in d.items() if k != "total_allowed"]
-        if (over := sum(v for _, v in steps) - d["total_allowed"]) > 0:
+        if (over := sum(v for _, v in steps) - d["total_allowed"]) > 1:
             steps.append(("Deductions cannot be more than the income they are set against", -over))
         return steps, text
 
@@ -166,6 +189,8 @@ class _Explain:
             lower = upper or lower
 
     def _tax_at_slab_rates(self):
+        if self.r.get("taxed_as_a_firm"):
+            return [(f"{RULES['firm']['percent']}% on {money(self.at_slab)}", self.all["tax_at_slab_rates"])], "A firm pays one rate on all its income"
         farm, income = (self.t.agricultural_income if self.itr2 else 0), self.at_slab
         free = self.slabs[0][0]
         if farm > RULES["agricultural_income_limit"] and income > free:
@@ -204,10 +229,14 @@ class _Explain:
     def _foreign_tax_relief(self):
         return [("With a treaty, s.90", self.r["relief_90"]), ("Without a treaty, s.91", self.r["relief_91"])], ""
 
+    def _relief_share_of_association(self):
+        return [("At the average rate of tax", self.all["relief_share_of_association"])], "The association has paid tax on this share already"
+
     def _net_tax(self):
         a, r = self.all, self.r
         steps = [("Tax at slab rates", a["tax_at_slab_rates"]), ("Tax at special rates", a.get("tax_at_special_rates", 0)), ("Rebate u/s 87A", -a["rebate_87A"]),
-                 ("Surcharge", a.get("surcharge", 0)), ("Cess", a["cess"]), ("Relief u/s 89", -a["relief_89"]), ("Relief for foreign tax", -a.get("foreign_tax_relief", 0))]
+                 ("Surcharge", a.get("surcharge", 0)), ("Cess", a["cess"]), ("Relief u/s 89", -a["relief_89"]), ("Relief for foreign tax", -a.get("foreign_tax_relief", 0)),
+                 ("Relief for a share of an association", -a.get("relief_share_of_association", 0))]
         if self.itr2:
             steps += [("Raised to minimum tax, s.115JC", max(0, r["minimum_tax"]["tax"] - r["tax_with_cess"])),
                       ("Minimum tax credit used", -r["minimum_tax_credit_used"]), ("Tax on start-up shares put off", -r["startup_share_tax_put_off"]),
@@ -223,6 +252,11 @@ class _Explain:
         return max(0, self.all["net_tax"] - self.all["tds_tcs"])
 
     @property
+    def due(self) -> str:
+        """With business income the last date is later, and later still with an audit."""
+        return str(self.r.get("due_date", RULES["due_date"]))
+
+    @property
     def after(self) -> int:
         """The calendar year in which the year ends."""
         return to_date(RULES["fy_end"]).year
@@ -230,9 +264,9 @@ class _Explain:
     def _interest_234A(self):
         if not self.all["interest_234A"]:
             return [("Filed by the due date, or no tax left to pay", 0)], ""
-        months = month_number(self.t.filing_date) - month_number(to_date(RULES["due_date"]))
+        months = month_number(self.t.filing_date) - month_number(to_date(self.due))
         steps = [(f"1% of {money(self._short // 100 * 100)} × {months} months", one_percent(self._short) * months)]
-        return self._if_right(steps, "interest_234A", f"1% for each month after {in_words(RULES['due_date'])}, on tax unpaid. Tax paid after that date does not reduce it")
+        return self._if_right(steps, "interest_234A", f"1% for each month after {in_words(self.due)}, on tax unpaid. Tax paid after that date does not reduce it")
 
     @property
     def _short(self) -> int:
@@ -262,7 +296,7 @@ class _Explain:
         return (steps, text) if sum(a for _, a in steps) == self.all[name] else ([], text)
 
     def _fee_234F(self):
-        return [(f"Fee for filing after {in_words(RULES['due_date'])}" if self.all["fee_234F"] else "Filed in time, or not required to file", self.all["fee_234F"])], \
+        return [(f"Fee for filing after {in_words(self.due)}" if self.all["fee_234F"] else "Filed in time, or not required to file", self.all["fee_234F"])], \
             "₹1,000 if total income is up to ₹5 lakh, otherwise ₹5,000" if self.all["fee_234F"] else ""
 
     def _total_liability(self):

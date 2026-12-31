@@ -63,6 +63,7 @@ class _Totals:
         self.gains: dict[str, Periods] = {}
         self.crypto = NONE
         self.flat: list[tuple[str, int, Periods, Fraction | None]] = []
+        self.promoter: dict[str, Periods] = {}
 
     def add(self, x: IncomeByHead) -> None:
         self.house += x.house_property
@@ -80,7 +81,7 @@ class _Totals:
             return tuple(half_of(p) for p in periods)
         self.house, self.sources, self.dividend = half_of(self.house), half_of(self.sources), half_of(self.dividend)
         self.dividend_periods, self.crypto = half(self.dividend_periods), half(self.crypto)
-        self.gains = {pool: half(p) for pool, p in self.gains.items()}
+        self.gains, self.promoter = ({pool: half(p) for pool, p in x.items()} for x in (self.gains, self.promoter))
         self.flat = [(name, half_of(amount), half(p), rate) for name, amount, p, rate in self.flat]
 
 
@@ -132,7 +133,7 @@ def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list, filing: Filing 
         accounts_income = 0
     totals.house, totals.sources = house_property_income(t, regime), sources.net + accounts_income
     totals.dividend, totals.dividend_periods = sources.dividend, sources.dividend_periods
-    totals.gains, totals.crypto = dict(gains.periods), gains.crypto
+    totals.gains, totals.crypto, totals.promoter = dict(gains.periods), gains.crypto, dict(gains.promoter)
     totals.flat = _flat_rate(o.flat_rate_income, resident, warnings)
     totals.flat += [(x.kind, x.amount, in_period(x.amount, None), ordinary_rate(x, resident, [])) for x in o.treaty_income
                     if ordinary_rate(x, resident, []) is not None]
@@ -148,6 +149,9 @@ def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list, filing: Filing 
             totals.gains["short_term_slab"] = add(totals.gains.get("short_term_slab", NONE), in_period(gain, sold_on))
     if t.spouse_income_5a:
         totals.add(t.spouse_income_5a)
+        for pool in GAIN_POOLS[1:]:
+            if amount := getattr(t.spouse_income_5a, f"promoter_{pool}"):
+                totals.promoter[pool] = add(totals.promoter.get(pool, NONE), in_period(amount, t.spouse_income_5a.arisen_on))
         if business:
             business = business.with_spouse(t.spouse_income_5a, half_of)
         totals.flat += _flat_rate(t.spouse_income_5a.flat_rate_income, resident, warnings)
@@ -163,7 +167,8 @@ def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list, filing: Filing 
         if business and isinstance(x, IncomeOfOthers):
             business = business._replace(ordinary=business.ordinary + x.business)
 
-    flat = [("crypto", sum(totals.crypto), totals.crypto, None)] if sum(totals.crypto) else []
+    crypto = in_period(sum(totals.crypto), None) if on_portal() else totals.crypto  # its s.234C formula does not look at when crypto was sold
+    flat = [("crypto", sum(crypto), crypto, None)] if sum(crypto) else []
     lines = [(special(name if rate is None else f"{name}_treaty_{float(rate):g}", amount, regime, rate), periods)
              for name, amount, periods, rate in flat + _merged(totals.flat) if amount]
     if o.provident_fund_withdrawn_early:
@@ -177,7 +182,7 @@ def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list, filing: Filing 
         dividend=max(0, min(totals.dividend, totals.sources)), dividend_periods=totals.dividend_periods, race_horses=race_horses,
         gains={pool: sum(p) for pool, p in totals.gains.items()}, gain_periods=totals.gains,
         treaty_rates=gains.treaty_rates, tax_to_ignore=half_of(gains.tax_to_ignore) if t.spouse_income_5a else gains.tax_to_ignore,
-        gain_lines=gains.lines, flat=lines, filing=filing, business=business, promoter=gains.promoter)
+        gain_lines=gains.lines, flat=lines, filing=filing, business=business, promoter=totals.promoter)
 
 
 def _merged(items: list) -> list:

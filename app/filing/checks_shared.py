@@ -34,7 +34,8 @@ def schedules_add_up(f: dict, usr: dict, got: dict) -> list:
     """Each deduction against the schedule that explains it."""
     out = [("80C payments", added(listed(f, "Schedule80C.Schedule80CDtls"), "Amount"), at(usr, "Section80C")), ("80D", at(f, "Schedule80D.Sec80DSelfFamSrCtznHealth.EligibleAmountOfDedn"), at(got, "Section80D")),
            ("80G", at(f, "Schedule80G.TotalEligibleDonationsUs80G"), at(usr, "Section80G")), ("80DD", at(f, "Schedule80DD.DeductionAmount"), at(usr, "Section80DD")), ("80U", at(f, "Schedule80U.DeductionAmount"), at(usr, "Section80U")),
-           ("80GGA", at(f, "Schedule80GGA.TotalEligibleDonationAmt80GGA"), at(usr, "Section80GGA")), ("80GGC", at(f, "Schedule80GGC.TotalEligibleDonationAmt80GGC"), at(usr, "Section80GGC"))]
+           ("80GGA", at(f, "Schedule80GGA.TotalEligibleDonationAmt80GGA"), at(usr, "Section80GGA")), ("80GGC", at(f, "Schedule80GGC.TotalDonationsUs80GGC"), at(usr, "Section80GGC")),
+           ("80GGC allowed", max(at(got, "Section80GGC") or 0, at(f, "Schedule80GGC.TotalEligibleDonationAmt80GGC") or 0), at(f, "Schedule80GGC.TotalEligibleDonationAmt80GGC"))]
     for name in ("80E", "80EE", "80EEA", "80EEB"):
         out.append((name, added(listed(f, f"Schedule{name}.Schedule{name}Dtls"), f"Interest{name}"), at(usr, f"Section{name}")))
     d = at(f, "Schedule80D.Sec80DSelfFamSrCtznHealth") or {}

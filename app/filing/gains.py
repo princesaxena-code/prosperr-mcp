@@ -164,7 +164,7 @@ def _long_land(n: Needs, s: Sold) -> dict:
     if indexed is not None:  # bought before 23 July 2024: tax with indexation is worked out beside
         rest = box["FullConsideration"] - sale.transfer_expenses - indexed
         now, old = _tax(max(0, line["taxable_gain"]), 125), _tax(line["indexed_gain"], 200)
-        out |= {"AquisitCostIndex": indexed - better_indexed, "TotalDednForEiB": indexed + sale.transfer_expenses, "BalanceForEiB": max(0, rest), "LTCGonImmvblPrprtyBE": rest - _exempt([s]), "TaxSec1121aiiB": now,
+        out |= {"AquisitCostIndex": indexed - better_indexed, "TotalDednForEiB": indexed + sale.transfer_expenses, "BalanceForEiB": max(0, rest), "LTCGonImmvblPrprtyBE": max(0, rest - _exempt([s])), "TaxSec1121aiiB": now,
                 "TaxSec1121a": old, "ExcessAmtSec1121a": line["tax_ignored"]}
     return out
 

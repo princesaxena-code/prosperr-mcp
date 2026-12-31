@@ -85,7 +85,7 @@ def rent_table(n: Needs, t: CommonFacts, salary: dict) -> dict | None:
     if len({s.metro for s in paid}) > 1 or abs(max(0, min(received, rent - tenth, share)) - salary["hra_exemption"]) > 1:
         n.cannot.append("House rent exemption worked out for more than one period or employer: the format has a single table for the year")
         return None
-    more = {"BasicSalary": basic} if n.form.root == "ITR1" else {}  # basic pay and dearness allowance are one figure in the case
+    more = {"BasicSalary": basic} if n.form.root in ("ITR1", "ITR4") else {}  # basic pay and dearness allowance are one figure in the case
     return {"Placeofwork": "1" if metro else "2", "ActlHRARecv": received, "ActlRentPaid": rent, "DtlsSalUsSec171": basic, **more,
             "ActlRentPaid10Per": max(0, rent - tenth), "Sal40Or50Per": share, "EligbleExmpAllwncUs13A": salary["hra_exemption"]}
 

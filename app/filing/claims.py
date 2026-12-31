@@ -12,8 +12,9 @@ DONATIONS = (("donations_80g_100_no_limit", "Don100Percent", "TotDon100Percent",
              ("donations_80g_50_with_limit", "Don50PercentApprReqd", "TotDon50PercentApprReqd", "TotEligibleDon50PercentApprReqd", 50, True))
 
 
-def claims(n: Needs, t: CommonFacts, allowed: dict, old: bool, senior: bool, at: str) -> tuple[dict, dict]:
-    """(the two lists of deductions: as claimed and as allowed, the schedules). `allowed` is the engine's; `at` is where the lists stand in this form."""
+def claims(n: Needs, t: CommonFacts, allowed: dict, old: bool, senior: bool, at: str, room: int) -> tuple[dict, dict]:
+    """(the two lists of deductions: as claimed and as allowed, the schedules). `allowed` is the engine's; `at` is where the lists stand in this form;
+    `room` is the income that a political donation can be set against (rule 667)."""
     d, o, usr = t.deductions, t.other_sources, f"{at}.UsrDeductUndChapVIA"
     claimed = {"80CCD(2)": sum(s.employer_nps_80ccd2 for s in t.salaries), "80CCH": d.section_80cch_government + (d.section_80cch if old else 0)}
     got = {k: v for k, v in allowed.items() if k != "total_allowed"}
@@ -25,7 +26,9 @@ def claims(n: Needs, t: CommonFacts, allowed: dict, old: bool, senior: bool, at:
         claimed |= {"80C": d.section_80c, "80CCD(1)": d.section_80ccd1, "80CCD(1B)": d.section_80ccd1b, "80D": got.get("80D", 0), "80DD": got.get("80DD", 0), "80DDB": d.section_80ddb, "80U": got.get("80U", 0),
                     "80G": got.get("80G", 0), "80GG": got.get("80GG", 0), "80GGA": got.get("80GGA", 0), "80GGC": got.get("80GGC", 0), "80TTB" if senior else "80TTA": o.savings_interest + (o.deposit_interest if senior else 0),
                     **{k: getattr(d, f"section_{k.lower()}") if k in got else 0 for k in LOANS}}
-        facts, schedules = _facts(n, claimed, d, usr), _schedules(n, t, claimed, got, senior)
+        facts, schedules = _facts(n, claimed, d, usr), _schedules(n, t, claimed, got, senior, room)
+        if "Schedule80GGC" in schedules:  # rule 666
+            got["80GGC"] = min(got["80GGC"], schedules["Schedule80GGC"]["TotalEligibleDonationAmt80GGC"])
     names = {k: f"Section{k}" for k in (*claimed, *got)} | {"80CCD(1)": "Section80CCDEmployeeOrSE", "80CCD(1B)": "Section80CCD1B", "80CCD(2)": "Section80CCDEmployer", "80CCH": "AnyOthSec80CCH"}
 
     def listed(place: str, amounts: dict, total: int) -> dict:
@@ -45,7 +48,7 @@ def _facts(n: Needs, claimed: dict, d, usr: str) -> dict:
     return out
 
 
-def _schedules(n: Needs, t: CommonFacts, claimed: dict, got: dict, senior: bool) -> dict:
+def _schedules(n: Needs, t: CommonFacts, claimed: dict, got: dict, senior: bool, room: int) -> dict:
     d, out = t.deductions, {}
     if claimed["80C"]:
         rows = n.rows("claim.80c", "80C payments", claimed["80C"], GROUP)
@@ -64,7 +67,7 @@ def _schedules(n: Needs, t: CommonFacts, claimed: dict, got: dict, senior: bool)
     if claimed["80GGA"]:
         out["Schedule80GGA"] = _research(n, claimed["80GGA"])
     if claimed["80GGC"]:
-        out["Schedule80GGC"] = _parties(n, claimed["80GGC"])
+        out["Schedule80GGC"] = _parties(n, claimed["80GGC"], max(0, room))
     for name, given in (("80DD", d.section_80dd), ("80U", d.section_80u)):
         if claimed[name]:
             out[f"Schedule{name}"] = _disability(n, name, given, got[name])
@@ -144,12 +147,12 @@ def _research(n: Needs, total: int) -> dict:
             "TotalDonationAmtCash80GGA": 0, "TotalDonationAmtOtherMode80GGA": total, "TotalDonationsUs80GGA": total, "TotalEligibleDonationAmt80GGA": total}
 
 
-def _parties(n: Needs, total: int) -> dict:
+def _parties(n: Needs, total: int, room: int) -> dict:
     at, label = "Schedule80GGC.Schedule80GGCDetails", "Political donation (80GGC)"
-    return {"Schedule80GGCDetails": [{"DonationDate": n.ask(f"{key}.date", f"{label}: date", f"{at}.DonationDate", group=GROUP), "PoliticalPartyName": n.ask(f"{key}.name", f"{label}: name of the party", f"{at}.PoliticalPartyName", group=GROUP),
+    rows = [{"DonationDate": n.ask(f"{key}.date", f"{label}: date", f"{at}.DonationDate", group=GROUP), "PoliticalPartyName": n.ask(f"{key}.name", f"{label}: name of the party", f"{at}.PoliticalPartyName", group=GROUP),
                                       "PoliticalPartyPAN": n.ask(f"{key}.pan", f"{label}: PAN of the party", f"{at}.PoliticalPartyPAN", group=GROUP), **_paid(n, key, label, at), "DonationAmtCash": 0, "DonationAmtOtherMode": part,
-                                      "DonationAmt": part, "EligibleDonationAmt": part} for key, part in n.rows("claim.80ggc", label, total, GROUP)],
-            "TotalDonationAmtCash80GGC": 0, "TotalDonationAmtOtherMode80GGC": total, "TotalDonationsUs80GGC": total, "TotalEligibleDonationAmt80GGC": total}
+                                      "DonationAmt": part, "EligibleDonationAmt": min(part or 0, room)} for key, part in n.rows("claim.80ggc", label, total, GROUP)]
+    return {"Schedule80GGCDetails": rows, "TotalDonationAmtCash80GGC": 0, "TotalDonationAmtOtherMode80GGC": total, "TotalDonationsUs80GGC": total, "TotalEligibleDonationAmt80GGC": min(room, sum(x["EligibleDonationAmt"] for x in rows))}
 
 
 def _disability(n: Needs, name: str, given: str, amount: int) -> dict:

@@ -1,12 +1,14 @@
 """The engine's input: documents first, then answers, then what the user typed."""
 import copy
 import re
+from functools import lru_cache
 from typing import Any
 
 from ..engine import MODELS
 
 ITR1_FLAGS = {"has_foreign_assets_or_income": "foreign", "is_company_director": "director", "held_unlisted_shares": "unlisted",
               "has_business_income": "business", "has_brought_forward_loss": "losses", "has_lottery_or_other_special_rate_income": "special"}
+ITR4_FLAGS = {"has_other_business": "other_business", "has_foreign_tax_relief": "foreign", "has_deferred_esop_tax": "rare"}
 
 
 def build(form: str, from_documents: dict, answers: dict, edits: list) -> dict:
@@ -16,9 +18,10 @@ def build(form: str, from_documents: dict, answers: dict, edits: list) -> dict:
             out[name] = answers[name]
     if "farm" in answers:
         out["agricultural_income"] = answers["farm"]
-    if form == "ITR-1":
-        out.pop("sales", None)  # ITR-1 has only the total gain, which the user gives
-        out |= {field: bool(answers[q]) for field, q in ITR1_FLAGS.items() if q in answers}
+    if form in ("ITR-1", "ITR-4"):
+        out.pop("sales", None)  # these forms have only the total gain, which the user gives
+        flags = ITR1_FLAGS if form == "ITR-1" else {k: v for k, v in ITR1_FLAGS.items() if k != "has_business_income"} | ITR4_FLAGS
+        out |= {field: bool(answers[q]) for field, q in flags.items() if q in answers}
         if "residence" in answers:
             out["resident_ordinarily"] = answers["residence"] == "resident"
         if "rare" in answers:
@@ -30,7 +33,7 @@ def build(form: str, from_documents: dict, answers: dict, edits: list) -> dict:
     else:
         if "residence" in answers:
             out["residence"] = answers["residence"]
-        if "business" in answers:
+        if form == "ITR-2" and "business" in answers:
             out["has_business_income"] = bool(answers["business"] or answers.get("fno"))
         names = {"director_in_company": "director", "held_unlisted_shares": "unlisted", "has_foreign_assets": "foreign"}
         out["disclosures"] = {field: bool(answers[q]) for field, q in names.items() if q in answers}
@@ -81,9 +84,14 @@ def covers(edited: str, path: str) -> bool:
     return edited == path or path.startswith((f"{edited}.", f"{edited}["))
 
 
+@lru_cache
+def _schema(form: str) -> dict:
+    return MODELS[form].model_json_schema()
+
+
 def field_of(form: str, path: str) -> dict | None:
     """The JSON schema of one input, from the engine's own model."""
-    schema = MODELS[form].model_json_schema()
+    schema = _schema(form)
     here = schema
     for step in _steps(path):
         here = _plain(schema, here)
@@ -132,4 +140,6 @@ def none_value(form: str, path: str) -> Any:
         return False
     if kind == "array":
         return []
+    if kind == "object" and not field.get("required") and not path.endswith("]"):  # a group where nothing applies, but never a whole row of a list
+        return {}
     raise ValueError(f"{path} needs an answer")

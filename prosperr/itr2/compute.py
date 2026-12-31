@@ -44,8 +44,6 @@ def shared_issues(t: Itr2Taxpayer) -> list[str]:
         (t.status == "huf" and (any(x.kind in INDIVIDUAL_ONLY for x in t.other_sources.flat_rate_income)
                                 or any(s.special_section in ("115ACA", "115AD", "115E") for s in t.sales)),
          "A Hindu undivided family cannot have income that sections 115ACA, 115AD, 115BBA, 115BBF or 115E give to individuals"),
-        (bool(RULES["promoter_buyback_extra_percent"]) and any(s.bought_back and s.promoter and (s.treaty or t.spouse_income_5a) for s in t.sales),
-         "The extra tax of a promoter on a buy-back (s.69(2) of the new Act) is not worked out together with a tax treaty or the Portuguese Civil Code: compute it by hand"),
         (t.spouse_income_5a is not None and t.residence == "non_resident" and bool(t.pass_through),
          "Portuguese Civil Code income together with pass-through income of a non-resident is not supported"),
     ]
@@ -137,6 +135,12 @@ def income_and_tax(t: Itr2Taxpayer, regime: str, filing: Filing | None = None) -
                             "nobody knows yet what the portal will do: check with a tax professional before filing")
     if RULES["fpi_government_securities_exempt"] and (any(x.kind in ("fpi_income", "fpi_interest_194LD") for x in t.other_sources.flat_rate_income) or any(s.special_section == "115AD" for s in t.sales)):
         warnings.append("Foreign portfolio investor: from April 2026 interest and gains on Government securities are exempt (Schedule VI, no. 13D). Leave them out")
+    if RULES["promoter_buyback_extra_percent"] and any(s.promoter and s.bought_back and s.treaty for s in t.sales):
+        warnings.append("Buy-back from a promoter with a tax treaty: the treaty's rate was compared with the Act's rate and the extra tax together (s.69(2) and s.159(4) of the new Act), and the lower "
+                        "one used. Check that the treaty's article covers this gain")
+    if t.spouse_income_5a and heads.promoter:
+        warnings.append("The extra tax of a promoter was worked out on half of the gain, as the gain itself is shared (s.10 of the new Act). The other half belongs in the spouse's return, also with the extra tax. "
+                        "The Act does not say this in so many words: check with a tax professional")
     if any(line.name.startswith(PREFIX) for line in income.special):
         warnings.append("Shares bought back from a promoter bear extra tax (s.69(2) of the new Act). It was worked out on the gain left after losses, without taking off "
                         "the Rs 1.25 lakh or an unused basic exemption, as the Act does not say: check with a tax professional")
@@ -182,7 +186,9 @@ def income_and_tax(t: Itr2Taxpayer, regime: str, filing: Filing | None = None) -
         "schedules_to_fill": schedules_to_fill(t, income.total, heads.due_date),
     }
     if heads.business:
-        result["business"] = {**heads.business.lines, "taxable_profits": heads.business.taxable_profits, "income_after_losses": sum(best.losses.pools.get(pool, 0) for pool in (*BUSINESS_POOLS, "presumptive"))}
+        b = heads.business  # as it counts here: after the spouse's half, and with a business of others that is taxed here
+        losses = b.depreciation_left + sum(max(0, -x) for x in (b.ordinary, b.speculation, b.specified))
+        result["business"] = {**b.lines, "income_or_loss": b.income - losses, "losses_and_unused_depreciation": losses, "taxable_profits": heads.business.taxable_profits, "income_after_losses": sum(best.losses.pools.get(pool, 0) for pool in (*BUSINESS_POOLS, "presumptive"))}
     position = TaxPosition(
         tax=result["net_tax"], tax_by_instalment=tax_by_instalment, age=person.age, total_income=income.total,
         gti=best.gross_total_income + exempt_gains, exemption=exemption,

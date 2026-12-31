@@ -67,4 +67,27 @@ function results({ form, filed, data, want, remembered = {}, fixed = [], only })
   Object.assign(app, JSONService, { globalVariables, jsonService: { ...JSONService, globalVariables, getData } });
   return Object.fromEntries(want.map((path) => [path, get(path) ?? 0]));
 }
-fs.writeSync(1, JSON.stringify(JSON.parse(fs.readFileSync(0)).map(results)));
+
+// Works every calculated field of a finished return file out again from the other fields of the file.
+// in: {form, filed, file}    out: [[field, what the file has, what the formula gives]] where they differ
+function differences({ form, filed, file }) {
+  const { app, formulas } = (forms[form] ??= load(form));
+  const at = (path) => path.split(".").reduce((o, part) => (o == null ? undefined : o[part]), file);
+  const getData = (path) => { const value = at(path); return value === undefined && !LIST.test(path) ? 0 : value; };
+  const globalVariables = new Map([["systemDate", filed]]);
+  Object.assign(app, JSONService, { globalVariables, jsonService: { ...JSONService, globalVariables, getData } });
+  const places = (parts, o, done = []) => { // one path for each row of the lists on the way
+    if (Array.isArray(o)) return o.flatMap((x, i) => places(parts, x, [...done, i]));
+    return parts.length ? places(parts.slice(1), o == null ? undefined : o[parts[0]], [...done, parts[0]]) : [done.join(".")];
+  };
+  const out = [];
+  for (const field of Object.keys(formulas)) for (const path of places(field.split("."), file)) {
+    const have = at(path);
+    if (have !== null && typeof have === "object") continue;
+    let want;
+    try { want = formulas[field]({ name: path, value: have === undefined ? 0 : have }) ?? have; } catch (e) { want = `error: ${e.message}`; }
+    if ((have ?? 0) !== want && !(have === undefined && !want)) out.push([path, have ?? null, want]);
+  }
+  return out;
+}
+fs.writeSync(1, JSON.stringify(JSON.parse(fs.readFileSync(0)).map((x) => (x.file ? differences(x) : results(x)))));

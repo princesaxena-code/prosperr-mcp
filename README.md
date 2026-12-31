@@ -116,11 +116,13 @@ cd ui && npm install && npm run build && cd ..
 - **Scans:** one that lies on its side or upside down is turned before it is read (`app/reading/turned.py`).
 - **Checklist:** one screen says whether everything the tax needs is there: what is needed before the tax is final, what is worth adding, and which papers to compare with (`app/intake/checklist.py`).
 - **Computation sheet:** a PDF with the income, the tax, both regimes and the sales. It says DRAFT while questions are open.
-- **Return file:** a first return, on time or late, for ITR-1 and ITR-2 of 2025-26. The user gives the portal's prefilled file and types what is still missing; nothing is guessed. The file is offered only if it fits the department's
+- **Return file:** a first return, on time or late, for ITR-1 to ITR-4 of 2025-26. The user gives the portal's prefilled file and types what is still missing; nothing is guessed. The file is offered only if it fits the department's
   format (`reference/cbdt/schemas`) and passes a second set of sums written from its validation rules (`app/filing/checks*.py`). It uses the portal's figures, and says where the sheet, which follows the Act, differs.
-  It refuses what it does not cover: foreign assets and income (Schedules FA, FSI, TR), minimum tax, start-up shares, income of others, funds and trusts, Schedule 5A, families, non-residents, revised and updated returns.
+  The tests also work finished ITR-3 files out again with the formulas of the department's own utility (`tests/official_utility/offline.js`).
+  It refuses what it does not cover: foreign assets and income (Schedules FA, FSI, TR), minimum tax, start-up shares, income of others, funds and trusts, Schedule 5A, families, firms, non-residents, revised and updated returns.
+  For ITR-3 also: specified businesses, units and SEZ, a gain on depreciated assets (s.50), depreciation above the profit, transfer pricing, farm produce, and expenses on research or spread over years (`app/filing/itr3.py`).
   It is for checking the return, not for filing: it does not say which software made it, and the portal refuses such a file.
-- **Forms:** the app recognises ITR-1 to ITR-4 and computes ITR-1 and ITR-2.
+- **Forms:** the app computes ITR-1 to ITR-4 and suggests the right one. For a business it asks for the turnover, the profit and the adjustments; the return file then asks for the lines of the accounts and the balance sheet.
 - **Privacy:** uploaded files stay in memory and are dropped after reading. PAN, names and addresses are not stored. The database is `data/prosperr.db`, which git ignores.
 - **AIS:** as the PDF, or as the portal's encrypted JSON file. Both open with the PAN in small letters and the date of birth. Sales of listed shares and equity funds are read with price, cost, term and date; other sales are entered by hand.
 - **Logs:** the `logs` table keeps actions, timings, failure reasons and the place of an error in the code. It never holds tax figures, names, PAN, dates of birth, file names, document text or error messages (`app/logs/record.py` lists what is allowed).

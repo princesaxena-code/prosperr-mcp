@@ -12,6 +12,7 @@ class Needs:
         self.given: list[dict] = []  # what the user typed and the file uses, so that the screen can show it again
         self.case: list[str] = []  # figures to correct or add in the case itself
         self.cannot: list[str] = []  # what this app cannot put in a return file yet
+        self.notes: list[str] = []  # to know, not to put right
 
     def ask(self, key: str, label: str, at: str = "", have=None, hint=None, group: str = "", choices: dict[str, str] | None = None, optional: bool = False, kind: str = "text", within: tuple[str, str] | None = None):
         """The value for one place in the file, or None and a question. `have` is known for certain; `hint` only fills the box for the user to check."""
@@ -62,7 +63,7 @@ class Needs:
 
 def _whole(text) -> int | None:
     text = re.sub(r"[₹,\s]", "", str(text))
-    return int(text) if re.fullmatch(r"-?\d{1,14}", text) else None
+    return int(text) if re.fullmatch(r"-?\d{1,15}", text) else None
 
 
 def _read(given: str, place: Place) -> tuple[object, str]:
