@@ -77,7 +77,9 @@ def small_return(t: Taxpayer, regime: str, age: int, words: Words, business=0, t
 
     ltcg = t.ltcg_112a
     normal_gti = salary["income_from_salary"] + house + other + business
-    deductions = chapter_via_deductions(t, regime, age, normal_gti, warnings)
+    # s.80TTA and 80TTB: only interest that losses left in the income. A loss goes against other income first, but never against protected presumptive income.
+    open_to_losses = normal_gti - (0 if RULES["presumptive"]["losses_can_be_set_off"] else business)
+    deductions = chapter_via_deductions(t, regime, age, normal_gti, warnings, interest_left=max(0, min(other, open_to_losses)))
     # s.288A rounds the whole total income. The slab-rate part is rounded on its own, as the official utility does.
     taxable = round10(normal_gti - deductions["total_allowed"])
     total_income = round10(normal_gti + ltcg - deductions["total_allowed"])

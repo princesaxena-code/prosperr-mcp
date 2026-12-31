@@ -12,6 +12,17 @@ def test_royalty_deduction_up_to_three_lakh():
     assert new2(royalty(1000000, deductions=dict(section_80qqb=500000)))["deductions_chapter_via"]["total_allowed"] == 0
 
 
+def test_a_goa_couple_gets_the_royalty_deduction_on_its_own_half():
+    """s.5A taxes half of the royalty, and s.80QQB(1) allows only royalty in the taxpayer's own income. Salary 14,50,000 is left either way."""
+    def couple(amount, claimed, **kw):
+        return old2(royalty(1500000, amount, spouse_income_5a={}, deductions=dict(section_80qqb=claimed, claim_royalties_despite_minimum_tax=True) | kw))
+    r = couple(300000, 300000)
+    assert (r["deductions_chapter_via"]["80QQB"], r["total_income"], r["net_tax"]) == (150000, 1450000, 257400)
+    assert couple(800000, 800000)["deductions_chapter_via"]["80QQB"] == 300000  # the half is 4 lakh, and the limit is each person's own
+    assert couple(200000, 300000)["deductions_chapter_via"]["total_allowed"] == 100000  # no more than half of the royalty entered as income
+    assert couple(300000, 0, section_80rrb=300000)["deductions_chapter_via"]["80RRB"] == 150000
+
+
 def test_royalty_deduction_needs_the_income_a_resident_and_a_return_on_time():
     r = old2(royalty(1000000, 200000, deductions=dict(section_80qqb=300000)))
     assert r["deductions_chapter_via"]["total_allowed"] == 200000 and "limited to the royalty" in r["warnings"][0]

@@ -77,14 +77,14 @@ class _Totals:
     def halve(self) -> None:
         """s.5A: each spouse is taxed on half of the income under every head but salary."""
         def half(periods: Periods) -> Periods:
-            return tuple(_half(p) for p in periods)
-        self.house, self.sources, self.dividend = _half(self.house), _half(self.sources), _half(self.dividend)
+            return tuple(half_of(p) for p in periods)
+        self.house, self.sources, self.dividend = half_of(self.house), half_of(self.sources), half_of(self.dividend)
         self.dividend_periods, self.crypto = half(self.dividend_periods), half(self.crypto)
         self.gains = {pool: half(p) for pool, p in self.gains.items()}
-        self.flat = [(name, _half(amount), half(p), rate) for name, amount, p, rate in self.flat]
+        self.flat = [(name, half_of(amount), half(p), rate) for name, amount, p, rate in self.flat]
 
 
-def _half(amount: int) -> int | Fraction:
+def half_of(amount: int) -> int | Fraction:
     """Half a rupee is dropped only at total income (s.288A). The portal takes whole rupees, so there it is rounded up."""
     if amount % 2 and not on_portal():
         return Fraction(amount, 2)
@@ -116,7 +116,7 @@ def with_spouse_interest(t: Itr2Taxpayer) -> CommonFacts:
         return t
     o = t.other_sources
     return t.model_copy(update={"other_sources": o.model_copy(update={
-        "savings_interest": _half(o.savings_interest), "deposit_interest": _half(o.deposit_interest)})})
+        "savings_interest": half_of(o.savings_interest), "deposit_interest": half_of(o.deposit_interest)})})
 
 
 def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list, filing: Filing | None = None) -> Heads:
@@ -149,9 +149,9 @@ def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list, filing: Filing 
     if t.spouse_income_5a:
         totals.add(t.spouse_income_5a)
         if business:
-            business = business.with_spouse(t.spouse_income_5a, _half)
+            business = business.with_spouse(t.spouse_income_5a, half_of)
         totals.flat += _flat_rate(t.spouse_income_5a.flat_rate_income, resident, warnings)
-        race_horses = _half(race_horses + t.spouse_income_5a.race_horses)
+        race_horses = half_of(race_horses + t.spouse_income_5a.race_horses)
         totals.halve()
     exemption = 0
     for x in (*t.income_of_others, *t.pass_through):
@@ -176,7 +176,7 @@ def income_by_head(t: Itr2Taxpayer, regime: str, warnings: list, filing: Filing 
                       "income_from_other_sources": totals.sources},
         dividend=max(0, min(totals.dividend, totals.sources)), dividend_periods=totals.dividend_periods, race_horses=race_horses,
         gains={pool: sum(p) for pool, p in totals.gains.items()}, gain_periods=totals.gains,
-        treaty_rates=gains.treaty_rates, tax_to_ignore=_half(gains.tax_to_ignore) if t.spouse_income_5a else gains.tax_to_ignore,
+        treaty_rates=gains.treaty_rates, tax_to_ignore=half_of(gains.tax_to_ignore) if t.spouse_income_5a else gains.tax_to_ignore,
         gain_lines=gains.lines, flat=lines, filing=filing, business=business, promoter=gains.promoter)
 
 

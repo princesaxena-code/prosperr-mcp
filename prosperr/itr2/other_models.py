@@ -10,8 +10,8 @@ CREDIT_YEARS = tuple(f"{y}-{(y + 1) % 100:02d}" for y in range(2012, 2027))
 
 
 class Itr2Deductions(Deductions):
-    section_80qqb: Rupees = Field(0, description="Author's royalty on books that qualifies (up to 15% of the sale value, unless a lump sum). Include it in `other` income too.")
-    section_80rrb: Rupees = Field(0, description="Resident inventor's royalty on a patent, if taxed at slab rates. Include it in `other` income too.")
+    section_80qqb: Rupees = Field(0, description="Author's royalty on books that qualifies (up to 15% of the sale value, unless a lump sum). Include it in `other` income too. With spouse_income_5a, enter all of it: the deduction counts half.")
+    section_80rrb: Rupees = Field(0, description="Resident inventor's royalty on a patent, if taxed at slab rates. Include it in `other` income too. With spouse_income_5a, enter all of it: the deduction counts half.")
     claim_royalties_despite_minimum_tax: bool = Field(False, description="80QQB and 80RRB can bring in minimum tax (s.115JC). They are left out if that makes this year's tax lower. Set this to claim them anyway: for the credit in later years, or because an earlier return of the year claimed them.")
 
 

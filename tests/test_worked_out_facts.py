@@ -227,3 +227,14 @@ def test_promoter_extra_tax_counts_for_instalments_only_once_the_gain_arises():
 def test_promoters_were_not_taxed_more_before_april_2026():
     sale = bought_back(on="2025-08-01")
     assert new2(tp2(1675000, sales=[sale]))["net_tax"] == new2(tp2(1675000, sales=[sale | dict(promoter=False)]))["net_tax"]
+
+
+@pytest.mark.parametrize("compute, person", [(compute_itr1, tp), (compute_itr2, tp2)])
+def test_an_earlier_tax_that_falls_with_the_arrears_is_asked_about(compute, person):
+    def asked(**kw):
+        year = dict(amount=100, total_income=500000) | kw
+        r = compute(person(1500000, late_salary=[dict(kind="arrears", amount=100, earlier_years=[year])]))
+        assert not any("/" in w.split("Rs ")[1].split(".")[0] for w in r["old_regime"]["warnings"] if w.startswith("Relief u/s 89"))  # whole rupees
+        return any(q["id"].startswith("earlier_tax_falls") for q in r["doubts"])
+    assert asked(tax=900000, tax_with_addition=0)
+    assert not asked(tax=12500, tax_with_addition=12521) and not asked(tax=0, tax_with_addition=0)

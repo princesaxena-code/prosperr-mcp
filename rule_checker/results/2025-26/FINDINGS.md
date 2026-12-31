@@ -65,6 +65,7 @@ What is left differs for these reasons:
 |---|---|---|
 | Deductions on the profit of units (s.10AA, 80-IA to 80JJAA) when losses use up the business profit | Up to the total income: Explanation to s.10AA(1). For s.80-IA, the Supreme Court in CIT v Reliance Energy (2021): its text is not in `reference/`, so confirm before relying on it | Up to the business profit left after losses, without presumptive income |
 | 80TTA of a non-resident | Allowed: s.80TTA names no residence | Refused in ITR-3, allowed in ITR-2 |
+| 80TTA and 80TTB when losses or interest costs have used up the interest | Nothing: the gross total income must include the interest (s.80TTA(1), 80TTB(1)) | The same in ITR-3, but its ITR-2 gives the deduction. The result warns |
 | s.234C with income u/s 44AD or 44ADA and other income | All advance tax is due once, by 15 March (s.211(1)(b)) | Four instalments for the tax on the other income |
 | Tax paid early in November, due date 21 November | Clears what was due on that day | Clears the fee and interest that arise after the 21st too: up to a few hundred rupees |
 | Surcharge on minimum tax near its limits, ITR-3 | Marginal relief from the minimum tax at the limit, as in the ITR-2 app and by the formulas of the Excel ITR-3 | Marginal relief from a tax of zero, so too little surcharge |

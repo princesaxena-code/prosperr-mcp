@@ -359,6 +359,7 @@ def test_royalty_of_a_profession():
     facts = dict(businesses=[shop(1500000, kind="profession", turnover=2000000)], royalty_in_business_income=250000, deductions={"section_80qqb": 250000}, regime_option={"filed_on": "2026-08-01"})
     assert old3(**facts, filing_date="2026-08-31")["deductions_chapter_via"]["80QQB"] == 250000
     assert "80QQB" not in old3(**facts, filing_date="2026-09-01")["deductions_chapter_via"]
+    assert old3(**facts, filing_date="2026-08-31", spouse_income_5a={})["deductions_chapter_via"]["total_allowed"] == 125000  # s.5A: half of it is the spouse's
 
 
 def test_80gga_is_not_for_a_business():

@@ -50,5 +50,5 @@ def with_relief(t: CommonFacts, regime: str, income_and_tax: Callable, warnings:
             warnings.append("No relief u/s 89 on the compensation: a voluntary retirement payment is exempt in this return, and only one of the two is allowed")
             continue
         relief += _relief(x, tax, result["total_income"], lambda: _tax(income_and_tax(_without(t, x), regime)[0]) or 0)
-    warnings.append(f"Relief u/s 89 comes to Rs {relief}. It is allowed only if Form 10E is filed, and it rests on the earlier years' tax as entered")
+    warnings.append(f"Relief u/s 89 comes to Rs {nearest(relief)}. It is allowed only if Form 10E is filed, and it rests on the earlier years' tax as entered")
     return t.model_copy(update={"relief_section_89": relief})

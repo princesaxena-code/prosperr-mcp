@@ -51,6 +51,9 @@ def compute(p: dict, regime: str) -> dict | None:
     besides = itr1.salary(p, regime == "old") + sum(o[k] for k in ("savings_interest", "deposit_interest", "dividend", "other"))
     if p["income_year"] == "2026-27" and regime == "old" and itr1.house(p, True) < 0 and besides < 200000:
         return None  # s.58 of the new Act: no loss can be set off against presumed profit
+    if p["income_year"] == "2026-27" and regime == "old":  # so what is left beside that profit is the most interest there can be for 80TTA and 80TTB
+        pension = o["family_pension"] - min(itr1.rupee(F(o["family_pension"], 3)), 15000)
+        p = p | {"interest_left": max(0, besides + pension + max(-200000, min(0, itr1.house(p, True))))}
     r = itr1.compute(p | {"other_sources": o | {"other": o["other"] + presumed}}, regime)
     if "net_tax" not in r:
         return None

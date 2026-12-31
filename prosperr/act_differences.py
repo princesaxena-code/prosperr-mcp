@@ -37,6 +37,8 @@ def _reasons(t: CommonFacts, ours: dict, portal: dict) -> list[str]:
         (ours["deductions_chapter_via"]["total_allowed"] > portal["deductions_chapter_via"]["total_allowed"],
          "Deductions: the portal allows those on the profit of units (s.10AA, 80-IA to 80JJAA) only up to the business profit left after losses, but the Act "
          "allows them up to the total income (Explanation to s.10AA(1); Supreme Court in Reliance Energy, 2021). It also refuses 80TTA to a non-resident, which s.80TTA does not"),
+        (any(ours["deductions_chapter_via"].get(s, 0) < portal["deductions_chapter_via"].get(s, 0) for s in ("80TTA", "80TTB")),
+         "Deduction for interest: losses have used up the interest income. s.80TTA and 80TTB need interest that the gross total income includes, but the portal's ITR-2 gives the deduction anyway"),
         *_interest_reasons(t, ours, portal)]
     return [text for applies, text in checks if applies]
 

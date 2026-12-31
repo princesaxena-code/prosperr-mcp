@@ -101,7 +101,8 @@ def deductions(p: dict, old: bool, age: int, gti: int) -> F:
         total += FLAT[d["section_80dd"]] if p["income_year"] == "2025-26" else min(FLAT[d["section_80dd"]], d["section_80dd_spent"])  # s.127: "up to"
         total += FLAT[d["section_80u"]] + min(d["section_80ddb"], 100000 if d["section_80ddb_patient_senior"] else 40000)
         total += d["section_80e"] + min(150000, d["section_80eeb"]) + d["section_80gga"] + d["section_80ggc"]
-        total += min(50000, o["savings_interest"] + o["deposit_interest"]) if age >= 60 else min(10000, o["savings_interest"])
+        on_interest = min(50000, o["savings_interest"] + o["deposit_interest"]) if age >= 60 else min(10000, o["savings_interest"])
+        total += min(on_interest, p.get("interest_left", on_interest))
         rent = 0 if any(s["hra_received"] for s in p["salaries"]) else d["rent_paid_80gg"]
         given = for_rent = F(0)
         for _ in range(100):  # 80G and 80GG each depend on the other: exact fractions, until they settle

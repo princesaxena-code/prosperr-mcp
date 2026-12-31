@@ -219,3 +219,10 @@ def test_a_royalty_deduction_closes_44ad_but_not_44ada():
 
 def test_itr1_is_closed_by_tds_in_another_name():
     assert "another person's name" in compute_itr1(tp(1000000, has_income_with_tds_in_another_name=True))["issues"][0]
+
+
+def test_no_deduction_for_interest_that_a_house_loss_used_up():
+    """From April 2026 no loss goes against presumed profit. The house loss of 2,00,000 uses up the interest of 50,000, so 9,00,000 is left with no 80TTB."""
+    house = {"kind": "let_out", "annual_rent": 100000, "loan_interest": 270000}
+    r = old4(**ad(small(15000000)), **NEXT | {"date_of_birth": "1950-06-15"}, other_sources={"deposit_interest": 50000}, house_properties=[house])
+    assert r["deductions_chapter_via"]["total_allowed"] == 0 and r["total_income"] == 900000

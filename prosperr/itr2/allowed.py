@@ -1,5 +1,6 @@
 """Chapter VI-A for ITR-2: the shared deductions, less those that a non-resident or a family cannot claim, plus royalties."""
 from datetime import date
+from fractions import Fraction
 from typing import NamedTuple
 
 from ..basis import on_portal
@@ -7,7 +8,7 @@ from ..business.units import new_employee_deduction, sez_deduction, unit_deducti
 from ..common import RULES, in_words
 from ..deductions import chapter_via_deductions
 from ..models import CommonFacts
-from .heads import Heads
+from .heads import Heads, half_of
 from .models import Itr2Taxpayer
 
 NOT_FOR_FAMILIES = {  # sections open to individuals only
@@ -47,7 +48,12 @@ def _royalties(t: Itr2Taxpayer, due: date, warnings: list) -> dict[str, int]:
         return {}
     if sum(royalty.values()) > _royalty_income(t):  # VR 337
         warnings.append("80QQB and 80RRB are limited to the royalty in `other` income: include it there")
-    return {name: min(amount, RULES["deductions"]["royalty_cap"]) for name, amount in royalty.items() if amount}
+    return {name: min(_own_share(t, amount), RULES["deductions"]["royalty_cap"]) for name, amount in royalty.items() if amount}
+
+
+def _own_share(t: Itr2Taxpayer, amount: int) -> int | Fraction:
+    """s.5A: half of a couple's shared income is the spouse's, and s.80QQB(1) and 80RRB(1) allow only royalty that is in the taxpayer's own income."""
+    return half_of(amount) if t.spouse_income_5a else amount
 
 
 def _royalty_income(t: Itr2Taxpayer) -> int:
@@ -76,14 +82,14 @@ def deductions(t: Itr2Taxpayer, heads: Heads, regime: str, age: int, income: int
         if employees := new_employee_deduction(t, heads.filing.audited, on_time, heads.due_date, warnings):
             units["80JJAA"] = employees
         sez = sez_deduction(t.sez_units, regime, on_time, heads.due_date, warnings)
-    if heads.business and left:
+    if left and (heads.business or not on_portal()):  # the portal's ITR-2 gives 80TTA and 80TTB even on interest that losses have used up
         interest_left = min(max(0, heads.sources), left["other_heads"])
         if on_portal():
             portal = _portal_limits(heads, left)
             interest_left = interest_left if t.is_resident or age >= 60 else 0  # it gives a non-resident no 80TTA; s.80TTA(1) does
     out = chapter_via_deductions(t, regime, age, income, warnings, sum(units.values()), interest_left)
     royalties, added_back = _royalties(t, heads.due_date, warnings) if regime == "old" else {}, 0
-    most = {"units": portal.profit if portal else income, "royalties": _royalty_income(t), "sez": income}
+    most = {"units": portal.profit if portal else income, "royalties": _own_share(t, _royalty_income(t)), "sez": income}
     for name, lines in (("units", units), ("royalties", royalties), ("sez", {"10AA": sez} if sez else {})):  # s.10AA comes last, from total income after Chapter VI-A
         room = max(0, portal.profit - added_back) if portal and name == "sez" else most[name]
         extra = min(sum(lines.values()), room, max(0, income - out["total_allowed"]))

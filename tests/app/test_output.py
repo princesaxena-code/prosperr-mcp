@@ -3,6 +3,7 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import func
 
 from app.api import output
 from app.api.main import app
@@ -25,12 +26,19 @@ def case(monkeypatch):
     return client, number
 
 
-def kept() -> str:
+@pytest.fixture
+def kept():
+    """Reads what was logged since the test began. Other tests share the database, and some log this PAN on purpose."""
     with SessionMaker() as s:
-        return json.dumps([[x.detail for x in s.query(Log)], [x.data for x in s.query(LogDetail)]])
+        before = s.query(func.max(Log.id)).scalar() or 0
+
+    def read() -> str:
+        with SessionMaker() as s:
+            return json.dumps([[x.detail for x in s.query(Log).filter(Log.id > before)], [x.data for x in s.query(LogDetail).filter(LogDetail.log_id > before)]])
+    return read
 
 
-def test_the_sheet(case):
+def test_the_sheet(case, kept):
     client, number = case
     made = client.post(f"/api/cases/{number}/sheet", data={"regime": "new", "name": NAME, "pan": PAN})
     assert made.status_code == 200 and made.content.startswith(b"%PDF")
@@ -39,7 +47,7 @@ def test_the_sheet(case):
     assert PAN not in kept() and NAME not in kept()
 
 
-def test_the_return_file(case):
+def test_the_return_file(case, kept):
     client, number = case
     typed = {}
     for _ in range(12):
@@ -60,7 +68,7 @@ def test_a_wrong_file_and_an_empty_case(case):
     assert client.post(f"/api/cases/{new_case(client)}/return-file", data={"regime": "new"}).status_code == 409
 
 
-def test_a_crash_does_not_log_what_was_typed(case, monkeypatch):
+def test_a_crash_does_not_log_what_was_typed(case, kept, monkeypatch):
     client, number = case
 
     def crash(*_):

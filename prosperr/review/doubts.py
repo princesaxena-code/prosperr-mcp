@@ -17,6 +17,7 @@ def doubts(case: Case) -> Iterator[Ask]:
     yield from _person(case)
     yield from _filing_date(case)
     yield from _salary(case)
+    yield from _late_salary(case)
     yield from _tax_paid(case)
 
 
@@ -63,6 +64,14 @@ def _salary(case: Case) -> Iterator[Ask]:
     if case.old_matters and t.deductions.rent_paid_80gg and own_home:
         yield Ask("80gg_and_own_home", "80GG is claimed for rent, but a self-occupied house is also entered. Where is that house?",
                   "80GG is not allowed if the person owns a home where they live or work, or claims one elsewhere as self-occupied", ["deductions.rent_paid_80gg"])
+
+
+def _late_salary(case: Case) -> Iterator[Ask]:
+    """Relief u/s 89 rests on the earlier years' tax as entered, and a lower tax on a higher income makes it far too large."""
+    for i, x in enumerate(case.t.late_salary, 1):
+        if x.kind == "arrears" and any(y.tax_with_addition < y.tax for y in x.earlier_years):
+            yield Ask(f"earlier_tax_falls:{i}", "For an earlier year, the tax with the arrears added is less than the tax without them. Are the two figures right, or were they swapped?",
+                      "Tax hardly ever falls when income goes up. As entered, it makes the relief u/s 89 larger", [f"late_salary[{i}]"])
 
 
 def _retirement(i: int, category: str, p, limits: dict) -> Iterator[Ask]:

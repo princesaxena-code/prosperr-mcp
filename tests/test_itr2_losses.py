@@ -181,3 +181,32 @@ def test_home_loan_loss_split_between_a_share_gain_and_salary():
     assert r["losses_set_off_against"]["house_property_loss"] == {"other_heads": 200000}  # 30% bracket: all of it against salary
     r = old2(tp2(550000, sales=[gain("listed_equity", 187411, True)], house_properties=[dict(kind="self_occupied", loan_interest=200000)]))
     assert r["losses_set_off_against"]["house_property_loss"] == {"long_term_112A": 62411, "other_heads": 137589}  # 5% bracket
+
+
+# ---- interest that losses have used up: s.80TTA(1) and 80TTB(1) allow only interest that the gross total income includes
+
+@pytest.mark.parametrize("born, section, limit", [("1990-06-15", "80TTA", 10000), ("1950-06-15", "80TTB", 50000)])
+def test_no_deduction_for_interest_that_its_costs_used_up(born, section, limit):
+    """Salary 15,00,000 less 50,000. Interest 50,000 less costs of 60,000 is a loss of 10,000, so 14,40,000 is left with no interest in it."""
+    def person(costs):
+        return old2(tp2(1500000, date_of_birth=born, other_sources=dict(savings_interest=10000, deposit_interest=40000, other_expenses=costs)))
+    r = person(60000)
+    assert r["total_income"] == 1440000 and r["deductions_chapter_via"]["total_allowed"] == 0
+    assert any("losses have used up" in w for w in r["warnings"]) and any("the portal's ITR-2 gives the deduction anyway" in w for w in r["warnings"])
+    assert person(0)["deductions_chapter_via"][section] == limit
+
+
+def test_a_house_loss_goes_against_salary_before_interest():
+    r = old2(tp2(1500000, other_sources=dict(savings_interest=10000), house_properties=[dict(kind="self_occupied", loan_interest=200000)]))
+    assert r["deductions_chapter_via"]["80TTA"] == 10000
+
+
+# ---- half a rupee, for couples under the Portuguese Civil Code
+
+@pytest.mark.parametrize("spouse", [dict(long_term_112A=500005, long_term_112=-300000), dict(long_term_112A=600001, long_term_112=-300000),
+                                    dict(long_term_112A=300001, house_property=-60000)])
+def test_an_odd_gain_shared_by_a_couple_comes_to_an_end(spouse):
+    """The search for the best use of a loss once never ended on half a rupee. An odd rupee cannot change the tax by more than rounding."""
+    odd = old2(tp2(300000, spouse_income_5a=spouse))
+    even = old2(tp2(300000, spouse_income_5a=spouse | dict(long_term_112A=spouse["long_term_112A"] + 1)))
+    assert abs(odd["net_tax"] - even["net_tax"]) <= 2

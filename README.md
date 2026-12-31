@@ -53,7 +53,7 @@ Where the department's tools and the Act differ, the engine follows the Act:
 
 The portal works out some figures by itself, and not always as the Act says. The result keeps the Act's figures, and a warning gives the portal's
 total and the reason (`prosperr/act_differences.py`): the Rs 12 lakh rebate limit with gains or other income at special rates, earlier minimum tax
-credit, family pension in the new regime, losses against winnings, and interest u/s 234A and 234C. `rule_checker/results/2025-26/FINDINGS.md` lists them with examples.
+credit, family pension in the new regime, losses against winnings, 80TTA and 80TTB on interest that losses used up, and interest u/s 234A and 234C. `rule_checker/results/2025-26/FINDINGS.md` lists them with examples.
 `prosperr/basis.py` runs the engine as on the portal; the tests against the department's utilities use that.
 
 Not supported by the engine itself: document reading and the return file (the app below does both), interest u/s 234D on excess refunds.

@@ -71,17 +71,18 @@ def _untaxed_slab_income(agricultural: int, regime: str, person: Person) -> int:
 
 
 def _shares_of_112a(t: Itr2Taxpayer, heads: Heads, regime: str, person: Person, rates: dict, above_free: int, turns: Turns) -> Iterator[int]:
-    """How much loss to use on the gain u/s 112A in the old regime, up to `above_free`. The rebate covers the tax on all other income
+    """How much loss to use on the gain u/s 112A in the old regime, up to `above_free`, which can end in half a rupee (s.5A). The rebate covers the tax on all other income
     (s.112A(6)), so the other losses need only bring that tax down to the rebate's limit."""
     others = [(pool, None) for pool in sorted(rates, key=lambda p: -rates[p]) if pool != "long_term_112A"]
     for i in range(len(others) + 1):
-        low, high = 0, above_free
+        most = int(above_free)  # whole rupees, or the search would never close in on half a rupee
+        low, high = 0, most
         while low < high:
             middle = (low + high + 1) // 2
             plan = [("long_term_112A", middle), *others[:i], ("slab", None), *others[i:], ("long_term_112A", None)]
             used_up = outcome(t, heads, regime, person, plan, turns).lines["rebate_87A"] >= RULES[regime]["rebate_max"]
             low, high = (low, middle - 1) if used_up else (middle, high)
-        yield low
+        yield above_free if low == most else low
 
 
 def cheapest(t: Itr2Taxpayer, heads: Heads, regime: str, person: Person) -> Outcome:
